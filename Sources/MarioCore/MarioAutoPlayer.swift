@@ -1338,7 +1338,18 @@ public enum MarioAutoPlayer {
             return pipe.exitCol > Double(pipe.col) + 2.0
         }.sorted { $0.col < $1.col }
 
-        guard let targetPipe = forwardPipes.first else { return nil }
+        let fallbackWarpPipes: [PipeTrigger] = {
+            guard forwardPipes.isEmpty && wallBlockingMain else { return [] }
+            return def.pipes.filter {
+                $0.warpWorld != nil &&
+                $0.entryDirection == .down &&
+                Double($0.col * 16) >= snapshot.cameraX + 6.0 &&
+                $0.col >= marioCol - 14 &&
+                $0.col <= marioCol + 24
+            }.sorted { ($0.warpWorld ?? 99) < ($1.warpWorld ?? 99) }
+        }()
+
+        guard let targetPipe = forwardPipes.first ?? fallbackWarpPipes.first else { return nil }
 
         switch targetPipe.entryDirection {
         case .down:
@@ -1483,8 +1494,16 @@ public enum MarioAutoPlayer {
             let mouthX = Double(targetPipe.col * 16)
             let pipeTopY = Double(targetPipe.row * 16)
             let pipeBottomY = Double((targetPipe.row + 2) * 16)
-            guard mario.x + 14.0 >= mouthX - 64.0 else { return nil }
-            if feetY >= pipeTopY + 8.0 && feetY <= pipeBottomY + 8.0 {
+            guard mario.x + 14.0 >= mouthX - 76.0 else { return nil }
+            if feetY >= pipeTopY + 6.0 && feetY <= pipeBottomY + 10.0 {
+                let closeEnemyAhead = snapshot.enemies.contains {
+                    $0.alive && $0.phase != .squished && $0.phase != .flippedDead &&
+                    ($0.x - mario.x) > -4.0 && ($0.x - mario.x) < 22.0 &&
+                    abs(($0.y + $0.height) - feetY) <= 12.0
+                }
+                if closeEnemyAhead && mario.onGround && (mario.x + 14.0) < mouthX - 24.0 {
+                    return emitJump([.right])
+                }
                 // Walk straight right into the side-pipe mouth without jumping over it!
                 return [.right]
             }

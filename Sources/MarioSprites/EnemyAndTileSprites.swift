@@ -912,30 +912,37 @@ public enum EnemyAndTileSprites {
                         return PixelSprite.fromGrid(pipeTopLeftGrid, palette: pPal)
                     case .pipeTopRight:
                         var pPal = basePalette
+                        pPal["D"] = NESPalette.nightBlack
                         if theme == .snow || theme == .snowNight {
-                            pPal["G"] = NESPalette.castleSilver; pPal["L"] = NESPalette.pureWhite; pPal["D"] = NESPalette.castleGrey
+                            pPal["G"] = NESPalette.castleSilver; pPal["L"] = NESPalette.pureWhite; pPal["D"] = NESPalette.nightBlack
                         }
                         return PixelSprite.fromGrid(pipeTopRightGrid, palette: pPal)
                     case .pipeBodyLeft:
                         var pPal = basePalette
+                        pPal["D"] = NESPalette.nightBlack
                         if theme == .snow || theme == .snowNight {
-                            pPal["G"] = NESPalette.castleSilver; pPal["L"] = NESPalette.pureWhite; pPal["D"] = NESPalette.castleGrey
+                            pPal["G"] = NESPalette.castleSilver; pPal["L"] = NESPalette.pureWhite; pPal["D"] = NESPalette.nightBlack
                         }
                         return PixelSprite.fromGrid(pipeBodyLeftGrid, palette: pPal)
                     case .pipeBodyRight:
                         var pPal = basePalette
+                        pPal["D"] = NESPalette.nightBlack
                         if theme == .snow || theme == .snowNight {
-                            pPal["G"] = NESPalette.castleSilver; pPal["L"] = NESPalette.pureWhite; pPal["D"] = NESPalette.castleGrey
+                            pPal["G"] = NESPalette.castleSilver; pPal["L"] = NESPalette.pureWhite; pPal["D"] = NESPalette.nightBlack
                         }
                         return PixelSprite.fromGrid(pipeBodyRightGrid, palette: pPal)
                     case .sidePipeTopLeft:
-                        return PixelSprite.fromGrid(sidePipeTopLeftGrid, palette: basePalette)
+                        var pPal = basePalette; pPal["D"] = NESPalette.nightBlack
+                        return PixelSprite.fromGrid(sidePipeTopLeftGrid, palette: pPal)
                     case .sidePipeTopRight:
-                        return PixelSprite.fromGrid(sidePipeTopRightGrid, palette: basePalette)
+                        var pPal = basePalette; pPal["D"] = NESPalette.nightBlack
+                        return PixelSprite.fromGrid(sidePipeTopRightGrid, palette: pPal)
                     case .sidePipeBottomLeft:
-                        return PixelSprite.fromGrid(sidePipeBottomLeftGrid, palette: basePalette)
+                        var pPal = basePalette; pPal["D"] = NESPalette.nightBlack
+                        return PixelSprite.fromGrid(sidePipeBottomLeftGrid, palette: pPal)
                     case .sidePipeBottomRight:
-                        return PixelSprite.fromGrid(sidePipeBottomRightGrid, palette: basePalette)
+                        var pPal = basePalette; pPal["D"] = NESPalette.nightBlack
+                        return PixelSprite.fromGrid(sidePipeBottomRightGrid, palette: pPal)
                     case .flagpoleTop:
                         return PixelSprite.fromGrid(flagpoleTopGrid, palette: basePalette)
                     case .flagpoleShaft:

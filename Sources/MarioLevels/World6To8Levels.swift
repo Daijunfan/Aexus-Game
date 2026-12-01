@@ -869,7 +869,7 @@ public enum World6To8Levels {
         b.fillRect(.hardBlock, colRange: 171...175, rowRange: 9...9)
         b.fillRect(.coral, colRange: 173...173, rowRange: 3...4)
         b.fillRect(.hardBlock, colRange: 179...182, rowRange: 5...5)
-        b.fillRect(.hardBlock, colRange: 179...182, rowRange: 9...9)
+        b.fillRect(.hardBlock, colRange: 179...180, rowRange: 9...9)
 
         b.fillRect(.hardBlock, colRange: 183...186, rowRange: 2...9)
         b.fillRect(.hardBlock, colRange: 187...189, rowRange: 2...10)

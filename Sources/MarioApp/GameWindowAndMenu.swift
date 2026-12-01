@@ -55,6 +55,7 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
     private var recordedGhostSamples: [GhostSample] = []
     private var previousSceneMode: GameSceneMode = .titleScreen
     private var hasRecordedRunScore: Bool = false
+    private var hurryFanfareMuteFrames: Int = 0
 
     private static let maxRecordedFramesPerLevel = 36_000
 
@@ -395,7 +396,17 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
             stepOutput: stepOut
         )
 
-        audioEngine.setTrack(stepOut.activeTrack, hurryUp: stepOut.hurryUp)
+        if stepOut.soundEffects.contains(.warningHurry) {
+            hurryFanfareMuteFrames = 64
+        } else if postStepSnapshot.sceneMode != .playing && postStepSnapshot.sceneMode != .vineClimbing {
+            hurryFanfareMuteFrames = 0
+        }
+        if hurryFanfareMuteFrames > 0 {
+            hurryFanfareMuteFrames -= 1
+            audioEngine.setTrack(.none, hurryUp: false)
+        } else {
+            audioEngine.setTrack(stepOut.activeTrack, hurryUp: stepOut.hurryUp)
+        }
         for sfx in stepOut.soundEffects {
             audioEngine.triggerSFX(sfx)
         }

@@ -354,6 +354,14 @@ public enum LevelVerifier {
             if let warpW = pipe.warpWorld, !(1...8).contains(warpW) {
                 issues.append("PipeTrigger at col \(pipe.col) has invalid warpWorld \(warpW)")
             }
+            if pipe.entryDirection == .right {
+                let t0 = level.tileAt(col: pipe.col, row: pipe.row)
+                let t1 = level.tileAt(col: min(level.widthCols - 1, pipe.col + 1), row: pipe.row)
+                let validMouth = (t0 == .sidePipeTopLeft || t0 == .sidePipeBottomLeft || t1 == .sidePipeTopLeft || t1 == .sidePipeBottomLeft)
+                if !validMouth {
+                    issues.append("Right-entering PipeTrigger at (\(pipe.col), \(pipe.row)) is misaligned with sidePipe tiles")
+                }
+            }
             if let destSubID = pipe.destinationSubArea {
                 guard let sub = subMap[destSubID] else {
                     issues.append("PipeTrigger at col \(pipe.col) references missing subArea \(destSubID)")

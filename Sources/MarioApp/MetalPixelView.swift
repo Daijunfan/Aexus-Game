@@ -70,7 +70,11 @@ final class MetalPixelView: NSView {
         sampler nearestSampler [[sampler(0)]],
         constant ScanlineUniforms &uniforms [[buffer(0)]]
     ) {
-        float4 color = frameTex.sample(nearestSampler, in.uv);
+        float2 texSize = float2(max(uniforms.texWidth, 1.0), max(uniforms.texHeight, 1.0));
+        float2 texCoord = in.uv * texSize;
+        float2 fw = max(fwidth(texCoord), float2(1e-4));
+        float2 snapped = floor(texCoord) + clamp((fract(texCoord) - 0.5) / fw + 0.5, 0.0, 1.0);
+        float4 color = frameTex.sample(nearestSampler, (snapped + 0.0001) / texSize);
         if (uniforms.scanlinesEnabled != 0u) {
             float rowPhase = fract(in.uv.y * uniforms.texHeight);
             float scanMask = (rowPhase > 0.68) ? 0.76 : 1.0;

@@ -36,8 +36,8 @@ public enum MarioSpriteAtlas {
     private static let firePalette: [Character: UInt32] = [
         ".": NESColor.transparent,
         "W": NESPalette.pureWhite,   // #FCFCFC pure white cap & tunic
-        "R": NESPalette.marioRed,    // #D82800 red overalls
-        "B": NESPalette.marioBrown,  // #887000 hair & boots
+        "R": NESPalette.marioRed,    // #D82800 red overalls, hair & boots (authentic 2C02 3-color sprite)
+        "B": NESPalette.marioRed,    // #D82800 shared red channel on 2C02 hardware
         "S": NESPalette.marioSkin    // #FCA044 orange skin
     ]
 
