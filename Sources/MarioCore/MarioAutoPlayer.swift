@@ -50,6 +50,7 @@ private struct TacticalContext {
     let levelDef: LevelDefinition?
     let lastInput: InputButtons
     let w1_1Phase: W11LandmarkPhase
+    let leftCameraLocked: Bool
 }
 
 private enum W11LandmarkPhase: Sendable {
@@ -75,7 +76,8 @@ private enum OverrideManeuver: Int, CaseIterable, Sendable {
     case wait20ThenSprintLow
     case wait48ThenSprintLow
 
-    func input(stepOffset: Int, theme: LevelTheme, lastInput: InputButtons) -> InputButtons {
+    func input(stepOffset: Int, snapshot: GameWorldSnapshot, lastInput: InputButtons) -> InputButtons {
+        let theme = snapshot.theme
         if theme == .underwater {
             switch self {
             case .immediateDashJump, .backstepRunUpJump:
@@ -91,42 +93,54 @@ private enum OverrideManeuver: Int, CaseIterable, Sendable {
             }
         }
 
+        // Release .jump while descending airborne so landing on falling/narrow platforms always re-arms a crisp 0->1 jump edge!
+        @inline(__always)
+        func trimAirborneDescentJump(_ raw: InputButtons) -> InputButtons {
+            if !snapshot.mario.onGround && snapshot.mario.vy >= 0.0 {
+                return raw.subtracting(.jump)
+            }
+            return raw
+        }
+
         switch self {
         case .immediateDashJump:
             if stepOffset == 0 && lastInput.contains(.jump) { return [.right, .run] }
-            if stepOffset <= 26 { return [.right, .run, .jump] }
+            if stepOffset <= 26 { return trimAirborneDescentJump([.right, .run, .jump]) }
             return [.right, .run]
 
         case .wait12ThenDashJump:
-            if stepOffset < 12 { return [] }
+            if stepOffset < 12 { return (snapshot.mario.vx > 0.25 && MarioAutoPlayer.canStepLeftSafely(snapshot: snapshot)) ? [.left] : [] }
             if stepOffset == 12 && lastInput.contains(.jump) { return [.right, .run] }
-            if stepOffset <= 38 { return [.right, .run, .jump] }
+            if stepOffset <= 38 { return trimAirborneDescentJump([.right, .run, .jump]) }
             return [.right, .run]
 
         case .wait24ThenDashJump:
-            if stepOffset < 24 { return [] }
+            if stepOffset < 24 { return (snapshot.mario.vx > 0.25 && MarioAutoPlayer.canStepLeftSafely(snapshot: snapshot)) ? [.left] : [] }
             if stepOffset == 24 && lastInput.contains(.jump) { return [.right, .run] }
-            if stepOffset <= 50 { return [.right, .run, .jump] }
+            if stepOffset <= 50 { return trimAirborneDescentJump([.right, .run, .jump]) }
             return [.right, .run]
 
         case .lateEdgeDashJump:
             if stepOffset < 8 { return [.right, .run] }
             if stepOffset == 8 && lastInput.contains(.jump) { return [.right, .run] }
-            if stepOffset <= 34 { return [.right, .run, .jump] }
+            if stepOffset <= 34 { return trimAirborneDescentJump([.right, .run, .jump]) }
             return [.right, .run]
 
         case .backstepRunUpJump:
-            if stepOffset < 12 { return [.left, .run] }
+            if stepOffset < 12 {
+                // Guard against backing off a narrow island or pit under unlocked bidirectional camera!
+                return MarioAutoPlayer.canStepLeftSafely(snapshot: snapshot, allowStepDownRows: 0) ? [.left, .run] : []
+            }
             if stepOffset < 24 { return [.right, .run] }
             if stepOffset == 24 && lastInput.contains(.jump) { return [.right, .run] }
-            if stepOffset <= 50 { return [.right, .run, .jump] }
+            if stepOffset <= 50 { return trimAirborneDescentJump([.right, .run, .jump]) }
             return [.right, .run]
 
         case .doubleHopCadence:
             if stepOffset == 0 && lastInput.contains(.jump) { return [.right, .run] }
-            if stepOffset <= 6 { return [.right, .run, .jump] }
+            if stepOffset <= 6 { return trimAirborneDescentJump([.right, .run, .jump]) }
             if stepOffset <= 18 { return [.right, .run] }
-            if stepOffset <= 44 { return [.right, .run, .jump] }
+            if stepOffset <= 44 { return trimAirborneDescentJump([.right, .run, .jump]) }
             return [.right, .run]
 
         case .sprintLowUnderHazard:
@@ -134,28 +148,28 @@ private enum OverrideManeuver: Int, CaseIterable, Sendable {
 
         case .slowWalkHighJump:
             if stepOffset == 0 && lastInput.contains(.jump) { return [.right] }
-            if stepOffset <= 26 { return [.right, .jump] }
+            if stepOffset <= 26 { return trimAirborneDescentJump([.right, .jump]) }
             return [.right]
 
         case .crouchSlideThenJump:
             if stepOffset < 10 { return [.right, .run] }
             if stepOffset < 18 { return [.down] }
             if stepOffset == 18 && lastInput.contains(.jump) { return [.right, .run] }
-            if stepOffset <= 42 { return [.right, .run, .jump] }
+            if stepOffset <= 42 { return trimAirborneDescentJump([.right, .run, .jump]) }
             return [.right, .run]
 
         case .wait36ThenDashJump:
-            if stepOffset < 36 { return [] }
+            if stepOffset < 36 { return (snapshot.mario.vx > 0.25 && MarioAutoPlayer.canStepLeftSafely(snapshot: snapshot)) ? [.left] : [] }
             if stepOffset == 36 && lastInput.contains(.jump) { return [.right, .run] }
-            if stepOffset <= 62 { return [.right, .run, .jump] }
+            if stepOffset <= 62 { return trimAirborneDescentJump([.right, .run, .jump]) }
             return [.right, .run]
 
         case .wait20ThenSprintLow:
-            if stepOffset < 20 { return [] }
+            if stepOffset < 20 { return (snapshot.mario.vx > 0.25 && MarioAutoPlayer.canStepLeftSafely(snapshot: snapshot)) ? [.left] : [] }
             return [.right, .run]
 
         case .wait48ThenSprintLow:
-            if stepOffset < 48 { return [] }
+            if stepOffset < 48 { return (snapshot.mario.vx > 0.25 && MarioAutoPlayer.canStepLeftSafely(snapshot: snapshot)) ? [.left] : [] }
             return [.right, .run]
         }
     }
@@ -193,8 +207,14 @@ public enum MarioAutoPlayer {
         frame: Int
     ) -> InputButtons {
         let inferredLast: InputButtons = []
-        let w11Phase = inferStatelessW11Phase(snapshot: snapshot, goal: goal)
-        let ctx = TacticalContext(levelDef: nil, lastInput: inferredLast, w1_1Phase: w11Phase)
+        let pinnedLeft = (snapshot.cameraX > 1.0 && snapshot.mario.x <= snapshot.cameraX + 2.0)
+        let w11Phase = inferStatelessW11Phase(snapshot: snapshot, goal: goal, leftCameraLocked: pinnedLeft)
+        let ctx = TacticalContext(
+            levelDef: nil,
+            lastInput: inferredLast,
+            w1_1Phase: w11Phase,
+            leftCameraLocked: pinnedLeft
+        )
         return decideWithContext(snapshot: snapshot, goal: goal, frame: frame, context: ctx, statelessEdgePulse: true)
     }
 
@@ -246,9 +266,9 @@ public enum MarioAutoPlayer {
         var activeManeuver: OverrideManeuver? = nil
         var maneuverStep: Int = 0
         var rollbacksUsed: Int = 0
-        let maxRollbacks: Int = 240
+        let maxRollbacks: Int = 280
         var totalSimSteps: Int = 0
-        let maxTotalSimSteps: Int = max(frameLimit * 45, 450_000)
+        let maxTotalSimSteps: Int = max(frameLimit * 48, 480_000)
 
         var cleared = false
         var victoryLatched = false
@@ -449,7 +469,7 @@ public enum MarioAutoPlayer {
             // Compute next frame input (either active override maneuver or full tactical policy)
             let nextBtn: InputButtons
             if let maneuver = activeManeuver {
-                nextBtn = maneuver.input(stepOffset: maneuverStep, theme: snap.theme, lastInput: lastInput)
+                nextBtn = maneuver.input(stepOffset: maneuverStep, snapshot: snap, lastInput: lastInput)
                 maneuverStep += 1
                 if maneuverStep >= maneuver.durationFrames {
                     activeManeuver = nil
@@ -461,12 +481,14 @@ public enum MarioAutoPlayer {
                     bumped21: w11Bumped21,
                     collectedPowerUp: w11CollectedPowerUp,
                     bumped64: w11Bumped64,
-                    enteredBonus: w11EnteredBonusRoom
+                    enteredBonus: w11EnteredBonusRoom,
+                    leftCameraLocked: sim.classicOneWayCamera
                 )
                 let ctx = TacticalContext(
                     levelDef: levels[snap.levelID],
                     lastInput: lastInput,
-                    w1_1Phase: w11Phase
+                    w1_1Phase: w11Phase,
+                    leftCameraLocked: sim.classicOneWayCamera
                 )
                 nextBtn = decideWithContext(
                     snapshot: snap,
@@ -544,16 +566,17 @@ public enum MarioAutoPlayer {
         var scoredCandidates: [(candidate: OverrideManeuver, score: Double)] = []
         scoredCandidates.reserveCapacity(all.count)
 
-        // Evaluate all diverse candidates on a 76-frame lookahead and rank descending so each retry explores a distinct maneuver
+        // Evaluate all diverse candidates on an 84-frame lookahead and rank descending so each retry explores a distinct maneuver
         for idx in 0..<all.count {
             let candidate = all[idx]
             probe.restoreExactSnapshot(prefixState)
             var prevBtn = lastInput
             var survived = true
             var hitVictory = false
+            var victoryStep = 84
             var loopedBack = false
             var maxProbeX = baseSnap.mario.x
-            let horizon = max(candidate.durationFrames + 28, 76)
+            let horizon = max(candidate.durationFrames + 32, 84)
 
             for step in 0..<horizon {
                 let ps = probe.currentSnapshot
@@ -562,6 +585,7 @@ public enum MarioAutoPlayer {
                    ps.sceneMode == .bowserDefeatSequence ||
                    ps.sceneMode == .princessEnding {
                     hitVictory = true
+                    victoryStep = step
                     break
                 }
                 if ps.sceneMode == .dying || ps.sceneMode == .gameOver || ps.sceneMode == .timeUp {
@@ -571,9 +595,14 @@ public enum MarioAutoPlayer {
 
                 let btn: InputButtons
                 if step < candidate.durationFrames {
-                    btn = candidate.input(stepOffset: step, theme: ps.theme, lastInput: prevBtn)
+                    btn = candidate.input(stepOffset: step, snapshot: ps, lastInput: prevBtn)
                 } else {
-                    let ctx = TacticalContext(levelDef: levelDef, lastInput: prevBtn, w1_1Phase: .sprintToFlagpole)
+                    let ctx = TacticalContext(
+                        levelDef: levelDef,
+                        lastInput: prevBtn,
+                        w1_1Phase: .sprintToFlagpole,
+                        leftCameraLocked: probe.classicOneWayCamera
+                    )
                     btn = decideWithContext(snapshot: ps, goal: goal, frame: ps.frameIndex, context: ctx, statelessEdgePulse: false)
                 }
 
@@ -583,22 +612,23 @@ public enum MarioAutoPlayer {
 
                 if probe.currentSnapshot.subAreaID == baseSnap.subAreaID {
                     maxProbeX = max(maxProbeX, probe.currentSnapshot.mario.x)
-                    if baseSnap.mario.x - probe.currentSnapshot.mario.x > 64.0 {
+                    if baseSnap.mario.x - probe.currentSnapshot.mario.x > 72.0 {
                         loopedBack = true
                         break
                     }
                 }
                 if out.levelCompleted || out.gameCleared {
                     hitVictory = true
+                    victoryStep = step
                     break
                 }
             }
 
             let endSnap = probe.currentSnapshot
             var score = (endSnap.mario.x - baseSnap.mario.x) * 2.0 + (maxProbeX - baseSnap.mario.x)
-            if hitVictory { score += 50_000.0 }
+            if hitVictory { score += 50_000.0 + Double(max(0, 84 - victoryStep)) * 120.0 }
             if !survived { score -= 25_000.0 }
-            if loopedBack { score -= 18_000.0 }
+            if loopedBack { score -= 32_000.0 }
             if endSnap.subAreaID != baseSnap.subAreaID { score += 2_500.0 }
 
             // Reward alignment with upcoming castle maze corridor row (skipping maxRow <= 2 unconditional pipe sentinels)
@@ -607,10 +637,10 @@ public enum MarioAutoPlayer {
                 if let nextCP = def.mazeCheckpoints.filter({ $0.maxRow > 2 }).sorted(by: { $0.checkCol < $1.checkCol }).first(where: { $0.checkCol >= mCol }) {
                     let feetRow = Int(floor((endSnap.mario.y + endSnap.mario.hitboxHeight - 2.0) / 16.0))
                     if (nextCP.minRow...nextCP.maxRow).contains(feetRow) {
-                        score += 400.0
+                        score += 480.0
                     } else {
                         let targetMidRow = Double(nextCP.minRow + nextCP.maxRow) * 0.5
-                        score -= abs(Double(feetRow) - targetMidRow) * 45.0
+                        score -= abs(Double(feetRow) - targetMidRow) * 52.0
                     }
                 }
             }
@@ -714,6 +744,7 @@ public enum MarioAutoPlayer {
             snapshot: snapshot,
             levelDef: context.levelDef,
             goal: goal,
+            leftCameraLocked: context.leftCameraLocked,
             emitJump: emitJump
         ) {
             return pipeBtn
@@ -731,7 +762,11 @@ public enum MarioAutoPlayer {
 
     // MARK: - World 1-1 Landmark State Machine
 
-    private static func inferStatelessW11Phase(snapshot: GameWorldSnapshot, goal: AutoPlayGoal) -> W11LandmarkPhase {
+    private static func inferStatelessW11Phase(
+        snapshot: GameWorldSnapshot,
+        goal: AutoPlayGoal,
+        leftCameraLocked: Bool
+    ) -> W11LandmarkPhase {
         guard goal == .w1_1_landmarks && snapshot.levelID == .w1_1 else {
             return .sprintToFlagpole
         }
@@ -753,10 +788,10 @@ public enum MarioAutoPlayer {
             let idx = r * snapshot.widthCols + 64
             return snapshot.tiles.indices.contains(idx) && snapshot.tiles[idx] == .hiddenOneUp
         }
-        if hasHidden64 && snapshot.mario.x < 66.0 * 16.0 {
+        if hasHidden64 && snapshot.mario.x < 68.0 * 16.0 {
             return .bumpHiddenOneUpAt64
         }
-        if !hasHidden64 && snapshot.mario.x <= 66.0 * 16.0 && (57.0 * 16.0 + 16.0) >= snapshot.cameraX {
+        if !hasHidden64 && snapshot.mario.x <= 72.0 * 16.0 && (!leftCameraLocked || (57.0 * 16.0 + 16.0) >= snapshot.cameraX) {
             return .backtrackToPipe57
         }
         return .sprintToFlagpole
@@ -768,7 +803,8 @@ public enum MarioAutoPlayer {
         bumped21: Bool,
         collectedPowerUp: Bool,
         bumped64: Bool,
-        enteredBonus: Bool
+        enteredBonus: Bool,
+        leftCameraLocked: Bool
     ) -> W11LandmarkPhase {
         guard goal == .w1_1_landmarks && snap.levelID == .w1_1 else {
             return .sprintToFlagpole
@@ -776,7 +812,7 @@ public enum MarioAutoPlayer {
         if snap.subAreaID != nil {
             return .undergroundBonusRoom
         }
-        if enteredBonus || snap.mario.x >= 72.0 * 16.0 {
+        if enteredBonus || snap.mario.x >= 76.0 * 16.0 {
             return .sprintToFlagpole
         }
         if !bumped21 && snap.mario.x < 25.0 * 16.0 {
@@ -789,8 +825,8 @@ public enum MarioAutoPlayer {
         if !bumped64 {
             return .bumpHiddenOneUpAt64
         }
-        // Check if camera still permits reaching col 57 pipe center (pipeLeftX = 912, allowed up to 942)
-        if snap.cameraX <= 932.0 {
+        // Under default smooth bidirectional camera, col 57 pipe is always reachable; under classicOneWayCamera, guard cameraX <= 932
+        if !leftCameraLocked || snap.cameraX <= 932.0 {
             return .backtrackToPipe57
         }
         return .sprintToFlagpole
@@ -839,7 +875,7 @@ public enum MarioAutoPlayer {
                     return mario.onGround && isSolidWallAhead(snapshot: snapshot, dir: 1)
                         ? emitJump([.right, .run])
                         : [.right, .run]
-                } else if shroom.x < mario.x - 6.0 {
+                } else if shroom.x < mario.x - 6.0 && canStepLeftSafely(snapshot: snapshot) {
                     return [.left, .run]
                 }
                 return []
@@ -847,7 +883,6 @@ public enum MarioAutoPlayer {
             return nil
 
         case .bumpHiddenOneUpAt64:
-            // Stop cleanly at x ≈ 1014..1020 so cameraX = mario.x - 112 <= 908, keeping col 57 pipe (912..942) reachable!
             let targetX = 63.5 * 16.0 // 1016.0 (mario.x + 13.5 = 1029.5 -> hits col 64!)
             if mario.x < targetX - 36.0 {
                 // Normal obstacle jumping over pipes at cols 28, 38, 46, 57
@@ -863,7 +898,7 @@ public enum MarioAutoPlayer {
                 }
                 return (mario.vx > 1.0) ? [] : [.right]
             } else if mario.x > targetX + 8.0 {
-                return [.left]
+                return canStepLeftSafely(snapshot: snapshot) ? [.left] : emitJump([.left, .run])
             } else {
                 if mario.onGround {
                     if abs(mario.vx) > 0.25 {
@@ -879,41 +914,53 @@ public enum MarioAutoPlayer {
             let pipeTopY = 9.0 * 16.0   // 144.0
             let pipeCenterMarioX = pipeLeftX + 8.0 // 920.0
             let marioCenterX = mario.x + 8.0
+            let footRow = max(0, min(snapshot.heightRows - 1, Int(floor((feetY - 1.0) / 16.0))))
+            let leftFootCol = max(0, Int(floor(mario.x / 16.0)))
 
             // Check if already standing on top of col 57..58 pipe!
             if mario.onGround &&
                abs(feetY - pipeTopY) <= 6.0 &&
-               marioCenterX >= pipeLeftX + 3.0 &&
-               marioCenterX <= pipeLeftX + 29.0 {
+               marioCenterX >= pipeLeftX + 4.0 &&
+               marioCenterX <= pipeLeftX + 28.0 {
+                if abs(mario.vx) > 1.1 {
+                    return brakeInPlaceSafely(snapshot: snapshot)
+                }
                 return [.down]
             }
 
-            // Collect 1-UP mushroom if it popped right next to us before walking left
+            // Collect 1-UP mushroom if it popped right next to us (without crossing col 68 pit!)
             if let oneUp = snapshot.items.first(where: { $0.alive && $0.kind == .oneUpMushroom && !$0.emerging }),
-               oneUp.x <= 64.5 * 16.0 && oneUp.x >= snapshot.cameraX + 4.0 && abs(oneUp.x - mario.x) < 28.0 {
-                return (oneUp.x >= mario.x) ? [.right] : [.left]
+               oneUp.x <= 66.0 * 16.0 && oneUp.x >= snapshot.cameraX + 4.0 && abs(oneUp.x - mario.x) < 28.0 {
+                return (oneUp.x >= mario.x) ? [.right] : (canStepLeftSafely(snapshot: snapshot) ? [.left] : [])
             }
 
-            // Walk left toward pipe 57..58 (right edge at col 59 * 16 = 944) and jump up onto pipe top (y = 144)
-            if mario.x > 942.0 && mario.x < 972.0 {
+            // Guard against left-side pit (e.g. if Mario crossed cols 69..70 pit and is jumping back left)
+            if mario.onGround && leftFootCol > 1 && isPitAt(snapshot: snapshot, col: leftFootCol - 1, belowRow: footRow + 1) {
+                return emitJump([.left, .run])
+            }
+
+            // Controlled walk/jump onto pipe 57..58 (right wall at 944) without .run overshoot!
+            if mario.x > 942.0 && mario.x < 970.0 {
                 if mario.onGround {
-                    return emitJump([.left, .run])
+                    return emitJump([.left])
                 }
-                return (mario.vy < 0) ? [.left, .run, .jump] : [.left]
+                return (mario.vy < 0 && feetY > pipeTopY - 8.0) ? [.left, .jump] : [.left]
             }
 
             if !mario.onGround {
-                let dirBtn: InputButtons = (mario.x > pipeCenterMarioX + 4.0) ? [.left] : (mario.x < pipeCenterMarioX - 4.0 ? [.right] : [])
-                return (mario.vy < 0) ? dirBtn.union(.jump) : dirBtn
+                let dirBtn: InputButtons = (mario.x > pipeCenterMarioX + 5.0) ? [.left] : (mario.x < pipeCenterMarioX - 5.0 ? [.right] : [])
+                return (mario.vy < 0 && feetY > pipeTopY - 8.0) ? dirBtn.union(.jump) : dirBtn
             }
 
             if mario.x > pipeCenterMarioX + 6.0 {
-                // If flush against right wall of pipe 58, jump up+left
                 if isSolidWallAhead(snapshot: snapshot, dir: -1) {
-                    return emitJump([.left, .run])
+                    return emitJump([.left])
                 }
-                return [.left, .run]
+                return (mario.x > pipeLeftX + 60.0) ? [.left, .run] : [.left]
             } else if mario.x < pipeCenterMarioX - 6.0 {
+                if isSolidWallAhead(snapshot: snapshot, dir: 1) && feetY > pipeTopY + 2.0 {
+                    return emitJump([.right])
+                }
                 return [.right]
             } else {
                 return [.down]
@@ -961,43 +1008,59 @@ public enum MarioAutoPlayer {
 
         let warpPipes = activePipes.filter { $0.warpWorld != nil }.sorted { $0.col < $1.col }
 
-        if let targetWarp = warpPipes.first {
-            let warpLeftX = Double(targetWarp.col * 16)
-            let warpTopY = Double(targetWarp.row * 16)
+        if let firstWarp = warpPipes.first {
+            let firstWarpLeftX = Double(firstWarp.col * 16)
 
-            // Once near/past the warp pipe horizontally, drop from ceiling and enter pipe!
-            if marioCenterX >= warpLeftX - 16.0 {
+            // 1. Running along the ceiling roof (rows 0..3, feetY <= 64): keep sprinting right until dropping down the roof shaft (e.g. w0+11..w0+13)!
+            if feetY <= 64.0 {
+                if mario.onGround {
+                    let lookCol = Int(floor((mario.x + 18.0) / 16.0))
+                    let footRow = Int(floor((feetY + 1.0) / 16.0))
+                    // Jump over any small pre-chamber gaps in the ceiling before the Warp Zone roof
+                    if lookCol < firstWarp.col - 2 && !tileAt(snapshot, col: lookCol, row: footRow).isSolidFromTopAndSides {
+                        return emitJump([.right, .run])
+                    }
+                    return [.right, .run]
+                }
+                return (mario.vy < 0) ? [.right, .run, .jump] : [.right, .run]
+            }
+
+            // 2. Dropped inside the Warp Zone chamber (feetY > 64): pick the nearest warp pipe and climb/enter it cleanly!
+            if marioCenterX >= firstWarpLeftX - 16.0,
+               let targetWarp = warpPipes.min(by: { abs(Double($0.col * 16 + 16) - marioCenterX) < abs(Double($1.col * 16 + 16) - marioCenterX) }) {
+                let warpLeftX = Double(targetWarp.col * 16)
+                let warpTopY = Double(targetWarp.row * 16)
+
                 if mario.onGround &&
                    abs(feetY - warpTopY) <= 6.0 &&
-                   marioCenterX >= warpLeftX + 3.0 &&
-                   marioCenterX <= warpLeftX + 29.0 {
+                   marioCenterX >= warpLeftX + 4.0 &&
+                   marioCenterX <= warpLeftX + 28.0 {
+                    if abs(mario.vx) > 1.0 {
+                        return brakeInPlaceSafely(snapshot: snapshot)
+                    }
                     return [.down]
                 }
+                if !mario.onGround {
+                    let dirBtn: InputButtons = (marioCenterX > warpLeftX + 20.0) ? [.left] : (marioCenterX < warpLeftX + 12.0 ? [.right] : [])
+                    return (mario.vy < 0 && feetY > warpTopY - 8.0) ? dirBtn.union(.jump) : dirBtn
+                }
                 if marioCenterX < warpLeftX + 10.0 {
-                    if mario.onGround && isSolidWallAhead(snapshot: snapshot, dir: 1) && feetY > warpTopY + 4.0 {
+                    if isSolidWallAhead(snapshot: snapshot, dir: 1) && feetY > warpTopY + 4.0 {
                         return emitJump([.right])
                     }
                     return [.right]
                 } else if marioCenterX > warpLeftX + 22.0 {
+                    if (isSolidWallAhead(snapshot: snapshot, dir: -1) || (marioCenterX <= warpLeftX + 46.0)) && feetY > warpTopY + 4.0 {
+                        return emitJump([.left])
+                    }
                     return [.left]
                 } else {
-                    return mario.onGround ? [.down] : []
+                    return [.down]
                 }
-            }
-
-            // Already running along the ceiling roof (rows 0..3, feetY <= 64): sprint right to Warp Zone!
-            if feetY <= 64.0 && mario.onGround {
-                let lookCol = Int(floor((mario.x + 18.0) / 16.0))
-                let footRow = Int(floor((feetY + 1.0) / 16.0))
-                // Jump over any small gaps in the ceiling before the Warp Zone chamber
-                if lookCol < targetWarp.col - 2 && !tileAt(snapshot, col: lookCol, row: footRow).isSolidFromTopAndSides {
-                    return emitJump([.right, .run])
-                }
-                return [.right, .run]
             }
 
             // Jump cleanly OVER the normal col 166 side-pipe exit so Mario is not sucked to the surface flagpole before reaching the Warp Zone!
-            if let sideExit = activePipes.first(where: { $0.warpWorld == nil && $0.entryDirection == .right && $0.col < targetWarp.col }) {
+            if let sideExit = activePipes.first(where: { $0.warpWorld == nil && $0.entryDirection == .right && $0.col < firstWarp.col }) {
                 let sideX = Double(sideExit.col * 16)
                 if mario.x >= sideX - 52.0 && mario.x <= sideX + 8.0 && feetY > Double(sideExit.row * 16) {
                     if mario.onGround {
@@ -1010,8 +1073,8 @@ public enum MarioAutoPlayer {
             // Look for any vertical/oscillating lift Mario is currently standing on near the end of 1-2 to reach the ceiling roof!
             if let lift = snapshot.platforms.first(where: {
                 ($0.kind == .elevatorUp || $0.kind == .elevatorDown || $0.kind == .oscillatingVertical) &&
-                $0.x >= Double(max(70, targetWarp.col - 65) * 16) &&
-                $0.x <= Double(targetWarp.col * 16) &&
+                $0.x >= Double(max(70, firstWarp.col - 65) * 16) &&
+                $0.x <= Double(firstWarp.col * 16) &&
                 mario.onGround &&
                 (mario.x + 13.5) > $0.x &&
                 (mario.x + 2.5) < ($0.x + $0.width) &&
@@ -1291,6 +1354,7 @@ public enum MarioAutoPlayer {
         snapshot: GameWorldSnapshot,
         levelDef: LevelDefinition?,
         goal: AutoPlayGoal,
+        leftCameraLocked: Bool,
         emitJump: (InputButtons) -> InputButtons
     ) -> InputButtons? {
         guard snapshot.subAreaID == nil, let def = levelDef else { return nil }
@@ -1309,18 +1373,20 @@ public enum MarioAutoPlayer {
             $0.warpWorld == nil &&
             $0.entryDirection == .right &&
             $0.destinationSubArea == nil &&
-            $0.col >= marioCol - 1 &&
+            $0.col >= marioCol - 2 &&
             $0.col <= marioCol + 8 &&
             $0.exitCol > Double($0.col) + 4.0
         }
 
         guard !hasMainGoal || wallBlockingMain || hasNearbySurfaceExitSidePipe || snapshot.levelID == .w8_4 else { return nil }
 
-        // Find nearest forward-advancing pipe ahead of Mario (never behind the one-way camera wall!)
-        let lookbackCols = (snapshot.levelID == .w8_4) ? 16 : 8
+        // Under bidirectional camera (!leftCameraLocked), allow smooth leftward backtracking up to 18 cols to recover overshot mandatory pipes!
+        let lookbackCols = (snapshot.levelID == .w8_4) ? 18 : 10
         let forwardPipes = def.pipes.filter { pipe in
             guard pipe.warpWorld == nil else { return false }
-            guard Double(pipe.col * 16) >= snapshot.cameraX + 6.0 else { return false }
+            if leftCameraLocked {
+                guard Double(pipe.col * 16) >= snapshot.cameraX + 6.0 else { return false }
+            }
             guard pipe.col >= marioCol - lookbackCols && pipe.col <= marioCol + 28 else { return false }
             if pipe.exitLevel != nil && pipe.exitLevel != snapshot.levelID {
                 return true
@@ -1343,7 +1409,7 @@ public enum MarioAutoPlayer {
             return def.pipes.filter {
                 $0.warpWorld != nil &&
                 $0.entryDirection == .down &&
-                Double($0.col * 16) >= snapshot.cameraX + 6.0 &&
+                (!leftCameraLocked || Double($0.col * 16) >= snapshot.cameraX + 6.0) &&
                 $0.col >= marioCol - 14 &&
                 $0.col <= marioCol + 24
             }.sorted { ($0.warpWorld ?? 99) < ($1.warpWorld ?? 99) }
@@ -1374,6 +1440,9 @@ public enum MarioAutoPlayer {
                 if piranhaOut {
                     return emitJump([.left])
                 }
+                if abs(mario.vx) > 1.1 {
+                    return brakeInPlaceSafely(snapshot: snapshot)
+                }
                 return [.down]
             }
 
@@ -1384,6 +1453,13 @@ public enum MarioAutoPlayer {
                 tileAt(snapshot, col: marioCol, row: r).isSolidFromTopAndSides
             }
             if underOverhang && feetY > pipeTopY + 16.0 {
+                if centerX > pipeLeftX + 16.0 {
+                    // Under right half of deck: step right to reach right-side return stone (e.g. 8-4 col 95 / col 166)
+                    if isPitAt(snapshot: snapshot, col: min(snapshot.widthCols - 1, marioCol + 1), belowRow: footRow + 1) {
+                        return mario.onGround ? emitJump([.left, .run]) : [.left]
+                    }
+                    return [.right, .run]
+                }
                 if isPitAt(snapshot: snapshot, col: max(0, marioCol - 1), belowRow: footRow + 1) {
                     return mario.onGround ? emitJump([.right, .run]) : [.right]
                 }
@@ -1393,9 +1469,8 @@ public enum MarioAutoPlayer {
             // Only intercept once within 6.5 tiles of the target pipe so normal pit/lava jumping handles approach
             guard centerX >= pipeLeftX - 104.0 else { return nil }
 
-            // Elevated deck pipe (> 4 tiles above Mario's current floor): climb intermediate stepping stones first!
-            if feetY > pipeTopY + 68.0 {
-                // Only treat steps <= 3 tiles (48px, i.e. footRow - 2..footRow - 1, like 8-4 col 87 row 11 & col 157 row 10) as ground-entry steps!
+            // Elevated deck pipe (> 4 tiles above Mario's current floor) when approaching from the LEFT:
+            if centerX <= pipeLeftX + 16.0 && feetY > pipeTopY + 68.0 {
                 let minReachableRow = max(targetPipe.row + 2, footRow - 2)
                 let hasStepAhead = (minReachableRow <= footRow - 1) && (1...2).contains { dc in
                     (minReachableRow...(footRow - 1)).contains { r in
@@ -1403,9 +1478,8 @@ public enum MarioAutoPlayer {
                         return k.isSolidFromTopAndSides && !tileAt(snapshot, col: marioCol + dc, row: max(0, r - 1)).isSolidFromTopAndSides
                     }
                 }
-                // If we slipped past the ground stepping stone (e.g. after bumping 8-4 col 159 hidden coin block), walk calmly left under col 157 until col 155!
                 if !hasStepAhead && centerX > pipeLeftX - 96.0 && mario.onGround &&
-                   !isPitAt(snapshot: snapshot, col: max(0, marioCol - 1), belowRow: footRow + 1) {
+                   canStepLeftSafely(snapshot: snapshot, allowStepDownRows: 2) {
                     if isSolidWallAhead(snapshot: snapshot, dir: -1) {
                         return emitJump([.left, .run])
                     }
@@ -1431,17 +1505,17 @@ public enum MarioAutoPlayer {
                 return [.right, .run]
             }
 
-            // Once on the pipe's approach tier (feetY <= pipeTopY + 68), wait safely if Piranha Plant is emerged!
+            // Once on the pipe's approach tier, wait safely with velocity-damped braking if Piranha Plant is emerged!
             if piranhaOut && mario.onGround {
                 let waitMinDist: Double = (footRow <= 10) ? 88.0 : 48.0
                 if centerX >= pipeLeftX - waitMinDist && centerX <= pipeLeftX - 18.0 {
-                    return (mario.vx > 0.35) ? [.left] : []
+                    return brakeInPlaceSafely(snapshot: snapshot)
                 }
                 if centerX > pipeLeftX - 18.0 && centerX < pipeLeftX + 4.0 {
-                    return [.left]
+                    return canStepLeftSafely(snapshot: snapshot, allowStepDownRows: 1) ? [.left] : []
                 }
-                if centerX > pipeLeftX + 32.0 && centerX < pipeLeftX + 68.0 {
-                    return (mario.vx < -0.35) ? [.right] : []
+                if centerX > pipeLeftX + 32.0 && centerX < pipeLeftX + 76.0 {
+                    return (mario.vx < -0.25) ? [.right] : []
                 }
             }
 
@@ -1473,13 +1547,34 @@ public enum MarioAutoPlayer {
                 }
                 return [.right, .run]
             } else if centerX > pipeLeftX + 26.0 {
-                if mario.onGround && (feetY > pipeTopY + 2.0 || isSolidWallAhead(snapshot: snapshot, dir: -1)) {
+                // Smooth leftward backtrack onto overshot mandatory pipe (including climbing right-side return steps!)
+                let leftFootCol = max(0, Int(floor(mario.x / 16.0)))
+                if mario.onGround && leftFootCol > 1 && isPitAt(snapshot: snapshot, col: leftFootCol - 1, belowRow: footRow + 1) {
                     return emitJump([.left, .run])
                 }
-                if !mario.onGround && mario.vy < 0 {
-                    return [.left, .run, .jump]
+                let stepUpLeftWithin2Cols = (1...2).contains { dc in
+                    let lc = max(0, marioCol - dc)
+                    return ((targetPipe.row)...max(targetPipe.row, footRow)).contains { r in
+                        tileAt(snapshot, col: lc, row: r).isSolidFromTopAndSides &&
+                        !tileAt(snapshot, col: lc, row: max(0, r - 1)).isSolidFromTopAndSides &&
+                        Double(r * 16) < feetY - 2.0
+                    }
                 }
-                return [.left]
+                let nearPipeRightWall = (centerX <= pipeLeftX + 54.0)
+                if mario.onGround && (stepUpLeftWithin2Cols || isSolidWallAhead(snapshot: snapshot, dir: -1) || (nearPipeRightWall && feetY > pipeTopY + 2.0)) {
+                    return nearPipeRightWall ? emitJump([.left]) : emitJump([.left, .run])
+                }
+                if !mario.onGround {
+                    let airLeft: InputButtons = nearPipeRightWall ? [.left] : [.left, .run]
+                    if mario.vy < 0 && feetY > pipeTopY - 8.0 {
+                        return airLeft.union(.jump)
+                    }
+                    if centerX <= pipeLeftX + 30.0 && mario.vx < -1.0 {
+                        return []
+                    }
+                    return [.left]
+                }
+                return nearPipeRightWall ? [.left] : [.left, .run]
             } else {
                 if mario.onGround {
                     return [.down]
@@ -1664,8 +1759,8 @@ public enum MarioAutoPlayer {
                         return dx >= -6.0 && dx <= maxJumpDX && lift.vx <= 0.25 && lift.y >= feetY - 56.0 && lift.y <= 212.0
                     }
                     if !reachableNow {
-                        // Brake safely before pit edge!
-                        return (mario.vx > 0.4) ? [.left] : []
+                        // Brake safely before pit edge without drifting backward off narrow islands!
+                        return brakeInPlaceSafely(snapshot: snapshot)
                     }
                 }
             }
@@ -1694,9 +1789,6 @@ public enum MarioAutoPlayer {
                 let nextLedgeCol = Int(floor((mario.x + 15.0) / 16.0))
                 let floorContinuesAtTier = tileAt(snapshot, col: nextLedgeCol, row: min(snapshot.heightRows - 1, footRow + 1)).isSolidFromTopAndSides
                 if !floorContinuesAtTier {
-                    // Only leap from the upper ledge if there is a reachable high/stepped ledge within 1..5 cols ahead;
-                    // if the upper deck terminates and steps down to lower access stairs (like 4-4 col 44 -> col 46 row 10),
-                    // walk gently off the edge so Mario lands squarely on the first stepping stone!
                     let reachableHighAhead = (1...5).contains { dc in
                         let c = nextLedgeCol + dc
                         return (band.lowerBound...min(snapshot.heightRows - 2, footRow + 2)).contains { r in
@@ -1730,8 +1822,6 @@ public enum MarioAutoPlayer {
                     return emitJump([.right, .run])
                 }
 
-                // If NO reachable upward step is ahead AND an upper-corridor ceiling/overhang sits above Mario (or within 2 cols ahead),
-                // Mario slipped under the upper route — backtrack left and hop up onto the nearest stepping stone!
                 let minCheckR = min(topMarioRow, band.upperBound + 1)
                 let maxCheckR = max(minCheckR, topMarioRow - 1)
                 let underOrEnteringOverhang = (0...2).contains { dc in
@@ -1739,7 +1829,7 @@ public enum MarioAutoPlayer {
                         tileAt(snapshot, col: min(snapshot.widthCols - 1, marioCol + dc), row: r).isSolidFromTopAndSides
                     }
                 }
-                if underOrEnteringOverhang && !isPitAt(snapshot: snapshot, col: max(0, marioCol - 1), belowRow: footRow + 1) {
+                if underOrEnteringOverhang && canStepLeftSafely(snapshot: snapshot, allowStepDownRows: 2) {
                     let stepImmediatelyLeft = (minStepR <= footRow) && (minStepR...footRow).contains { r in
                         tileAt(snapshot, col: max(0, marioCol - 1), row: r).isSolidFromTopAndSides &&
                         !tileAt(snapshot, col: max(0, marioCol - 1), row: max(0, r - 1)).isSolidFromTopAndSides
@@ -1770,7 +1860,7 @@ public enum MarioAutoPlayer {
 
         // 8. Hazard Avoidance: Piranha Plants, Rotating Fire-Bars, Podoboos, Projectiles & Ground Enemies
         if !invincible {
-            // Check rotating Fire-Bar sweeping across path immediately ahead (pivot at anchorX + 8, anchorY + 8 per L2/L4 convention)
+            // Check rotating Fire-Bar sweeping across path immediately ahead
             for bar in snapshot.enemies where bar.alive && (bar.kind == .fireBarClockwise || bar.kind == .fireBarCounterClockwise) {
                 let pivotX = bar.anchorX + 8.0
                 let pivotY = bar.anchorY + 8.0
@@ -1796,25 +1886,49 @@ public enum MarioAutoPlayer {
                         if dangerAhead { break }
                     }
                     if dangerAhead && dxAnchor > 8.0 {
-                        // If pivot is on floor (row 9 pedestal), jump over when close; otherwise wait outside sweep radius!
                         if pivotY >= feetY - 22.0 && dxAnchor < 28.0 {
                             return emitJump([.right, .run])
                         }
-                        return (mario.vx > 0.4) ? [.left] : []
+                        return brakeInPlaceSafely(snapshot: snapshot)
                     }
                 }
             }
 
-            // Check incoming Hammers & Bowser Flames
+            // Check incoming Hammers & Bowser Flames (distinguish high arcing hammers to sprint under vs low incoming hits!)
             for proj in snapshot.projectiles where proj.alive && proj.kind != .marioFireball {
                 let dx = proj.x - mario.x
-                if dx > -4.0 && dx < 46.0 {
-                    let predY = proj.y + proj.vy * 6.0
-                    if predY + 8.0 >= mario.y && predY <= feetY {
-                        if proj.kind == .bowserFlame && predY < feetY - 14.0 && mario.form != .small {
-                            return [.down]
+                if proj.kind == .bowserFlame {
+                    if dx > -4.0 && dx < 48.0 {
+                        let predY = proj.y + proj.vy * 6.0
+                        if predY + 8.0 >= mario.y && predY <= feetY {
+                            if predY < feetY - 14.0 && mario.form != .small {
+                                return [.down]
+                            }
+                            return emitJump([.right, .run])
                         }
-                        return emitJump([.right, .run])
+                    }
+                } else {
+                    // Parabolic hammer: evaluate 4..8 frames ahead with gravity so Mario runs under high arcs instead of jumping into them
+                    if dx > -4.0 && dx < 52.0 {
+                        var hitsLowBody = false
+                        for dt in [3.0, 6.0, 9.0] {
+                            let predX = proj.x + proj.vx * dt
+                            let predY = proj.y + proj.vy * dt + 0.5 * 0.25 * dt * dt
+                            let predMarioX = mario.x + max(1.5, mario.vx) * dt
+                            if abs(predX - (predMarioX + 6.0)) <= 14.0 &&
+                               predY + 8.0 >= mario.y + 2.0 &&
+                               predY <= feetY + 2.0 {
+                                hitsLowBody = true
+                                break
+                            }
+                        }
+                        if hitsLowBody {
+                            if proj.y < mario.y - 14.0 && proj.vy < 0.8 {
+                                // High arc still above head -> sprint underneath!
+                                return [.right, .run]
+                            }
+                            return emitJump([.right, .run])
+                        }
                     }
                 }
             }
@@ -1828,7 +1942,7 @@ public enum MarioAutoPlayer {
             }) {
                 // If pipe + Piranha is too tall to clear cleanly, wait 28px away until it retracts
                 if piranha.y < feetY - 66.0 {
-                    return (mario.vx > 0.4) ? [.left] : []
+                    return brakeInPlaceSafely(snapshot: snapshot)
                 }
                 return emitJump([.right, .run])
             }
@@ -1844,11 +1958,24 @@ public enum MarioAutoPlayer {
 
                 let dx = enemy.x - mario.x
                 let relSpeed = mario.vx - enemy.vx
-                let triggerDist = max(24.0, min(46.0, relSpeed * 11.0 + 18.0))
+                let triggerDist = max(24.0, min(48.0, relSpeed * 11.0 + 18.0))
                 if dx > -6.0 && dx < triggerDist {
-                    let verticalOverlap = (enemy.y + enemy.height) >= (mario.y - 8.0) && enemy.y <= (feetY + 8.0)
-                    if verticalOverlap {
-                        return emitJump([.right, .run])
+                    if enemy.kind == .bulletBill {
+                        // Bullet Bills fly strictly horizontally: never jump UP into a high Bullet Bill passing above Mario's head!
+                        if enemy.y + enemy.height <= mario.y + 1.0 {
+                            continue
+                        }
+                        if mario.form != .small && enemy.y + enemy.height <= feetY - 16.0 && abs(mario.vx) > 1.0 {
+                            return [.down]
+                        }
+                        if enemy.y <= feetY + 4.0 {
+                            return emitJump([.right, .run])
+                        }
+                    } else {
+                        let verticalOverlap = (enemy.y + enemy.height) >= (mario.y - 8.0) && enemy.y <= (feetY + 8.0)
+                        if verticalOverlap {
+                            return emitJump([.right, .run])
+                        }
                     }
                 }
             }
@@ -1895,7 +2022,7 @@ public enum MarioAutoPlayer {
             abs($0.x - mario.x) < 32.0 &&
             abs($0.y - mario.y) < 40.0
         }) {
-            if item.x < mario.x - 4.0 && item.x > snapshot.cameraX + 8.0 {
+            if item.x < mario.x - 4.0 && item.x > snapshot.cameraX + 8.0 && canStepLeftSafely(snapshot: snapshot) {
                 return [.left, .run]
             }
             if item.y < mario.y - 10.0 {
@@ -1914,7 +2041,55 @@ public enum MarioAutoPlayer {
         return [.right, .run]
     }
 
-    // MARK: - Grid & Collision Query Helpers
+    // MARK: - Grid, Left-Pit Guard & Braking Helpers
+
+    fileprivate static func canStepLeftSafely(
+        snapshot: GameWorldSnapshot,
+        allowStepDownRows: Int = 1
+    ) -> Bool {
+        let mario = snapshot.mario
+        guard mario.x > 6.0 else { return false }
+        let leftFootCol = max(0, Int(floor((mario.x + 2.0) / 16.0)))
+        guard leftFootCol > 0 else { return false }
+        let feetY = mario.y + mario.hitboxHeight
+        let footRow = max(0, min(snapshot.heightRows - 1, Int(floor((feetY - 1.0) / 16.0))))
+
+        let checkCol = leftFootCol - 1
+        if isPitAt(snapshot: snapshot, col: checkCol, belowRow: footRow + 1) {
+            return false
+        }
+
+        if mario.onGround {
+            let maxSupportRow = min(snapshot.heightRows - 1, footRow + 1 + max(0, allowStepDownRows))
+            var hasNearbyFloor = false
+            if footRow + 1 <= maxSupportRow {
+                for r in (footRow + 1)...maxSupportRow {
+                    if tileAt(snapshot, col: checkCol, row: r).isSolidFromTopAndSides {
+                        hasNearbyFloor = true
+                        break
+                    }
+                }
+            }
+            if !hasNearbyFloor && !hasPlatformUnder(snapshot: snapshot, x: Double(checkCol * 16) + 8.0, minY: feetY - 4.0) {
+                if (mario.x + 2.0) - Double(leftFootCol * 16) < 8.0 {
+                    return false
+                }
+            }
+        }
+        return true
+    }
+
+    fileprivate static func brakeInPlaceSafely(snapshot: GameWorldSnapshot) -> InputButtons {
+        if snapshot.mario.vx > 0.22 {
+            return canStepLeftSafely(snapshot: snapshot, allowStepDownRows: 0) ? [.left] : []
+        }
+        if snapshot.mario.vx < -0.22 {
+            let rightCol = Int(floor((snapshot.mario.x + 15.0) / 16.0))
+            let footRow = max(0, min(snapshot.heightRows - 1, Int(floor((snapshot.mario.y + snapshot.mario.hitboxHeight - 1.0) / 16.0))))
+            return !isPitAt(snapshot: snapshot, col: rightCol, belowRow: footRow + 1) ? [.right] : []
+        }
+        return []
+    }
 
     @inline(__always)
     private static func tileAt(_ snapshot: GameWorldSnapshot, col: Int, row: Int) -> TileKind {

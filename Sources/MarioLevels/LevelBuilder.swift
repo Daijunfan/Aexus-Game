@@ -15,7 +15,7 @@ public struct LevelBuilder: Sendable {
     public var theme: LevelTheme
     public var scenery: BackgroundScenery
     public var timeLimit: Int
-    public let widthCols: Int
+    public var widthCols: Int
     public let heightRows: Int
     public var startCol: Double
     public var startRow: Double
@@ -55,6 +55,21 @@ public struct LevelBuilder: Sendable {
         self.startRow = startRow
         self.checkpointCol = checkpointCol
         self.tiles = Array(repeating: .empty, count: widthCols * heightRows)
+    }
+
+    /// Expands level grid horizontally if needed while preserving all existing row-major tiles.
+    public mutating func ensureMinWidthCols(_ minCols: Int) {
+        guard minCols > widthCols else { return }
+        var expanded = Array(repeating: TileKind.empty, count: minCols * heightRows)
+        for r in 0..<heightRows {
+            let oldBase = r * widthCols
+            let newBase = r * minCols
+            for c in 0..<widthCols {
+                expanded[newBase + c] = tiles[oldBase + c]
+            }
+        }
+        self.tiles = expanded
+        self.widthCols = minCols
     }
 
     @inline(__always)
@@ -124,6 +139,19 @@ public struct LevelBuilder: Sendable {
         }
     }
 
+    /// Places an authentic 1985 L-joint exit pipe (horizontal mouth at `mouthCol`, `topRow..topRow+1`
+    /// seamlessly joined into a continuous 2-column vertical pipe shaft at `mouthCol+1..mouthCol+2`, `shaftTopRow..topRow+1`).
+    public mutating func addForkedExitPipe(mouthCol: Int, topRow: Int = 11, shaftTopRow: Int = 2) {
+        set(.sidePipeTopLeft, col: mouthCol, row: topRow)
+        set(.sidePipeBottomLeft, col: mouthCol, row: topRow + 1)
+        let loRow = min(shaftTopRow, topRow)
+        let hiRow = topRow + 1
+        for r in loRow...hiRow {
+            set(.pipeBodyLeft, col: mouthCol + 1, row: r)
+            set(.pipeBodyRight, col: mouthCol + 2, row: r)
+        }
+    }
+
     /// Ascending staircase (left-to-right) of `.hardBlock`
     public mutating func addAscendingStairs(startCol: Int, height: Int, topLandingExtraCols: Int = 0, baseRow: Int = 12) {
         for step in 0..<height {
@@ -154,7 +182,7 @@ public struct LevelBuilder: Sendable {
         }
     }
 
-    /// Places classic end-of-stage flagpole (`flagCol`) and brick castle (`castleCol`)
+    /// Places classic 1985 end-of-stage flagpole (`flagCol`) and authentic 5x5 brick castle (`castleCol..castleCol+4`, rows 8..12)
     public mutating func addGoalFlagAndCastle(flagCol: Int, castleCol: Int) {
         self.flagpoleCol = flagCol
         self.castleCol = castleCol
@@ -164,39 +192,93 @@ public struct LevelBuilder: Sendable {
         }
         set(.flagpoleTop, col: flagCol, row: 2)
 
-        // 5-col classic castle at castleCol..castleCol+4, rows 8..12
-        for c in castleCol...(castleCol + 4) {
-            set(.castleBattlement, col: c, row: 8)
-            for r in 9...12 {
-                set(.castleBrick, col: c, row: r)
-            }
-        }
+        // Ensure sky above 5x5 castle (rows 6..7) and outer upper corners (row 8..9 at +0 and +4) remain open
+        fillRect(.empty, colRange: castleCol...(castleCol + 4), rowRange: 6...9)
+
+        // Upper 3-column turret: battlements at row 8, arched windows + center masonry at row 9
         for c in (castleCol + 1)...(castleCol + 3) {
-            set(.castleBattlement, col: c, row: 6)
-            set(.castleBrick, col: c, row: 7)
+            set(.castleBattlement, col: c, row: 8)
         }
-        set(.castleWindowLeft, col: castleCol + 1, row: 7)
-        set(.castleWindowRight, col: castleCol + 3, row: 7)
+        set(.castleWindowLeft, col: castleCol + 1, row: 9)
+        set(.castleBrick, col: castleCol + 2, row: 9)
+        set(.castleWindowRight, col: castleCol + 3, row: 9)
+
+        // Lower 5-column fortress body (rows 10..12): outer battlements at +0/+4, solid inner masonry at +1..+3, dark arch doorway at +2
+        set(.castleBattlement, col: castleCol, row: 10)
+        for c in (castleCol + 1)...(castleCol + 3) {
+            set(.castleBrick, col: c, row: 10)
+        }
+        set(.castleBattlement, col: castleCol + 4, row: 10)
+
+        for c in castleCol...(castleCol + 4) {
+            set(.castleBrick, col: c, row: 11)
+            set(.castleBrick, col: c, row: 12)
+        }
         set(.castleDoorTop, col: castleCol + 2, row: 11)
         set(.castleDoorBottom, col: castleCol + 2, row: 12)
     }
 
-    /// Places classic Bowser bridge (13 tiles wide), chain, axe, and lava pit underneath
+    /// Places authentic 1985 Bowser bridge (13 tiles wide), chain, axe archway, lava pit, and spacious 20+ col Toad/Princess royal chamber
     public mutating func addBowserArena(bridgeStartCol: Int, bridgeLength: Int = 13, worldNumber: Int) {
         let axeC = bridgeStartCol + bridgeLength
         self.axeCol = axeC
-        for c in bridgeStartCol..<(bridgeStartCol + bridgeLength) {
+        let pierEnd = axeC + 1
+        // Guarantee >= 22 columns after pierEnd so the 16-column ending screen (axeC+2...axeC+17 / axeC+3...axeC+19) has zero side walls!
+        ensureMinWidthCols(pierEnd + 23)
+        let lastCol = widthCols - 1
+
+        // 4-row stone entrance overhang on left edge of Bowser bridge (rows 2..5)
+        if bridgeStartCol >= 2 {
+            fillRect(.castleBrick, colRange: (bridgeStartCol - 2)...(bridgeStartCol - 1), rowRange: 2...5)
+        }
+
+        // Continuous 2-row stone ceiling (rows 2..3) across Bowser arena & Toad/Princess royal hall
+        if max(0, bridgeStartCol - 2) <= lastCol {
+            fillRect(.castleBrick, colRange: max(0, bridgeStartCol - 2)...lastCol, rowRange: 2...3)
+        }
+
+        // Clear arena airspace (rows 4..9) and lay 13-tile Bowser bridge at row 10 with bubbling lava at rows 13..14
+        for c in bridgeStartCol..<axeC {
+            for r in 4...9 {
+                if get(col: c, row: r) == .castleBrick {
+                    set(.empty, col: c, row: r)
+                }
+            }
             set(.bowserBridge, col: c, row: 10)
+            set(.empty, col: c, row: 11)
+            set(.empty, col: c, row: 12)
             set(.lavaTop, col: c, row: 13)
             set(.lavaBody, col: c, row: 14)
         }
+
         set(.bridgeChain, col: axeC - 1, row: 9)
         set(.axe, col: axeC, row: 8)
-        // Solid walkway after axe leading to Toad or Princess
-        fillRect(.castleBrick, colRange: axeC...(min(widthCols - 1, axeC + 16)), rowRange: 11...14)
+
+        // Authentic 2-column Axe Archway (hanging masonry at rows 2..5 + bridge abutment pier at rows 10..14)
+        if axeC <= pierEnd {
+            fillRect(.castleBrick, colRange: axeC...pierEnd, rowRange: 2...5)
+            for c in axeC...pierEnd {
+                for r in 6...9 where !(c == axeC && r == 8) {
+                    set(.empty, col: c, row: r)
+                }
+            }
+            fillRect(.castleBrick, colRange: axeC...pierEnd, rowRange: 10...14)
+        }
+
+        // Open 20-column Toad / Princess Royal Hall after the axe pier: 2-row ceiling (2..3), open black rows 4..12, 2-row floor (13..14)
+        if pierEnd + 1 <= lastCol {
+            fillRect(.castleBrick, colRange: (pierEnd + 1)...lastCol, rowRange: 2...3)
+            if pierEnd + 1 <= lastCol - 1 {
+                fillRect(.empty, colRange: (pierEnd + 1)...(lastCol - 1), rowRange: 4...12)
+            }
+            fillRect(.castleBrick, colRange: (pierEnd + 1)...lastCol, rowRange: 13...14)
+            // Far offscreen sealing wall on final column
+            fillRect(.castleBrick, colRange: lastCol...lastCol, rowRange: 2...14)
+        }
+
         enemies.append(EnemySpawn(kind: .bowser, col: Double(bridgeStartCol + bridgeLength - 4), row: 8.0, param: worldNumber))
         let npcKind: EnemyKind = (worldNumber == 8) ? .princess : .toad
-        enemies.append(EnemySpawn(kind: npcKind, col: Double(min(widthCols - 3, axeC + 8)), row: 9.5, param: worldNumber))
+        enemies.append(EnemySpawn(kind: npcKind, col: Double(axeC + 11), row: 11.5, param: worldNumber))
     }
 
     public mutating func addTreetopPlatform(startCol: Int, length: Int, row: Int) {
@@ -211,7 +293,9 @@ public struct LevelBuilder: Sendable {
         if startCol + 1 <= startCol + length - 2 {
             for c in (startCol + 1)...(startCol + length - 2) {
                 for r in (row + 1)...14 {
-                    set(.treeTrunk, col: c, row: r)
+                    if !get(col: c, row: r).isSolidFromTopAndSides {
+                        set(.treeTrunk, col: c, row: r)
+                    }
                 }
             }
         }
@@ -226,7 +310,9 @@ public struct LevelBuilder: Sendable {
         set(.mushroomPlatRight, col: startCol + length - 1, row: row)
         let stemCol = startCol + length / 2
         for r in (row + 1)...14 {
-            set(.mushroomStem, col: stemCol, row: r)
+            if !get(col: stemCol, row: r).isSolidFromTopAndSides {
+                set(.mushroomStem, col: stemCol, row: r)
+            }
         }
     }
 
@@ -264,8 +350,47 @@ public struct LevelBuilder: Sendable {
         }
     }
 
+    private static func groundSpanCols(for kind: DecorationKind) -> Int? {
+        switch kind {
+        case .cloudSmall, .cloudMedium, .cloudLarge:
+            return nil
+        case .hillLarge, .bushLarge:
+            return 5
+        case .bushMedium:
+            return 4
+        case .hillSmall, .bushSmall:
+            return 3
+        case .treeLarge:
+            return 2
+        case .fence, .treeSmall:
+            return 1
+        }
+    }
+
     public func build() -> LevelDefinition {
-        LevelDefinition(
+        // Filter out ground-resting decorations that overhang a pit/lava chasm or clip behind the 5x5 end-of-stage castle
+        let sanitizedDecorations = decorations.filter { dec in
+            guard let span = Self.groundSpanCols(for: dec.kind) else {
+                return dec.col >= 0 && dec.col < widthCols
+            }
+            guard dec.col >= 0, dec.col + span <= widthCols else {
+                return false
+            }
+            if let cCol = castleCol {
+                let decEnd = dec.col + span - 1
+                if dec.col <= cCol + 5 && decEnd >= cCol {
+                    return false
+                }
+            }
+            for c in dec.col..<(dec.col + span) {
+                if !get(col: c, row: 13).isSolidFromTopAndSides {
+                    return false
+                }
+            }
+            return true
+        }
+
+        return LevelDefinition(
             id: id,
             title: title,
             theme: theme,
@@ -280,7 +405,7 @@ public struct LevelBuilder: Sendable {
             castleCol: castleCol,
             axeCol: axeCol,
             tiles: tiles,
-            decorations: decorations,
+            decorations: sanitizedDecorations,
             enemies: enemies,
             platforms: platforms,
             pipes: pipes,

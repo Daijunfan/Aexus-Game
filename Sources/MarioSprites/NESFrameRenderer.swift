@@ -32,7 +32,7 @@ public struct FrameBuffer: Sendable, Equatable {
     }
 }
 
-// MARK: - Authentic 1985 NES 2C02 Frame Renderer
+// MARK: - Authentic 1985 NES 2C02 Frame Renderer (32x30 Nametable & OAM Compositor)
 
 public final class NESFrameRenderer: @unchecked Sendable {
 
@@ -173,42 +173,54 @@ public final class NESFrameRenderer: @unchecked Sendable {
         }
     }
 
-    // MARK: - Flagship macOS AppIcon Generator (1024x1024 Crisp Retro Squircle)
+    // MARK: - Flagship macOS AppIcon Generator (1024x1024 Pure 2C02 World 1-1 Squircle)
 
     public static func renderAppIcon(size: Int = 1024) -> FrameBuffer {
         let iconSize = max(64, size)
         var out = FrameBuffer(width: iconSize, height: iconSize, fill: NESColor.transparent)
 
-        // Build a razor-sharp 64x64 native NES pixel-art scene inside the icon
-        var art = FrameBuffer(width: 64, height: 64, fill: NESPalette.skyBlue)
+        // Build a razor-sharp 96x96 (6x6 native 16x16 metatiles) pure NES 2C02 World 1-1 scene from genuine 1985 CHR-ROM sprites
+        let artSpan = 96
+        let artSpanD = Double(artSpan)
+        var art = FrameBuffer(width: artSpan, height: artSpan, fill: NESPalette.skyBlue)
 
-        // Subtle sunlit top sky band & classic smiling white NES cloud (upper-left)
-        fillRect(&art, x: 0, y: 0, w: 64, h: 5, color: NESColor.hex(0x74ACFC))
-        blitSprite(&art, sprite: Self.iconCloudSprite, x: 5, y: 7)
+        // 1. Genuine 1985 CHR-ROM World 1-1 cloud (upper-left) & rounded-apex spotted hill (lower-left)
+        let cloudSprite = EnemyAndTileSprites.decorationSprite(kind: .cloudSmall, theme: .overworld)
+        let hillSprite = EnemyAndTileSprites.decorationSprite(kind: .hillSmall, theme: .overworld)
+        blitSprite(&art, sprite: cloudSprite, x: 6, y: 6)
+        blitSprite(&art, sprite: hillSprite, x: -4, y: 48)
 
-        // Classic 1-1 diagonal-spotted green hill on lower-left + cracked ground bricks across bottom
-        blitSprite(&art, sprite: Self.iconHillSprite, x: 2, y: 42)
-        for gx in stride(from: 0, to: 64, by: 16) {
-            blitSprite(&art, sprite: Self.iconGroundBrickSprite, x: gx, y: 54)
+        // 2. Genuine 1985 CHR-ROM full 32x32 2-tile emerald warp pipe (checkerboard dither + 2px lip shadow) on lower-right
+        let pipeTL = EnemyAndTileSprites.tileSprite(kind: .pipeTopLeft, theme: .overworld, frame: 0)
+        let pipeTR = EnemyAndTileSprites.tileSprite(kind: .pipeTopRight, theme: .overworld, frame: 0)
+        let pipeBL = EnemyAndTileSprites.tileSprite(kind: .pipeBodyLeft, theme: .overworld, frame: 0)
+        let pipeBR = EnemyAndTileSprites.tileSprite(kind: .pipeBodyRight, theme: .overworld, frame: 0)
+        blitSprite(&art, sprite: pipeTL, x: 56, y: 48)
+        blitSprite(&art, sprite: pipeTR, x: 72, y: 48)
+        blitSprite(&art, sprite: pipeBL, x: 56, y: 64)
+        blitSprite(&art, sprite: pipeBR, x: 72, y: 64)
+
+        // 3. Genuine 1985 CHR-ROM full 16px-tall cracked cobblestone ground row across bottom (y = 80..95)
+        let groundTile = EnemyAndTileSprites.tileSprite(kind: .ground, theme: .overworld, frame: 0)
+        for gx in stride(from: 0, to: artSpan, by: 16) {
+            blitSprite(&art, sprite: groundTile, x: gx, y: 80)
         }
 
-        // Iconic 3D bevelled Gold Question Block (upper-right focal anchor) with hard NES drop shadow
-        fillRect(&art, x: 37, y: 20, w: 18, h: 18, color: NESPalette.nightBlack)
-        blitSprite(&art, sprite: Self.iconQuestionBlockSprite, x: 35, y: 18)
+        // 4. Genuine 1985 CHR-ROM 16x16 4-rivet Gold Question Block & gleaming emerging coin above
+        let questionTile = EnemyAndTileSprites.tileSprite(kind: .questionCoin, theme: .overworld, frame: 0)
+        blitSprite(&art, sprite: questionTile, x: 38, y: 20)
+        let coinItem = ItemEntity(id: 0, kind: .emergingCoin, x: 0, y: 0)
+        let coinSprite = EnemyAndTileSprites.itemSprite(item: coinItem, frame: 3)
+        blitSprite(&art, sprite: coinSprite, x: 38, y: 4)
 
-        // Gleaming golden coin + 4-point white/gold sparkles popping above the Question Block
-        blitSprite(&art, sprite: Self.iconCoinSprite, x: 40, y: 5)
-        blitSprite(&art, sprite: Self.iconSparkleSprite, x: 32, y: 6)
-        blitSprite(&art, sprite: Self.iconSparkleSprite, x: 51, y: 9)
+        // 5. Genuine 1985 CHR-ROM 3-color Small Jumping Mario leaping up to bump the Question Block
+        let jumpingMario = MarioSpriteAtlas.sprite(form: .small, pose: .jump, starPhase: nil)
+        blitSprite(&art, sprite: jumpingMario, x: 20, y: 40)
 
-        // Classic 16x16 Jumping Small Mario leaping up with raised fist (crisp silhouette drop shadow)
-        blitSpriteSilhouette(&art, sprite: Self.iconJumpingMarioSprite, x: 16, y: 27, color: NESColor.pack(r: 0, g: 0, b: 0, a: 150))
-        blitSprite(&art, sprite: Self.iconJumpingMarioSprite, x: 15, y: 26)
-
-        // Golden-bronze arcade frame bevel inside squircle rim
+        // 6. Crisp 1985 riveted plaque border rim inside the squircle
         drawBevelFrame(&art)
 
-        // Composite onto `iconSize x iconSize` macOS squircle with 4x4 supersampled anti-aliased edges + soft drop shadow
+        // Composite onto `iconSize x iconSize` macOS superellipse squircle with 4x4 supersampled AA + soft drop shadow
         let margin = Double(iconSize) * 0.082
         let bodySpan = Double(iconSize) - margin * 2.0
         let halfSpan = bodySpan * 0.5
@@ -223,7 +235,6 @@ public final class NESFrameRenderer: @unchecked Sendable {
             if dx <= 0 && dy <= 0 {
                 return max(dx, dy) - cornerRadius
             } else if dx > 0 && dy > 0 {
-                // True continuous superellipse-blended corner
                 let p = 4.3
                 let rNorm = pow(pow(dx / cornerRadius, p) + pow(dy / cornerRadius, p), 1.0 / p)
                 return (rNorm - 1.0) * cornerRadius
@@ -246,12 +257,10 @@ public final class NESFrameRenderer: @unchecked Sendable {
                         let quickDist = signedSquircleDist(px: px, py: py, cx: center, cy: center)
 
                         if quickDist <= -1.2 {
-                            // Pure interior: crisp nearest-neighbor lookup into 64x64 pixel art
-                            let u = min(63, max(0, Int(((px - margin) / bodySpan) * 64.0)))
-                            let v = min(63, max(0, Int(((py - margin) / bodySpan) * 64.0)))
-                            dstBase[rowOffset + x] = artBase[v * 64 + u]
+                            let u = min(artSpan - 1, max(0, Int(((px - margin) / bodySpan) * artSpanD)))
+                            let v = min(artSpan - 1, max(0, Int(((py - margin) / bodySpan) * artSpanD)))
+                            dstBase[rowOffset + x] = artBase[v * artSpan + u]
                         } else if quickDist < 1.2 {
-                            // 4x4 supersampled anti-aliased squircle edge + subtle shadow underneath
                             var cov = 0
                             for sy in 0..<4 {
                                 let subY = Double(y) + (Double(sy) + 0.5) * 0.25
@@ -262,9 +271,9 @@ public final class NESFrameRenderer: @unchecked Sendable {
                                     }
                                 }
                             }
-                            let u = min(63, max(0, Int(((px - margin) / bodySpan) * 64.0)))
-                            let v = min(63, max(0, Int(((py - margin) / bodySpan) * 64.0)))
-                            let fg = artBase[v * 64 + u]
+                            let u = min(artSpan - 1, max(0, Int(((px - margin) / bodySpan) * artSpanD)))
+                            let v = min(artSpan - 1, max(0, Int(((py - margin) / bodySpan) * artSpanD)))
+                            let fg = artBase[v * artSpan + u]
                             let fgA = (cov * 255) / 16
 
                             let sDist = signedSquircleDist(px: px, py: py - shadowOffsetY, cx: center, cy: center)
@@ -277,7 +286,6 @@ public final class NESFrameRenderer: @unchecked Sendable {
                             }
                             dstBase[rowOffset + x] = Self.compositeOverShadow(fg: fg, fgAlpha: fgA, shadowAlpha: shAlpha)
                         } else {
-                            // Exterior soft drop shadow
                             let sDist = signedSquircleDist(px: px, py: py - shadowOffsetY, cx: center, cy: center)
                             if sDist < shadowBlur {
                                 let t = max(0.0, min(1.0, 1.0 - max(0.0, sDist) / shadowBlur))
@@ -302,7 +310,6 @@ public final class NESFrameRenderer: @unchecked Sendable {
         let sa = max(0, min(255, shadowAlpha))
         let outA = fa + ((sa * (255 - fa)) / 255)
         guard outA > 0 else { return NESColor.transparent }
-        // Premultiplied RGBA8 output (CGImageAlphaInfo.premultipliedLast)
         let (r, g, b, _) = NESColor.unpack(fg)
         let pr = UInt8(min(255, (Int(r) * fa) / 255))
         let pg = UInt8(min(255, (Int(g) * fa) / 255))
@@ -310,7 +317,7 @@ public final class NESFrameRenderer: @unchecked Sendable {
         return NESColor.pack(r: pr, g: pg, b: pb, a: UInt8(min(255, outA)))
     }
 
-    // MARK: - 1. Title Screen Renderer (1:1 1985 Authentic Canvas)
+    // MARK: - 1. Title Screen Renderer (1:1 1985 mw_SMB_Title_Screen.png Nametable)
 
     private func renderTitleScreen(snapshot: GameWorldSnapshot) -> FrameBuffer {
         var fb = FrameBuffer(
@@ -320,73 +327,54 @@ public final class NESFrameRenderer: @unchecked Sendable {
         )
         prepareTileCache(theme: .overworld, frame: snapshot.frameIndex)
 
-        // 1. Live World 1-1 starting backdrop (hills, clouds, bushes, 2-row ground, Small Mario at start)
-        if !snapshot.decorations.isEmpty {
-            drawDecorations(into: &fb, snapshot: snapshot, camX: 0, themeOverride: .overworld)
-        } else {
-            let defaultDecorations: [BackgroundDecoration] = [
-                BackgroundDecoration(kind: .hillLarge, col: 0, row: 10),
-                BackgroundDecoration(kind: .cloudSmall, col: 8, row: 3),
-                BackgroundDecoration(kind: .bushLarge, col: 11, row: 12),
-                BackgroundDecoration(kind: .hillSmall, col: 16, row: 11)
-            ]
-            for dec in defaultDecorations {
-                let sp = EnemyAndTileSprites.decorationSprite(kind: dec.kind, theme: .overworld)
-                let sx = dec.col * 16
-                let sy = (dec.kind == .cloudSmall || dec.kind == .cloudMedium || dec.kind == .cloudLarge)
-                    ? (dec.row * 16)
-                    : (208 - sp.height)
-                Self.blitSprite(&fb, sprite: sp, x: sx, y: sy)
-            }
+        // 1. Exact 1985 Title Screen scenery: left-bottom 5x2.5 large hill (x=0, y=168) & right-bottom 3-lobed bush (x=184, y=192)
+        //    (Strictly NO cloud drawn behind the title signboard per 1985 ROM Nametable!)
+        Self.blitSprite(&fb, sprite: Self.titleBackdropHillSprite, x: 0, y: 168)
+        Self.blitSprite(&fb, sprite: Self.titleBackdropBushSprite, x: 184, y: 192)
+
+        // 2. Ground rows 13..14 (y = 208..239) across all 16 visible columns
+        let groundSprite = cachedTileSprite(kind: .ground, theme: .overworld, frame: snapshot.frameIndex)
+        for col in 0..<16 {
+            Self.blitSprite(&fb, sprite: groundSprite, x: col * 16, y: 208)
+            Self.blitSprite(&fb, sprite: groundSprite, x: col * 16, y: 224)
         }
 
-        // Ground rows 13..14 (y = 208..239)
-        let hasValidGroundTiles = snapshot.widthCols >= 16
-            && snapshot.tiles.count >= snapshot.widthCols * 15
-            && (0..<16).contains(where: { snapshot.tiles[13 * snapshot.widthCols + $0] != .empty })
-
-        if hasValidGroundTiles {
-            drawTiles(into: &fb, snapshot: snapshot, camX: 0, themeOverride: .overworld)
-        } else {
-            let groundSprite = cachedTileSprite(kind: .ground, theme: .overworld, frame: snapshot.frameIndex)
-            for col in 0..<16 {
-                Self.blitSprite(&fb, sprite: groundSprite, x: col * 16, y: 208)
-                Self.blitSprite(&fb, sprite: groundSprite, x: col * 16, y: 224)
-            }
-        }
-
-        // Small Mario standing at World 1-1 start (x = 40, y = 192)
-        let titleMarioSprite = MarioSpriteAtlas.sprite(form: .small, pose: .idle, starPhase: nil)
-        let marioX = (snapshot.mario.visible && snapshot.mario.x >= 16 && snapshot.mario.x <= 200) ? Int(floor(snapshot.mario.x)) : 40
-        let marioBottomY = (snapshot.mario.visible && snapshot.mario.y >= 140 && snapshot.mario.y <= 208)
+        // 3. Small Mario standing at World 1-1 start (x = 40, y = 192) in front of the green hill
+        let marioPose = (snapshot.mario.pose == .dead || snapshot.mario.pose == .transforming) ? .idle : snapshot.mario.pose
+        let baseMario = MarioSpriteAtlas.sprite(form: .small, pose: marioPose, starPhase: nil)
+        let titleMarioSprite = (snapshot.mario.facing == .left) ? baseMario.flippedHorizontally() : baseMario
+        let marioX = (snapshot.mario.visible && snapshot.mario.x >= 0 && snapshot.mario.x <= 240)
+            ? Int(floor(snapshot.mario.x))
+            : 40
+        let marioBottomY = (snapshot.mario.visible && snapshot.mario.y >= 120 && snapshot.mario.y <= 208)
             ? Int(floor(snapshot.mario.y + snapshot.mario.hitboxHeight))
             : 208
         Self.blitSprite(&fb, sprite: titleMarioSprite, x: marioX, y: marioBottomY - titleMarioSprite.height)
 
-        // 2. Giant 176x80 3D Riveted "SUPER MARIO BROS." Plaque (col8 = 5..26 -> x = 40..215, y = 36..115)
-        Self.blitSprite(&fb, sprite: Self.titleSignboardSprite, x: 40, y: 36)
+        // 4. Giant 176x88 3D Riveted "SUPER MARIO BROS." Plaque at exact Nametable (col 5, row 4) -> (x: 40, y: 32)
+        Self.blitSprite(&fb, sprite: SMBTitleAndEndingArt.titleLogoBanner(), x: 40, y: 32)
 
-        // 3. "©1985 NINTENDO" right-aligned beneath signboard (x = 104..215, y = 120) in peach highlight #FCBCB0
+        // 5. "©1985 NINTENDO" right-aligned beneath signboard (Row 15, Col 13 -> x = 104, y = 120) in #FCBCB0
         Self.drawText(&fb, "©1985 NINTENDO", x: 104, y: 120, color: NESPalette.brickHighlight)
 
-        // 4. Player Selection Menu & Red Mushroom Cursor (exact 1985 Nametable coordinates)
+        // 6. Player Selection Menu & Red Mushroom Cursor (Row 18 y=144, Row 20 y=160, Cursor Col 9 x=72, Text Col 11 x=88)
         Self.drawText(&fb, "1 PLAYER GAME", x: 88, y: 144, color: NESPalette.pureWhite)
         Self.drawText(&fb, "2 PLAYER GAME", x: 88, y: 160, color: NESPalette.pureWhite)
         let cursorY = (snapshot.selectedTitleOption == 0) ? 144 : 160
         Self.blitSprite(&fb, sprite: NESBitmapFont.cursorMushroom(), x: 72, y: cursorY)
 
-        // 5. Top Score ("TOP- 000000" at x = 88, y = 184)
+        // 7. Top Score ("TOP- 000000" at exact Nametable Row 23, Col 12 -> x = 96, y = 184)
         let best = min(999_999, max(0, max(snapshot.topScore, snapshot.score)))
         let topStr = "TOP- " + Self.zeroPadded(best, digits: 6)
-        Self.drawText(&fb, topStr, x: 88, y: 184, color: NESPalette.pureWhite)
+        Self.drawText(&fb, topStr, x: 96, y: 184, color: NESPalette.pureWhite)
 
-        // 6. Classic 4-Column Top HUD (timer digits blank on Title Screen per 1985 NES ROM)
-        drawHUD(into: &fb, snapshot: snapshot, showTimeDigits: false)
+        // 8. Classic 4-Column Top HUD (timer digits blank on Title Screen per 1985 NES ROM)
+        drawHUD(into: &fb, snapshot: snapshot, showTimeDigits: false, hudTheme: .overworld)
 
         return fb
     }
 
-    // MARK: - 2. Pure Black Interstitial Screens (levelIntro, timeUp, gameOver)
+    // MARK: - 2. Pure Black Interstitial Screens (levelIntro, timeUp, gameOver — Exact 8x8 Tile Alignment)
 
     private func renderBlackInterstitial(snapshot: GameWorldSnapshot, mode: GameSceneMode) -> FrameBuffer {
         var fb = FrameBuffer(
@@ -395,30 +383,32 @@ public final class NESFrameRenderer: @unchecked Sendable {
             fill: NESPalette.nightBlack
         )
 
+        // 1985 NES ROM blanks the 3 timer digits on all black interstitial screens; use .castle sub-palette so coin 3D rim gleams on black
+        drawHUD(into: &fb, snapshot: snapshot, showTimeDigits: false, hudTheme: .castle)
+
         switch mode {
         case .levelIntro:
-            drawHUD(into: &fb, snapshot: snapshot, showTimeDigits: false)
-            let worldText = "WORLD \(snapshot.levelID.world)-\(snapshot.levelID.stage)"
-            let wx = (NESConstants.screenWidth - worldText.count * 8) / 2
-            Self.drawText(&fb, worldText, x: wx, y: 88, color: NESPalette.pureWhite)
+            // "WORLD  X-Y" (10 chars with double space) at Row 10, Col 11 -> (x: 88, y: 80)
+            let worldText = "WORLD  \(snapshot.levelID.world)-\(snapshot.levelID.stage)"
+            Self.drawText(&fb, worldText, x: 88, y: 80, color: NESPalette.pureWhite)
 
-            // Small Mario sprite + cross '×' + lives count centered around y = 112
+            // Small Mario (x: 96, y: 104) + crisp 1px '×' (x: 120, y: 112) + lives count (x: 136, y: 112)
             let smallMario = MarioSpriteAtlas.sprite(form: .small, pose: .idle, starPhase: nil)
-            Self.blitSprite(&fb, sprite: smallMario, x: 96, y: 124 - smallMario.height)
-            Self.blitSprite(&fb, sprite: NESBitmapFont.hudCrossGlyph(), x: 120, y: 113)
+            Self.blitSprite(&fb, sprite: smallMario, x: 96, y: 120 - smallMario.height)
+            Self.blitSprite(&fb, sprite: NESBitmapFont.hudCrossGlyph(), x: 120, y: 112)
             let livesStr = "\(max(0, snapshot.lives))"
             Self.drawText(&fb, livesStr, x: 136, y: 112, color: NESPalette.pureWhite)
 
         case .timeUp:
-            drawHUD(into: &fb, snapshot: snapshot, showTimeDigits: true)
-            Self.drawText(&fb, "TIME UP", x: 100, y: 116, color: NESPalette.pureWhite)
+            // "TIME UP" (7 chars) at Row 15, Col 12 -> (x: 96, y: 120)
+            Self.drawText(&fb, "TIME UP", x: 96, y: 120, color: NESPalette.pureWhite)
 
         case .gameOver:
-            drawHUD(into: &fb, snapshot: snapshot, showTimeDigits: false)
-            Self.drawText(&fb, "GAME OVER", x: 92, y: 116, color: NESPalette.pureWhite)
+            // "GAME OVER" (9 chars) at Row 15, Col 11 -> (x: 88, y: 120)
+            Self.drawText(&fb, "GAME OVER", x: 88, y: 120, color: NESPalette.pureWhite)
 
         default:
-            drawHUD(into: &fb, snapshot: snapshot, showTimeDigits: true)
+            break
         }
 
         return fb
@@ -436,7 +426,7 @@ public final class NESFrameRenderer: @unchecked Sendable {
         let camX = Int(floor(snapshot.cameraX))
         prepareTileCache(theme: snapshot.theme, frame: snapshot.frameIndex)
 
-        // Underwater surface wave shimmer along row 2 (y = 32..35)
+        // Authentic 1985 World 2-2 / 7-2 / 8-4 Underwater split sky band (y=0..31 skyBlue) & white wave crest (y=32..39)
         if snapshot.theme == .underwater {
             drawUnderwaterSurfaceWaves(into: &fb, frame: snapshot.frameIndex, camX: camX)
         }
@@ -444,12 +434,32 @@ public final class NESFrameRenderer: @unchecked Sendable {
         // Layer 1: Background Scenery (clouds, hills, bushes, fences, trees, castle/coral accents)
         drawDecorations(into: &fb, snapshot: snapshot, camX: camX, themeOverride: nil)
 
-        // Layer 2: Rising Castle Victory Star Flag (behind castle battlements so it emerges naturally)
-        if let castleCol = snapshot.castleCol, snapshot.castleFlagY < 110.5 {
-            let flagSprite = EnemyAndTileSprites.castleStarFlagSprite()
-            let fx = (castleCol + 2) * 16 - camX
-            let fy = Int(floor(snapshot.castleFlagY))
-            Self.blitSprite(&fb, sprite: flagSprite, x: fx, y: fy)
+        // Layer 2: Rising Castle Victory Star Flag (aligned 1:1 with T01 castleFlagY 128->96 on 5x5 castle & 96->80 on legacy 5x7 castle)
+        if let castleCol = snapshot.castleCol {
+            var topCastleRow = 8
+            let maxCheckRow = min(12, max(4, snapshot.heightRows - 1))
+            if maxCheckRow >= 4 {
+                for r in 4...maxCheckRow {
+                    let k = tileInSnapshot(snapshot, col: castleCol + 2, row: r)
+                    if k == .castleBattlement || k == .castleBrick || k == .castleWindowLeft || k == .castleWindowRight {
+                        topCastleRow = r
+                        break
+                    }
+                }
+            }
+            let roofY = topCastleRow * 16
+            if snapshot.castleFlagY < Double(roofY) - 0.5 {
+                let flagSprite = EnemyAndTileSprites.castleStarFlagSprite()
+                let fx = (castleCol + 2) * 16 - camX
+                let fy = Int(floor(snapshot.castleFlagY))
+                Self.blitSprite(&fb, sprite: flagSprite, x: fx, y: fy)
+                // Extend 2px mast into solid turret masonry so zero sky gap shows above or through battlement crenels
+                let mastTop = fy + flagSprite.height
+                let mastBottom = roofY + 16
+                if mastTop < mastBottom {
+                    Self.fillRect(&fb, x: fx + 1, y: mastTop, w: 2, h: mastBottom - mastTop, color: NESPalette.pureWhite)
+                }
+            }
         }
 
         // Layer 3: Emerging Power-Ups, Growing Vines, Piranha Plants & Pipe-Transitioning Mario (behind tiles!)
@@ -474,15 +484,15 @@ public final class NESFrameRenderer: @unchecked Sendable {
         // Layer 4: Foreground Tilemap (with upward bumpedTiles arc offset; hidden blocks invisible until bumped)
         drawTiles(into: &fb, snapshot: snapshot, camX: camX, themeOverride: nil)
 
-        // Layer 5: Flagpole Pennant Flag
+        // Layer 5: Flagpole Pennant Flag (placed at -9px so right vertical edge sits flush beside shaft col +7)
         if let flagpoleCol = snapshot.flagpoleCol {
             let flagSp = EnemyAndTileSprites.flagpoleFlagSprite()
-            let fx = flagpoleCol * 16 - 8 - camX
+            let fx = flagpoleCol * 16 - 9 - camX
             let fy = Int(floor(snapshot.flagY))
             Self.blitSprite(&fb, sprite: flagSp, x: fx, y: fy)
         }
 
-        // Layer 6: Moving Platforms (including balance-lift pulley ropes) & Active Non-Emerging Items
+        // Layer 6: Moving Platforms (1:1 mw_SMBPlatform & mw_SMB_Coin_Heaven_Lift + balance pulley ropes) & Active Items
         drawMovingPlatforms(into: &fb, snapshot: snapshot, camX: camX)
 
         for item in snapshot.items where item.alive {
@@ -493,28 +503,33 @@ public final class NESFrameRenderer: @unchecked Sendable {
             }
         }
 
-        // Layer 7: Enemies, 6-Ball Rotating Fire-Bars & Bowser (with foreground lava occlusion for sinking Bowser/Podobo)
+        // Layer 7: Enemies, 6-Ball Rotating Fire-Bars & Bowser (with foreground lava occlusion for sinking Bowser/Podoboo)
         drawEnemies(into: &fb, snapshot: snapshot, camX: camX)
         drawForegroundLavaMask(into: &fb, snapshot: snapshot, camX: camX)
 
-        // Layer 8: Speedrun Ghost Shadow (40% translucent alpha blend)
-        if let ghost = snapshot.ghostSample, ghost.subAreaID == snapshot.subAreaID {
+        // Layer 8: Optional Speedrun Ghost Shadow (pure 2C02 1-bit checkerboard stipple — zero non-NES alpha tint!)
+        if let ghost = snapshot.ghostSample,
+           ghost.subAreaID == snapshot.subAreaID,
+           (abs(ghost.x - snapshot.mario.x) > 4.0 || abs(ghost.y - snapshot.mario.y) > 4.0) {
             let baseGhost = MarioSpriteAtlas.sprite(form: ghost.form, pose: ghost.pose, starPhase: nil)
             let orientedGhost = (ghost.facing == .left && ghost.pose != .dead) ? baseGhost.flippedHorizontally() : baseGhost
             let ghostBottom = Int(floor(ghost.y)) + ((ghost.form == .small || ghost.pose == .crouch) ? 16 : 32)
-            Self.blitSpriteAlpha(
+            Self.blitSpriteDithered(
                 &fb,
                 sprite: orientedGhost,
                 x: Int(floor(ghost.x)) - camX,
                 y: ghostBottom - orientedGhost.height,
-                alpha: 102,
-                coolTint: true
+                parity: snapshot.frameIndex & 1
             )
         }
 
-        // Layer 9: Mario (horizontal flip, invulnerability flicker, power-up/down alternating scale)
+        // Layer 9: Mario (horizontal flip, invulnerability flicker, authentic 16x24 grow/shrink & 4-palette fire flash)
         if snapshot.sceneMode != .pipeTransition && snapshot.mario.visible {
             drawMario(into: &fb, snapshot: snapshot, camX: camX)
+            // Authentic 1985 PPU OAM background-priority occlusion as Mario steps inside the goal castle doorway
+            if snapshot.sceneMode == .flagpoleSequence {
+                drawCastleDoorRightWallMask(into: &fb, snapshot: snapshot, camX: camX)
+            }
         }
 
         // Layer 10: Projectiles (Mario fireballs, Hammer Bro hammers, Bowser flames)
@@ -529,45 +544,40 @@ public final class NESFrameRenderer: @unchecked Sendable {
         // Layer 11: Visual Effects (4-piece brick debris, fireworks, score/1UP popups, coin sparkles, fireball pops)
         drawEffects(into: &fb, snapshot: snapshot, camX: camX)
 
-        // Layer 12: In-Level Text Banners (WELCOME TO WARP ZONE!, pipe numbers) & Toad/Princess Ending Dialog
+        // Layer 12: In-Level Text Banners (WELCOME TO WARP ZONE!, centered 8x8 warp-pipe digits) & Toad/Princess Ending Dialog
         for banner in snapshot.banners {
-            let bx = banner.col * 16 - camX
-            let by = banner.row * 16
+            let trimmed = banner.text.trimmingCharacters(in: .whitespaces)
+            let isWarpDigit = (banner.row == 8 && trimmed.count == 1 && trimmed.first?.isNumber == true)
+            let bx = banner.col * 16 + ((isWarpDigit && banner.text.count == 1) ? 8 : 0) - camX
+            let by = banner.row * 16 + (isWarpDigit ? 8 : 0)
             if bx + banner.text.count * 8 > 0 && bx < NESConstants.screenWidth {
                 Self.drawText(&fb, banner.text, x: bx, y: by, color: NESPalette.pureWhite)
             }
         }
 
         if !snapshot.dialogLines.isEmpty {
-            let multiLineQuest = snapshot.dialogLines.count >= 4
-            var dy = multiLineQuest ? 56 : 72
-            let lineStep = multiLineQuest ? 14 : 16
-            for line in snapshot.dialogLines {
-                let lx = max(8, (NESConstants.screenWidth - line.count * 8) / 2)
-                Self.drawText(&fb, line, x: lx, y: dy, color: NESPalette.pureWhite)
-                dy += lineStep
-            }
+            drawCastleEndingDialog(into: &fb, lines: snapshot.dialogLines, marioTopY: Int(floor(snapshot.mario.y)))
         }
 
         // Layer 13: Fixed 4-Column Classic Top HUD
-        drawHUD(into: &fb, snapshot: snapshot, showTimeDigits: true)
+        drawHUD(into: &fb, snapshot: snapshot, showTimeDigits: true, hudTheme: snapshot.theme)
 
         return fb
     }
 
-    // MARK: - 4. Classic 4-Column Top HUD
+    // MARK: - 4. Classic 4-Column Top HUD (1:1 Nametable Col/Row Alignment)
 
-    private func drawHUD(into fb: inout FrameBuffer, snapshot: GameWorldSnapshot, showTimeDigits: Bool) {
-        // Row 1 (y = 16): MARIO (col 3) | WORLD (col 18) | TIME (col 25)
+    private func drawHUD(into fb: inout FrameBuffer, snapshot: GameWorldSnapshot, showTimeDigits: Bool, hudTheme: LevelTheme) {
+        // Row 2 (y = 16): MARIO (col 3, x=24) | WORLD (col 18, x=144) | TIME (col 25, x=200)
         Self.drawText(&fb, "MARIO", x: 24, y: 16, color: NESPalette.pureWhite)
         Self.drawText(&fb, "WORLD", x: 144, y: 16, color: NESPalette.pureWhite)
         Self.drawText(&fb, "TIME", x: 200, y: 16, color: NESPalette.pureWhite)
 
-        // Row 2 (y = 24): 000000 | [coin]×00 | X-X | 400
+        // Row 3 (y = 24): 000000 (col 3, x=24) | [coin]×00 (cols 11..14, x=88..119) | X-X (cols 19..21, x=152) | 400 (cols 26..28, x=208)
         let scoreStr = Self.zeroPadded(min(999_999, max(0, snapshot.score)), digits: 6)
         Self.drawText(&fb, scoreStr, x: 24, y: 24, color: NESPalette.pureWhite)
 
-        let coinIcon = NESBitmapFont.hudCoinIcon(frame: snapshot.frameIndex)
+        let coinIcon = NESBitmapFont.hudCoinIcon(frame: snapshot.frameIndex, theme: hudTheme)
         Self.blitSprite(&fb, sprite: coinIcon, x: 88, y: 24)
         Self.blitSprite(&fb, sprite: NESBitmapFont.hudCrossGlyph(), x: 96, y: 24)
 
@@ -577,11 +587,48 @@ public final class NESFrameRenderer: @unchecked Sendable {
         Self.drawText(&fb, snapshot.levelID.code, x: 152, y: 24, color: NESPalette.pureWhite)
 
         if showTimeDigits {
-            let timeColor = (snapshot.hurryUp && (snapshot.frameIndex / 16) % 2 == 1)
-                ? NESPalette.brickHighlight
-                : NESPalette.pureWhite
             let timeStr = Self.zeroPadded(min(999, max(0, snapshot.timeRemaining)), digits: 3)
-            Self.drawText(&fb, timeStr, x: 208, y: 24, color: timeColor)
+            Self.drawText(&fb, timeStr, x: 208, y: 24, color: NESPalette.pureWhite)
+        }
+    }
+
+    private func drawCastleEndingDialog(into fb: inout FrameBuffer, lines: [String], marioTopY: Int) {
+        // Authentic 1985 Toad Retainer layout (mw_Mushroom_Retainer_SMB1_W1-4_rescued.png):
+        //   Row 10 (y=80),  Col 8 (x=64): "THANK YOU MARIO!"
+        //   Row 14 (y=112), Col 5 (x=40): "BUT OUR PRINCESS IS IN"
+        //   Row 16 (y=128), Col 5 (x=40): "ANOTHER CASTLE!" (left-aligned with row 14!)
+        if lines.count == 3 && lines[1].uppercased().hasPrefix("BUT OUR") {
+            Self.drawText(&fb, lines[0], x: 64, y: 80, color: NESPalette.pureWhite)
+            Self.drawText(&fb, lines[1], x: 40, y: 112, color: NESPalette.pureWhite)
+            Self.drawText(&fb, lines[2], x: 40, y: 128, color: NESPalette.pureWhite)
+            return
+        }
+
+        // Authentic 1985 World 8-4 Princess Peach 5-line ending quest text:
+        // - Standard y=208 floor (marioTopY >= 168): Rows 10, 13, 15, 17, 19 (y = 80, 104, 120, 136, 152) matching smbdis.asm!
+        // - Elevated y=176 floor (marioTopY < 168): Rows 8, 11, 13, 15, 17 (y = 64, 88, 104, 120, 136) so text never overlaps Mario!
+        // - Column uses `(32 - line.count + 1) / 2` so 27-char "WE PRESENT YOU A NEW QUEST." starts at Col 3 (x=24), clear of Col 0..1 archway!
+        let baseY = (lines.count >= 5 && marioTopY < 168) ? 64 : 80
+        for (idx, line) in lines.enumerated() {
+            let col = max(2, (32 - line.count + 1) / 2)
+            let lx = col * 8
+            let dy: Int
+            if lines.count >= 5 {
+                switch idx {
+                case 0:  dy = baseY
+                case 1:  dy = baseY + 24
+                case 2:  dy = baseY + 40
+                case 3:  dy = baseY + 56
+                default: dy = baseY + 72 + (idx - 4) * 16
+                }
+            } else {
+                switch idx {
+                case 0:  dy = 80
+                case 1:  dy = 112
+                default: dy = 128 + (idx - 2) * 16
+                }
+            }
+            Self.drawText(&fb, line, x: lx, y: dy, color: NESPalette.pureWhite)
         }
     }
 
@@ -589,7 +636,7 @@ public final class NESFrameRenderer: @unchecked Sendable {
 
     private func prepareTileCache(theme: LevelTheme, frame: Int) {
         let positive = frame >= 0 ? frame : -frame
-        let bucket = (positive / 4) % 16
+        let bucket = (positive / 8) % 8
         if cachedTheme != theme || cachedShimmerBucket != bucket {
             cachedTheme = theme
             cachedShimmerBucket = bucket
@@ -613,14 +660,16 @@ public final class NESFrameRenderer: @unchecked Sendable {
     }
 
     private func drawUnderwaterSurfaceWaves(into fb: inout FrameBuffer, frame: Int, camX: Int) {
-        let phase = ((frame >= 0 ? frame : -frame) / 6 + camX / 2) & 7
-        let crest = NESPalette.pureWhite
-        let foam = NESColor.hex(0x3CBCFC)
-        for x in 0..<NESConstants.screenWidth {
-            let m = (x + phase) & 7
-            let wy = (m < 4) ? 32 : 33
-            fb.setPixel(x: x, y: wy, color: crest)
-            fb.setPixel(x: x, y: wy + 1, color: foam)
+        // Top 4 tile rows (y = 0..31) above the water line are skyBlue (#5C94FC) per mw_SMB_NES_World_2-2_Screenshot.png
+        Self.fillRect(&fb, x: 0, y: 0, w: NESConstants.screenWidth, h: 32, color: NESPalette.skyBlue)
+
+        // Tile Row 4 (y = 32..39): Exact 8x8 CHR wave tile from mw_SMB_NES_World_2-2_Screenshot.png (0, 32)
+        // with curling white crest hook & subsurface foam, horizontally tiled with world scroll `(x + camX) & 7`
+        let shift = ((camX % 8) + 8) % 8
+        var tx = -shift
+        while tx < NESConstants.screenWidth {
+            Self.blitSprite(&fb, sprite: Self.underwaterWaveTileSprite, x: tx, y: 32)
+            tx += 8
         }
     }
 
@@ -642,8 +691,24 @@ public final class NESFrameRenderer: @unchecked Sendable {
             case .cloudSmall, .cloudMedium, .cloudLarge:
                 sy = dec.row * 16
             case .hillSmall, .hillLarge, .bushSmall, .bushMedium, .bushLarge, .fence, .treeSmall, .treeLarge:
-                // Anchor ground-resting scenery flush to ground/platform top so zero mid-air gap occurs
-                if dec.row >= 10 && tileInSnapshot(snapshot, col: dec.col, row: 13) != .empty {
+                if dec.row >= 10 {
+                    let spanCols = max(1, (sp.width + 15) / 16)
+                    // Keep goal castle perimeter free of overlapping hills/bushes
+                    if let castleCol = snapshot.castleCol {
+                        let decEnd = dec.col + spanCols - 1
+                        if decEnd >= castleCol && dec.col <= castleCol + 5 {
+                            continue
+                        }
+                    }
+                    // Defense-in-depth: prevent ground scenery from floating half-unsupported over bottomless pits
+                    var supported = true
+                    for c in dec.col..<(dec.col + spanCols) {
+                        if tileInSnapshot(snapshot, col: c, row: 13) == .empty {
+                            supported = false
+                            break
+                        }
+                    }
+                    if !supported { continue }
                     sy = 208 - sp.height
                 } else if tileInSnapshot(snapshot, col: dec.col, row: dec.row + 1) != .empty {
                     sy = (dec.row + 1) * 16 - sp.height
@@ -709,6 +774,28 @@ public final class NESFrameRenderer: @unchecked Sendable {
         }
     }
 
+    private func drawCastleDoorRightWallMask(into fb: inout FrameBuffer, snapshot: GameWorldSnapshot, camX: Int) {
+        guard let castleCol = snapshot.castleCol else { return }
+        let doorX = Double((castleCol + 2) * 16)
+        guard snapshot.mario.x + 12.0 > doorX else { return }
+
+        let minCol = max(0, castleCol + 3)
+        let maxCol = min(snapshot.widthCols - 1, castleCol + 4)
+        guard minCol <= maxCol else { return }
+        let maxRow = min(snapshot.heightRows - 1, 12)
+        guard maxRow >= 8 else { return }
+
+        for row in 8...maxRow {
+            for col in minCol...maxCol {
+                let kind = tileInSnapshot(snapshot, col: col, row: row)
+                if kind == .castleBrick || kind == .castleBattlement {
+                    let sp = cachedTileSprite(kind: kind, theme: snapshot.theme, frame: snapshot.frameIndex)
+                    Self.blitSprite(&fb, sprite: sp, x: col * 16 - camX, y: row * 16)
+                }
+            }
+        }
+    }
+
     private func drawGrowingVine(into fb: inout FrameBuffer, item: ItemEntity, camX: Int, frame: Int) {
         let sp = EnemyAndTileSprites.itemSprite(item: item, frame: frame)
         let sx = Int(floor(item.x)) - camX
@@ -735,17 +822,13 @@ public final class NESFrameRenderer: @unchecked Sendable {
             let topY = 36
             let py1 = Int(floor(plat.y))
 
-            // Vertical rope for this platform
             if cx1 >= 0 && cx1 < NESConstants.screenWidth && py1 > topY {
                 for ry in topY..<min(NESConstants.screenHeight, py1) {
                     fb.setPixel(x: cx1, y: ry, color: NESPalette.pureWhite)
-                    if (ry & 3) == 0 {
-                        fb.setPixel(x: cx1 + 1, y: ry, color: NESPalette.brickRed)
-                    }
+                    fb.setPixel(x: cx1 + 1, y: ry, color: ((ry & 3) < 2) ? NESPalette.brickRed : NESPalette.marioSkin)
                 }
             }
 
-            // Horizontal pulley bridge to partner balance lift
             if let partnerID = plat.linkedID,
                !drawnPairs.contains(plat.id),
                let partner = snapshot.platforms.first(where: { $0.id == partnerID }) {
@@ -767,29 +850,19 @@ public final class NESFrameRenderer: @unchecked Sendable {
             }
         }
 
-        // Draw platform girders / cloud rides
+        // Draw 8px-tall platform girders (mw_SMBPlatform.png) & sky bonus cloud lifts (mw_SMB_Coin_Heaven_Lift.png)
         for plat in snapshot.platforms {
             let sx = Int(floor(plat.x)) - camX
             let sy = Int(floor(plat.y))
             let pw = max(16, Int(plat.width.rounded()))
             if sx + pw <= 0 || sx >= NESConstants.screenWidth { continue }
 
-            if plat.kind == .cloudRide {
-                let cloudTile = cachedTileSprite(kind: .cloudPlat, theme: snapshot.theme, frame: snapshot.frameIndex)
-                var ox = 0
-                while ox < pw {
-                    let segW = min(16, pw - ox)
-                    Self.blitSpriteClippedWidth(&fb, sprite: cloudTile, x: sx + ox, y: sy, maxWidth: segW)
-                    ox += 16
-                }
-            } else {
-                // Classic 8px-tall NES steel lattice girder
-                var ox = 0
-                while ox < pw {
-                    let segW = min(8, pw - ox)
-                    Self.blitSpriteClippedWidth(&fb, sprite: Self.girderSegmentSprite, x: sx + ox, y: sy, maxWidth: segW)
-                    ox += 8
-                }
+            let segmentSprite = (plat.kind == .cloudRide) ? Self.cloudLiftSegmentSprite : Self.girderSegmentSprite
+            var ox = 0
+            while ox < pw {
+                let segW = min(8, pw - ox)
+                Self.blitSpriteClippedWidth(&fb, sprite: segmentSprite, x: sx + ox, y: sy, maxWidth: segW)
+                ox += 8
             }
         }
     }
@@ -875,24 +948,27 @@ public final class NESFrameRenderer: @unchecked Sendable {
         let sx = Int(floor(mario.x)) - camX
         let feetY = Int(floor(mario.y + mario.hitboxHeight))
 
-        // Classic 1985 power-up / power-down alternating stretch animation during `.transformFreeze`
+        // Authentic 1985 power-up / power-down animation during `.transformFreeze`:
+        // - Fire Flower pickup (target form == .fire): full 16x32 height cycling 4 hardware palettes!
+        // - Super Mushroom grow / damage shrink: 16x16 <-> exact 16x24 CHR-ROM Medium Mario <-> 16x32!
         if snapshot.sceneMode == .transformFreeze || mario.pose == .transforming {
-            let step = (snapshot.frameIndex / 3) % 3
             let sprite: PixelSprite
-            switch step {
-            case 0:
-                sprite = MarioSpriteAtlas.sprite(form: .small, pose: .idle, starPhase: starPhase)
-            case 1:
-                let superSp = MarioSpriteAtlas.sprite(
-                    form: mario.form == .fire ? .fire : .superMario,
-                    pose: .idle,
-                    starPhase: starPhase
-                )
-                sprite = Self.verticalScaleNearest(superSp, targetHeight: 24)
-            default:
-                let targetForm: MarioForm = (mario.form == .small) ? .superMario : mario.form
-                let flashStar: Int? = (mario.form == .fire) ? ((snapshot.frameIndex / 2) & 3) : starPhase
-                sprite = MarioSpriteAtlas.sprite(form: targetForm, pose: .idle, starPhase: flashStar)
+            if mario.form == .fire {
+                let flashPhase = (snapshot.frameIndex / 2) & 3
+                sprite = MarioSpriteAtlas.sprite(form: .fire, pose: .idle, starPhase: flashPhase)
+            } else {
+                let cycle: [Int] = (mario.form == .small)
+                    ? [2, 1, 2, 1, 0, 1, 0]
+                    : [0, 1, 0, 1, 2, 1, 2]
+                let stage = cycle[(abs(snapshot.frameIndex) / 4) % cycle.count]
+                switch stage {
+                case 0:
+                    sprite = MarioSpriteAtlas.sprite(form: .small, pose: .idle, starPhase: starPhase)
+                case 1:
+                    sprite = Self.mediumGrowingMarioSprite(starPhase: starPhase)
+                default:
+                    sprite = MarioSpriteAtlas.sprite(form: .superMario, pose: .idle, starPhase: starPhase)
+                }
             }
             let oriented = (mario.facing == .left) ? sprite.flippedHorizontally() : sprite
             Self.blitSprite(&fb, sprite: oriented, x: sx, y: feetY - oriented.height)
@@ -925,7 +1001,7 @@ public final class NESFrameRenderer: @unchecked Sendable {
                 Self.drawPopupMicroText(&fb, label, x: sx, y: sy, color: NESPalette.pureWhite)
 
             case .oneUpPopup:
-                Self.drawPopupMicroText(&fb, "1UP", x: sx, y: sy, color: NESPalette.pipeLightGreen)
+                Self.drawPopupMicroText(&fb, "1UP", x: sx, y: sy, color: NESPalette.pureWhite)
 
             case .coinSparkle:
                 let phase = ((fx.timer + snapshot.frameIndex) / 2) & 3
@@ -934,7 +1010,8 @@ public final class NESFrameRenderer: @unchecked Sendable {
             case .firework:
                 let progress = Double(max(0, fx.timer)) / Double(max(1, fx.maxTimer))
                 let stage = min(2, max(0, Int(progress * 3.0)))
-                Self.blitSprite(&fb, sprite: Self.fireworkStages[stage], x: sx - 8, y: sy - 8)
+                let fwSprite = SMBTitleAndEndingArt.fireworkSprite(stage: stage)
+                Self.blitSprite(&fb, sprite: fwSprite, x: sx - 8, y: sy - 8)
 
             case .fireballPop:
                 let progress = Double(max(0, fx.timer)) / Double(max(1, fx.maxTimer))
@@ -949,64 +1026,62 @@ public final class NESFrameRenderer: @unchecked Sendable {
         }
     }
 
-    // MARK: - 6. Retro Pixel Pause Menu Box (`sceneMode == .paused`)
+    // MARK: - 6. Two-Tier Pause Experience (`sceneMode == .paused`)
+    // - `pauseMenuItems.isEmpty` -> 100% pure 1985 Famicom/NES unobstructed freeze-frame!
+    // - `!pauseMenuItems.isEmpty` -> Compact, pure-2C02, 8x8-tile-aligned NES Nametable Options Window (zero screen-dimming mud!)
 
     private func drawPauseOverlay(into fb: inout FrameBuffer, snapshot: GameWorldSnapshot) {
-        // Dim active 256x240 frame by 45% to keep gameplay legible behind classic black-and-gold pixel box
-        fb.pixels.withUnsafeMutableBufferPointer { ptr in
-            guard let base = ptr.baseAddress else { return }
-            for i in 0..<(fb.width * fb.height) {
-                base[i] = Self.darkenScanlinePixel(base[i], factor: 140)
-            }
+        let items = snapshot.pauseMenuItems
+        guard !items.isEmpty else {
+            // Pure 1985 NES Start-button pause: crisp unobstructed gameplay freeze!
+            return
         }
 
-        let items: [PauseMenuItem] = snapshot.pauseMenuItems.isEmpty
-            ? [
-                PauseMenuItem(label: "RESUME GAME"),
-                PauseMenuItem(label: "STAGE SELECT", valueText: "<\(snapshot.levelID.code)>"),
-                PauseMenuItem(label: "QUICK SAVE"),
-                PauseMenuItem(label: "QUICK LOAD"),
-                PauseMenuItem(label: "CRT SCANLINES", valueText: snapshot.crtScanlinesEnabled ? "ON" : "OFF"),
-                PauseMenuItem(label: "AUDIO", valueText: snapshot.isMuted ? "MUTED" : "ON"),
-                PauseMenuItem(label: "RESTART LEVEL"),
-                PauseMenuItem(label: "TITLE SCREEN")
-            ]
-            : snapshot.pauseMenuItems
+        let maxVisibleRows = 7
+        let total = items.count
+        let selected = min(max(0, snapshot.pauseSelectedIndex), total - 1)
+        let visibleCount = min(maxVisibleRows, total)
 
-        let rowPitch = items.count > 8 ? 14 : 15
-        let boxW = 236
-        let boxH = min(194, max(96, 36 + items.count * rowPitch))
-        let boxX = (NESConstants.screenWidth - boxW) / 2
-        let boxY = max(36, (NESConstants.screenHeight + 28 - boxH) / 2)
+        let windowStart: Int
+        if total <= maxVisibleRows {
+            windowStart = 0
+        } else {
+            windowStart = min(max(0, selected - maxVisibleRows / 2), total - maxVisibleRows)
+        }
 
-        // Hard drop shadow + opaque black interior + classic double gold/rust border with 4 corner rivets
-        Self.fillRect(&fb, x: boxX + 3, y: boxY + 3, w: boxW, h: boxH, color: NESPalette.nightBlack)
+        let rowPitch = 12
+        let boxW = 208 // 26 tiles (x = 24..231), strictly aligned with HUD margins!
+        let boxH = ((28 + visibleCount * rowPitch + 7) / 8) * 8
+        let boxX = 24
+        let boxY = max(48, ((NESConstants.screenHeight + 24 - boxH) / 16) * 8)
+
+        // Crisp 2px hard black drop shadow + opaque black Nametable interior + classic 1985 plaque border (zero alpha mud)
+        Self.fillRect(&fb, x: boxX + 2, y: boxY + 2, w: boxW, h: boxH, color: NESPalette.nightBlack)
         Self.fillRect(&fb, x: boxX, y: boxY, w: boxW, h: boxH, color: NESPalette.nightBlack)
-        Self.strokeRect(&fb, x: boxX, y: boxY, w: boxW, h: boxH, color: NESPalette.marioSkin)
-        Self.strokeRect(&fb, x: boxX + 2, y: boxY + 2, w: boxW - 4, h: boxH - 4, color: NESPalette.brickRed)
+        Self.strokeRect(&fb, x: boxX, y: boxY, w: boxW, h: boxH, color: NESPalette.brickHighlight)
+        Self.strokeRect(&fb, x: boxX + 1, y: boxY + 1, w: boxW - 2, h: boxH - 2, color: NESPalette.brickRed)
 
+        // Four 2x2 corner rivets matching the 1985 signboard
         for (rx, ry) in [
-            (boxX + 4, boxY + 4),
-            (boxX + boxW - 6, boxY + 4),
-            (boxX + 4, boxY + boxH - 6),
-            (boxX + boxW - 6, boxY + boxH - 6)
+            (boxX + 3, boxY + 3),
+            (boxX + boxW - 5, boxY + 3),
+            (boxX + 3, boxY + boxH - 5),
+            (boxX + boxW - 5, boxY + boxH - 5)
         ] {
             Self.fillRect(&fb, x: rx, y: ry, w: 2, h: 2, color: NESPalette.brickHighlight)
         }
 
-        // Header "PAUSE" + gold pixel divider rule
-        let header = "PAUSE"
-        let hx = (NESConstants.screenWidth - header.count * 8) / 2
-        Self.drawText(&fb, header, x: hx, y: boxY + 8, color: NESPalette.marioSkin)
-        Self.fillRect(&fb, x: boxX + 8, y: boxY + 19, w: boxW - 16, h: 1, color: NESPalette.brickRed)
+        // Header "PAUSE" centered at top of window
+        Self.drawText(&fb, "PAUSE", x: 108, y: boxY + 6, color: NESPalette.brickHighlight)
+        Self.fillRect(&fb, x: boxX + 8, y: boxY + 16, w: boxW - 16, h: 1, color: NESPalette.brickRed)
 
-        let selected = min(max(0, snapshot.pauseSelectedIndex), max(0, items.count - 1))
         let cursor = NESBitmapFont.cursorMushroom()
-        let startY = boxY + 25
+        let startY = boxY + 20
 
-        for (idx, item) in items.enumerated() {
-            let iy = startY + idx * rowPitch
-            if iy + 8 > boxY + boxH - 4 { break }
+        for rowOffset in 0..<visibleCount {
+            let idx = windowStart + rowOffset
+            let item = items[idx]
+            let iy = startY + rowOffset * rowPitch
             let isSel = (idx == selected)
             if isSel {
                 Self.blitSprite(&fb, sprite: cursor, x: boxX + 8, y: iy)
@@ -1110,35 +1185,14 @@ public final class NESFrameRenderer: @unchecked Sendable {
         }
     }
 
-    private static func blitSpriteSilhouette(_ fb: inout FrameBuffer, sprite: PixelSprite, x: Int, y: Int, color: UInt32) {
-        let sa = Int((color >> 24) & 0xFF)
-        guard sa > 0, sprite.width > 0, sprite.height > 0 else { return }
-        let sx0 = max(0, -x)
-        let sy0 = max(0, -y)
-        let sx1 = min(sprite.width, fb.width - x)
-        let sy1 = min(sprite.height, fb.height - y)
-        guard sx0 < sx1, sy0 < sy1 else { return }
-
-        for sy in sy0..<sy1 {
-            let srcRow = sy * sprite.width
-            let dstRow = (y + sy) * fb.width + x
-            for sx in sx0..<sx1 {
-                if (sprite.pixels[srcRow + sx] >> 24) > 0 {
-                    fb.pixels[dstRow + sx] = blendPixel(dst: fb.pixels[dstRow + sx], src: color, alpha: sa)
-                }
-            }
-        }
-    }
-
-    private static func blitSpriteAlpha(
+    private static func blitSpriteDithered(
         _ fb: inout FrameBuffer,
         sprite: PixelSprite,
         x: Int,
         y: Int,
-        alpha: Int,
-        coolTint: Bool
+        parity: Int
     ) {
-        guard alpha > 0, sprite.width > 0, sprite.height > 0 else { return }
+        guard sprite.width > 0, sprite.height > 0 else { return }
         let sx0 = max(0, -x)
         let sy0 = max(0, -y)
         let sx1 = min(sprite.width, fb.width - x)
@@ -1146,22 +1200,16 @@ public final class NESFrameRenderer: @unchecked Sendable {
         guard sx0 < sx1, sy0 < sy1 else { return }
 
         for sy in sy0..<sy1 {
+            let py = y + sy
             let srcRow = sy * sprite.width
-            let dstRow = (y + sy) * fb.width + x
+            let dstRow = py * fb.width + x
             for sx in sx0..<sx1 {
-                let c = sprite.pixels[srcRow + sx]
-                if (c >> 24) > 0 {
-                    let srcColor: UInt32
-                    if coolTint {
-                        let (r, g, b, _) = NESColor.unpack(c)
-                        let tr = UInt8(min(255, (Int(r) + 180) / 2))
-                        let tg = UInt8(min(255, (Int(g) + 230) / 2))
-                        let tb = UInt8(min(255, (Int(b) + 255) / 2))
-                        srcColor = NESColor.pack(r: tr, g: tg, b: tb, a: 255)
-                    } else {
-                        srcColor = c
+                let px = x + sx
+                if ((px + py + parity) & 1) == 0 {
+                    let c = sprite.pixels[srcRow + sx]
+                    if (c >> 24) == 255 {
+                        fb.pixels[dstRow + sx] = c
                     }
-                    fb.pixels[dstRow + sx] = blendPixel(dst: fb.pixels[dstRow + sx], src: srcColor, alpha: alpha)
                 }
             }
         }
@@ -1183,29 +1231,15 @@ public final class NESFrameRenderer: @unchecked Sendable {
         return NESColor.pack(r: r, g: g, b: b, a: 255)
     }
 
-    private static func verticalScaleNearest(_ sprite: PixelSprite, targetHeight: Int) -> PixelSprite {
-        let th = max(1, targetHeight)
-        guard sprite.width > 0, sprite.height > 0 else { return sprite }
-        var out = [UInt32](repeating: NESColor.transparent, count: sprite.width * th)
-        for y in 0..<th {
-            let sy = min(sprite.height - 1, (y * sprite.height) / th)
-            let srcBase = sy * sprite.width
-            let dstBase = y * sprite.width
-            for x in 0..<sprite.width {
-                out[dstBase + x] = sprite.pixels[srcBase + x]
-            }
-        }
-        return PixelSprite(width: sprite.width, height: th, pixels: out)
-    }
-
     private static func drawText(_ fb: inout FrameBuffer, _ text: String, x: Int, y: Int, color: UInt32) {
         var cx = x
         for ch in text {
             if cx >= fb.width { break }
             if cx + 8 > 0 && ch != " " {
+                // Delegate to NESBitmapFont's bit-exact 1985 Nintendo CHR-ROM table (with local fallback safety)
                 var rows = NESBitmapFont.glyphRows(for: ch)
-                if rows.count < 8 || !rows.contains(where: { $0 != 0 }) {
-                    rows = fallbackGlyphRows(for: ch)
+                if rows.isEmpty {
+                    rows = authenticCHRGlyphRows(for: ch)
                 }
                 for gy in 0..<min(8, rows.count) {
                     let py = y + gy
@@ -1227,7 +1261,7 @@ public final class NESFrameRenderer: @unchecked Sendable {
         }
     }
 
-    // Compact 4x7 NES floating score popup text ("100", "200", "1000", "1UP") with 1px black shadow
+    // Complete 1985 NES floating score popup text ("100", "200", "400", "500", "800", "1000", "2000", "4000", "5000", "8000", "1UP")
     private static func drawPopupMicroText(_ fb: inout FrameBuffer, _ text: String, x: Int, y: Int, color: UInt32) {
         var cx = x
         for ch in text {
@@ -1252,554 +1286,236 @@ public final class NESFrameRenderer: @unchecked Sendable {
         case "0": return [0x6, 0x9, 0x9, 0x9, 0x9, 0x9, 0x6]
         case "1": return [0x2, 0x6, 0x2, 0x2, 0x2, 0x2, 0x7]
         case "2": return [0x6, 0x9, 0x1, 0x2, 0x4, 0x8, 0xF]
+        case "3": return [0xE, 0x1, 0x1, 0x6, 0x1, 0x1, 0xE]
         case "4": return [0x2, 0x6, 0xA, 0xA, 0xF, 0x2, 0x2]
         case "5": return [0xF, 0x8, 0xE, 0x1, 0x1, 0x9, 0x6]
+        case "6": return [0x6, 0x8, 0x8, 0xE, 0x9, 0x9, 0x6]
+        case "7": return [0xF, 0x1, 0x2, 0x4, 0x4, 0x4, 0x4]
         case "8": return [0x6, 0x9, 0x9, 0x6, 0x9, 0x9, 0x6]
+        case "9": return [0x6, 0x9, 0x9, 0x7, 0x1, 0x1, 0x6]
         case "U": return [0x9, 0x9, 0x9, 0x9, 0x9, 0x9, 0x6]
         case "P": return [0xE, 0x9, 0x9, 0xE, 0x8, 0x8, 0x8]
         default:  return [0x6, 0x9, 0x9, 0x9, 0x9, 0x9, 0x6]
         }
     }
 
-    private static func fallbackGlyphRows(for char: Character) -> [UInt8] {
+    // Exact 7px-wide 1985 Nintendo SMB1 CHR-ROM 8x8 glyphs extracted byte-for-byte from lossless NES output
+    private static func authenticCHRGlyphRows(for char: Character) -> [UInt8] {
         switch char.uppercased().first ?? char {
-        case "0": return [0x3C, 0x66, 0x6E, 0x76, 0x66, 0x66, 0x3C, 0x00]
+        case "0": return [0x38, 0x4C, 0xC6, 0xC6, 0xC6, 0x64, 0x38, 0x00]
         case "1": return [0x18, 0x38, 0x18, 0x18, 0x18, 0x18, 0x7E, 0x00]
-        case "2": return [0x3C, 0x66, 0x06, 0x1C, 0x30, 0x66, 0x7E, 0x00]
-        case "3": return [0x3C, 0x66, 0x06, 0x1C, 0x06, 0x66, 0x3C, 0x00]
-        case "4": return [0x0E, 0x1E, 0x36, 0x66, 0x7F, 0x06, 0x06, 0x00]
-        case "5": return [0x7E, 0x60, 0x7C, 0x06, 0x06, 0x66, 0x3C, 0x00]
-        case "6": return [0x1C, 0x30, 0x60, 0x7C, 0x66, 0x66, 0x3C, 0x00]
-        case "7": return [0x7E, 0x66, 0x06, 0x0C, 0x18, 0x18, 0x18, 0x00]
-        case "8": return [0x3C, 0x66, 0x66, 0x3C, 0x66, 0x66, 0x3C, 0x00]
-        case "9": return [0x3C, 0x66, 0x66, 0x3E, 0x06, 0x0C, 0x38, 0x00]
-        case "A": return [0x18, 0x3C, 0x66, 0x66, 0x7E, 0x66, 0x66, 0x00]
-        case "B": return [0x7C, 0x66, 0x66, 0x7C, 0x66, 0x66, 0x7C, 0x00]
-        case "C": return [0x3C, 0x66, 0x60, 0x60, 0x60, 0x66, 0x3C, 0x00]
-        case "D": return [0x78, 0x6C, 0x66, 0x66, 0x66, 0x6C, 0x78, 0x00]
-        case "E": return [0x7E, 0x60, 0x60, 0x7C, 0x60, 0x60, 0x7E, 0x00]
-        case "F": return [0x7E, 0x60, 0x60, 0x7C, 0x60, 0x60, 0x60, 0x00]
-        case "G": return [0x3C, 0x66, 0x60, 0x6E, 0x66, 0x66, 0x3E, 0x00]
-        case "H": return [0x66, 0x66, 0x66, 0x7E, 0x66, 0x66, 0x66, 0x00]
-        case "I": return [0x3C, 0x18, 0x18, 0x18, 0x18, 0x18, 0x3C, 0x00]
-        case "J": return [0x1E, 0x0C, 0x0C, 0x0C, 0x6C, 0x6C, 0x38, 0x00]
-        case "K": return [0x66, 0x6C, 0x78, 0x70, 0x78, 0x6C, 0x66, 0x00]
+        case "2": return [0x7C, 0xC6, 0x0E, 0x3C, 0x78, 0xE0, 0xFE, 0x00]
+        case "3": return [0x7E, 0x0C, 0x18, 0x3C, 0x06, 0xC6, 0x7C, 0x00]
+        case "4": return [0x1C, 0x3C, 0x6C, 0xCC, 0xFE, 0x0C, 0x0C, 0x00]
+        case "5": return [0xFC, 0xC0, 0xFC, 0x06, 0x06, 0xC6, 0x7C, 0x00]
+        case "6": return [0x3C, 0x60, 0xC0, 0xFC, 0xC6, 0xC6, 0x7C, 0x00]
+        case "7": return [0xFE, 0xC6, 0x0C, 0x18, 0x30, 0x30, 0x30, 0x00]
+        case "8": return [0x7C, 0xC6, 0xC6, 0x7C, 0xC6, 0xC6, 0x7C, 0x00]
+        case "9": return [0x7C, 0xC6, 0xC6, 0x7E, 0x06, 0x0C, 0x78, 0x00]
+        case "A": return [0x38, 0x6C, 0xC6, 0xC6, 0xFE, 0xC6, 0xC6, 0x00]
+        case "B": return [0xFC, 0xC6, 0xC6, 0xFC, 0xC6, 0xC6, 0xFC, 0x00]
+        case "C": return [0x3C, 0x66, 0xC0, 0xC0, 0xC0, 0x66, 0x3C, 0x00]
+        case "D": return [0xF8, 0xCC, 0xC6, 0xC6, 0xC6, 0xCC, 0xF8, 0x00]
+        case "E": return [0xFE, 0xC0, 0xC0, 0xFC, 0xC0, 0xC0, 0xFE, 0x00]
+        case "F": return [0xFE, 0xC0, 0xC0, 0xFC, 0xC0, 0xC0, 0xC0, 0x00]
+        case "G": return [0x3E, 0x60, 0xC0, 0xCE, 0xC6, 0x66, 0x3E, 0x00]
+        case "H": return [0xC6, 0xC6, 0xC6, 0xFE, 0xC6, 0xC6, 0xC6, 0x00]
+        case "I": return [0x7E, 0x18, 0x18, 0x18, 0x18, 0x18, 0x7E, 0x00]
+        case "J": return [0x0E, 0x06, 0x06, 0x06, 0xC6, 0xC6, 0x7C, 0x00]
+        case "K": return [0xC6, 0xCC, 0xD8, 0xF0, 0xF8, 0xDC, 0xCE, 0x00]
         case "L": return [0x60, 0x60, 0x60, 0x60, 0x60, 0x60, 0x7E, 0x00]
-        case "M": return [0x63, 0x77, 0x7F, 0x6B, 0x63, 0x63, 0x63, 0x00]
-        case "N": return [0x66, 0x76, 0x7E, 0x7E, 0x6E, 0x66, 0x66, 0x00]
-        case "O": return [0x3C, 0x66, 0x66, 0x66, 0x66, 0x66, 0x3C, 0x00]
-        case "P": return [0x7C, 0x66, 0x66, 0x7C, 0x60, 0x60, 0x60, 0x00]
-        case "Q": return [0x3C, 0x66, 0x66, 0x66, 0x6E, 0x3C, 0x0E, 0x00]
-        case "R": return [0x7C, 0x66, 0x66, 0x7C, 0x78, 0x6C, 0x66, 0x00]
-        case "S": return [0x3C, 0x66, 0x60, 0x3C, 0x06, 0x66, 0x3C, 0x00]
+        case "M": return [0xC6, 0xEE, 0xFE, 0xFE, 0xD6, 0xC6, 0xC6, 0x00]
+        case "N": return [0xC6, 0xE6, 0xF6, 0xFE, 0xDE, 0xCE, 0xC6, 0x00]
+        case "O": return [0x7C, 0xC6, 0xC6, 0xC6, 0xC6, 0xC6, 0x7C, 0x00]
+        case "P": return [0xFC, 0xC6, 0xC6, 0xC6, 0xFC, 0xC0, 0xC0, 0x00]
+        case "Q": return [0x7C, 0xC6, 0xC6, 0xC6, 0xCE, 0x7C, 0x0E, 0x00]
+        case "R": return [0xFC, 0xC6, 0xC6, 0xCE, 0xF8, 0xDC, 0xCE, 0x00]
+        case "S": return [0x78, 0xCC, 0xC0, 0x7C, 0x06, 0xC6, 0x7C, 0x00]
         case "T": return [0x7E, 0x18, 0x18, 0x18, 0x18, 0x18, 0x18, 0x00]
-        case "U": return [0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x3C, 0x00]
-        case "V": return [0x66, 0x66, 0x66, 0x66, 0x66, 0x3C, 0x18, 0x00]
-        case "W": return [0x63, 0x63, 0x63, 0x6B, 0x7F, 0x77, 0x63, 0x00]
-        case "X": return [0x66, 0x66, 0x3C, 0x18, 0x3C, 0x66, 0x66, 0x00]
+        case "U": return [0xC6, 0xC6, 0xC6, 0xC6, 0xC6, 0xC6, 0x7C, 0x00]
+        case "V": return [0xC6, 0xC6, 0xC6, 0xC6, 0x6C, 0x38, 0x10, 0x00]
+        case "W": return [0xC6, 0xC6, 0xD6, 0xFE, 0xFE, 0xEE, 0xC6, 0x00]
+        case "X": return [0xC6, 0xC6, 0x6C, 0x38, 0x6C, 0xC6, 0xC6, 0x00]
         case "Y": return [0x66, 0x66, 0x66, 0x3C, 0x18, 0x18, 0x18, 0x00]
-        case "Z": return [0x7E, 0x06, 0x0C, 0x18, 0x30, 0x60, 0x7E, 0x00]
-        case "-": return [0x00, 0x00, 0x00, 0x7E, 0x00, 0x00, 0x00, 0x00]
-        case ":": return [0x00, 0x18, 0x18, 0x00, 0x18, 0x18, 0x00, 0x00]
-        case "!": return [0x3C, 0x3C, 0x3C, 0x18, 0x18, 0x00, 0x18, 0x00]
-        case ".": return [0x00, 0x00, 0x00, 0x00, 0x00, 0x18, 0x18, 0x00]
-        case "/": return [0x06, 0x0C, 0x18, 0x30, 0x60, 0x40, 0x00, 0x00]
-        case "<": return [0x0C, 0x18, 0x30, 0x60, 0x30, 0x18, 0x0C, 0x00]
-        case ">": return [0x30, 0x18, 0x0C, 0x06, 0x0C, 0x18, 0x30, 0x00]
+        case "Z": return [0xFE, 0x0E, 0x1C, 0x38, 0x70, 0xE0, 0xFE, 0x00]
+        case "-": return [0x00, 0x00, 0x00, 0x7E, 0x7E, 0x00, 0x00, 0x00]
+        case "!": return [0x18, 0x3C, 0x3C, 0x3C, 0x18, 0x18, 0x00, 0x18]
+        case ".": return [0x00, 0x00, 0x00, 0x00, 0x00, 0x30, 0x30, 0x00]
         case "©": return [0x3C, 0x42, 0x99, 0xA1, 0xA1, 0x99, 0x42, 0x3C]
-        case "×": return [0x00, 0x66, 0x3C, 0x18, 0x3C, 0x66, 0x00, 0x00]
-        default:  return [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
+        case "×": return [0x00, 0x00, 0x44, 0x28, 0x10, 0x28, 0x44, 0x00]
+        default:  return []
         }
     }
 
-    // MARK: - Pre-Baked Giant 176x80+3px 1985 "SUPER MARIO BROS." 3D Riveted Signboard
+    // MARK: - Authentic 1985 Title Backdrop Scenery, 16x24 Growing Mario & Platforms
 
-    private static let titleSignboardSprite: PixelSprite = {
-        let plaqueW = 176
-        let plaqueH = 80
-        let totalW = plaqueW + 3
-        let totalH = plaqueH + 3
-        var buf = [UInt32](repeating: NESColor.transparent, count: totalW * totalH)
-
-        let rust = NESPalette.brickRed          // #C84C0C
-        let peach = NESPalette.brickHighlight   // #FCBCB0
-        let black = NESPalette.nightBlack       // #000000
-
-        @inline(__always)
-        func put(_ x: Int, _ y: Int, _ c: UInt32) {
-            guard x >= 0, x < totalW, y >= 0, y < totalH else { return }
-            buf[y * totalW + x] = c
-        }
-
-        // 1. Hard 3px right & bottom 3D drop shadow
-        for y in 3..<totalH {
-            for x in 3..<totalW {
-                put(x, y, black)
-            }
-        }
-
-        // 2. Main burnt-orange plaque with sunlit peach top/left bevel and black inner bottom/right rim
-        for y in 0..<plaqueH {
-            for x in 0..<plaqueW {
-                if y == 0 || x == 0 {
-                    put(x, y, peach)
-                } else if y == 1 && x < plaqueW - 1 {
-                    put(x, y, peach)
-                } else if x == 1 && y < plaqueH - 1 {
-                    put(x, y, peach)
-                } else if x == plaqueW - 1 || y == plaqueH - 1 {
-                    put(x, y, black)
-                } else {
-                    put(x, y, rust)
-                }
-            }
-        }
-
-        // 3. Four 3x3 metallic corner rivets
-        for (rx, ry) in [(4, 4), (plaqueW - 7, 4), (4, plaqueH - 7), (plaqueW - 7, plaqueH - 7)] {
-            for dy in 0..<3 {
-                for dx in 0..<3 {
-                    put(rx + dx, ry + dy, black)
-                }
-            }
-            put(rx, ry, peach)
-            put(rx + 1, ry, peach)
-            put(rx, ry + 1, peach)
-        }
-
-        // 4. Sculpted 16-row "SUPER" glyphs
-        let superGlyphs: [Character: [String]] = [
-            "S": [
-                "..########..",
-                ".##########.",
-                "####....####",
-                "####....####",
-                "####........",
-                "#####.......",
-                ".########...",
-                "..#########.",
-                ".....######.",
-                "........####",
-                "........####",
-                "........####",
-                "####....####",
-                "####....####",
-                ".##########.",
-                "..########.."
-            ],
-            "U": [
-                "####....####",
-                "####....####",
-                "####....####",
-                "####....####",
-                "####....####",
-                "####....####",
-                "####....####",
-                "####....####",
-                "####....####",
-                "####....####",
-                "####....####",
-                "####....####",
-                "####....####",
-                "####....####",
-                ".##########.",
-                "..########.."
-            ],
-            "P": [
-                "##########..",
-                "###########.",
-                "####....####",
-                "####....####",
-                "####....####",
-                "####....####",
-                "####....####",
-                "###########.",
-                "##########..",
-                "####........",
-                "####........",
-                "####........",
-                "####........",
-                "####........",
-                "####........",
-                "####........"
-            ],
-            "E": [
-                "############",
-                "############",
-                "####........",
-                "####........",
-                "####........",
-                "####........",
-                "##########..",
-                "##########..",
-                "####........",
-                "####........",
-                "####........",
-                "####........",
-                "####........",
-                "####........",
-                "############",
-                "############"
-            ],
-            "R": [
-                "##########..",
-                "###########.",
-                "####....####",
-                "####....####",
-                "####....####",
-                "####....####",
-                "###########.",
-                "##########..",
-                "####..####..",
-                "####...####.",
-                "####....####",
-                "####....####",
-                "####....####",
-                "####....####",
-                "####....####",
-                "####....####"
-            ]
+    // Bit-exact 80x40 Title Screen left hill extracted 1:1 from mw_SMB_Title_Screen.png (origin=(0,168))
+    private static let titleBackdropHillSprite: PixelSprite = {
+        let pal: [Character: UInt32] = [
+            ".": NESColor.transparent,
+            "K": NESPalette.nightBlack,
+            "G": NESPalette.pipeGreen
         ]
-
-        // 5. Tall condensed 30-row "MARIO BROS." arcade glyphs
-        let marioGlyphs: [Character: [String]] = [
-            "M": [
-                "####.........####",
-                "#####.......#####",
-                "######.....######",
-                "#######...#######",
-                "########.########",
-                "#################",
-                "#################",
-                "####.#######.####",
-                "####..#####..####",
-                "####...###...####",
-                "####....#....####",
-                "####.........####",
-                "####.........####",
-                "####.........####",
-                "####.........####",
-                "####.........####",
-                "####.........####",
-                "####.........####",
-                "####.........####",
-                "####.........####",
-                "####.........####",
-                "####.........####",
-                "####.........####",
-                "####.........####",
-                "####.........####",
-                "####.........####",
-                "####.........####",
-                "####.........####",
-                "####.........####",
-                "####.........####"
-            ],
-            "A": [
-                "....######....",
-                "...########...",
-                "..##########..",
-                ".####....####.",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "##############",
-                "##############",
-                "##############",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####"
-            ],
-            "R": [
-                "############..",
-                "#############.",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "#############.",
-                "############..",
-                "###########...",
-                "####...#####..",
-                "####....#####.",
-                "####.....#####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####"
-            ],
-            "I": [
-                "######",
-                "######",
-                ".####.",
-                ".####.",
-                ".####.",
-                ".####.",
-                ".####.",
-                ".####.",
-                ".####.",
-                ".####.",
-                ".####.",
-                ".####.",
-                ".####.",
-                ".####.",
-                ".####.",
-                ".####.",
-                ".####.",
-                ".####.",
-                ".####.",
-                ".####.",
-                ".####.",
-                ".####.",
-                ".####.",
-                ".####.",
-                ".####.",
-                ".####.",
-                ".####.",
-                ".####.",
-                "######",
-                "######"
-            ],
-            "O": [
-                "..##########..",
-                ".############.",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                ".############.",
-                "..##########.."
-            ],
-            "B": [
-                "############..",
-                "#############.",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####.....####.",
-                "############..",
-                "############..",
-                "#############.",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "#############.",
-                "############.."
-            ],
-            "S": [
-                "..##########..",
-                ".############.",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####..........",
-                "#####.........",
-                ".########.....",
-                "..##########..",
-                "....##########",
-                ".........#####",
-                "..........####",
-                "..........####",
-                "..........####",
-                "..........####",
-                "..........####",
-                "..........####",
-                "..........####",
-                "..........####",
-                "..........####",
-                "..........####",
-                "..........####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                "####......####",
-                ".############.",
-                "..##########.."
-            ],
-            ".": [
-                ".....",
-                ".....",
-                ".....",
-                ".....",
-                ".....",
-                ".....",
-                ".....",
-                ".....",
-                ".....",
-                ".....",
-                ".....",
-                ".....",
-                ".....",
-                ".....",
-                ".....",
-                ".....",
-                ".....",
-                ".....",
-                ".....",
-                ".....",
-                ".....",
-                ".....",
-                ".....",
-                ".....",
-                "#####",
-                "#####",
-                "#####",
-                "#####",
-                "#####",
-                "#####"
-            ]
-        ]
-
-        func stampExtrudedWord(
-            _ word: String,
-            glyphs: [Character: [String]],
-            startX: Int,
-            startY: Int,
-            spacing: Int,
-            spaceWidth: Int,
-            shadowDepth: Int
-        ) {
-            // Pass 1: 1px crisp black surround + extruded right-and-down 3D block shadow
-            var cx = startX
-            for ch in word {
-                if ch == " " {
-                    cx += spaceWidth
-                    continue
-                }
-                guard let rows = glyphs[ch], let gw = rows.first?.count else { continue }
-                for (ry, row) in rows.enumerated() {
-                    let py = startY + ry
-                    for (rx, c) in row.enumerated() where c == "#" {
-                        let px = cx + rx
-                        for oy in -1...1 {
-                            for ox in -1...1 {
-                                put(px + ox, py + oy, black)
-                            }
-                        }
-                        for d in 1...shadowDepth {
-                            put(px + d, py + d, black)
-                            put(px + d, py, black)
-                            put(px, py + d, black)
-                        }
-                    }
-                }
-                cx += gw + spacing
-            }
-
-            // Pass 2: Bright sculpted peach-cream letter face
-            cx = startX
-            for ch in word {
-                if ch == " " {
-                    cx += spaceWidth
-                    continue
-                }
-                guard let rows = glyphs[ch], let gw = rows.first?.count else { continue }
-                for (ry, row) in rows.enumerated() {
-                    let py = startY + ry
-                    for (rx, c) in row.enumerated() where c == "#" {
-                        put(cx + rx, py, peach)
-                    }
-                }
-                cx += gw + spacing
-            }
-        }
-
-        stampExtrudedWord("SUPER", glyphs: superGlyphs, startX: 10, startY: 10, spacing: 3, spaceWidth: 6, shadowDepth: 3)
-        stampExtrudedWord("MARIO BROS.", glyphs: marioGlyphs, startX: 10, startY: 36, spacing: 2, spaceWidth: 6, shadowDepth: 3)
-
-        return PixelSprite(width: totalW, height: totalH, pixels: buf)
+        return PixelSprite.fromGrid([
+            "................................................................................",
+            "................................................................................",
+            "................................................................................",
+            "................................................................................",
+            "................................................................................",
+            ".....................................KKKKKK.....................................",
+            "..................................KKKGGGGGGKKK..................................",
+            "................................KKGGGGGGGGGGGGKK................................",
+            "...............................KGGGGGGGGGGGGGKGGK...............................",
+            "..............................KGGGGGGGGGGGGGKKKGGK..............................",
+            ".............................KGGGGGGGGGGGGGGKKKGGGK.............................",
+            "............................KGGGGGGGGGGGGGGGKKKGGGGK............................",
+            "...........................KGGGGGGGGGGGGGKKGKKKGGGGGK...........................",
+            "..........................KGGGGGGGGGGGGGGKKGGKGGGGGGGK..........................",
+            ".........................KGGGGGGGGGGGGGGGKKGGGGGGGGGGGK.........................",
+            "........................KGGGGGGGGGGGGGGGGKKGGGGGGGGGGGGK........................",
+            ".......................KGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGK.......................",
+            "......................KGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGK......................",
+            ".....................KGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGK.....................",
+            "....................KGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGK....................",
+            "...................KGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGK...................",
+            "..................KGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGK..................",
+            ".................KGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGK.................",
+            "................KGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGK................",
+            "...............KGGGGGGGGGGGGGKGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGK...............",
+            "..............KGGGGGGGGGGGGGKKKGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGK..............",
+            ".............KGGGGGGGGGGGGGGKKKGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGK.............",
+            "............KGGGGGGGGGGGGGGGKKKGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGK............",
+            "...........KGGGGGGGGGGGGGKKGKKKGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGK...........",
+            "..........KGGGGGGGGGGGGGGKKGGKGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGK..........",
+            ".........KGGGGGGGGGGGGGGGKKGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGK.........",
+            "........KGGGGGGGGGGGGGGGGKKGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGK........",
+            ".......KGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGK.......",
+            "......KGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGK......",
+            ".....KGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGK.....",
+            "....KGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGK....",
+            "...KGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGK...",
+            "..KGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGK..",
+            ".KGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGK.",
+            "KGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGK"
+        ], palette: pal)
     }()
 
-    // MARK: - Pre-Baked Platform, Particle, Firework & AppIcon Pixel Sprites
+    // Exact 64x16 Title Screen right 3-lobed bush extracted from 00_EXACT_NES_PIXEL_TRUTH.md (origin=(184,192))
+    private static let titleBackdropBushSprite: PixelSprite = {
+        let pal: [Character: UInt32] = [
+            ".": NESColor.transparent,
+            "K": NESPalette.nightBlack,
+            "L": NESPalette.pipeLightGreen,
+            "G": NESPalette.pipeGreen
+        ]
+        return PixelSprite.fromGrid([
+            "..............KKKK............KKKK............KKKK..............",
+            ".............KLLLLK..........KLLLLK..........KLLLLK.............",
+            "...........KKLLLLLLK.......KKLLLLLLK.......KKLLLLLLK............",
+            "..........KLLLLLLLLK.K....KLLLLLLLLK.K....KLLLLLLLLK.K..........",
+            "..........KLLLLLLLLLKLK...KLLLLLLLLLKLK...KLLLLLLLLLKLK.........",
+            "..........KLLLLLLGLLLLLK..KLLLLLLGLLLLLK..KLLLLLLGLLLLLK........",
+            ".........KLLLGGLLLGLLLLK.KLLLGGLLLGLLLLK.KLLLGGLLLGLLLLK........",
+            "........KLLLGLLLLLLLLLLKKLLLGLLLLLLLLLLKKLLLGLLLLLLLLLLK........",
+            ".....KKKLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLK..K....",
+            "....KLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLK.KLK...",
+            "...KLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLKLLK...",
+            "...LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLK.K.",
+            ".KKLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLKLK",
+            "KLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLK",
+            "KLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLK",
+            ".KLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLK."
+        ], palette: pal)
+    }()
 
+    // Exact 16x24 Intermediate Growing/Shrinking Mario extracted from mw_SMBMarioGrowing.png
+    private static let mediumMarioNormalSprite: PixelSprite = makeMediumMarioSprite(palette: [
+        ".": NESColor.transparent,
+        "R": NESPalette.marioRed,
+        "B": NESPalette.marioBrown,
+        "S": NESPalette.marioSkin
+    ])
+
+    private static let mediumMarioStarSprites: [PixelSprite] = [
+        makeMediumMarioSprite(palette: [".": NESColor.transparent, "R": NESPalette.marioSkin, "B": NESPalette.marioRed, "S": NESPalette.pureWhite]),
+        makeMediumMarioSprite(palette: [".": NESColor.transparent, "R": NESPalette.pipeGreen, "B": NESPalette.pureWhite, "S": NESPalette.marioSkin]),
+        makeMediumMarioSprite(palette: [".": NESColor.transparent, "R": NESPalette.marioRed, "B": NESPalette.questionOrange, "S": NESPalette.pureWhite]),
+        makeMediumMarioSprite(palette: [".": NESColor.transparent, "R": NESPalette.undergroundTeal, "B": NESPalette.cloudCyan, "S": NESPalette.brickHighlight])
+    ]
+
+    private static func makeMediumMarioSprite(palette: [Character: UInt32]) -> PixelSprite {
+        PixelSprite.fromGrid([
+            "......RRRRR.....",
+            "....RRRRRRS.....",
+            "...RRRRRRSS.....",
+            "...RRRRRRRRRRR..",
+            "...BBBSSBSB.....",
+            "..BSBSSSBSBSSS..",
+            "..BSBBSSSSSSSSS.",
+            ".BBSBBSSSBSSSSS.",
+            ".BBSSSSSBBBBBB..",
+            ".BBBSSSSSBBBBB..",
+            "...BBSSSSSSSS...",
+            "....RSSSSSB.....",
+            "....BRBBBBRB....",
+            "...BBRBBBBRBB...",
+            "..BBBRBBBBRBBB..",
+            ".BBBBRBBBBRBBBB.",
+            "SS..RSRRRRSR..SS",
+            "SSS.RRRRRRRR.SSS",
+            "SSSRRRRRRRRRRSSS",
+            ".S.RRRR..RRRR.S.",
+            "..RRRR....RRRR..",
+            "..BBBB....BBBB..",
+            "..BBBB....BBBB..",
+            ".BBBBB....BBBBB."
+        ], palette: palette)
+    }
+
+    @inline(__always)
+    private static func mediumGrowingMarioSprite(starPhase: Int?) -> PixelSprite {
+        if let sp = starPhase {
+            return mediumMarioStarSprites[sp & 3]
+        }
+        return mediumMarioNormalSprite
+    }
+
+    // Exact 8x8 Moving Platform Girder segment extracted 1:1 from mw_SMBPlatform.png (pure 3-color + transparent cutouts!)
     private static let girderSegmentSprite: PixelSprite = {
         let pal: [Character: UInt32] = [
             ".": NESColor.transparent,
-            "H": NESPalette.brickHighlight,
+            "W": NESPalette.pureWhite,
             "R": NESPalette.marioRed,
-            "G": NESPalette.marioSkin,
-            "K": NESPalette.nightBlack
+            "S": NESPalette.marioSkin
         ]
         return PixelSprite.fromGrid([
-            "HHHHHHHH",
+            "WWWWWWWW",
             "RRRRRRRR",
-            "KRG..GRK",
-            "K.RGGR.K",
-            "K.GRRG.K",
-            "KGR..RGK",
-            "RRRRRRRR",
-            "KKKKKKKK"
+            "SS....SS",
+            "S.....RS",
+            "S.....RS",
+            "SSRRRRSS",
+            "SSSSSSSS",
+            "RRRRRRRR"
+        ], palette: pal)
+    }()
+
+    // Exact 8x8 Sky Bonus Cloud Lift segment extracted 1:1 from mw_SMB_Coin_Heaven_Lift.png
+    private static let cloudLiftSegmentSprite: PixelSprite = {
+        let pal: [Character: UInt32] = [
+            ".": NESColor.transparent,
+            "W": NESPalette.pureWhite,
+            "S": NESPalette.marioSkin
+        ]
+        return PixelSprite.fromGrid([
+            "..WWWW..",
+            ".WWWWWS.",
+            "SWWWWWWS",
+            "SWWWWWWS",
+            "SSWWWWSS",
+            "WWSSWWSS",
+            ".WWWWSS.",
+            "..SSSS.."
         ], palette: pal)
     }()
 
@@ -1858,15 +1574,15 @@ public final class NESFrameRenderer: @unchecked Sendable {
     }
 
     private static let overworldDebrisFrames = makeDebrisSet(primary: NESPalette.brickRed, highlight: NESPalette.brickHighlight)
-    private static let undergroundDebrisFrames = makeDebrisSet(primary: NESColor.hex(0x008888), highlight: NESColor.hex(0xBCFCFC))
-    private static let castleDebrisFrames = makeDebrisSet(primary: NESColor.hex(0x747474), highlight: NESColor.hex(0xBCBCBC))
+    private static let undergroundDebrisFrames = makeDebrisSet(primary: NESPalette.undergroundTeal, highlight: NESPalette.undergroundCyan)
+    private static let castleDebrisFrames = makeDebrisSet(primary: NESPalette.castleGrey, highlight: NESPalette.castleSilver)
 
     private static let coinSpinFrames: [PixelSprite] = {
         let pal: [Character: UInt32] = [
             ".": NESColor.transparent,
             "G": NESPalette.marioSkin,
             "W": NESPalette.pureWhite,
-            "D": NESColor.hex(0xAC7C00),
+            "D": NESPalette.questionBronze,
             "K": NESPalette.nightBlack
         ]
         let wide = PixelSprite.fromGrid([
@@ -1900,71 +1616,6 @@ public final class NESFrameRenderer: @unchecked Sendable {
             "...KK..."
         ], palette: pal)
         return [wide, mid, thin, mid]
-    }()
-
-    private static let fireworkStages: [PixelSprite] = {
-        let pal: [Character: UInt32] = [
-            ".": NESColor.transparent,
-            "W": NESPalette.pureWhite,
-            "G": NESPalette.marioSkin,
-            "R": NESPalette.marioRed,
-            "P": NESColor.hex(0xF85898)
-        ]
-        let s0 = PixelSprite.fromGrid([
-            "................",
-            "................",
-            ".......WW.......",
-            "......WWWW......",
-            ".....WWGGWW.....",
-            "....WWGGGGWW....",
-            "...WWGGRRGGWW...",
-            "..WWWWGRRGWWWW..",
-            "..WWWWGRRGWWWW..",
-            "...WWGGRRGGWW...",
-            "....WWGGGGWW....",
-            ".....WWGGWW.....",
-            "......WWWW......",
-            ".......WW.......",
-            "................",
-            "................"
-        ], palette: pal)
-        let s1 = PixelSprite.fromGrid([
-            ".......RR.......",
-            "...P...GG...P...",
-            "....P..WW..P....",
-            ".R...G.WW.G...R.",
-            "..G...WWWW...G..",
-            "...W.WGGGGW.W...",
-            "...WWWW..WWWW...",
-            "RGGWW......WWGGR",
-            "RGGWW......WWGGR",
-            "...WWWW..WWWW...",
-            "...W.WGGGGW.W...",
-            "..G...WWWW...G..",
-            ".R...G.WW.G...R.",
-            "....P..WW..P....",
-            "...P...GG...P...",
-            ".......RR......."
-        ], palette: pal)
-        let s2 = PixelSprite.fromGrid([
-            "..R....WW....R..",
-            ".......GG.......",
-            "P..............P",
-            "..G..........G..",
-            "....W......W....",
-            ".......PP.......",
-            "W..............W",
-            "G..............G",
-            "G..............G",
-            "W..............W",
-            ".......PP.......",
-            "....W......W....",
-            "..G..........G..",
-            "P..............P",
-            ".......GG.......",
-            "..R....WW....R.."
-        ], palette: pal)
-        return [s0, s1, s2]
     }()
 
     private static let fireballPopStages: [PixelSprite] = {
@@ -2031,172 +1682,36 @@ public final class NESFrameRenderer: @unchecked Sendable {
         return [s0, s1, s2]
     }()
 
-    // Dedicated self-contained pixel assets for `renderAppIcon(size:)`
-    private static let iconQuestionBlockSprite: PixelSprite = {
-        let pal: [Character: UInt32] = [
-            ".": NESColor.transparent,
-            "K": NESPalette.nightBlack,
-            "H": NESPalette.brickHighlight,
-            "G": NESPalette.marioSkin,
-            "D": NESPalette.brickRed
-        ]
-        return PixelSprite.fromGrid([
-            ".KKKKKKKKKKKKKKKK.",
-            "KHHHHHHHHHHHHHHHHK",
-            "KHGGGGGGGGGGGGGGDK",
-            "KHGKKGGGGGGGGKKGDK",
-            "KHGKKGGGHHHHGKKGDK",
-            "KHGGGGGHHKKHHGGGDK",
-            "KHGGGGGHHKGGHHGGDK",
-            "KHGGGGGGGGGHHDGGDK",
-            "KHGGGGGGGGHHDDGGDK",
-            "KHGGGGGGGGHHDDGGDK",
-            "KHGGGGGGGGDDDDGGDK",
-            "KHGGGGGGGGHHGGGGDK",
-            "KHGGGGGGGGHHDDGGDK",
-            "KHGKKGGGGGDDDDKGDK",
-            "KHGKKGGGGGGGGKKGDK",
-            "KHGGGGGGGGGGGGGGDK",
-            "KDDDDDDDDDDDDDDDDK",
-            ".KKKKKKKKKKKKKKKK."
-        ], palette: pal)
-    }()
+    // MARK: - Authentic 1985 Underwater Surface Wave CHR Tile & AppIcon Bevel Frame
 
-    private static let iconJumpingMarioSprite: PixelSprite = {
+    // Exact 8x8 CHR wave tile extracted 1:1 from mw_SMB_NES_World_2-2_Screenshot.png (0, 32)
+    private static let underwaterWaveTileSprite: PixelSprite = {
         let pal: [Character: UInt32] = [
-            ".": NESColor.transparent,
-            "R": NESPalette.marioRed,
-            "B": NESPalette.marioBrown,
-            "S": NESPalette.marioSkin,
-            "K": NESPalette.nightBlack
+            "K": NESPalette.skyBlue,        // #5C94FC
+            "W": NESPalette.pureWhite,      // #FCFCFC
+            "G": NESPalette.underwaterBlue  // #2038EC
         ]
         return PixelSprite.fromGrid([
-            ".............SSS",
-            ".....RRRRR...SSS",
-            "....RRRRRRRRRSS.",
-            "....BBBSSBSKBBB.",
-            "...BSBSSSBSKKBB.",
-            "...BSBSSSSBBB...",
-            "...BBSSSSBBBB...",
-            ".....RRRRBRBB...",
-            "..BBBRRRRBRRBBB.",
-            ".SSBBBRRRRRRBB..",
-            ".SS.BRSRRRRSR...",
-            "....BRRRRRRRR...",
-            "...BRRRRRRRRRBB.",
-            "..BBRRR...RRRBB.",
-            ".BBB.........BB.",
-            ".BB............."
-        ], palette: pal)
-    }()
-
-    private static let iconCoinSprite: PixelSprite = {
-        let pal: [Character: UInt32] = [
-            ".": NESColor.transparent,
-            "K": NESPalette.nightBlack,
-            "W": NESPalette.pureWhite,
-            "G": NESPalette.marioSkin,
-            "D": NESColor.hex(0xAC7C00)
-        ]
-        return PixelSprite.fromGrid([
-            "..KKKK..",
-            ".KWWWWK.",
-            "KWGGGGDK",
-            "KWGWKGDK",
-            "KWGWKGDK",
-            "KWGWKGDK",
-            "KWGWKGDK",
-            "KWGWKGDK",
-            "KWGGGGDK",
-            ".KGGGGK.",
-            "..KKKK.."
-        ], palette: pal)
-    }()
-
-    private static let iconSparkleSprite: PixelSprite = {
-        let pal: [Character: UInt32] = [
-            ".": NESColor.transparent,
-            "W": NESPalette.pureWhite,
-            "G": NESPalette.marioSkin
-        ]
-        return PixelSprite.fromGrid([
-            "..W..",
-            "..G..",
-            "WGWGW",
-            "..G..",
-            "..W.."
-        ], palette: pal)
-    }()
-
-    private static let iconCloudSprite: PixelSprite = {
-        let pal: [Character: UInt32] = [
-            ".": NESColor.transparent,
-            "K": NESPalette.nightBlack,
-            "W": NESPalette.pureWhite,
-            "C": NESColor.hex(0x3CBCFC)
-        ]
-        return PixelSprite.fromGrid([
-            "......KKKKKK........",
-            "....KKWWWWWWKK......",
-            "...KWWWWWWWWWWKKK...",
-            "..KWWWWKWWWKWWWWWK..",
-            ".KWWWWWKWWWKWWWWWWK.",
-            "KWWWWWWWWWWWWWWWWWWK",
-            "KWCCCCWWWWWWWWCCCCWK",
-            ".KKKKKKKKKKKKKKKKKK."
-        ], palette: pal)
-    }()
-
-    private static let iconHillSprite: PixelSprite = {
-        let pal: [Character: UInt32] = [
-            ".": NESColor.transparent,
-            "K": NESPalette.nightBlack,
-            "G": NESPalette.pipeGreen,
-            "L": NESPalette.pipeLightGreen
-        ]
-        return PixelSprite.fromGrid([
-            ".........KKKK.........",
-            ".......KKGGGGKK.......",
-            "......KGGLLLLGGK......",
-            ".....KGGGGGGGGGGK.....",
-            "....KGGGKKGGKKGGGK....",
-            "...KGGGGKKGGKKGGGGK...",
-            "..KGGLLGGGGGGGGLLGGK..",
-            ".KGGGGGGGGGGGGGGGGGGK.",
-            "KGGGGGGGGLLGGGGGGGGGGK",
-            "KGGLLGGGGGGGGGGGGLLGGK",
-            "KGGGGGGGGGGGGGGGGGGGGK",
-            "KKKKKKKKKKKKKKKKKKKKKK"
-        ], palette: pal)
-    }()
-
-    private static let iconGroundBrickSprite: PixelSprite = {
-        let pal: [Character: UInt32] = [
-            "K": NESPalette.nightBlack,
-            "H": NESPalette.brickHighlight,
-            "B": NESPalette.brickRed
-        ]
-        return PixelSprite.fromGrid([
-            "KHHHHHHKHHHHHHHH",
-            "HBBBBBBKHBBBBBBK",
-            "HBBBBBBKHBBBBBBK",
-            "HBBBBBBKHBBBBBBK",
-            "KBBBBBBKKBBBBBBK",
-            "KKKKKKKKKKKKKKKK",
-            "HHHHKHHHHHHHHKHH",
-            "BBBBKHBBBBBBKHBB",
-            "BBBBKHBBBBBBKHBB",
-            "BBBBKKBBBBBBKKBB"
+            "WKKKKKKK",
+            "GWKKKKKW",
+            "GWKKKKWG",
+            "GWKKWWGG",
+            "GGWWGGGG",
+            "GGGGGWGG",
+            "GGGWWGWG",
+            "GWWGGGWG"
         ], palette: pal)
     }()
 
     private static func drawBevelFrame(_ art: inout FrameBuffer) {
-        let gold = NESPalette.marioSkin
-        let cream = NESPalette.brickHighlight
-        let bronze = NESPalette.brickRed
-        strokeRect(&art, x: 0, y: 0, w: 64, h: 64, color: bronze)
-        strokeRect(&art, x: 1, y: 1, w: 62, h: 62, color: gold)
-        fillRect(&art, x: 1, y: 1, w: 61, h: 1, color: cream)
-        fillRect(&art, x: 1, y: 1, w: 1, h: 61, color: cream)
+        let w = art.width
+        let h = art.height
+        let peach = NESPalette.brickHighlight
+        let brick = NESPalette.brickRed
+        let black = NESPalette.nightBlack
+        strokeRect(&art, x: 0, y: 0, w: w, h: h, color: black)
+        strokeRect(&art, x: 1, y: 1, w: w - 2, h: h - 2, color: brick)
+        fillRect(&art, x: 1, y: 1, w: w - 3, h: 1, color: peach)
+        fillRect(&art, x: 1, y: 1, w: 1, h: h - 3, color: peach)
     }
 }

@@ -3,11 +3,13 @@ import GameController
 import MarioCore
 
 enum AppShortcutCommand: Sendable, Equatable {
-    case togglePause
+    case toggleCleanPause
+    case togglePauseMenu
     case quickSave
     case quickLoad
     case toggleMute
     case toggleCRTScanlines
+    case toggleClassicCamera
     case toggleGhostShadow
     case restartLevel
     case returnToTitle
@@ -16,16 +18,23 @@ enum AppShortcutCommand: Sendable, Equatable {
     case menuLeft
     case menuRight
     case menuConfirm
+    case menuBack
 }
 
 @MainActor
 final class InputAndGamepadManager {
     private var heldKeyCodes: Set<UInt16> = []
+    private var latchedKeyCodesThisTick: Set<UInt16> = []
+    private var horizontalKeyStack: [UInt16] = []
+    private var verticalKeyStack: [UInt16] = []
+    private var latchedHorizontalDir: FacingDirection?
+    private var latchedVerticalUp: Bool?
     private var shiftModifierHeld: Bool = false
     private var pendingCommands: [AppShortcutCommand] = []
 
     private var previousGamepadButtons: InputButtons = []
     private var previousGamepadMenuPressed: Bool = false
+    private var previousGamepadStartPressed: Bool = false
     private var previousGamepadConfirmPressed: Bool = false
     private var previousGamepadCancelPressed: Bool = false
 
@@ -76,9 +85,15 @@ final class InputAndGamepadManager {
 
     func clearHeldInputs() {
         heldKeyCodes.removeAll()
+        latchedKeyCodesThisTick.removeAll()
+        horizontalKeyStack.removeAll()
+        verticalKeyStack.removeAll()
+        latchedHorizontalDir = nil
+        latchedVerticalUp = nil
         shiftModifierHeld = false
         previousGamepadButtons = []
         previousGamepadMenuPressed = false
+        previousGamepadStartPressed = false
         previousGamepadConfirmPressed = false
         previousGamepadCancelPressed = false
     }
@@ -88,17 +103,28 @@ final class InputAndGamepadManager {
     }
 
     @discardableResult
-    func handleKeyDown(_ event: NSEvent, isPaused: Bool) -> Bool {
+    func handleKeyDown(
+        _ event: NSEvent,
+        sceneMode: GameSceneMode,
+        pauseMenuOpen: Bool = false
+    ) -> Bool {
         let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
 
         if modifiers.contains(.command) {
-            guard !event.isARepeat else { return false }
+            guard !event.isARepeat else { return true }
             switch event.keyCode {
             case 46: // Command + M
                 pendingCommands.append(.toggleMute)
                 return true
-            case 17: // Command + T
-                pendingCommands.append(.toggleCRTScanlines)
+            case 17: // Command + T or Shift + Command + T
+                if modifiers.contains(.shift) {
+                    pendingCommands.append(.returnToTitle)
+                } else {
+                    pendingCommands.append(.toggleCRTScanlines)
+                }
+                return true
+            case 40: // Command + K
+                pendingCommands.append(.toggleClassicCamera)
                 return true
             case 5: // Command + G
                 pendingCommands.append(.toggleGhostShadow)
@@ -119,13 +145,8 @@ final class InputAndGamepadManager {
 
         let keyCode = event.keyCode
 
-        // Function & global game hotkeys (strictly non-repeating edge triggers)
+        // Function hotkeys (non-repeating edge triggers)
         switch keyCode {
-        case 53, 35: // Esc or P
-            if !event.isARepeat {
-                pendingCommands.append(.togglePause)
-            }
-            return true
         case 96: // F5 Quick Save
             if !event.isARepeat {
                 pendingCommands.append(.quickSave)
@@ -140,32 +161,99 @@ final class InputAndGamepadManager {
             break
         }
 
-        if isPaused {
+        if sceneMode == .paused {
             switch keyCode {
-            case 126, 13: // Up / W
-                pendingCommands.append(.menuUp)
-                return true
-            case 125, 1: // Down / S
-                pendingCommands.append(.menuDown)
-                return true
-            case 123, 0: // Left / A
-                pendingCommands.append(.menuLeft)
-                return true
-            case 124, 2: // Right / D
-                pendingCommands.append(.menuRight)
-                return true
-            case 36, 76, 49, 6, 40: // Return / Enter / Space / Z / K
+            case 53, 35: // Esc or P -> resume gameplay directly
                 if !event.isARepeat {
-                    pendingCommands.append(.menuConfirm)
+                    pendingCommands.append(.toggleCleanPause)
                 }
                 return true
+
+            case 126, 13: // Up / W
+                if pauseMenuOpen {
+                    pendingCommands.append(.menuUp)
+                } else if !event.isARepeat {
+                    pendingCommands.append(.togglePauseMenu)
+                }
+                return true
+
+            case 125, 1: // Down / S
+                if pauseMenuOpen {
+                    pendingCommands.append(.menuDown)
+                } else if !event.isARepeat {
+                    pendingCommands.append(.togglePauseMenu)
+                }
+                return true
+
+            case 123, 0: // Left / A
+                if pauseMenuOpen {
+                    pendingCommands.append(.menuLeft)
+                }
+                return true
+
+            case 124, 2: // Right / D
+                if pauseMenuOpen {
+                    pendingCommands.append(.menuRight)
+                }
+                return true
+
+            case 36, 76: // Return / Enter (NES Start)
+                if !event.isARepeat {
+                    pendingCommands.append(pauseMenuOpen ? .menuConfirm : .toggleCleanPause)
+                }
+                return true
+
+            case 49, 6, 40, 8: // Space / Z / K / C
+                if !event.isARepeat {
+                    pendingCommands.append(pauseMenuOpen ? .menuConfirm : .toggleCleanPause)
+                }
+                return true
+
+            case 48: // Tab (NES Select -> toggle retro options overlay while paused)
+                if !event.isARepeat {
+                    pendingCommands.append(.togglePauseMenu)
+                }
+                return true
+
+            case 51, 7, 38: // Backspace / X / J -> dismiss options overlay or resume
+                if !event.isARepeat {
+                    pendingCommands.append(pauseMenuOpen ? .menuBack : .toggleCleanPause)
+                }
+                return true
+
             default:
-                return false
+                return true
             }
         }
 
+        // Active gameplay / non-paused states
+        switch keyCode {
+        case 53: // Esc -> open retro options pause menu during active play
+            if !event.isARepeat && (sceneMode == .playing || sceneMode == .vineClimbing) {
+                pendingCommands.append(.togglePauseMenu)
+            }
+            return true
+
+        case 35: // P -> classic 1985 unobstructed freeze pause
+            if !event.isARepeat && (sceneMode == .playing || sceneMode == .vineClimbing) {
+                pendingCommands.append(.toggleCleanPause)
+            }
+            return true
+
+        case 36, 76: // Return / Enter -> NES Start (pauses active play; starts/skips on Title/GameOver/Ending)
+            if sceneMode == .playing || sceneMode == .vineClimbing {
+                if !event.isARepeat {
+                    pendingCommands.append(.toggleCleanPause)
+                }
+                return true
+            }
+
+        default:
+            break
+        }
+
         if Self.isGameplayKeyCode(keyCode) {
-            heldKeyCodes.insert(keyCode)
+            recordKeyPress(keyCode, isRepeat: event.isARepeat)
             return true
         }
         return false
@@ -174,10 +262,10 @@ final class InputAndGamepadManager {
     @discardableResult
     func handleKeyUp(_ event: NSEvent) -> Bool {
         let keyCode = event.keyCode
-        if heldKeyCodes.remove(keyCode) != nil {
-            return true
-        }
-        return Self.isGameplayKeyCode(keyCode)
+        let removed = (heldKeyCodes.remove(keyCode) != nil)
+        horizontalKeyStack.removeAll { $0 == keyCode }
+        verticalKeyStack.removeAll { $0 == keyCode }
+        return removed || Self.isGameplayKeyCode(keyCode)
     }
 
     func handleFlagsChanged(_ event: NSEvent) {
@@ -189,18 +277,31 @@ final class InputAndGamepadManager {
         }
     }
 
-    func pollFrameInput(isPaused: Bool) -> (buttons: InputButtons, commands: [AppShortcutCommand]) {
+    func pollFrameInput(
+        sceneMode: GameSceneMode,
+        pauseMenuOpen: Bool = false
+    ) -> (buttons: InputButtons, commands: [AppShortcutCommand]) {
+        let isPaused = (sceneMode == .paused)
         var buttons = keyboardButtons()
-        let gamepadButtons = pollGamepads(isPaused: isPaused)
+        let gamepadButtons = pollGamepads(sceneMode: sceneMode, pauseMenuOpen: pauseMenuOpen)
         buttons.formUnion(gamepadButtons)
 
-        // Prevent simultaneous Left + Right SOCD conflict
+        // Final safety SOCD guard if keyboard + gamepad oppose simultaneously
         if buttons.contains(.left) && buttons.contains(.right) {
-            buttons.remove([.left, .right])
+            if let lastDir = currentKeyboardHorizontalDirection() {
+                buttons.remove(lastDir == .left ? .right : .left)
+            } else {
+                buttons.remove([.left, .right])
+            }
         }
         if buttons.contains(.up) && buttons.contains(.down) {
             buttons.remove([.up, .down])
         }
+
+        // Clear sub-frame edge latches now that at least 1 deterministic 60Hz tick observed them
+        latchedKeyCodesThisTick.removeAll(keepingCapacity: true)
+        latchedHorizontalDir = nil
+        latchedVerticalUp = nil
 
         let commands: [AppShortcutCommand]
         if pendingCommands.isEmpty {
@@ -213,44 +314,85 @@ final class InputAndGamepadManager {
         return (isPaused ? [] : buttons, commands)
     }
 
+    private func recordKeyPress(_ keyCode: UInt16, isRepeat: Bool) {
+        heldKeyCodes.insert(keyCode)
+        if !isRepeat {
+            latchedKeyCodesThisTick.insert(keyCode)
+        }
+
+        if Self.isLeftKey(keyCode) || Self.isRightKey(keyCode) {
+            if !isRepeat || !horizontalKeyStack.contains(keyCode) {
+                horizontalKeyStack.removeAll { $0 == keyCode }
+                horizontalKeyStack.append(keyCode)
+                if !isRepeat {
+                    latchedHorizontalDir = Self.isLeftKey(keyCode) ? .left : .right
+                }
+            }
+        } else if Self.isUpKey(keyCode) || Self.isDownKey(keyCode) {
+            if !isRepeat || !verticalKeyStack.contains(keyCode) {
+                verticalKeyStack.removeAll { $0 == keyCode }
+                verticalKeyStack.append(keyCode)
+                if !isRepeat {
+                    latchedVerticalUp = Self.isUpKey(keyCode)
+                }
+            }
+        }
+    }
+
+    private func currentKeyboardHorizontalDirection() -> FacingDirection? {
+        if let lastKey = horizontalKeyStack.last {
+            return Self.isLeftKey(lastKey) ? .left : .right
+        }
+        return latchedHorizontalDir
+    }
+
     private func keyboardButtons() -> InputButtons {
         var out: InputButtons = []
+        let activeKeys = heldKeyCodes.union(latchedKeyCodesThisTick)
 
-        if heldKeyCodes.contains(123) || heldKeyCodes.contains(0) {
-            out.insert(.left)
+        // Last-Input-Wins horizontal SOCD (instant turnaround/skid without dead neutral frames)
+        if let horiz = currentKeyboardHorizontalDirection() {
+            out.insert(horiz == .left ? .left : .right)
         }
-        if heldKeyCodes.contains(124) || heldKeyCodes.contains(2) {
-            out.insert(.right)
+
+        // Last-Input-Wins vertical SOCD
+        if let lastVertKey = verticalKeyStack.last {
+            out.insert(Self.isUpKey(lastVertKey) ? .up : .down)
+        } else if let latchedUp = latchedVerticalUp {
+            out.insert(latchedUp ? .up : .down)
         }
-        if heldKeyCodes.contains(126) || heldKeyCodes.contains(13) {
-            out.insert(.up)
-        }
-        if heldKeyCodes.contains(125) || heldKeyCodes.contains(1) {
-            out.insert(.down)
-        }
-        if heldKeyCodes.contains(49) || heldKeyCodes.contains(6) || heldKeyCodes.contains(40) {
+
+        // NES A (Jump / Swim): Space (49), Z (6), K (40), C (8)
+        if activeKeys.contains(49) || activeKeys.contains(6) || activeKeys.contains(40) || activeKeys.contains(8) {
             out.insert(.jump)
         }
-        if shiftModifierHeld || heldKeyCodes.contains(56) || heldKeyCodes.contains(60)
-            || heldKeyCodes.contains(7) || heldKeyCodes.contains(38) {
+
+        // NES B (Sprint / Fireball): Shift, X (7), J (38)
+        if shiftModifierHeld || activeKeys.contains(56) || activeKeys.contains(60)
+            || activeKeys.contains(7) || activeKeys.contains(38) {
             out.insert(.run)
         }
-        if heldKeyCodes.contains(36) || heldKeyCodes.contains(76) {
+
+        // NES Start: Return (36), Keypad Enter (76)
+        if activeKeys.contains(36) || activeKeys.contains(76) {
             out.insert(.start)
         }
-        if heldKeyCodes.contains(48) {
+
+        // NES Select: Tab (48)
+        if activeKeys.contains(48) {
             out.insert(.select)
         }
 
         return out
     }
 
-    private func pollGamepads(isPaused: Bool) -> InputButtons {
+    private func pollGamepads(sceneMode: GameSceneMode, pauseMenuOpen: Bool) -> InputButtons {
         guard gamepadMonitoringEnabled else { return [] }
         let controllers = GCController.controllers()
         guard !controllers.isEmpty else {
             previousGamepadButtons = []
             previousGamepadMenuPressed = false
+            previousGamepadStartPressed = false
             previousGamepadConfirmPressed = false
             previousGamepadCancelPressed = false
             return []
@@ -258,6 +400,7 @@ final class InputAndGamepadManager {
 
         var combined: InputButtons = []
         var menuPressed = false
+        var startPressed = false
         var confirmPressed = false
         var cancelPressed = false
 
@@ -293,12 +436,18 @@ final class InputAndGamepadManager {
                     cancelPressed = true
                 }
                 if pad.buttonOptions?.isPressed == true {
-                    combined.insert(.select)
-                    combined.insert(.start)
-                    confirmPressed = true
+                    startPressed = true
+                    if sceneMode == .titleScreen {
+                        combined.insert(.select)
+                    } else if sceneMode != .playing && sceneMode != .vineClimbing && sceneMode != .paused {
+                        combined.insert(.start)
+                    }
                 }
                 if pad.buttonMenu.isPressed {
                     menuPressed = true
+                    if sceneMode == .titleScreen || sceneMode == .gameOver || sceneMode == .princessEnding {
+                        combined.insert(.start)
+                    }
                 }
             } else if let micro = controller.microGamepad {
                 if micro.dpad.left.isPressed { combined.insert(.left) }
@@ -314,36 +463,52 @@ final class InputAndGamepadManager {
                 }
                 if micro.buttonMenu.isPressed {
                     menuPressed = true
+                    if sceneMode == .titleScreen {
+                        combined.insert(.start)
+                    }
                 }
             }
         }
 
-        if menuPressed && !previousGamepadMenuPressed {
-            pendingCommands.append(.togglePause)
-        }
-
-        if isPaused {
-            if combined.contains(.up) && !previousGamepadButtons.contains(.up) {
-                pendingCommands.append(.menuUp)
+        let isPaused = (sceneMode == .paused)
+        if !isPaused && (sceneMode == .playing || sceneMode == .vineClimbing) {
+            if menuPressed && !previousGamepadMenuPressed {
+                pendingCommands.append(.togglePauseMenu)
+            } else if startPressed && !previousGamepadStartPressed {
+                pendingCommands.append(.toggleCleanPause)
             }
-            if combined.contains(.down) && !previousGamepadButtons.contains(.down) {
-                pendingCommands.append(.menuDown)
-            }
-            if combined.contains(.left) && !previousGamepadButtons.contains(.left) {
-                pendingCommands.append(.menuLeft)
-            }
-            if combined.contains(.right) && !previousGamepadButtons.contains(.right) {
-                pendingCommands.append(.menuRight)
-            }
-            if confirmPressed && !previousGamepadConfirmPressed {
-                pendingCommands.append(.menuConfirm)
-            } else if cancelPressed && !previousGamepadCancelPressed {
-                pendingCommands.append(.togglePause)
+        } else if isPaused {
+            if menuPressed && !previousGamepadMenuPressed {
+                pendingCommands.append(.toggleCleanPause)
+            } else if startPressed && !previousGamepadStartPressed {
+                pendingCommands.append(pauseMenuOpen ? .menuConfirm : .toggleCleanPause)
+            } else if pauseMenuOpen {
+                if combined.contains(.up) && !previousGamepadButtons.contains(.up) {
+                    pendingCommands.append(.menuUp)
+                }
+                if combined.contains(.down) && !previousGamepadButtons.contains(.down) {
+                    pendingCommands.append(.menuDown)
+                }
+                if combined.contains(.left) && !previousGamepadButtons.contains(.left) {
+                    pendingCommands.append(.menuLeft)
+                }
+                if combined.contains(.right) && !previousGamepadButtons.contains(.right) {
+                    pendingCommands.append(.menuRight)
+                }
+                if confirmPressed && !previousGamepadConfirmPressed {
+                    pendingCommands.append(.menuConfirm)
+                } else if cancelPressed && !previousGamepadCancelPressed {
+                    pendingCommands.append(.menuBack)
+                }
+            } else if (confirmPressed && !previousGamepadConfirmPressed)
+                        || (cancelPressed && !previousGamepadCancelPressed) {
+                pendingCommands.append(.toggleCleanPause)
             }
         }
 
         previousGamepadButtons = combined
         previousGamepadMenuPressed = menuPressed
+        previousGamepadStartPressed = startPressed
         previousGamepadConfirmPressed = confirmPressed
         previousGamepadCancelPressed = cancelPressed
 
@@ -358,14 +523,34 @@ final class InputAndGamepadManager {
         }
     }
 
+    @inline(__always)
+    private static func isLeftKey(_ keyCode: UInt16) -> Bool {
+        keyCode == 123 || keyCode == 0
+    }
+
+    @inline(__always)
+    private static func isRightKey(_ keyCode: UInt16) -> Bool {
+        keyCode == 124 || keyCode == 2
+    }
+
+    @inline(__always)
+    private static func isUpKey(_ keyCode: UInt16) -> Bool {
+        keyCode == 126 || keyCode == 13
+    }
+
+    @inline(__always)
+    private static func isDownKey(_ keyCode: UInt16) -> Bool {
+        keyCode == 125 || keyCode == 1
+    }
+
     private static func isGameplayKeyCode(_ keyCode: UInt16) -> Bool {
         switch keyCode {
-        case 0, 1, 2, 13,       // A, S, D, W
-             123, 124, 125, 126,// Arrow keys
-             49, 6, 40,         // Space, Z, K (Jump)
-             7, 38, 56, 60,     // X, J, Shift (Run / Fireball)
-             36, 76,            // Return / Enter (Start)
-             48:                // Tab (Select)
+        case 0, 1, 2, 13,        // A, S, D, W
+             123, 124, 125, 126, // Arrow keys
+             49, 6, 40, 8,       // Space, Z, K, C (Jump)
+             7, 38, 56, 60,      // X, J, Shift (Run / Fireball)
+             36, 76,             // Return / Enter (Start)
+             48:                 // Tab (Select)
             return true
         default:
             return false

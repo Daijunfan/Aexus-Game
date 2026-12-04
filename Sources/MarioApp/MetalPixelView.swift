@@ -9,18 +9,21 @@ import MarioSprites
 final class MetalPixelView: NSView {
     private struct ScanlineUniforms {
         var scanlinesEnabled: UInt32
-        var reserved: UInt32
+        var isIntegerScale: UInt32
         var texWidth: Float
         var texHeight: Float
+        var fitScale: Float
+        var reserved: Float
     }
 
     weak var inputManager: InputAndGamepadManager?
-    var isGamePausedProvider: (@MainActor () -> Bool)?
+    var sceneStateProvider: (@MainActor () -> (mode: GameSceneMode, pauseMenuOpen: Bool))?
 
     private let device: MTLDevice?
     private let commandQueue: MTLCommandQueue?
     private let pipelineState: MTLRenderPipelineState?
-    private let samplerState: MTLSamplerState?
+    private let nearestSamplerState: MTLSamplerState?
+    private let linearSamplerState: MTLSamplerState?
     private var frameTexture: MTLTexture?
     private var textureWidth: Int = 0
     private var textureHeight: Int = 0
@@ -40,9 +43,11 @@ final class MetalPixelView: NSView {
 
     struct ScanlineUniforms {
         uint scanlinesEnabled;
-        uint reserved;
+        uint isIntegerScale;
         float texWidth;
         float texHeight;
+        float fitScale;
+        float reserved;
     };
 
     vertex VertexOut nesVertexShader(uint vid [[vertex_id]]) {
@@ -68,19 +73,30 @@ final class MetalPixelView: NSView {
         VertexOut in [[stage_in]],
         texture2d<float, access::sample> frameTex [[texture(0)]],
         sampler nearestSampler [[sampler(0)]],
+        sampler linearSampler [[sampler(1)]],
         constant ScanlineUniforms &uniforms [[buffer(0)]]
     ) {
         float2 texSize = float2(max(uniforms.texWidth, 1.0), max(uniforms.texHeight, 1.0));
-        float2 texCoord = in.uv * texSize;
-        float2 fw = max(fwidth(texCoord), float2(1e-4));
-        float2 snapped = floor(texCoord) + clamp((fract(texCoord) - 0.5) / fw + 0.5, 0.0, 1.0);
-        float4 color = frameTex.sample(nearestSampler, (snapped + 0.0001) / texSize);
+        float4 color;
+        if (uniforms.isIntegerScale != 0u) {
+            // Exact integer scale: strict texel-center nearest lookup with zero sub-texel shift
+            float2 texelIdx = clamp(floor(in.uv * texSize), float2(0.0), texSize - 1.0);
+            color = frameTex.sample(nearestSampler, (texelIdx + 0.5) / texSize);
+        } else {
+            // Fractional resize: centered sharp bilinear AA (1 device-pixel seam only, zero half-pixel crop)
+            float2 texel = in.uv * texSize - 0.5;
+            float2 fw = max(fwidth(in.uv * texSize), float2(1e-4));
+            float2 seam = clamp((fract(texel) - 0.5) / fw + 0.5, 0.0, 1.0);
+            float2 sharpUV = clamp((floor(texel) + 0.5 + seam) / texSize, float2(0.5) / texSize, (texSize - 0.5) / texSize);
+            color = frameTex.sample(linearSampler, sharpUV);
+        }
+
         if (uniforms.scanlinesEnabled != 0u) {
-            float rowPhase = fract(in.uv.y * uniforms.texHeight);
-            float scanMask = (rowPhase > 0.68) ? 0.76 : 1.0;
-            float2 centered = in.uv * 2.0 - 1.0;
-            float vignette = clamp(1.0 - dot(centered, centered) * 0.05, 0.90, 1.0);
-            color.rgb *= (scanMask * vignette);
+            float scanPhase = fract(in.uv.y * texSize.y);
+            float beam = sin(scanPhase * 3.14159265);
+            float strength = clamp((uniforms.fitScale - 1.5) * 0.11, 0.0, 0.22);
+            float scanMask = (1.0 - strength) + strength * (beam * beam);
+            color.rgb *= scanMask;
         }
         return float4(color.rgb, 1.0);
     }
@@ -92,7 +108,8 @@ final class MetalPixelView: NSView {
         self.commandQueue = mtlDevice?.makeCommandQueue()
 
         var builtPipeline: MTLRenderPipelineState?
-        var builtSampler: MTLSamplerState?
+        var builtNearest: MTLSamplerState?
+        var builtLinear: MTLSamplerState?
 
         if let mtlDevice {
             if let library = try? mtlDevice.makeLibrary(source: Self.shaderSource, options: nil),
@@ -105,17 +122,26 @@ final class MetalPixelView: NSView {
                 builtPipeline = try? mtlDevice.makeRenderPipelineState(descriptor: desc)
             }
 
-            let sampDesc = MTLSamplerDescriptor()
-            sampDesc.minFilter = .nearest
-            sampDesc.magFilter = .nearest
-            sampDesc.mipFilter = .notMipmapped
-            sampDesc.sAddressMode = .clampToEdge
-            sampDesc.tAddressMode = .clampToEdge
-            builtSampler = mtlDevice.makeSamplerState(descriptor: sampDesc)
+            let nearDesc = MTLSamplerDescriptor()
+            nearDesc.minFilter = .nearest
+            nearDesc.magFilter = .nearest
+            nearDesc.mipFilter = .notMipmapped
+            nearDesc.sAddressMode = .clampToEdge
+            nearDesc.tAddressMode = .clampToEdge
+            builtNearest = mtlDevice.makeSamplerState(descriptor: nearDesc)
+
+            let linDesc = MTLSamplerDescriptor()
+            linDesc.minFilter = .linear
+            linDesc.magFilter = .linear
+            linDesc.mipFilter = .notMipmapped
+            linDesc.sAddressMode = .clampToEdge
+            linDesc.tAddressMode = .clampToEdge
+            builtLinear = mtlDevice.makeSamplerState(descriptor: linDesc)
         }
 
         self.pipelineState = builtPipeline
-        self.samplerState = builtSampler
+        self.nearestSamplerState = builtNearest
+        self.linearSamplerState = builtLinear
 
         super.init(frame: frameRect)
         configureLayers()
@@ -126,8 +152,14 @@ final class MetalPixelView: NSView {
         fatalError("init(coder:) has not been implemented")
     }
 
+    override var isOpaque: Bool { true }
+
     var isMetalReady: Bool {
-        device != nil && commandQueue != nil && pipelineState != nil && samplerState != nil
+        device != nil
+            && commandQueue != nil
+            && pipelineState != nil
+            && nearestSamplerState != nil
+            && linearSamplerState != nil
     }
 
     private func configureLayers() {
@@ -218,7 +250,8 @@ final class MetalPixelView: NSView {
         if let device,
            let commandQueue,
            let pipelineState,
-           let samplerState,
+           let nearestSamplerState,
+           let linearSamplerState,
            let texture = ensureAndUploadTexture(device: device, frameBuffer: frameBuffer) {
             // Only acquire a window drawable when attached to a live window with non-zero bounds
             guard window != nil,
@@ -241,24 +274,43 @@ final class MetalPixelView: NSView {
                 let drawH = Double(drawable.texture.height)
                 let aspectW = Double(NESConstants.screenWidth)
                 let aspectH = Double(NESConstants.screenHeight)
-                let fitScale = min(drawW / aspectW, drawH / aspectH)
-                let vpW = max(1.0, (aspectW * fitScale).rounded())
-                let vpH = max(1.0, (aspectH * fitScale).rounded())
-                let vpX = ((drawW - vpW) * 0.5).rounded(.down)
-                let vpY = ((drawH - vpH) * 0.5).rounded(.down)
+                let rawScale = min(drawW / aspectW, drawH / aspectH)
+
+                let vpW: Double
+                let vpH: Double
+                let roundedScale = rawScale.rounded()
+                if roundedScale >= 1.0,
+                   abs(rawScale - roundedScale) <= 0.015,
+                   aspectW * roundedScale <= drawW + 1.5,
+                   aspectH * roundedScale <= drawH + 1.5 {
+                    vpW = min(drawW, aspectW * roundedScale)
+                    vpH = min(drawH, aspectH * roundedScale)
+                } else {
+                    vpW = max(1.0, (aspectW * rawScale).rounded())
+                    vpH = max(1.0, (aspectH * rawScale).rounded())
+                }
+
+                let vpX = max(0.0, ((drawW - vpW) * 0.5).rounded(.down))
+                let vpY = max(0.0, ((drawH - vpH) * 0.5).rounded(.down))
+                let intMultiple = max(1.0, (vpW / aspectW).rounded())
+                let isExactInt = abs(vpW - aspectW * intMultiple) < 0.5
+                    && abs(vpH - aspectH * intMultiple) < 0.5
 
                 encoder.setViewport(
                     MTLViewport(originX: vpX, originY: vpY, width: vpW, height: vpH, znear: 0.0, zfar: 1.0)
                 )
                 encoder.setRenderPipelineState(pipelineState)
                 encoder.setFragmentTexture(texture, index: 0)
-                encoder.setFragmentSamplerState(samplerState, index: 0)
+                encoder.setFragmentSamplerState(nearestSamplerState, index: 0)
+                encoder.setFragmentSamplerState(linearSamplerState, index: 1)
 
                 var uniforms = ScanlineUniforms(
                     scanlinesEnabled: crtScanlines ? 1 : 0,
-                    reserved: 0,
+                    isIntegerScale: isExactInt ? 1 : 0,
                     texWidth: Float(frameBuffer.width),
-                    texHeight: Float(frameBuffer.height)
+                    texHeight: Float(frameBuffer.height),
+                    fitScale: Float(max(1.0, rawScale)),
+                    reserved: 0
                 )
                 encoder.setFragmentBytes(&uniforms, length: MemoryLayout<ScanlineUniforms>.stride, index: 0)
                 encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
@@ -274,7 +326,8 @@ final class MetalPixelView: NSView {
         guard window != nil, let fallbackLayer else { return }
         let displayBuffer: FrameBuffer
         if crtScanlines, let fallbackRenderer {
-            displayBuffer = fallbackRenderer.upscale(frameBuffer, scale: 3, crtScanlines: true)
+            let dynamicScale = max(2, min(6, Int((bounds.height / CGFloat(NESConstants.screenHeight)).rounded())))
+            displayBuffer = fallbackRenderer.upscale(frameBuffer, scale: dynamicScale, crtScanlines: true)
         } else {
             displayBuffer = frameBuffer
         }
@@ -340,25 +393,39 @@ final class MetalPixelView: NSView {
         return texture
     }
 
-    // MARK: - First Responder & Keyboard Forwarding
+    // MARK: - First Responder & Zero-Beep Keyboard Forwarding
 
     override var acceptsFirstResponder: Bool { true }
 
-    override func keyDown(with event: NSEvent) {
-        let paused = isGamePausedProvider?() ?? false
-        if inputManager?.handleKeyDown(event, isPaused: paused) != true {
-            super.keyDown(with: event)
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+    override func mouseDown(with event: NSEvent) {
+        window?.makeFirstResponder(self)
+    }
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        if flags.contains(.command) {
+            return NSApp.mainMenu?.performKeyEquivalent(with: event) ?? false
         }
+        return false
+    }
+
+    override func keyDown(with event: NSEvent) {
+        let state = sceneStateProvider?() ?? (.titleScreen, false)
+        _ = inputManager?.handleKeyDown(
+            event,
+            sceneMode: state.mode,
+            pauseMenuOpen: state.pauseMenuOpen
+        )
+        // Intentionally swallow unhandled non-system keys so macOS never emits NSBeep() during play
     }
 
     override func keyUp(with event: NSEvent) {
-        if inputManager?.handleKeyUp(event) != true {
-            super.keyUp(with: event)
-        }
+        _ = inputManager?.handleKeyUp(event)
     }
 
     override func flagsChanged(with event: NSEvent) {
         inputManager?.handleFlagsChanged(event)
-        super.flagsChanged(with: event)
     }
 }

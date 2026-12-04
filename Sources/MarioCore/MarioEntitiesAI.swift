@@ -1,13 +1,15 @@
 import Foundation
 
-// MARK: - Authentic 1985 NES Super Mario Bros. Entity AI, Physics & Collision System (Lane L2)
+// MARK: - Authentic 1985 NES Super Mario Bros. Entity AI, Physics & Collision System (Lane L2 / T02)
 
 public enum MarioEntitySystem {
 
     // MARK: - Classic 1985 NES Constants (60.0988Hz Subpixel-Matched)
 
+    /// Authentic 1985 NES consecutive stomp / Starman / shell chain progression (10 tiers, followed by 1UP).
+    /// Spinning shells start at index 3 (500 -> 800 -> 1000 -> 2000 -> 4000 -> 5000 -> 8000 -> 1UP = 8 kills).
     private static let comboScoreTable: [Int] = [
-        100, 200, 400, 500, 800, 1000, 2000, 4000, 8000
+        100, 200, 400, 500, 800, 1000, 2000, 4000, 5000, 8000
     ]
 
     private static let falseBowserMinions: [EnemyKind] = [
@@ -79,12 +81,12 @@ public enum MarioEntitySystem {
             )
 
         case .piranhaPlant:
-            // Keep hidden safely below screen while .hiddenInPipe so tile layer never gets occluded
+            // Keep hidden inside pipe at pipeLipY (< pitLineY 248) so cross-area spawn reconciliation never marks it defeated
             let isHalfRow = abs(spawn.row - spawn.row.rounded()) > 0.2
             let pipeLipY = (isHalfRow ? (spawn.row + 0.5).rounded() : spawn.row.rounded()) * Double(NESConstants.tileSize)
             return EnemyEntity(
                 id: id, kind: .piranhaPlant, phase: .hiddenInPipe,
-                x: rawX, y: pipeLipY + 256.0, vx: 0, vy: 0,
+                x: rawX, y: pipeLipY, vx: 0, vy: 0,
                 facing: .left, timer: 36, hp: 1,
                 anchorX: rawX, anchorY: pipeLipY, param: spawn.param
             )
@@ -159,7 +161,7 @@ public enum MarioEntitySystem {
             let stagger = abs(Int(spawn.col * 11.0)) % 48
             return EnemyEntity(
                 id: id, kind: .podobo, phase: .hopping,
-                x: rawX, y: 228.0, vx: 0, vy: 0,
+                x: rawX, y: 242.0, vx: 0, vy: 0,
                 facing: .left, timer: stagger + 12, hp: 1,
                 anchorX: rawX, anchorY: apexY, param: spawn.param
             )
@@ -293,7 +295,7 @@ public enum MarioEntitySystem {
         // 3. Periodically fire Bullet Bills from visible .cannonTop tiles when Mario isn't hugging the cannon
         stepBulletBillCannons(context: &context)
 
-        // 4. Wake, step, and resolve world collisions for all enemies
+        // 4. Wake, step, hibernate, and resolve world collisions for all enemies (bidirectional camera safe)
         stepEnemies(context: &context)
 
         // 5. Enemy-to-enemy interactions (walking turnarounds & spinning shell massacre)
@@ -308,7 +310,7 @@ public enum MarioEntitySystem {
         // 8. Resolve Mario vs Enemy collisions (stomps, shell kicks, Starman kills, firebars, damage, axe)
         resolveMarioVsEnemies(context: &context)
 
-        // 9. Prune dead entities in-place
+        // 9. Prune permanently dead entities in-place (hibernated offscreen stage enemies stay alive == true)
         context.enemies.removeAll(where: { !$0.alive })
         context.items.removeAll(where: { !$0.alive })
         context.projectiles.removeAll(where: { !$0.alive })
@@ -396,8 +398,8 @@ public enum MarioEntitySystem {
     // MARK: - 2. Bullet Bill Cannon Spawner
 
     private static func stepBulletBillCannons(context: inout EntityStepContext) {
-        let minCol = max(0, Int(context.cameraX / 16.0) - 1)
-        let maxCol = min(context.widthCols - 1, Int((context.cameraX + Double(NESConstants.screenWidth)) / 16.0) + 1)
+        let minCol = max(0, Int(floor(context.cameraX / 16.0)) - 1)
+        let maxCol = min(context.widthCols - 1, Int(floor((context.cameraX + Double(NESConstants.screenWidth)) / 16.0)) + 1)
         guard minCol <= maxCol else { return }
 
         var activeBills = 0
@@ -413,7 +415,7 @@ public enum MarioEntitySystem {
                 guard context.tileAt(col: col, row: row) == .cannonTop else { continue }
                 let cannonX = Double(col * 16)
                 let cannonCenterX = cannonX + 8.0
-                // Original 1985 rule: cannons do not fire when Mario stands on or presses right against them
+                // Original 1985 rule: cannons do not fire when Mario stands on or presses right/left against them
                 if abs(marioCenterX - cannonCenterX) <= 28.0 {
                     continue
                 }
@@ -430,6 +432,7 @@ public enum MarioEntitySystem {
                     hp: 1,
                     anchorX: cannonX,
                     anchorY: Double(row * 16),
+                    param: -1,
                     activated: true,
                     alive: true
                 )
@@ -441,36 +444,48 @@ public enum MarioEntitySystem {
         }
     }
 
-    // MARK: - 3. Enemy AI & World Physics
+    // MARK: - 3. Bidirectional-Camera-Safe Enemy AI, Hibernation & World Physics
 
     private static func stepEnemies(context: inout EntityStepContext) {
+        let screenW = Double(NESConstants.screenWidth)
         let wakeLeft = context.cameraX - 48.0
-        let wakeRight = context.cameraX + Double(NESConstants.screenWidth) + 64.0
-        let despawnLeft = context.cameraX - 112.0
-        let despawnRight = context.cameraX + Double(NESConstants.screenWidth) + 128.0
+        let wakeRight = context.cameraX + screenW + 56.0
+        let wakeRightBowser = context.cameraX + screenW + 96.0
+
+        // Wider hysteresis band prevents offscreen thrashing while protecting un-killed enemies from walking into unloaded void
+        let activeLeft = context.cameraX - 128.0
+        let activeRight = context.cameraX + screenW + 128.0
+        let shellDespawnLeft = context.cameraX - 96.0
+        let shellDespawnRight = context.cameraX + screenW + 96.0
+
+        let worldMinX = -24.0
+        let worldMaxX = Double(context.widthCols * 16) + 24.0
         let pitBottom = Double(context.heightRows * 16) + 48.0
 
         for i in context.enemies.indices {
             guard context.enemies[i].alive else { continue }
+            let kind = context.enemies[i].kind
 
-            // Wake check within 4 tiles ahead of camera right edge
-            if !context.enemies[i].activated {
-                let refX: Double
-                switch context.enemies[i].kind {
-                case .piranhaPlant, .fireBarClockwise, .fireBarCounterClockwise, .podobo:
-                    refX = context.enemies[i].anchorX
-                default:
-                    refX = context.enemies[i].x
+            // 1. Rotating Fire-Bars advance deterministically every tick across the stage so multi-bar gauntlets never lose phase sync on backtrack
+            if kind == .fireBarClockwise {
+                context.enemies[i].activated = true
+                context.enemies[i].angle += 0.045
+                if context.enemies[i].angle > .pi * 2.0 {
+                    context.enemies[i].angle -= .pi * 2.0
                 }
-                if refX >= wakeLeft && refX <= wakeRight {
-                    context.enemies[i].activated = true
-                    alignEnemyOnActivation(index: i, context: &context)
-                } else {
-                    continue
+                context.enemies[i].animFrame = (context.frameIndex / 4) % 4
+                continue
+            } else if kind == .fireBarCounterClockwise {
+                context.enemies[i].activated = true
+                context.enemies[i].angle -= 0.045
+                if context.enemies[i].angle < 0 {
+                    context.enemies[i].angle += .pi * 2.0
                 }
+                context.enemies[i].animFrame = (context.frameIndex / 4) % 4
+                continue
             }
 
-            // Handle squished corpse countdown
+            // 2. Always finish death animations (.squished / .flippedDead) so killed enemies NEVER resurrect on backtrack
             if context.enemies[i].phase == .squished {
                 context.enemies[i].timer -= 1
                 if context.enemies[i].timer <= 0 {
@@ -479,19 +494,101 @@ public enum MarioEntitySystem {
                 continue
             }
 
-            // Handle flippedDead tumbling arc (passes through tiles)
             if context.enemies[i].phase == .flippedDead {
                 context.enemies[i].x += context.enemies[i].vx
                 context.enemies[i].y += context.enemies[i].vy
                 context.enemies[i].vy = min(5.0, context.enemies[i].vy + 0.24)
                 if context.enemies[i].y > pitBottom {
-                    context.enemies[i].alive = false
+                    let levelEndGuardX = Double(max(32, context.widthCols - 24) * 16)
+                    if kind == .lakitu && context.mario.x < levelEndGuardX {
+                        // Authentic 1985 Lakitu respawn cooldown (~5.3s) before floating back in from upper right
+                        context.enemies[i].phase = .idle
+                        context.enemies[i].y = -64.0
+                        context.enemies[i].vx = 0
+                        context.enemies[i].vy = 0
+                        context.enemies[i].timer = 320
+                        context.enemies[i].activated = true
+                    } else {
+                        context.enemies[i].alive = false
+                    }
                 }
                 continue
             }
 
-            // Dispatch specialized AI per EnemyKind
-            let kind = context.enemies[i].kind
+            // 3. Dormant Lakitu / Aerial Bullet Bill respawn & re-arm handling
+            if kind == .lakitu && context.enemies[i].phase == .idle {
+                let levelEndGuardX = Double(max(32, context.widthCols - 24) * 16)
+                if context.mario.x >= levelEndGuardX {
+                    context.enemies[i].alive = false
+                    continue
+                }
+                context.enemies[i].timer -= 1
+                if context.enemies[i].timer <= 0 {
+                    context.enemies[i].x = context.cameraX + screenW + 24.0
+                    context.enemies[i].y = context.enemies[i].anchorY
+                    context.enemies[i].vx = -1.2
+                    context.enemies[i].vy = 0
+                    context.enemies[i].phase = .flyingHorizontal
+                    context.enemies[i].timer = 90
+                }
+                continue
+            }
+
+            if kind == .bulletBill && context.enemies[i].phase == .idle {
+                let levelEndGuardX = Double(max(32, context.widthCols - 24) * 16)
+                if context.enemies[i].param >= 1 {
+                    if context.mario.x < levelEndGuardX && abs(context.mario.x - context.enemies[i].anchorX) <= 360.0 {
+                        context.enemies[i].timer -= 1
+                        if context.enemies[i].timer <= 0 {
+                            context.enemies[i].x = context.cameraX + screenW + 16.0
+                            context.enemies[i].y = context.enemies[i].anchorY
+                            context.enemies[i].vx = -2.2
+                            context.enemies[i].facing = .left
+                            context.enemies[i].phase = .walking
+                            appendUniqueSFX(.firework, to: &context)
+                        }
+                    }
+                } else if context.enemies[i].param == 0 {
+                    // Re-arm single-shot stage Bullet Bill if Mario backtracks > 1.5 screens left of its trigger column
+                    if context.cameraX + screenW + 96.0 < context.enemies[i].anchorX {
+                        context.enemies[i].x = context.enemies[i].anchorX
+                        context.enemies[i].y = context.enemies[i].anchorY
+                        context.enemies[i].vx = -2.2
+                        context.enemies[i].facing = .left
+                        context.enemies[i].phase = .walking
+                        context.enemies[i].activated = false
+                    }
+                }
+                continue
+            }
+
+            // 4. Bidirectional Wake Check (outside visible 256px viewport so zero on-screen pop-in occurs)
+            if !context.enemies[i].activated {
+                let refX: Double
+                switch kind {
+                case .piranhaPlant, .podobo:
+                    refX = context.enemies[i].anchorX
+                case .cheepRed where context.theme != .underwater, .cheepGrey where context.theme != .underwater:
+                    refX = context.enemies[i].anchorX
+                default:
+                    refX = context.enemies[i].x
+                }
+                let maxWake = (kind == .bowser) ? wakeRightBowser : wakeRight
+                let shouldWake: Bool
+                if (kind == .cheepRed || kind == .cheepGrey) && context.theme != .underwater {
+                    shouldWake = abs(context.mario.x - refX) <= 320.0
+                } else {
+                    shouldWake = (refX + context.enemies[i].width >= wakeLeft) && (refX <= maxWake)
+                }
+                if shouldWake {
+                    context.enemies[i].activated = true
+                    alignEnemyOnActivation(index: i, context: &context)
+                } else {
+                    continue
+                }
+            }
+
+            // 5. Dispatch specialized AI per EnemyKind
             switch kind {
             case .goomba:
                 stepStandardWalker(index: i, ledgeTurn: false, context: &context)
@@ -527,30 +624,26 @@ public enum MarioEntitySystem {
                 stepLakitu(index: i, context: &context)
 
             case .bulletBill:
-                stepBulletBill(index: i, despawnLeft: despawnLeft, despawnRight: despawnRight, context: &context)
+                stepBulletBill(
+                    index: i,
+                    despawnLeft: context.cameraX - 80.0,
+                    despawnRight: context.cameraX + screenW + 80.0,
+                    worldMinX: worldMinX,
+                    worldMaxX: worldMaxX,
+                    context: &context
+                )
 
             case .blooper:
                 stepBlooper(index: i, context: &context)
 
             case .cheepRed, .cheepGrey:
-                stepCheepCheep(index: i, despawnLeft: despawnLeft, context: &context)
+                stepCheepCheep(index: i, context: &context)
 
             case .podobo:
                 stepPodobo(index: i, context: &context)
 
-            case .fireBarClockwise:
-                context.enemies[i].angle += 0.045
-                if context.enemies[i].angle > .pi * 2.0 {
-                    context.enemies[i].angle -= .pi * 2.0
-                }
-                context.enemies[i].animFrame = (context.frameIndex / 4) % 4
-
-            case .fireBarCounterClockwise:
-                context.enemies[i].angle -= 0.045
-                if context.enemies[i].angle < 0 {
-                    context.enemies[i].angle += .pi * 2.0
-                }
-                context.enemies[i].animFrame = (context.frameIndex / 4) % 4
+            case .fireBarClockwise, .fireBarCounterClockwise:
+                break
 
             case .bowser:
                 stepBowser(index: i, context: &context)
@@ -560,21 +653,62 @@ public enum MarioEntitySystem {
                 context.enemies[i].animFrame = (context.frameIndex / 24) % 2
             }
 
-            // Despawn check for normal enemies that fell down pits or scrolled far behind camera
-            if context.enemies[i].alive {
-                let updated = context.enemies[i]
-                switch updated.kind {
-                case .piranhaPlant, .podobo, .fireBarClockwise, .fireBarCounterClockwise,
-                     .lakitu, .bowser, .toad, .princess, .cheepRed, .cheepGrey:
-                    if updated.anchorX < despawnLeft - 64.0 && updated.x < despawnLeft - 64.0 {
+            guard context.enemies[i].alive else { continue }
+            let updated = context.enemies[i]
+
+            // 6. Bidirectional Post-Step Despawn vs Safe Offscreen Hibernation
+            switch updated.kind {
+            case .piranhaPlant:
+                // Never delete un-killed pipe Piranha Plants; retract & hibernate cleanly when far offscreen
+                if updated.anchorX + 16.0 < activeLeft || updated.anchorX > activeRight {
+                    context.enemies[i].phase = .hiddenInPipe
+                    context.enemies[i].y = updated.anchorY
+                    context.enemies[i].timer = 30
+                    context.enemies[i].activated = false
+                }
+
+            case .podobo:
+                if updated.anchorX + 16.0 < activeLeft || updated.anchorX > activeRight {
+                    context.enemies[i].y = 242.0
+                    context.enemies[i].vy = 0
+                    context.enemies[i].timer = max(18, updated.timer)
+                    context.enemies[i].activated = false
+                }
+
+            case .bowser:
+                if updated.x > context.cameraX + screenW + 192.0 {
+                    context.enemies[i].activated = false
+                }
+
+            case .toad, .princess, .lakitu, .bulletBill, .fireBarClockwise, .fireBarCounterClockwise:
+                break
+
+            case .cheepRed, .cheepGrey:
+                if context.theme == .underwater {
+                    if updated.x + updated.width < worldMinX || updated.x > worldMaxX {
+                        context.enemies[i].alive = false
+                    } else if updated.x + updated.width < activeLeft || updated.x > activeRight {
+                        context.enemies[i].activated = false
+                    }
+                } else {
+                    if abs(context.mario.x - updated.anchorX) > 384.0 {
+                        context.enemies[i].y = 242.0
+                        context.enemies[i].vy = 0
+                        context.enemies[i].timer = 24
+                        context.enemies[i].activated = false
+                    }
+                }
+
+            default:
+                if updated.y > pitBottom || updated.x + updated.width < worldMinX || updated.x > worldMaxX {
+                    context.enemies[i].alive = false
+                } else if updated.phase == .shellSpinning {
+                    if updated.x + updated.width < shellDespawnLeft || updated.x > shellDespawnRight {
                         context.enemies[i].alive = false
                     }
-                default:
-                    if updated.y > pitBottom || updated.x + updated.width < despawnLeft {
-                        context.enemies[i].alive = false
-                    } else if updated.phase == .shellSpinning && updated.x > despawnRight {
-                        context.enemies[i].alive = false
-                    }
+                } else if updated.x + updated.width < activeLeft || updated.x > activeRight {
+                    // Freeze un-killed offscreen enemy in place so it neither falls into offscreen pits nor disappears on backtrack
+                    context.enemies[i].activated = false
                 }
             }
         }
@@ -584,17 +718,17 @@ public enum MarioEntitySystem {
         let kind = context.enemies[i].kind
         switch kind {
         case .piranhaPlant:
-            let approxCol = Int((context.enemies[i].anchorX + 8.0) / 16.0)
+            // Match exact pipe column first so adjacent pipes of different heights NEVER steal each other's Piranha Plant
+            let exactCol = Int(floor(context.enemies[i].anchorX / 16.0))
             let approxRow = Int((context.enemies[i].anchorY) / 16.0)
             var foundPipeTopRow: Int? = nil
             var foundLeftCol: Int? = nil
             let rMin = max(1, approxRow - 2)
             let rMax = min(context.heightRows - 2, approxRow + 2)
-            let cMin = max(0, approxCol - 2)
-            let cMax = min(context.widthCols - 1, approxCol + 1)
-            if rMin <= rMax && cMin <= cMax {
-                for r in rMin...rMax {
-                    for c in cMin...cMax {
+
+            if rMin <= rMax {
+                for c in [exactCol, exactCol - 1, exactCol + 1] where c >= 0 && c < context.widthCols {
+                    for r in rMin...rMax {
                         let t = context.tileAt(col: c, row: r)
                         if t == .pipeTopLeft {
                             foundPipeTopRow = r
@@ -614,14 +748,16 @@ public enum MarioEntitySystem {
                 context.enemies[i].x = context.enemies[i].anchorX
                 context.enemies[i].anchorY = Double(pRow * 16)
             }
-            context.enemies[i].y = context.enemies[i].anchorY + 256.0
+            if context.enemies[i].phase == .hiddenInPipe {
+                context.enemies[i].y = context.enemies[i].anchorY
+            }
 
         case .cheepRed, .cheepGrey:
-            if context.theme != .underwater {
+            if context.theme != .underwater && context.enemies[i].y < 240.0 {
                 let waveDelay = max(0, context.enemies[i].param - 1) * 16
                 if waveDelay > 0 {
                     context.enemies[i].timer = waveDelay
-                    context.enemies[i].y = 264.0
+                    context.enemies[i].y = 242.0
                     context.enemies[i].vx = 0
                     context.enemies[i].vy = 0
                 } else {
@@ -637,13 +773,24 @@ public enum MarioEntitySystem {
             let bottom = context.enemies[i].y + h
             let footRow = Int((bottom - 0.01) / 16.0)
             let midCol = Int((context.enemies[i].x + context.enemies[i].width * 0.5) / 16.0)
-            if footRow >= 1 && footRow < context.heightRows && context.isSolid(col: midCol, row: footRow) {
+            if footRow >= 1 && footRow < context.heightRows && isPhysicalSolidTile(col: midCol, row: footRow, context: context) {
                 let floorTop = Double(footRow * 16)
                 let overlap = bottom - floorTop
-                if overlap > 0 && overlap <= 16.0 && !context.isSolid(col: midCol, row: footRow - 1) {
+                if overlap > 0 && overlap <= 16.0 && !isPhysicalSolidTile(col: midCol, row: footRow - 1, context: context) {
                     context.enemies[i].y = floorTop - h
                     context.enemies[i].anchorY = context.enemies[i].y
                 }
+            }
+
+        case .bulletBill:
+            if context.enemies[i].param >= 0 {
+                // Stage-placed aerial Bullet Bill (e.g. World 5-3 / 6-3): launch with authentic cannon boom
+                context.enemies[i].x = max(context.enemies[i].anchorX, context.cameraX + Double(NESConstants.screenWidth) + 8.0)
+                context.enemies[i].y = context.enemies[i].anchorY
+                context.enemies[i].vx = -2.2
+                context.enemies[i].facing = .left
+                context.enemies[i].phase = .walking
+                appendUniqueSFX(.firework, to: &context)
             }
 
         default:
@@ -655,7 +802,7 @@ public enum MarioEntitySystem {
 
     private static func stepStandardWalker(index i: Int, ledgeTurn: Bool, context: inout EntityStepContext) {
         context.enemies[i].timer += 1
-        context.enemies[i].animFrame = (context.enemies[i].timer / 8) % 2
+        context.enemies[i].animFrame = 0
         let onGround = moveWithGravityAndTiles(index: i, gravity: standardGravity, bounceWalls: true, context: &context)
         if ledgeTurn && onGround {
             turnAtLedgeIfNeeded(index: i, context: &context)
@@ -683,9 +830,11 @@ public enum MarioEntitySystem {
             _ = moveWithGravityAndTiles(index: i, gravity: standardGravity, bounceWalls: true, context: &context)
 
             context.enemies[i].timer -= 1
-            if context.enemies[i].timer <= 90 && context.enemies[i].timer > 0 {
+            if context.enemies[i].timer <= 96 && context.enemies[i].timer > 0 {
                 context.enemies[i].phase = .shellReviving
-                context.enemies[i].animFrame = (context.enemies[i].timer / 6) % 2
+                // Blink faster in final 40 frames before popping out of shell
+                let blinkPose = ((context.enemies[i].timer <= 40 ? context.enemies[i].timer / 4 : context.enemies[i].timer / 8) % 2)
+                context.enemies[i].animFrame = phaseAlignedAnimFrame(desiredToggle: blinkPose, frameIndex: context.frameIndex)
             } else {
                 context.enemies[i].animFrame = 0
             }
@@ -720,10 +869,19 @@ public enum MarioEntitySystem {
         let w = context.enemies[i].width
         let leftCol = Int(floor((context.enemies[i].x + 2.0) / 16.0))
         let rightCol = Int(floor((context.enemies[i].x + w - 2.01) / 16.0))
+
         if context.enemies[i].vy >= 0 {
             let footRow = Int(floor((context.enemies[i].y + h) / 16.0))
-            if context.isSolid(col: leftCol, row: footRow) || context.isSolid(col: rightCol, row: footRow) {
+            if isPhysicalSolidTile(col: leftCol, row: footRow, context: context) ||
+               isPhysicalSolidTile(col: rightCol, row: footRow, context: context) {
                 context.enemies[i].y = Double(footRow * 16) - h
+                context.enemies[i].vy = 0
+            }
+        } else {
+            let headRow = Int(floor(context.enemies[i].y / 16.0))
+            if isPhysicalSolidTile(col: leftCol, row: headRow, context: context) ||
+               isPhysicalSolidTile(col: rightCol, row: headRow, context: context) {
+                context.enemies[i].y = Double((headRow + 1) * 16)
                 context.enemies[i].vy = 0
             }
         }
@@ -738,11 +896,13 @@ public enum MarioEntitySystem {
             let botRow = Int(floor((context.enemies[i].y + h - 2.01) / 16.0))
 
             var hitWall = false
-            for r in topRow...max(topRow, botRow) {
-                if context.isSolid(col: wallCol, row: r) {
-                    hitWall = true
-                    triggerShellBlockSideHit(col: wallCol, row: r, context: &context)
-                    break
+            if topRow <= botRow {
+                for r in topRow...botRow {
+                    if isPhysicalSolidTile(col: wallCol, row: r, context: context) {
+                        hitWall = true
+                        triggerShellBlockSideHit(col: wallCol, row: r, context: &context)
+                        break
+                    }
                 }
             }
             if hitWall {
@@ -753,6 +913,8 @@ public enum MarioEntitySystem {
                 }
                 context.enemies[i].vx = -context.enemies[i].vx
                 context.enemies[i].facing = (context.enemies[i].vx >= 0) ? .right : .left
+                // Immediately clear post-kick grace on wall rebound so rebounding shells never ghost through Mario
+                context.enemies[i].timer = 0
                 if context.enemies[i].x >= context.cameraX - 16.0 &&
                    context.enemies[i].x <= context.cameraX + Double(NESConstants.screenWidth) + 16.0 {
                     appendUniqueSFX(.bump, to: &context)
@@ -778,7 +940,7 @@ public enum MarioEntitySystem {
         case .questionCoin, .brickMultiCoin:
             context.setTile(.usedBlock, col: col, row: row)
             context.coinsDelta += 1
-            context.addPopupScore(200, x: px, y: py - 16.0)
+            context.scoreDelta += 200
             spawnPowerUp(in: &context, kind: .emergingCoin, col: col, row: row)
 
         case .questionPowerUp, .brickPowerUp:
@@ -808,7 +970,7 @@ public enum MarioEntitySystem {
     }
 
     private static func stepSpinyEgg(index i: Int, context: inout EntityStepContext) {
-        context.enemies[i].animFrame = (context.frameIndex / 4) % 2
+        context.enemies[i].animFrame = 0
         let landed = moveWithGravityAndTiles(index: i, gravity: 0.22, bounceWalls: true, context: &context)
         if landed {
             context.enemies[i].kind = .spiny
@@ -823,7 +985,7 @@ public enum MarioEntitySystem {
 
     private static func stepGreenParatroopa(index i: Int, context: inout EntityStepContext) {
         context.enemies[i].timer += 1
-        context.enemies[i].animFrame = (context.enemies[i].timer / 6) % 2
+        context.enemies[i].animFrame = 0
 
         if context.enemies[i].phase == .flyingHorizontal {
             context.enemies[i].angle += 0.04
@@ -842,7 +1004,7 @@ public enum MarioEntitySystem {
 
     private static func stepRedParatroopa(index i: Int, context: inout EntityStepContext) {
         context.enemies[i].timer += 1
-        context.enemies[i].animFrame = (context.enemies[i].timer / 6) % 2
+        context.enemies[i].animFrame = 0
         context.enemies[i].angle += 0.035
 
         if context.enemies[i].phase == .flyingHorizontal {
@@ -856,22 +1018,27 @@ public enum MarioEntitySystem {
     }
 
     private static func stepPiranhaPlant(index i: Int, context: inout EntityStepContext) {
-        context.enemies[i].animFrame = (context.frameIndex / 8) % 2
+        context.enemies[i].animFrame = 0
         let pipeLipY = context.enemies[i].anchorY
         let fullUpY = pipeLipY - 24.0
 
         switch context.enemies[i].phase {
         case .hiddenInPipe:
-            context.enemies[i].y = pipeLipY + 256.0
+            context.enemies[i].y = pipeLipY
             context.enemies[i].timer -= 1
             if context.enemies[i].timer <= 0 {
-                // Authentic 1985 safety rule: NEVER emerge if Mario is on or within ±24px of the pipe!
-                let pipeLeft = context.enemies[i].anchorX - 8.0
-                let pipeRight = pipeLeft + 32.0
+                // Authentic 1985 safety rule ($21 = 33px center-to-center):
+                // NEVER emerge when Mario stands on the pipe, hugs either outer wall, or jumps right over the pipe mouth!
+                let pipeCenter = context.enemies[i].anchorX + 8.0
                 let mBox = context.mario.hitbox
-                let marioNearPipe = (mBox.x + mBox.width >= pipeLeft - 24.0) && (mBox.x <= pipeRight + 24.0)
-                if marioNearPipe {
-                    context.enemies[i].timer = 12
+                let marioCenter = mBox.x + mBox.width * 0.5
+                let horizontallyClose = abs(marioCenter - pipeCenter) <= 33.0
+                let rightOverMouth = abs(marioCenter - pipeCenter) <= 22.0 &&
+                    (mBox.y + mBox.height >= pipeLipY - 28.0) &&
+                    (mBox.y <= pipeLipY + 16.0)
+
+                if horizontallyClose || rightOverMouth {
+                    context.enemies[i].timer = 18
                 } else {
                     context.enemies[i].phase = .emerging
                     context.enemies[i].y = pipeLipY
@@ -898,7 +1065,7 @@ public enum MarioEntitySystem {
         case .retracting:
             context.enemies[i].y += 1.0
             if context.enemies[i].y >= pipeLipY {
-                context.enemies[i].y = pipeLipY + 256.0
+                context.enemies[i].y = pipeLipY
                 context.enemies[i].phase = .hiddenInPipe
                 context.enemies[i].timer = 60
             }
@@ -928,17 +1095,37 @@ public enum MarioEntitySystem {
             context.enemies[i].param -= 1
         }
 
+        let h = context.enemies[i].height
+        let w = context.enemies[i].width
         context.enemies[i].x += context.enemies[i].vx
+        let wallProbeX = (context.enemies[i].vx >= 0) ? (context.enemies[i].x + w - 1.0) : (context.enemies[i].x + 1.0)
+        let wallCol = Int(floor(wallProbeX / 16.0))
+        let topRow = Int(floor((context.enemies[i].y + 2.0) / 16.0))
+        let botRow = Int(floor((context.enemies[i].y + h - 2.01) / 16.0))
+        if topRow <= botRow {
+            for r in topRow...botRow where isPhysicalSolidTile(col: wallCol, row: r, context: context) {
+                if context.enemies[i].vx >= 0 {
+                    context.enemies[i].x = Double(wallCol * 16) - w
+                } else {
+                    context.enemies[i].x = Double((wallCol + 1) * 16)
+                }
+                context.enemies[i].vx = -context.enemies[i].vx
+                break
+            }
+        }
+
         context.enemies[i].vy = min(maxFallSpeed, context.enemies[i].vy + 0.20)
         context.enemies[i].y += context.enemies[i].vy
 
         var onGround = false
         if context.enemies[i].vy >= 0 {
-            let h = context.enemies[i].height
             let footRow = Int(floor((context.enemies[i].y + h) / 16.0))
-            let midCol = Int(floor((context.enemies[i].x + 8.0) / 16.0))
+            let leftCol = Int(floor((context.enemies[i].x + 3.0) / 16.0))
+            let rightCol = Int(floor((context.enemies[i].x + w - 3.01) / 16.0))
             let canLandOnRow = !ignoreMidTiers || footRow >= 13
-            if canLandOnRow && context.isSolid(col: midCol, row: footRow) {
+            if canLandOnRow &&
+               (isPhysicalSolidTile(col: leftCol, row: footRow, context: context) ||
+                isPhysicalSolidTile(col: rightCol, row: footRow, context: context)) {
                 context.enemies[i].y = Double(footRow * 16) - h
                 context.enemies[i].vy = 0
                 onGround = true
@@ -960,7 +1147,7 @@ public enum MarioEntitySystem {
             context.enemies[i].animFrame = 1
         } else {
             context.enemies[i].phase = .walking
-            context.enemies[i].animFrame = (t / 8) % 2
+            context.enemies[i].animFrame = 0
         }
 
         if throwCycle == 51 {
@@ -985,13 +1172,17 @@ public enum MarioEntitySystem {
         let levelEndGuardX = Double(max(32, context.widthCols - 22) * 16)
 
         if context.mario.x >= levelEndGuardX {
+            context.enemies[i].phase = .flyingHorizontal
             context.enemies[i].vx = -2.2
             context.enemies[i].x += context.enemies[i].vx
             context.enemies[i].facing = .left
+            if context.enemies[i].x + 16.0 < context.cameraX - 48.0 {
+                context.enemies[i].alive = false
+            }
             return
         }
 
-        let desiredX = context.mario.x + (context.mario.vx >= 0.4 ? 52.0 : -24.0)
+        let desiredX = context.mario.x + (context.mario.vx >= 0.4 ? 52.0 : (context.mario.vx <= -0.4 ? -52.0 : -24.0))
         let clampedTargetX = max(context.cameraX + 20.0, min(context.cameraX + 224.0, desiredX))
         let deltaX = clampedTargetX - context.enemies[i].x
         let accel = max(-0.18, min(0.18, deltaX * 0.02))
@@ -999,10 +1190,19 @@ public enum MarioEntitySystem {
         context.enemies[i].x += context.enemies[i].vx
         context.enemies[i].y = context.enemies[i].anchorY + sin(Double(context.frameIndex) * 0.06) * 3.0
         context.enemies[i].facing = (context.mario.x < context.enemies[i].x) ? .left : .right
-        context.enemies[i].animFrame = (context.enemies[i].timer <= 16) ? 1 : 0
+
+        // Duck into cloud (.throwing) for 20 frames prior to tossing a Spiny Egg
+        if context.enemies[i].timer <= 20 {
+            context.enemies[i].phase = .throwing
+            context.enemies[i].animFrame = 1
+        } else {
+            context.enemies[i].phase = .flyingHorizontal
+            context.enemies[i].animFrame = 0
+        }
 
         if context.enemies[i].timer <= 0 {
             context.enemies[i].timer = 135
+            context.enemies[i].phase = .flyingHorizontal
             var activeSpinies = 0
             for e in context.enemies where e.alive && (e.kind == .spiny || e.kind == .spinyEgg) {
                 activeSpinies += 1
@@ -1033,13 +1233,30 @@ public enum MarioEntitySystem {
         index i: Int,
         despawnLeft: Double,
         despawnRight: Double,
+        worldMinX: Double,
+        worldMaxX: Double,
         context: inout EntityStepContext
     ) {
         context.enemies[i].x += context.enemies[i].vx
         context.enemies[i].facing = (context.enemies[i].vx < 0) ? .left : .right
-        context.enemies[i].animFrame = (context.frameIndex / 4) % 2
-        if context.enemies[i].x < despawnLeft || context.enemies[i].x > despawnRight {
-            context.enemies[i].alive = false
+        context.enemies[i].animFrame = 0
+        if context.enemies[i].x + context.enemies[i].width < despawnLeft ||
+           context.enemies[i].x > despawnRight ||
+           context.enemies[i].x + context.enemies[i].width < worldMinX ||
+           context.enemies[i].x > worldMaxX {
+            if context.enemies[i].param >= 1 {
+                context.enemies[i].phase = .idle
+                context.enemies[i].y = -64.0
+                context.enemies[i].vx = 0
+                context.enemies[i].timer = 132
+            } else if context.enemies[i].param == 0 {
+                context.enemies[i].phase = .idle
+                context.enemies[i].y = -64.0
+                context.enemies[i].vx = 0
+                context.enemies[i].timer = 0
+            } else {
+                context.enemies[i].alive = false
+            }
         }
     }
 
@@ -1054,42 +1271,47 @@ public enum MarioEntitySystem {
                 context.enemies[i].vy = -1.35
                 context.enemies[i].facing = goLeft ? .left : .right
             }
-            context.enemies[i].animFrame = 0
+            // Stretched tentacles during upward diagonal swim thrust
+            context.enemies[i].animFrame = phaseAlignedAnimFrame(desiredToggle: 0, frameIndex: context.frameIndex)
             context.enemies[i].x += context.enemies[i].vx
             context.enemies[i].y = max(36.0, context.enemies[i].y + context.enemies[i].vy)
         } else {
-            context.enemies[i].animFrame = 1
+            // Contracted tentacles during downward glide; stops at y = 164 so Small/Crouching Mario on seafloor is safe per 1985 NES
+            context.enemies[i].animFrame = phaseAlignedAnimFrame(desiredToggle: 1, frameIndex: context.frameIndex)
             context.enemies[i].vx *= 0.92
             context.enemies[i].x += context.enemies[i].vx
-            if context.enemies[i].y < 168.0 {
-                context.enemies[i].y += 0.65
+            if context.enemies[i].y < 164.0 {
+                context.enemies[i].y = min(164.0, context.enemies[i].y + 0.65)
             }
         }
     }
 
-    private static func stepCheepCheep(index i: Int, despawnLeft: Double, context: inout EntityStepContext) {
-        context.enemies[i].animFrame = (context.frameIndex / 8) % 2
+    private static func stepCheepCheep(index i: Int, context: inout EntityStepContext) {
+        context.enemies[i].animFrame = 0
 
         if context.theme == .underwater {
             context.enemies[i].angle += 0.05
             context.enemies[i].x += context.enemies[i].vx
             context.enemies[i].y = context.enemies[i].anchorY + sin(context.enemies[i].angle) * 6.0
             context.enemies[i].facing = (context.enemies[i].vx < 0) ? .left : .right
-            if context.enemies[i].x + 16.0 < despawnLeft {
-                context.enemies[i].alive = false
-            }
         } else {
             if context.enemies[i].timer > 0 {
                 context.enemies[i].timer -= 1
                 if context.enemies[i].timer == 0 {
-                    context.enemies[i].x = max(
-                        context.cameraX + 24.0,
-                        context.mario.x - 48.0 + Double((context.frameIndex % 5) * 28)
+                    let goingLeft = context.mario.vx < -0.35
+                    let spawnX = max(
+                        context.cameraX + 20.0,
+                        min(
+                            context.cameraX + Double(NESConstants.screenWidth) - 28.0,
+                            context.mario.x + (goingLeft ? 48.0 : -48.0) + Double((context.frameIndex % 5) * 24 - 24)
+                        )
                     )
+                    context.enemies[i].x = spawnX
                     context.enemies[i].y = 236.0
-                    context.enemies[i].vx = 1.35
+                    let arcVx: Double = goingLeft ? -1.35 : 1.35
+                    context.enemies[i].vx = arcVx
                     context.enemies[i].vy = -6.4
-                    context.enemies[i].facing = .right
+                    context.enemies[i].facing = (arcVx < 0) ? .left : .right
                 }
                 return
             }
@@ -1099,14 +1321,17 @@ public enum MarioEntitySystem {
             context.enemies[i].vy = min(4.8, context.enemies[i].vy + 0.125)
             context.enemies[i].facing = (context.enemies[i].vx < 0) ? .left : .right
 
-            if context.enemies[i].y > 252.0 {
+            if context.enemies[i].y > 241.0 && context.enemies[i].vy > 0 {
                 let goalGuardX = Double(max(32, context.widthCols - 24) * 16)
                 if context.mario.x < goalGuardX {
                     context.enemies[i].timer = 45
-                    context.enemies[i].y = 264.0
+                    context.enemies[i].y = 242.0
                     context.enemies[i].vy = 0
                 } else {
-                    context.enemies[i].alive = false
+                    context.enemies[i].y = 242.0
+                    context.enemies[i].vy = 0
+                    context.enemies[i].timer = 60
+                    context.enemies[i].activated = false
                 }
             }
         }
@@ -1114,7 +1339,7 @@ public enum MarioEntitySystem {
 
     private static func stepPodobo(index i: Int, context: inout EntityStepContext) {
         if context.enemies[i].timer > 0 {
-            context.enemies[i].y = 252.0
+            context.enemies[i].y = 242.0
             context.enemies[i].timer -= 1
             if context.enemies[i].timer == 0 {
                 let lavaStartY = 224.0
@@ -1129,10 +1354,10 @@ public enum MarioEntitySystem {
 
         context.enemies[i].y += context.enemies[i].vy
         context.enemies[i].vy = min(5.2, context.enemies[i].vy + 0.16)
-        context.enemies[i].animFrame = (context.enemies[i].vy > 0) ? 1 : 0
+        context.enemies[i].animFrame = 0
 
         if context.enemies[i].y >= 232.0 && context.enemies[i].vy > 0 {
-            context.enemies[i].y = 252.0
+            context.enemies[i].y = 242.0
             context.enemies[i].vy = 0
             context.enemies[i].timer = 54
         }
@@ -1163,10 +1388,18 @@ public enum MarioEntitySystem {
         var onBridge = false
         if context.enemies[i].vy >= 0 {
             let footRow = Int(floor((context.enemies[i].y + h) / 16.0))
-            if context.isSolid(col: leftCol, row: footRow) || context.isSolid(col: rightCol, row: footRow) {
+            if isPhysicalSolidTile(col: leftCol, row: footRow, context: context) ||
+               isPhysicalSolidTile(col: rightCol, row: footRow, context: context) {
                 context.enemies[i].y = Double(footRow * 16) - h
                 context.enemies[i].vy = 0
                 onBridge = true
+            }
+        } else {
+            let headRow = Int(floor(context.enemies[i].y / 16.0))
+            if isPhysicalSolidTile(col: leftCol, row: headRow, context: context) ||
+               isPhysicalSolidTile(col: rightCol, row: headRow, context: context) {
+                context.enemies[i].y = Double((headRow + 1) * 16)
+                context.enemies[i].vy = 0
             }
         }
 
@@ -1180,10 +1413,11 @@ public enum MarioEntitySystem {
         }
 
         let flameCycle = t % 108
-        if flameCycle >= 88 {
-            context.enemies[i].animFrame = 1
+        if flameCycle >= 84 {
+            // Hold Bowser's jaws open (bowserFrames[0]) for 24 frames to telegraph upcoming flame breath per 1985 NES
+            context.enemies[i].animFrame = phaseAlignedAnimFrame(desiredToggle: 0, frameIndex: context.frameIndex)
         } else {
-            context.enemies[i].animFrame = (t / 12) % 2
+            context.enemies[i].animFrame = 0
         }
 
         if flameCycle == 107 && context.enemies[i].facing == .left {
@@ -1208,14 +1442,15 @@ public enum MarioEntitySystem {
         let worldNum = max(context.levelID.world, context.enemies[i].param)
         if worldNum >= 6 && context.enemies[i].facing == .left {
             let hammerPhase = t % 84
-            if hammerPhase == 20 || hammerPhase == 28 || hammerPhase == 36 {
-                let spread = Double((hammerPhase - 20) / 8) * 0.25
+            if hammerPhase == 18 || hammerPhase == 25 || hammerPhase == 32 || hammerPhase == 39 {
+                let volleyIdx = (hammerPhase - 18) / 7
+                let spread = Double(volleyIdx) * 0.20
                 let hammer = ProjectileEntity(
                     id: context.allocateID(),
                     kind: .hammer,
                     x: context.enemies[i].x + 4.0,
                     y: context.enemies[i].y - 4.0,
-                    vx: -1.65 - spread,
+                    vx: -1.60 - spread,
                     vy: -4.5,
                     animFrame: 0,
                     timer: 0,
@@ -1227,6 +1462,22 @@ public enum MarioEntitySystem {
     }
 
     // MARK: - Shared Tile Movement & Ledge Detection Helpers
+
+    @inline(__always)
+    private static func isPhysicalSolidTile(col: Int, row: Int, context: EntityStepContext) -> Bool {
+        guard col >= 0, col < context.widthCols, row >= 0, row < context.heightRows else {
+            return false
+        }
+        return context.tileAt(col: col, row: row).isSolidFromTopAndSides
+    }
+
+    /// Computes `animFrame` offset so `((frameIndex + animFrame) / 8) % 2` in `EnemyAndTileSprites` deterministically equals `desiredToggle` (0 or 1).
+    @inline(__always)
+    private static func phaseAlignedAnimFrame(desiredToggle: Int, frameIndex: Int) -> Int {
+        let desiredMod = (desiredToggle & 1) * 8
+        let curMod = ((frameIndex % 16) + 16) % 16
+        return (desiredMod - curMod + 16) % 16
+    }
 
     @discardableResult
     private static func moveWithGravityAndTiles(
@@ -1247,14 +1498,16 @@ public enum MarioEntitySystem {
 
         if context.enemies[i].vy >= 0 {
             let footRow = Int(floor((context.enemies[i].y + h) / 16.0))
-            if context.isSolid(col: vLeftCol, row: footRow) || context.isSolid(col: vRightCol, row: footRow) {
+            if isPhysicalSolidTile(col: vLeftCol, row: footRow, context: context) ||
+               isPhysicalSolidTile(col: vRightCol, row: footRow, context: context) {
                 context.enemies[i].y = Double(footRow * 16) - h
                 context.enemies[i].vy = 0
                 onGround = true
             }
         } else {
             let headRow = Int(floor(context.enemies[i].y / 16.0))
-            if context.isSolid(col: vLeftCol, row: headRow) || context.isSolid(col: vRightCol, row: headRow) {
+            if isPhysicalSolidTile(col: vLeftCol, row: headRow, context: context) ||
+               isPhysicalSolidTile(col: vRightCol, row: headRow, context: context) {
                 context.enemies[i].y = Double((headRow + 1) * 16)
                 context.enemies[i].vy = 0
             }
@@ -1271,7 +1524,7 @@ public enum MarioEntitySystem {
             var hitWall = false
             if topRow <= botRow {
                 for r in topRow...botRow {
-                    if context.isSolid(col: wallCol, row: r) {
+                    if isPhysicalSolidTile(col: wallCol, row: r, context: context) {
                         hitWall = true
                         break
                     }
@@ -1300,7 +1553,7 @@ public enum MarioEntitySystem {
         let probeX = (e.vx < 0) ? (e.x + 1.0) : (e.x + e.width - 1.0)
         let probeCol = Int(floor(probeX / 16.0))
         let belowRow = Int(floor((e.y + e.height + 1.0) / 16.0))
-        if !context.isSolid(col: probeCol, row: belowRow) {
+        if !isPhysicalSolidTile(col: probeCol, row: belowRow, context: context) {
             context.enemies[i].vx = -e.vx
             context.enemies[i].facing = (context.enemies[i].vx < 0) ? .left : .right
         }
@@ -1380,7 +1633,8 @@ public enum MarioEntitySystem {
 
         let shellVx = context.enemies[shellIndex].vx
         killEnemyFlipped(index: victimIndex, vxDir: (shellVx >= 0) ? 1.2 : -1.2, context: &context)
-        let chainIdx = max(0, context.enemies[shellIndex].hp - 1)
+        // Authentic 1985 shell kill chain starts at 500 (index 3: 500, 800, 1000, 2000, 4000, 5000, 8000, 1UP)
+        let chainIdx = max(3, context.enemies[shellIndex].hp + 2)
         context.enemies[shellIndex].hp += 1
         awardChainReward(chainIndex: chainIdx, x: victim.x, y: victim.y - 8.0, context: &context)
         appendUniqueSFX(.kick, to: &context)
@@ -1390,7 +1644,11 @@ public enum MarioEntitySystem {
 
     private static func stepItemsAndCollectibles(context: inout EntityStepContext) {
         let mBox = context.mario.hitbox
-        let despawnLeft = context.cameraX - 96.0
+        let screenW = Double(NESConstants.screenWidth)
+        let despawnLeft = context.cameraX - 160.0
+        let despawnRight = context.cameraX + screenW + 160.0
+        let worldMinX = -24.0
+        let worldMaxX = Double(context.widthCols * 16) + 24.0
         let pitBottom = Double(context.heightRows * 16) + 32.0
 
         for i in context.items.indices {
@@ -1403,15 +1661,28 @@ public enum MarioEntitySystem {
                 context.items[i].y += context.items[i].vy
                 context.items[i].vy += 0.32
                 if context.items[i].timer >= 24 || context.items[i].vy >= 3.2 {
-                    let fxID = context.allocateID()
+                    let coinX = context.items[i].x
+                    let coinY = context.items[i].y
                     context.effects.append(
                         VisualEffect(
-                            id: fxID,
+                            id: context.allocateID(),
                             kind: .coinSparkle,
-                            x: context.items[i].x,
-                            y: context.items[i].y,
+                            x: coinX,
+                            y: coinY,
                             vy: -0.4,
-                            maxTimer: 16
+                            maxTimer: 14
+                        )
+                    )
+                    // Classic 1985 rising "200" popup as the block coin finishes spinning (score itself was already credited on bump)
+                    context.effects.append(
+                        VisualEffect(
+                            id: context.allocateID(),
+                            kind: .scorePopup,
+                            x: coinX + 1.0,
+                            y: coinY - 4.0,
+                            vy: -0.85,
+                            value: 200,
+                            maxTimer: 32
                         )
                     )
                     context.items[i].alive = false
@@ -1419,7 +1690,7 @@ public enum MarioEntitySystem {
                 continue
 
             case .vine:
-                context.items[i].animFrame = (context.frameIndex / 8) % 2
+                context.items[i].animFrame = 0
                 if context.items[i].emerging {
                     context.items[i].y -= 1.0
                     if context.items[i].y <= 0.0 {
@@ -1431,10 +1702,10 @@ public enum MarioEntitySystem {
                 continue
 
             case .staticCoin:
-                context.items[i].animFrame = (context.frameIndex / 8) % 4
+                context.items[i].animFrame = 0
 
             case .fireFlower:
-                context.items[i].animFrame = (context.frameIndex / 4) % 4
+                context.items[i].animFrame = 0
                 if context.items[i].emerging {
                     context.items[i].y -= 0.5
                     if context.items[i].y <= context.items[i].spawnOriginY - 16.0 {
@@ -1458,7 +1729,7 @@ public enum MarioEntitySystem {
                 }
 
             case .starman:
-                context.items[i].animFrame = (context.frameIndex / 3) % 4
+                context.items[i].animFrame = 0
                 if context.items[i].emerging {
                     context.items[i].y -= 0.5
                     if context.items[i].y <= context.items[i].spawnOriginY - 16.0 {
@@ -1472,7 +1743,15 @@ public enum MarioEntitySystem {
                 }
             }
 
-            if context.items[i].y > pitBottom || context.items[i].x + 16.0 < despawnLeft {
+            let kind = context.items[i].kind
+            let isStationary = (kind == .fireFlower || kind == .staticCoin)
+            if context.items[i].y > pitBottom ||
+               (!isStationary && (
+                   context.items[i].x + 16.0 < worldMinX ||
+                   context.items[i].x > worldMaxX ||
+                   context.items[i].x + 16.0 < despawnLeft ||
+                   context.items[i].x > despawnRight
+               )) {
                 context.items[i].alive = false
                 continue
             }
@@ -1502,13 +1781,15 @@ public enum MarioEntitySystem {
 
         if context.items[i].vy >= 0 {
             let footRow = Int(floor((context.items[i].y + 16.0) / 16.0))
-            if context.isSolid(col: leftCol, row: footRow) || context.isSolid(col: rightCol, row: footRow) {
+            if isPhysicalSolidTile(col: leftCol, row: footRow, context: context) ||
+               isPhysicalSolidTile(col: rightCol, row: footRow, context: context) {
                 context.items[i].y = Double(footRow * 16) - 16.0
                 context.items[i].vy = bounceFloorVy ?? 0
             }
         } else {
             let headRow = Int(floor(context.items[i].y / 16.0))
-            if context.isSolid(col: leftCol, row: headRow) || context.isSolid(col: rightCol, row: headRow) {
+            if isPhysicalSolidTile(col: leftCol, row: headRow, context: context) ||
+               isPhysicalSolidTile(col: rightCol, row: headRow, context: context) {
                 context.items[i].y = Double((headRow + 1) * 16)
                 context.items[i].vy = 0
             }
@@ -1520,7 +1801,7 @@ public enum MarioEntitySystem {
             let probeX = (vx > 0) ? (context.items[i].x + 15.0) : (context.items[i].x + 1.0)
             let wallCol = Int(floor(probeX / 16.0))
             let midRow = Int(floor((context.items[i].y + 8.0) / 16.0))
-            if context.isSolid(col: wallCol, row: midRow) {
+            if isPhysicalSolidTile(col: wallCol, row: midRow, context: context) {
                 if vx > 0 {
                     context.items[i].x = Double(wallCol * 16) - 16.0
                 } else {
@@ -1575,8 +1856,12 @@ public enum MarioEntitySystem {
 
     private static func stepProjectilesAndCollisions(context: inout EntityStepContext) {
         let mBox = context.mario.hitbox
+        let screenW = Double(NESConstants.screenWidth)
         let leftBound = context.cameraX - 48.0
-        let rightBound = context.cameraX + Double(NESConstants.screenWidth) + 64.0
+        let rightBound = context.cameraX + screenW + 64.0
+        let flameRightBound = context.cameraX + screenW + 128.0
+        let worldMinX = -24.0
+        let worldMaxX = Double(context.widthCols * 16) + 24.0
         let bottomBound = Double(context.heightRows * 16) + 32.0
 
         for i in context.projectiles.indices {
@@ -1585,36 +1870,29 @@ public enum MarioEntitySystem {
 
             switch context.projectiles[i].kind {
             case .marioFireball:
-                context.projectiles[i].animFrame = (context.frameIndex / 3) % 4
+                let prevX = context.projectiles[i].x
+                context.projectiles[i].animFrame = 0
                 context.projectiles[i].vy = min(4.2, context.projectiles[i].vy + 0.34)
                 context.projectiles[i].y += context.projectiles[i].vy
 
                 let midCol = Int(floor((context.projectiles[i].x + 4.0) / 16.0))
                 if context.projectiles[i].vy >= 0 {
                     let footRow = Int(floor((context.projectiles[i].y + 8.0) / 16.0))
-                    if context.isSolid(col: midCol, row: footRow) {
+                    if isPhysicalSolidTile(col: midCol, row: footRow, context: context) {
                         context.projectiles[i].y = Double(footRow * 16) - 8.0
                         context.projectiles[i].vy = -3.35
                     }
                 }
 
                 context.projectiles[i].x += context.projectiles[i].vx
-                let leadX = (context.projectiles[i].vx >= 0) ? (context.projectiles[i].x + 7.0) : (context.projectiles[i].x + 1.0)
-                let wallCol = Int(floor(leadX / 16.0))
-                let wallRow = Int(floor((context.projectiles[i].y + 4.0) / 16.0))
-                if context.isSolid(col: wallCol, row: wallRow) {
-                    popFireball(index: i, playBump: true, context: &context)
-                    continue
-                }
+                let curX = context.projectiles[i].x
+                let curY = context.projectiles[i].y
 
-                if context.projectiles[i].x < leftBound ||
-                   context.projectiles[i].x > rightBound ||
-                   context.projectiles[i].y > bottomBound {
-                    context.projectiles[i].alive = false
-                    continue
-                }
-
-                let fBox = AABB(x: context.projectiles[i].x, y: context.projectiles[i].y, width: 8.0, height: 8.0)
+                // Sweep-check enemy hits before wall pop so enemies flush against pipes can still be hit cleanly
+                let sweepX = min(prevX, curX)
+                let sweepW = abs(curX - prevX) + 8.0
+                let fBox = AABB(x: sweepX, y: curY, width: sweepW, height: 8.0)
+                var hitEnemy = false
                 for eIdx in context.enemies.indices {
                     let enemy = context.enemies[eIdx]
                     guard enemy.alive, enemy.activated else { continue }
@@ -1622,19 +1900,38 @@ public enum MarioEntitySystem {
                     guard fBox.intersects(enemyBodyAABB(enemy)) else { continue }
 
                     if resolveFireballHitOnEnemy(fireballIndex: i, enemyIndex: eIdx, context: &context) {
+                        hitEnemy = true
                         break
                     }
                 }
+                if hitEnemy { continue }
+
+                let leadX = (context.projectiles[i].vx >= 0) ? (curX + 7.0) : (curX + 1.0)
+                let wallCol = Int(floor(leadX / 16.0))
+                let wallRow = Int(floor((curY + 4.0) / 16.0))
+                if isPhysicalSolidTile(col: wallCol, row: wallRow, context: context) {
+                    popFireball(index: i, playBump: true, context: &context)
+                    continue
+                }
+
+                if curX + 8.0 < leftBound ||
+                   curX > rightBound ||
+                   curX + 8.0 < worldMinX ||
+                   curX > worldMaxX ||
+                   curY > bottomBound {
+                    context.projectiles[i].alive = false
+                    continue
+                }
 
             case .hammer:
-                context.projectiles[i].animFrame = (context.frameIndex / 3) % 4
+                context.projectiles[i].animFrame = 0
                 context.projectiles[i].x += context.projectiles[i].vx
                 context.projectiles[i].y += context.projectiles[i].vy
                 context.projectiles[i].vy = min(5.2, context.projectiles[i].vy + 0.18)
 
                 if context.projectiles[i].y > bottomBound ||
-                   context.projectiles[i].x < leftBound ||
-                   context.projectiles[i].x > rightBound {
+                   context.projectiles[i].x + 12.0 < leftBound ||
+                   context.projectiles[i].x > flameRightBound {
                     context.projectiles[i].alive = false
                     continue
                 }
@@ -1645,7 +1942,7 @@ public enum MarioEntitySystem {
                 }
 
             case .bowserFlame:
-                context.projectiles[i].animFrame = (context.frameIndex / 3) % 2
+                context.projectiles[i].animFrame = 0
                 context.projectiles[i].x += context.projectiles[i].vx
                 if context.projectiles[i].targetY > 0 {
                     let dy = context.projectiles[i].targetY - context.projectiles[i].y
@@ -1654,7 +1951,7 @@ public enum MarioEntitySystem {
                     }
                 }
 
-                if context.projectiles[i].x + 24.0 < leftBound || context.projectiles[i].x > rightBound {
+                if context.projectiles[i].x + 24.0 < leftBound || context.projectiles[i].x > flameRightBound {
                     context.projectiles[i].alive = false
                     continue
                 }
@@ -1724,7 +2021,7 @@ public enum MarioEntitySystem {
         case .lakitu:
             popFireball(index: fireballIndex, playBump: false, context: &context)
             killEnemyFlipped(index: enemyIndex, vxDir: 0.8, context: &context)
-            context.addPopupScore(800, x: enemy.x, y: enemy.y)
+            context.addPopupScore(200, x: enemy.x, y: enemy.y)
             appendUniqueSFX(.kick, to: &context)
             return true
 
@@ -1748,7 +2045,10 @@ public enum MarioEntitySystem {
         let bowser = context.enemies[i]
         let world = context.levelID.world
         if world >= 1 && world <= 7 {
+            // Reveal true disguised minion centered within Bowser's 32x32 frame per 1985 NES
             context.enemies[i].kind = falseBowserMinions[world - 1]
+            context.enemies[i].x = bowser.x + 8.0
+            context.enemies[i].y = bowser.y + 8.0
         }
         context.enemies[i].phase = .flippedDead
         context.enemies[i].vx = 0
@@ -1766,6 +2066,7 @@ public enum MarioEntitySystem {
         let incomingVy = context.mario.vy
         let incomingOnGround = context.mario.onGround
         let incomingBottom = mBox.y + mBox.height
+        let incomingCenterY = mBox.y + mBox.height * 0.5
         let prevMarioBottom = incomingBottom - max(0.0, incomingVy)
 
         // Cooperative Axe tile check
@@ -1834,7 +2135,7 @@ public enum MarioEntitySystem {
                 continue
             }
 
-            // 2. Stationary / Reviving Shell -> Immediate Kick!
+            // 2. Stationary / Reviving Shell -> Immediate Kick (with safe clearance nudge so B-sprint kicking never self-hits!)
             if enemy.phase == .shellIdle || enemy.phase == .shellReviving {
                 let marioCenterX = mBox.x + mBox.width * 0.5
                 let shellCenterX = eBox.x + eBox.width * 0.5
@@ -1842,26 +2143,44 @@ public enum MarioEntitySystem {
                 context.enemies[i].phase = .shellSpinning
                 context.enemies[i].vx = kickRight ? shellSpinSpeed : -shellSpinSpeed
                 context.enemies[i].facing = kickRight ? .right : .left
-                context.enemies[i].timer = 8
+                context.enemies[i].timer = 16
                 context.enemies[i].hp = 1
+
+                // Push kicked shell flush outside Mario's leading edge if unblocked by a wall
+                let desiredShellX = kickRight
+                    ? (mBox.x + mBox.width + 0.5)
+                    : (mBox.x - enemy.width - 0.5)
+                let checkEdgeX = kickRight ? (desiredShellX + enemy.width - 1.0) : (desiredShellX + 1.0)
+                let checkCol = Int(floor(checkEdgeX / 16.0))
+                let checkRow = Int(floor((enemy.y + enemy.height * 0.5) / 16.0))
+                if !isPhysicalSolidTile(col: checkCol, row: checkRow, context: context) {
+                    context.enemies[i].x = desiredShellX
+                }
+
                 context.addPopupScore(400, x: enemy.x, y: enemy.y - 8.0)
                 appendUniqueSFX(.kick, to: &context)
-                if incomingVy > 0 && prevMarioBottom <= eBox.y + 10.0 {
+                if (!incomingOnGround && incomingVy > 0.25 && incomingBottom <= eBox.y + eBox.height + 1.5) ||
+                   (incomingVy > 0 && prevMarioBottom <= eBox.y + 10.0) {
                     context.mario.vy = stompBounceVy
                     context.mario.onGround = false
+                    if context.mario.y + context.mario.hitboxHeight > enemy.y + 2.0 {
+                        context.mario.y = enemy.y - context.mario.hitboxHeight
+                    }
                 }
                 continue
             }
 
-            // 3. Spinning Shell within Post-Kick Grace Window -> Ignore
+            // 3. Spinning Shell within Post-Kick Separation Grace Window -> Ignore
             if enemy.phase == .shellSpinning && enemy.timer > 0 {
                 continue
             }
 
-            // 4. Stomp Check vs Side/Bottom Damage
+            // 4. Stomp Check vs Side/Bottom Damage (covers airborne descent, same-frame floor landing, and tight enemy-pair bounce grazes)
             let stompable = isEnemyStompable(enemy, theme: context.theme)
             let landedFromAbove = (incomingVy > 0 && prevMarioBottom <= eBox.y + eBox.height * 0.65) ||
-                                  (!incomingOnGround && incomingVy >= -0.2 && incomingBottom <= eBox.y + 8.0)
+                                  (!incomingOnGround && incomingVy > 0.25 && incomingBottom <= eBox.y + eBox.height + 1.5) ||
+                                  (!incomingOnGround && incomingVy >= -0.2 && incomingBottom <= eBox.y + 8.0) ||
+                                  (!incomingOnGround && incomingCenterY < eBox.y && incomingBottom <= eBox.y + 6.0)
 
             if stompable && landedFromAbove {
                 applyMarioStomp(enemyIndex: i, context: &context)
@@ -1902,7 +2221,7 @@ public enum MarioEntitySystem {
             context.enemies[i].phase = .squished
             context.enemies[i].vx = 0
             context.enemies[i].vy = 0
-            context.enemies[i].timer = 30
+            context.enemies[i].timer = 32
             awardChainReward(chainIndex: chain, x: enemy.x, y: enemy.y - 8.0, context: &context)
             appendUniqueSFX(.stomp, to: &context)
 
@@ -2044,10 +2363,19 @@ public enum MarioEntitySystem {
         default:
             break
         }
-        if enemy.kind == .podobo && enemy.timer > 0 {
+        if (enemy.kind == .lakitu || enemy.kind == .bulletBill) && enemy.phase == .idle {
             return false
         }
-        if (enemy.kind == .cheepRed || enemy.kind == .cheepGrey) && enemy.timer > 0 {
+        if enemy.kind == .piranhaPlant {
+            let exposedHeight = enemy.anchorY - (enemy.y + 3.0)
+            if exposedHeight <= 1.0 {
+                return false
+            }
+        }
+        if enemy.kind == .podobo && (enemy.timer > 0 || enemy.y >= 228.0) {
+            return false
+        }
+        if (enemy.kind == .cheepRed || enemy.kind == .cheepGrey) && (enemy.timer > 0 || enemy.y >= 236.0) {
             return false
         }
         return true
@@ -2059,7 +2387,9 @@ public enum MarioEntitySystem {
         case .bowser:
             return AABB(x: enemy.x + 3.0, y: enemy.y + 2.0, width: 26.0, height: 28.0)
         case .piranhaPlant:
-            return AABB(x: enemy.x + 3.0, y: enemy.y + 4.0, width: 10.0, height: 20.0)
+            let topY = enemy.y + 3.0
+            let exposedH = max(2.0, min(21.0, enemy.anchorY - topY))
+            return AABB(x: enemy.x + 3.0, y: topY, width: 10.0, height: exposedH)
         default:
             return AABB(
                 x: enemy.x + 2.0,

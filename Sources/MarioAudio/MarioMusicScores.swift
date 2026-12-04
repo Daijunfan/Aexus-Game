@@ -137,6 +137,29 @@ public enum MarioMusicScores: Sendable {
         }
     }
 
+    /// Computes the exact NTSC 2A03 fundamental frequency (Hz) for an even PRG-ROM note offset.
+    public static func noteFrequencyHz(noteOffset: UInt8, isTriangle: Bool = false) -> Double? {
+        let base = freqRegLookupOffset + Int(noteOffset)
+        guard base >= 0 && base + 1 < prgAudioROM.count else { return nil }
+        let hi = prgAudioROM[base]
+        let lo = prgAudioROM[base + 1]
+        guard lo != 0 else { return nil }
+        let period = ((Int(hi) & 0x07) << 8) | Int(lo)
+        let divisor = isTriangle ? 32.0 : 16.0
+        return 1_789_772.7272727 / (divisor * Double(period + 1))
+    }
+
+    /// Static integrity check of the 1,773-byte 1985 PRG-ROM audio image ($F90D..$FFF9).
+    public static func verifyROMIntegrity() -> Bool {
+        guard prgAudioROM.count == 1_773 else { return false }
+        // Ground Lead-In E5 (0x34 -> period 0x0A9 -> ~658.0 Hz), Coin B5 (0x42 -> period 0x071 -> ~981.2 Hz)
+        guard let e5 = noteFrequencyHz(noteOffset: 0x34), abs(e5 - 658.0) < 2.0 else { return false }
+        guard let c5 = noteFrequencyHz(noteOffset: 0x2C), abs(c5 - 523.3) < 2.5 else { return false }
+        guard let g5 = noteFrequencyHz(noteOffset: 0x3A), abs(g5 - 783.9) < 3.0 else { return false }
+        guard let b5 = noteFrequencyHz(noteOffset: 0x42), abs(b5 - 981.2) < 3.0 else { return false }
+        return true
+    }
+
     // MARK: - Complete 1,773-Byte PRG-ROM Score & Divider Image ($F90D..$FFF9)
 
     public static let prgAudioROM: [UInt8] = [

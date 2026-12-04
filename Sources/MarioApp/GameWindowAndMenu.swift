@@ -13,17 +13,18 @@ final class GameWindow: NSWindow {
 }
 
 @MainActor
-final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindowDelegate {
+final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDelegate {
     private enum PauseMenuActionIndex: Int, CaseIterable {
         case resumeGame = 0
         case stageSelect = 1
-        case quickSave = 2
-        case quickLoad = 3
-        case crtScanlines = 4
-        case ghostShadow = 5
-        case audio = 6
-        case restartLevel = 7
-        case titleScreen = 8
+        case cameraLock = 2
+        case crtScanlines = 3
+        case ghostShadow = 4
+        case audio = 5
+        case quickSave = 6
+        case quickLoad = 7
+        case restartLevel = 8
+        case titleScreen = 9
     }
 
     private let levelMap: [LevelID: LevelDefinition]
@@ -37,18 +38,34 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
     private var window: GameWindow?
     private var pixelView: MetalPixelView?
     private var frameTimer: Timer?
+    private var menuBeginObserver: NSObjectProtocol?
+    private var menuEndObserver: NSObjectProtocol?
     private var lastFrameTimestamp: CFTimeInterval = 0
     private var accumulator: Double = 0
     private var needsRedraw: Bool = true
 
+    // Settings (Authentic 1985 defaults: smooth bidirectional camera ON -> one-way lock OFF; ghost OFF; CRT OFF)
     private var stageSelectIndex: Int = 0
+    private var classicOneWayCameraEnabled: Bool = false
     private var crtScanlinesEnabled: Bool = false
-    private var ghostShadowEnabled: Bool = true
+    private var ghostShadowEnabled: Bool = false
     private var isMuted: Bool = false
+    private var pauseMenuOpen: Bool = false
     private var quickSaveNotice: String = ""
     private var quickLoadNotice: String = ""
     private var noticeClearCounter: Int = 0
 
+    // Native Menu Item references for live checkmark & enablement state sync
+    private var pauseMenuItem: NSMenuItem?
+    private var retroOptionsMenuItem: NSMenuItem?
+    private var oneWayCameraMenuItem: NSMenuItem?
+    private var crtMenuItem: NSMenuItem?
+    private var ghostMenuItem: NSMenuItem?
+    private var muteMenuItem: NSMenuItem?
+    private var scaleMenuItems: [Int: NSMenuItem] = [:]
+    private var stageMenuItems: [LevelID: NSMenuItem] = [:]
+
+    // Telemetry & leaderboard persistence
     private var currentTopScore: Int = 0
     private var activeRecordingLevel: LevelID?
     private var recordedInputs: [InputButtons] = []
@@ -58,6 +75,10 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
     private var hurryFanfareMuteFrames: Int = 0
 
     private static let maxRecordedFramesPerLevel = 36_000
+    private static let canvasAspectSize = NSSize(
+        width: NESConstants.screenWidth,
+        height: NESConstants.screenHeight
+    )
 
     override init() {
         let map = MarioLevelRegistry.levelMap()
@@ -75,6 +96,8 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
 
         recordedInputs.reserveCapacity(4096)
         recordedGhostSamples.reserveCapacity(4096)
+        simulation.setClassicOneWayCamera(false)
+        simulation.setGhostSamples([])
         refreshPauseMenuModel()
     }
 
@@ -82,6 +105,7 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         NSApp.setActivationPolicy(.regular)
         buildMainMenu()
         buildGameWindow()
+        installMenuTrackingObservers()
 
         do {
             try audioEngine.startLiveAudio()
@@ -89,6 +113,7 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
             // Audio device unavailable; keep running silently without failing GUI launch
         }
 
+        syncNativeMenuStates()
         renderCurrentSnapshot()
         startHighPrecisionLoop()
     }
@@ -97,8 +122,20 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         true
     }
 
+    func applicationDidResignActive(_ notification: Notification) {
+        inputManager.clearHeldInputs()
+    }
+
+    func applicationDidBecomeActive(_ notification: Notification) {
+        lastFrameTimestamp = CACurrentMediaTime()
+        if let window, let pixelView {
+            window.makeFirstResponder(pixelView)
+        }
+    }
+
     func applicationWillTerminate(_ notification: Notification) {
         stopHighPrecisionLoop()
+        removeMenuTrackingObservers()
         inputManager.shutdown()
         audioEngine.stopLiveAudio()
     }
@@ -107,7 +144,27 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         inputManager.clearHeldInputs()
     }
 
+    func windowWillMiniaturize(_ notification: Notification) {
+        inputManager.clearHeldInputs()
+    }
+
     func windowDidResize(_ notification: Notification) {
+        syncNativeMenuStates()
+        needsRedraw = true
+        renderCurrentSnapshot()
+    }
+
+    func windowDidExitFullScreen(_ notification: Notification) {
+        if let window {
+            window.contentAspectRatio = Self.canvasAspectSize
+            // Snap content height cleanly to 256:240 if fullscreen transition introduced rounding drift
+            let w = max(CGFloat(NESConstants.screenWidth * 2), window.contentLayoutRect.width.rounded())
+            let exactH = (w * CGFloat(NESConstants.screenHeight) / CGFloat(NESConstants.screenWidth)).rounded()
+            if abs(window.contentLayoutRect.height - exactH) > 1.0 {
+                window.setContentSize(NSSize(width: w, height: exactH))
+            }
+        }
+        syncNativeMenuStates()
         needsRedraw = true
         renderCurrentSnapshot()
     }
@@ -117,10 +174,56 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         renderCurrentSnapshot()
     }
 
-    // MARK: - Window & Minimal Native Menu Bar
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        syncNativeMenuStates()
+    }
+
+    private func installMenuTrackingObservers() {
+        removeMenuTrackingObservers()
+        menuBeginObserver = NotificationCenter.default.addObserver(
+            forName: NSMenu.didBeginTrackingNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.inputManager.clearHeldInputs()
+                self?.syncNativeMenuStates()
+            }
+        }
+        menuEndObserver = NotificationCenter.default.addObserver(
+            forName: NSMenu.didEndTrackingNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.lastFrameTimestamp = CACurrentMediaTime()
+            }
+        }
+    }
+
+    private func removeMenuTrackingObservers() {
+        if let menuBeginObserver {
+            NotificationCenter.default.removeObserver(menuBeginObserver)
+            self.menuBeginObserver = nil
+        }
+        if let menuEndObserver {
+            NotificationCenter.default.removeObserver(menuEndObserver)
+            self.menuEndObserver = nil
+        }
+    }
+
+    // MARK: - Window (Strict 256:240 Aspect Ratio, Zero Titlebar Occlusion) & Native Menu Bar
+
+    private static func recommendedDefaultScale() -> Int {
+        guard let visible = NSScreen.main?.visibleFrame else { return 3 }
+        if visible.width >= 1160 && visible.height >= 1060 {
+            return 4
+        }
+        return 3
+    }
 
     private func buildGameWindow() {
-        let defaultScale = 3
+        let defaultScale = Self.recommendedDefaultScale()
         let contentRect = NSRect(
             x: 0,
             y: 0,
@@ -128,6 +231,7 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
             height: NESConstants.screenHeight * defaultScale
         )
 
+        // Never include .fullSizeContentView so native titlebar & traffic lights never overlap top HUD
         let style: NSWindow.StyleMask = [.titled, .closable, .miniaturizable, .resizable]
         let win = GameWindow(
             contentRect: contentRect,
@@ -136,6 +240,7 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
             defer: false
         )
         win.title = "Super Mario Bros."
+        win.titlebarAppearsTransparent = false
         win.backgroundColor = .black
         win.isOpaque = true
         win.hasShadow = true
@@ -143,6 +248,7 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
             width: NESConstants.screenWidth * 2,
             height: NESConstants.screenHeight * 2
         )
+        win.contentAspectRatio = Self.canvasAspectSize
         win.collectionBehavior = [.fullScreenPrimary]
         win.tabbingMode = .disallowed
         win.delegate = self
@@ -150,8 +256,9 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         let view = MetalPixelView(frame: NSRect(origin: .zero, size: contentRect.size))
         view.autoresizingMask = [.width, .height]
         view.inputManager = inputManager
-        view.isGamePausedProvider = { [weak self] in
-            self?.simulation.currentSnapshot.sceneMode == .paused
+        view.sceneStateProvider = { [weak self] in
+            guard let self else { return (.titleScreen, false) }
+            return (self.simulation.currentSnapshot.sceneMode, self.pauseMenuOpen)
         }
 
         win.contentView = view
@@ -165,30 +272,89 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
 
     private func buildMainMenu() {
         let mainMenu = NSMenu()
+        scaleMenuItems.removeAll()
+        stageMenuItems.removeAll()
 
         // 1. Application Menu
         let appMenuItem = NSMenuItem()
         mainMenu.addItem(appMenuItem)
         let appMenu = NSMenu()
         appMenuItem.submenu = appMenu
-        appMenu.addItem(withTitle: "About Super Mario Bros.", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        appMenu.addItem(
+            withTitle: "About Super Mario Bros.",
+            action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)),
+            keyEquivalent: ""
+        )
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "Hide Super Mario Bros.", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
-        let hideOthers = appMenu.addItem(withTitle: "Hide Others", action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
+        appMenu.addItem(
+            withTitle: "Hide Super Mario Bros.",
+            action: #selector(NSApplication.hide(_:)),
+            keyEquivalent: "h"
+        )
+        let hideOthers = appMenu.addItem(
+            withTitle: "Hide Others",
+            action: #selector(NSApplication.hideOtherApplications(_:)),
+            keyEquivalent: "h"
+        )
         hideOthers.keyEquivalentModifierMask = [.command, .option]
-        appMenu.addItem(withTitle: "Show All", action: #selector(NSApplication.unhideAllApplications(_:)), keyEquivalent: "")
+        appMenu.addItem(
+            withTitle: "Show All",
+            action: #selector(NSApplication.unhideAllApplications(_:)),
+            keyEquivalent: ""
+        )
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "Quit Super Mario Bros.", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenu.addItem(
+            withTitle: "Quit Super Mario Bros.",
+            action: #selector(NSApplication.terminate(_:)),
+            keyEquivalent: "q"
+        )
 
         // 2. Game Menu
         let gameMenuItem = NSMenuItem()
         mainMenu.addItem(gameMenuItem)
         let gameMenu = NSMenu(title: "Game")
+        gameMenu.delegate = self
         gameMenuItem.submenu = gameMenu
 
-        let pauseItem = NSMenuItem(title: "Pause / Resume", action: #selector(menuTogglePause(_:)), keyEquivalent: "")
-        pauseItem.target = self
-        gameMenu.addItem(pauseItem)
+        let pItem = NSMenuItem(title: "Pause / Resume", action: #selector(menuTogglePause(_:)), keyEquivalent: "")
+        pItem.target = self
+        gameMenu.addItem(pItem)
+        self.pauseMenuItem = pItem
+
+        let optItem = NSMenuItem(title: "Retro Options Menu", action: #selector(menuToggleRetroOptions(_:)), keyEquivalent: "")
+        optItem.target = self
+        gameMenu.addItem(optItem)
+        self.retroOptionsMenuItem = optItem
+
+        gameMenu.addItem(.separator())
+
+        // World 1..8 -> Stage 1-1..8-4 Hierarchical Submenu
+        let selectStageRoot = NSMenuItem(title: "Select Stage", action: nil, keyEquivalent: "")
+        let worldsMenu = NSMenu(title: "Select Stage")
+        worldsMenu.delegate = self
+        for world in 1...8 {
+            let worldItem = NSMenuItem(title: "World \(world)", action: nil, keyEquivalent: "")
+            let stageSubmenu = NSMenu(title: "World \(world)")
+            stageSubmenu.delegate = self
+            for stage in 1...4 {
+                let lid = LevelID(world: world, stage: stage)
+                let sItem = NSMenuItem(
+                    title: "World \(lid.code)",
+                    action: #selector(menuSelectStage(_:)),
+                    keyEquivalent: ""
+                )
+                sItem.target = self
+                sItem.representedObject = lid.code
+                stageSubmenu.addItem(sItem)
+                stageMenuItems[lid] = sItem
+            }
+            worldItem.submenu = stageSubmenu
+            worldsMenu.addItem(worldItem)
+        }
+        selectStageRoot.submenu = worldsMenu
+        gameMenu.addItem(selectStageRoot)
+
+        gameMenu.addItem(.separator())
 
         let saveItem = NSMenuItem(title: "Quick Save", action: #selector(menuQuickSave(_:)), keyEquivalent: "s")
         saveItem.target = self
@@ -200,11 +366,23 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
 
         gameMenu.addItem(.separator())
 
-        let restartItem = NSMenuItem(title: "Restart Level", action: #selector(menuRestartLevel(_:)), keyEquivalent: "r")
+        let camLockItem = NSMenuItem(
+            title: "1985 One-Way Camera Lock",
+            action: #selector(menuToggleClassicCamera(_:)),
+            keyEquivalent: "k"
+        )
+        camLockItem.target = self
+        gameMenu.addItem(camLockItem)
+        self.oneWayCameraMenuItem = camLockItem
+
+        gameMenu.addItem(.separator())
+
+        let restartItem = NSMenuItem(title: "Restart Stage", action: #selector(menuRestartLevel(_:)), keyEquivalent: "r")
         restartItem.target = self
         gameMenu.addItem(restartItem)
 
-        let titleItem = NSMenuItem(title: "Title Screen", action: #selector(menuReturnToTitle(_:)), keyEquivalent: "")
+        let titleItem = NSMenuItem(title: "Return to Title Screen", action: #selector(menuReturnToTitle(_:)), keyEquivalent: "t")
+        titleItem.keyEquivalentModifierMask = [.command, .shift]
         titleItem.target = self
         gameMenu.addItem(titleItem)
 
@@ -212,33 +390,56 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         let viewMenuItem = NSMenuItem()
         mainMenu.addItem(viewMenuItem)
         let viewMenu = NSMenu(title: "View")
+        viewMenu.delegate = self
         viewMenuItem.submenu = viewMenu
 
-        let scale2Item = NSMenuItem(title: "Window Scale 2x (512×480)", action: #selector(menuScale2x(_:)), keyEquivalent: "2")
-        scale2Item.target = self
-        viewMenu.addItem(scale2Item)
+        let scaleSpecs: [(factor: Int, key: String)] = [
+            (2, "2"),
+            (3, "3"),
+            (4, "4"),
+            (5, "5")
+        ]
+        for spec in scaleSpecs {
+            let w = NESConstants.screenWidth * spec.factor
+            let h = NESConstants.screenHeight * spec.factor
+            let item = NSMenuItem(
+                title: "Window Scale \(spec.factor)x (\(w)×\(h))",
+                action: #selector(menuSelectWindowScale(_:)),
+                keyEquivalent: spec.key
+            )
+            item.tag = spec.factor
+            item.target = self
+            viewMenu.addItem(item)
+            scaleMenuItems[spec.factor] = item
+        }
 
-        let scale3Item = NSMenuItem(title: "Window Scale 3x (768×720)", action: #selector(menuScale3x(_:)), keyEquivalent: "3")
-        scale3Item.target = self
-        viewMenu.addItem(scale3Item)
-
-        let scale4Item = NSMenuItem(title: "Window Scale 4x (1024×960)", action: #selector(menuScale4x(_:)), keyEquivalent: "4")
-        scale4Item.target = self
-        viewMenu.addItem(scale4Item)
+        let resetScaleItem = NSMenuItem(
+            title: "Reset Default Window Size",
+            action: #selector(menuResetDefaultScale(_:)),
+            keyEquivalent: "0"
+        )
+        resetScaleItem.target = self
+        viewMenu.addItem(resetScaleItem)
 
         viewMenu.addItem(.separator())
 
-        let crtItem = NSMenuItem(title: "Toggle CRT Scanlines", action: #selector(menuToggleCRT(_:)), keyEquivalent: "t")
+        let crtItem = NSMenuItem(title: "CRT Scanlines", action: #selector(menuToggleCRT(_:)), keyEquivalent: "t")
         crtItem.target = self
         viewMenu.addItem(crtItem)
+        self.crtMenuItem = crtItem
 
-        let ghostItem = NSMenuItem(title: "Toggle Ghost Shadow", action: #selector(menuToggleGhost(_:)), keyEquivalent: "g")
+        let ghostItem = NSMenuItem(title: "Speedrun Ghost Shadow", action: #selector(menuToggleGhost(_:)), keyEquivalent: "g")
         ghostItem.target = self
         viewMenu.addItem(ghostItem)
+        self.ghostMenuItem = ghostItem
 
         viewMenu.addItem(.separator())
 
-        let fullScreenItem = NSMenuItem(title: "Toggle Full Screen", action: #selector(NSWindow.toggleFullScreen(_:)), keyEquivalent: "f")
+        let fullScreenItem = NSMenuItem(
+            title: "Toggle Full Screen",
+            action: #selector(NSWindow.toggleFullScreen(_:)),
+            keyEquivalent: "f"
+        )
         fullScreenItem.keyEquivalentModifierMask = [.command]
         viewMenu.addItem(fullScreenItem)
 
@@ -246,17 +447,75 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         let audioMenuItem = NSMenuItem()
         mainMenu.addItem(audioMenuItem)
         let audioMenu = NSMenu(title: "Audio")
+        audioMenu.delegate = self
         audioMenuItem.submenu = audioMenu
 
-        let muteItem = NSMenuItem(title: "Mute / Unmute Audio", action: #selector(menuToggleMute(_:)), keyEquivalent: "m")
-        muteItem.target = self
-        audioMenu.addItem(muteItem)
+        let mItem = NSMenuItem(title: "Mute Audio", action: #selector(menuToggleMute(_:)), keyEquivalent: "m")
+        mItem.target = self
+        audioMenu.addItem(mItem)
+        self.muteMenuItem = mItem
+
+        // 5. Window Menu
+        let windowMenuItem = NSMenuItem()
+        mainMenu.addItem(windowMenuItem)
+        let windowMenu = NSMenu(title: "Window")
+        windowMenuItem.submenu = windowMenu
+        windowMenu.addItem(
+            withTitle: "Minimize",
+            action: #selector(NSWindow.performMiniaturize(_:)),
+            keyEquivalent: ""
+        )
+        windowMenu.addItem(
+            withTitle: "Zoom",
+            action: #selector(NSWindow.performZoom(_:)),
+            keyEquivalent: ""
+        )
+        NSApp.windowsMenu = windowMenu
 
         NSApp.mainMenu = mainMenu
     }
 
+    private func syncNativeMenuStates() {
+        let snap = simulation.currentSnapshot
+        let canPause = (snap.sceneMode == .playing || snap.sceneMode == .vineClimbing || snap.sceneMode == .paused)
+
+        pauseMenuItem?.title = (snap.sceneMode == .paused) ? "Resume Game" : "Pause Game"
+        pauseMenuItem?.isEnabled = canPause
+        retroOptionsMenuItem?.isEnabled = canPause
+        retroOptionsMenuItem?.state = (snap.sceneMode == .paused && pauseMenuOpen) ? .on : .off
+
+        oneWayCameraMenuItem?.state = classicOneWayCameraEnabled ? .on : .off
+        crtMenuItem?.state = crtScanlinesEnabled ? .on : .off
+        ghostMenuItem?.state = ghostShadowEnabled ? .on : .off
+        muteMenuItem?.state = isMuted ? .on : .off
+
+        for (lid, item) in stageMenuItems {
+            item.state = (lid == snap.levelID && snap.sceneMode != .titleScreen) ? .on : .off
+        }
+
+        let isFS = window?.styleMask.contains(.fullScreen) ?? false
+        let contentW = window?.contentView?.bounds.width ?? 0
+        let contentH = window?.contentView?.bounds.height ?? 0
+        for (factor, item) in scaleMenuItems {
+            let targetW = CGFloat(NESConstants.screenWidth * factor)
+            let targetH = CGFloat(NESConstants.screenHeight * factor)
+            let matches = !isFS && abs(contentW - targetW) <= 1.5 && abs(contentH - targetH) <= 1.5
+            item.state = matches ? .on : .off
+        }
+    }
+
     @objc private func menuTogglePause(_ sender: Any?) {
-        inputManager.enqueueCommand(.togglePause)
+        inputManager.enqueueCommand(.toggleCleanPause)
+    }
+
+    @objc private func menuToggleRetroOptions(_ sender: Any?) {
+        inputManager.enqueueCommand(.togglePauseMenu)
+    }
+
+    @objc private func menuSelectStage(_ sender: NSMenuItem) {
+        guard let code = sender.representedObject as? String,
+              let target = LevelID(code: code) else { return }
+        warpAndResetRecording(to: target)
     }
 
     @objc private func menuQuickSave(_ sender: Any?) {
@@ -265,6 +524,10 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
 
     @objc private func menuQuickLoad(_ sender: Any?) {
         inputManager.enqueueCommand(.quickLoad)
+    }
+
+    @objc private func menuToggleClassicCamera(_ sender: Any?) {
+        inputManager.enqueueCommand(.toggleClassicCamera)
     }
 
     @objc private func menuRestartLevel(_ sender: Any?) {
@@ -287,27 +550,42 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         inputManager.enqueueCommand(.toggleMute)
     }
 
-    @objc private func menuScale2x(_ sender: Any?) {
-        resizeWindowIntegerScale(2)
+    @objc private func menuSelectWindowScale(_ sender: NSMenuItem) {
+        resizeWindowIntegerScale(sender.tag)
     }
 
-    @objc private func menuScale3x(_ sender: Any?) {
-        resizeWindowIntegerScale(3)
-    }
-
-    @objc private func menuScale4x(_ sender: Any?) {
-        resizeWindowIntegerScale(4)
+    @objc private func menuResetDefaultScale(_ sender: Any?) {
+        resizeWindowIntegerScale(Self.recommendedDefaultScale())
     }
 
     private func resizeWindowIntegerScale(_ factor: Int) {
         guard let window, !window.styleMask.contains(.fullScreen) else { return }
         let clamped = max(2, min(6, factor))
-        let targetSize = NSSize(
+        var targetSize = NSSize(
             width: NESConstants.screenWidth * clamped,
             height: NESConstants.screenHeight * clamped
         )
+        if let visible = (window.screen ?? NSScreen.main)?.visibleFrame {
+            let maxW = visible.width - 16
+            let maxH = visible.height - 36
+            if targetSize.width > maxW || targetSize.height > maxH {
+                let fitFactor = max(
+                    2,
+                    min(
+                        Int(floor(maxW / CGFloat(NESConstants.screenWidth))),
+                        Int(floor(maxH / CGFloat(NESConstants.screenHeight)))
+                    )
+                )
+                targetSize = NSSize(
+                    width: NESConstants.screenWidth * fitFactor,
+                    height: NESConstants.screenHeight * fitFactor
+                )
+            }
+        }
+        window.contentAspectRatio = Self.canvasAspectSize
         window.setContentSize(targetSize)
         window.center()
+        syncNativeMenuStates()
         needsRedraw = true
         renderCurrentSnapshot()
     }
@@ -362,15 +640,15 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
             if noticeClearCounter == 0 {
                 quickSaveNotice = ""
                 quickLoadNotice = ""
-                if simulation.currentSnapshot.sceneMode == .paused {
+                if simulation.currentSnapshot.sceneMode == .paused && pauseMenuOpen {
                     refreshPauseMenuModel()
                     syncPausedSnapshotIfNeeded()
                 }
             }
         }
 
-        let isCurrentlyPaused = (simulation.currentSnapshot.sceneMode == .paused)
-        let polled = inputManager.pollFrameInput(isPaused: isCurrentlyPaused)
+        let currentMode = simulation.currentSnapshot.sceneMode
+        let polled = inputManager.pollFrameInput(sceneMode: currentMode, pauseMenuOpen: pauseMenuOpen)
 
         for command in polled.commands {
             handleShortcutCommand(command)
@@ -411,33 +689,76 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
             audioEngine.triggerSFX(sfx)
         }
 
+        if previousSceneMode != postStepSnapshot.sceneMode || preStepSnapshot.levelID != postStepSnapshot.levelID {
+            syncNativeMenuStates()
+        }
         previousSceneMode = postStepSnapshot.sceneMode
     }
 
-    // MARK: - Retro Canvas Pause Menu & Shortcuts
+    // MARK: - Clean 1985 Pause, Retro Pixel Options Menu & Shortcuts
+
+    private func enterPausedState(showMenu: Bool) {
+        if let idx = allLevelIDs.firstIndex(of: simulation.currentSnapshot.levelID) {
+            stageSelectIndex = idx
+        }
+        quickSaveNotice = ""
+        quickLoadNotice = ""
+        pauseMenuOpen = showMenu
+        simulation.pauseSelectedIndex = 0
+        simulation.togglePause()
+        refreshPauseMenuModel()
+        // Sync paused snapshot & drain queuedSoundEffects so .pause chime plays once immediately
+        _ = simulation.step(input: [])
+        audioEngine.setTrack(.none, hurryUp: false)
+        audioEngine.triggerSFX(.pause)
+        syncNativeMenuStates()
+        needsRedraw = true
+    }
+
+    private func resumeFromPause() {
+        guard simulation.currentSnapshot.sceneMode == .paused else { return }
+        pauseMenuOpen = false
+        // togglePause() queues .pause SFX which the upcoming simulation.step() emits alongside track resume
+        simulation.togglePause()
+        syncNativeMenuStates()
+        needsRedraw = true
+    }
 
     private func handleShortcutCommand(_ command: AppShortcutCommand) {
         let mode = simulation.currentSnapshot.sceneMode
 
         switch command {
-        case .togglePause:
+        case .toggleCleanPause:
             guard mode == .playing || mode == .vineClimbing || mode == .paused else { return }
-            if mode == .playing || mode == .vineClimbing {
-                if let idx = allLevelIDs.firstIndex(of: simulation.currentSnapshot.levelID) {
-                    stageSelectIndex = idx
-                }
-                quickSaveNotice = ""
-                quickLoadNotice = ""
-                simulation.pauseSelectedIndex = 0
-                simulation.togglePause()
-                refreshPauseMenuModel()
-                syncPausedSnapshotIfNeeded()
-                audioEngine.setTrack(.none, hurryUp: false)
-                audioEngine.triggerSFX(.pause)
+            if mode == .paused {
+                resumeFromPause()
             } else {
-                simulation.togglePause()
+                enterPausedState(showMenu: false)
             }
-            needsRedraw = true
+
+        case .togglePauseMenu:
+            guard mode == .playing || mode == .vineClimbing || mode == .paused else { return }
+            if mode == .paused {
+                if pauseMenuOpen {
+                    resumeFromPause()
+                } else {
+                    pauseMenuOpen = true
+                    simulation.pauseSelectedIndex = 0
+                    refreshPauseMenuModel()
+                    syncPausedSnapshotIfNeeded()
+                    audioEngine.triggerSFX(.timerTick)
+                    syncNativeMenuStates()
+                    needsRedraw = true
+                }
+            } else {
+                enterPausedState(showMenu: true)
+            }
+
+        case .menuBack:
+            guard mode == .paused else { return }
+            if pauseMenuOpen {
+                resumeFromPause()
+            }
 
         case .quickSave:
             performQuickSave()
@@ -451,6 +772,9 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         case .toggleCRTScanlines:
             toggleCRTScanlines()
 
+        case .toggleClassicCamera:
+            toggleClassicOneWayCamera()
+
         case .toggleGhostShadow:
             toggleGhostShadow()
 
@@ -460,13 +784,15 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
             warpAndResetRecording(to: target)
 
         case .returnToTitle:
+            pauseMenuOpen = false
             simulation.resetToTitle(topScore: currentTopScore)
             activeRecordingLevel = nil
             audioEngine.setTrack(.none, hurryUp: false)
+            syncNativeMenuStates()
             needsRedraw = true
 
         case .menuUp:
-            guard mode == .paused else { return }
+            guard mode == .paused && pauseMenuOpen else { return }
             let count = PauseMenuActionIndex.allCases.count
             simulation.pauseSelectedIndex = (simulation.pauseSelectedIndex - 1 + count) % count
             refreshPauseMenuModel()
@@ -475,7 +801,7 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
             needsRedraw = true
 
         case .menuDown:
-            guard mode == .paused else { return }
+            guard mode == .paused && pauseMenuOpen else { return }
             let count = PauseMenuActionIndex.allCases.count
             simulation.pauseSelectedIndex = (simulation.pauseSelectedIndex + 1) % count
             refreshPauseMenuModel()
@@ -484,15 +810,15 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
             needsRedraw = true
 
         case .menuLeft:
-            guard mode == .paused else { return }
+            guard mode == .paused && pauseMenuOpen else { return }
             adjustSelectedPauseItem(delta: -1)
 
         case .menuRight:
-            guard mode == .paused else { return }
+            guard mode == .paused && pauseMenuOpen else { return }
             adjustSelectedPauseItem(delta: 1)
 
         case .menuConfirm:
-            guard mode == .paused else { return }
+            guard mode == .paused && pauseMenuOpen else { return }
             activateSelectedPauseItem()
         }
     }
@@ -507,6 +833,8 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
             syncPausedSnapshotIfNeeded()
             audioEngine.triggerSFX(.timerTick)
             needsRedraw = true
+        case .cameraLock:
+            toggleClassicOneWayCamera()
         case .crtScanlines:
             toggleCRTScanlines()
         case .ghostShadow:
@@ -522,18 +850,14 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         guard let item = PauseMenuActionIndex(rawValue: simulation.pauseSelectedIndex) else { return }
         switch item {
         case .resumeGame:
-            simulation.togglePause()
-            needsRedraw = true
+            resumeFromPause()
 
         case .stageSelect:
             let targetLevel = allLevelIDs[stageSelectIndex]
             warpAndResetRecording(to: targetLevel)
 
-        case .quickSave:
-            performQuickSave()
-
-        case .quickLoad:
-            performQuickLoad(resumeIfPaused: true)
+        case .cameraLock:
+            toggleClassicOneWayCamera()
 
         case .crtScanlines:
             toggleCRTScanlines()
@@ -544,13 +868,21 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         case .audio:
             toggleAudioMute()
 
+        case .quickSave:
+            performQuickSave()
+
+        case .quickLoad:
+            performQuickLoad(resumeIfPaused: true)
+
         case .restartLevel:
             warpAndResetRecording(to: simulation.currentSnapshot.levelID)
 
         case .titleScreen:
+            pauseMenuOpen = false
             simulation.resetToTitle(topScore: currentTopScore)
             activeRecordingLevel = nil
             audioEngine.setTrack(.none, hurryUp: false)
+            syncNativeMenuStates()
             needsRedraw = true
         }
     }
@@ -578,8 +910,12 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         do {
             if let saved = try database?.loadQuickSlot(slot: 1) {
                 simulation.restoreState(saved)
-                if resumeIfPaused && simulation.currentSnapshot.sceneMode == .paused {
-                    simulation.togglePause()
+                simulation.setClassicOneWayCamera(classicOneWayCameraEnabled)
+                if resumeIfPaused {
+                    pauseMenuOpen = false
+                    if simulation.currentSnapshot.sceneMode == .paused {
+                        simulation.togglePause()
+                    }
                 }
                 activeRecordingLevel = saved.levelID
                 recordedInputs.removeAll(keepingCapacity: true)
@@ -600,6 +936,17 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         }
         refreshPauseMenuModel()
         syncPausedSnapshotIfNeeded()
+        syncNativeMenuStates()
+        needsRedraw = true
+    }
+
+    private func toggleClassicOneWayCamera() {
+        classicOneWayCameraEnabled.toggle()
+        simulation.setClassicOneWayCamera(classicOneWayCameraEnabled)
+        refreshPauseMenuModel()
+        syncPausedSnapshotIfNeeded()
+        syncNativeMenuStates()
+        audioEngine.triggerSFX(.timerTick)
         needsRedraw = true
     }
 
@@ -608,6 +955,7 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         simulation.setCRTScanlines(crtScanlinesEnabled)
         refreshPauseMenuModel()
         syncPausedSnapshotIfNeeded()
+        syncNativeMenuStates()
         audioEngine.triggerSFX(.timerTick)
         needsRedraw = true
     }
@@ -617,6 +965,7 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         applyGhostSamples(for: simulation.currentSnapshot.levelID)
         refreshPauseMenuModel()
         syncPausedSnapshotIfNeeded()
+        syncNativeMenuStates()
         audioEngine.triggerSFX(.timerTick)
         needsRedraw = true
     }
@@ -627,11 +976,14 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         simulation.setMuted(isMuted)
         refreshPauseMenuModel()
         syncPausedSnapshotIfNeeded()
+        syncNativeMenuStates()
         needsRedraw = true
     }
 
     private func warpAndResetRecording(to level: LevelID) {
+        pauseMenuOpen = false
         simulation.warpToLevel(level, preserveForm: false)
+        simulation.setClassicOneWayCamera(classicOneWayCameraEnabled)
         if simulation.currentSnapshot.sceneMode == .paused {
             simulation.togglePause()
         }
@@ -643,19 +995,26 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
             stageSelectIndex = idx
         }
         refreshPauseMenuModel()
+        syncNativeMenuStates()
         needsRedraw = true
     }
 
     private func refreshPauseMenuModel() {
+        guard pauseMenuOpen else {
+            // Empty list signals pure classic 1985 unobstructed freeze pause to NESFrameRenderer
+            simulation.pauseMenuItems = []
+            return
+        }
         let stageCode = allLevelIDs[max(0, min(allLevelIDs.count - 1, stageSelectIndex))].code
         simulation.pauseMenuItems = [
             PauseMenuItem(label: "RESUME GAME", valueText: ""),
             PauseMenuItem(label: "STAGE SELECT", valueText: "<\(stageCode)>"),
-            PauseMenuItem(label: "QUICK SAVE", valueText: quickSaveNotice),
-            PauseMenuItem(label: "QUICK LOAD", valueText: quickLoadNotice),
+            PauseMenuItem(label: "CAMERA LOCK", valueText: classicOneWayCameraEnabled ? "1985" : "OFF"),
             PauseMenuItem(label: "CRT SCANLINES", valueText: crtScanlinesEnabled ? "ON" : "OFF"),
             PauseMenuItem(label: "GHOST SHADOW", valueText: ghostShadowEnabled ? "ON" : "OFF"),
             PauseMenuItem(label: "AUDIO", valueText: isMuted ? "MUTED" : "ON"),
+            PauseMenuItem(label: "QUICK SAVE", valueText: quickSaveNotice),
+            PauseMenuItem(label: "QUICK LOAD", valueText: quickLoadNotice),
             PauseMenuItem(label: "RESTART LEVEL", valueText: ""),
             PauseMenuItem(label: "TITLE SCREEN", valueText: "")
         ]
@@ -781,7 +1140,7 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         )
     }
 
-    // MARK: - Headless Self-Test (`--self-test`)
+    // MARK: - Silent Headless Self-Test (`--self-test`)
 
     static func runHeadlessSelfTest() -> Bool {
         NSApplication.shared.setActivationPolicy(.prohibited)
@@ -802,12 +1161,17 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         let sim = GameSimulation(levels: map, startingLevel: .w1_1, topScore: db?.topScore() ?? 0)
         let renderer = NESFrameRenderer()
         let audio = NESAudioEngine(sampleRate: 44_100, headless: true)
+        let inputMgr = InputAndGamepadManager(enableGamepadMonitoring: false)
         let offscreenView = MetalPixelView(frame: NSRect(x: 0, y: 0, width: 768, height: 720))
+        offscreenView.inputManager = inputMgr
 
-        sim.pauseMenuItems = [
-            PauseMenuItem(label: "RESUME GAME", valueText: ""),
-            PauseMenuItem(label: "STAGE SELECT", valueText: "1-1")
-        ]
+        // Verify ghost shadow is absent and bidirectional camera is active by default, plus toggle API
+        guard sim.currentSnapshot.ghostSample == nil,
+              sim.classicOneWayCamera == false else { return false }
+        sim.setClassicOneWayCamera(true)
+        guard sim.classicOneWayCamera == true else { return false }
+        sim.setClassicOneWayCamera(false)
+        guard sim.classicOneWayCamera == false else { return false }
 
         // 1. Title screen render + offscreen Metal texture upload verification
         let titleBuffer = renderer.render(snapshot: sim.currentSnapshot)
@@ -818,15 +1182,15 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         }
         offscreenView.present(frameBuffer: titleBuffer, crtScanlines: false, fallbackRenderer: renderer)
 
-        // 2. Advance into active gameplay & run 120 frames of simulation + rendering + headless audio synthesis
+        // 2. Advance into active gameplay & run 120 frames forward + 30 frames leftward
         sim.startNewGame(from: .w1_1, twoPlayer: false)
         for _ in 0..<(NESConstants.levelIntroFrames + 4) {
             let out = sim.step(input: [])
             audio.setTrack(out.activeTrack, hurryUp: out.hurryUp)
         }
 
-        for frame in 0..<120 {
-            var buttons: InputButtons = [.right, .run]
+        for frame in 0..<150 {
+            var buttons: InputButtons = (frame < 120) ? [.right, .run] : [.left, .run]
             if (10..<32).contains(frame) || (65..<90).contains(frame) {
                 buttons.insert(.jump)
             }
@@ -839,8 +1203,8 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
             guard rendered.pixels.count == NESConstants.screenWidth * NESConstants.screenHeight else {
                 return false
             }
-            if frame == 60 || frame == 119 {
-                offscreenView.present(frameBuffer: rendered, crtScanlines: frame == 119, fallbackRenderer: renderer)
+            if frame == 60 || frame == 149 {
+                offscreenView.present(frameBuffer: rendered, crtScanlines: frame == 149, fallbackRenderer: renderer)
             }
             let samples = audio.renderSamples(count: 735)
             if samples.count != 735 {
@@ -848,13 +1212,31 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
             }
         }
 
-        // 3. Verify quick save/load round-trip API contract
+        // 3. Verify clean pause vs retro options pause rendering & quick save/load round-trip
+        sim.pauseMenuItems = []
+        sim.togglePause()
+        let cleanPauseBuf = renderer.render(snapshot: sim.currentSnapshot)
+        guard cleanPauseBuf.pixels.count == NESConstants.screenWidth * NESConstants.screenHeight else {
+            return false
+        }
+        sim.pauseMenuItems = [
+            PauseMenuItem(label: "RESUME GAME"),
+            PauseMenuItem(label: "CAMERA LOCK", valueText: "OFF")
+        ]
+        _ = sim.step(input: [])
+        let menuPauseBuf = renderer.render(snapshot: sim.currentSnapshot)
+        guard menuPauseBuf.pixels.count == NESConstants.screenWidth * NESConstants.screenHeight else {
+            return false
+        }
+        sim.togglePause()
+
         let saved = sim.exportSavedState()
         try? db?.saveQuickSlot(slot: 1, state: saved)
         if let loaded = try? db?.loadQuickSlot(slot: 1) {
             sim.restoreState(loaded)
         }
 
+        inputMgr.shutdown()
         return true
     }
 }

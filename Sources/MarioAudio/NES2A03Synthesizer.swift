@@ -100,6 +100,8 @@ private struct APUPulseChannel: Sendable {
             let idx = Int((value >> 3) & 0x1F)
             lengthCounter = MarioMusicScores.lengthCounterTable[idx]
         }
+        envDecayLevel = 15
+        envDivider = volumeOrEnvPeriod
         envStartFlag = true
     }
 
@@ -223,6 +225,17 @@ private struct APUTriangleChannel: Sendable {
     mutating func writeControl(_ value: UInt8) {
         controlFlag = (value & 0x80) != 0
         linearReloadValue = Int(value & 0x7F)
+        if linearReloadFlag {
+            linearCounter = linearReloadValue
+        }
+    }
+
+    @inline(__always)
+    mutating func silenceForRest() {
+        controlFlag = false
+        linearReloadValue = 0
+        linearCounter = 0
+        linearReloadFlag = false
     }
 
     @inline(__always)
@@ -323,6 +336,8 @@ private struct APUNoiseChannel: Sendable {
             let idx = Int((value >> 3) & 0x1F)
             lengthCounter = MarioMusicScores.lengthCounterTable[idx]
         }
+        envDecayLevel = 15
+        envDivider = volumeOrEnvPeriod
         envStartFlag = true
     }
 
@@ -379,7 +394,7 @@ private struct APUNoiseChannel: Sendable {
 private struct NES2A03Core: Sendable {
     static let ntscCPUClock: Double = 1_789_772.7272727
     static let cyclesPerNMIFrame: Double = 29_780.5 // 60.0988 Hz
-    static let cyclesPerAPUStep: Double = 3_728.2   // 5-step APU Frame Counter
+    static let cyclesPerAPUStep: Double = 7_456.4   // 5-step APU Frame Counter (37,282 CPU cycles / 5 -> 192 Hz Qtr / 96 Hz Half)
 
     let sampleRate: Double
     let cyclesPerSample: Double
@@ -419,6 +434,7 @@ private struct NES2A03Core: Sendable {
     var eventMusicQueue: UInt8 = 0
     var areaMusicBuffer: UInt8 = 0
     var areaMusicBufferAlt: UInt8 = 0
+    var savedAreaMusicBeforeSilence: UInt8 = 0
     var eventMusicBuffer: UInt8 = 0
 
     var groundMusicHeaderOfs: Int = 0x10
@@ -473,6 +489,11 @@ private struct NES2A03Core: Sendable {
         requestedHurryUp = hurryUp
 
         if track == .none {
+            if areaMusicBuffer != 0 {
+                savedAreaMusicBeforeSilence = areaMusicBuffer
+            } else if areaMusicBufferAlt != 0 {
+                savedAreaMusicBeforeSilence = areaMusicBufferAlt
+            }
             hurryUpActive = false
             noteLengthTblAdder = 0
             areaMusicQueue = 0
@@ -480,13 +501,24 @@ private struct NES2A03Core: Sendable {
             areaMusicBuffer = 0
             areaMusicBufferAlt = 0
             eventMusicBuffer = 0
-            triangle.writeControl(0x00)
+            triangle.silenceForRest()
             if square1Buffer == 0 { pulse1.writeControl(0x90) }
             if square2Buffer == 0 { pulse2.writeControl(0x90) }
             return
         }
 
         let routing = MarioMusicScores.routing(for: track)
+
+        // If the 3-phrase TimeRunningOut warning fanfare is actively playing (e.g. triggered via .warningHurry),
+        // preserve it through completion and update the target area music so it resumes seamlessly at hurry-up speed.
+        if !routing.isEventMusic && hurryUp &&
+            (eventMusicBuffer == MarioMusicScores.eventTimeRunningOutMusic ||
+             eventMusicQueue == MarioMusicScores.eventTimeRunningOutMusic) {
+            hurryUpActive = true
+            noteLengthTblAdder = 0x08
+            areaMusicBufferAlt = routing.mask
+            return
+        }
 
         // Same looping area track transitioning from normal -> hurryUp:
         // play the urgent TimeRunningOut fanfare first, then resume at hurry-up speed!
@@ -551,8 +583,10 @@ private struct NES2A03Core: Sendable {
             pauseSfxTimer = 0x2A
         case .warningHurry:
             hurryUpActive = true
-            requestedHurryUp = true
             noteLengthTblAdder = 0x08
+            if areaMusicBuffer == 0 && areaMusicBufferAlt == 0 && savedAreaMusicBeforeSilence != 0 {
+                areaMusicBufferAlt = savedAreaMusicBeforeSilence
+            }
             if eventMusicBuffer != MarioMusicScores.eventTimeRunningOutMusic {
                 eventMusicQueue = MarioMusicScores.eventTimeRunningOutMusic
             }
@@ -1172,7 +1206,7 @@ private struct NES2A03Core: Sendable {
                 }
                 areaMusicBuffer = 0
                 eventMusicBuffer = 0
-                triangle.writeControl(0x00)
+                triangle.silenceForRest()
                 if square1Buffer == 0 { pulse1.writeControl(0x90) }
                 if square2Buffer == 0 { pulse2.writeControl(0x90) }
                 return
@@ -1188,7 +1222,7 @@ private struct NES2A03Core: Sendable {
                 let isRest = dumpFreqRegs(channel: 2, noteOffset: b)
                 if isRest {
                     sq2EnvelopeCtrl = 0
-                    pulse2.writeControl(0x82)
+                    pulse2.writeControl(0x90)
                     pulse2.writeSweep(0x7F)
                 } else {
                     let regs = loadMusicControlRegs()
@@ -1200,11 +1234,11 @@ private struct NES2A03Core: Sendable {
             sq2NoteLenCounter = sq2NoteLenBuffer
         }
 
-        if square2Buffer == 0 && (eventMusicBuffer & 0x91) == 0 {
+        if square2Buffer == 0 {
             if sq2EnvelopeCtrl > 0 {
                 sq2EnvelopeCtrl -= 1
+                pulse2.writeControl(loadMusicEnvelopeByte(sq2EnvelopeCtrl))
             }
-            pulse2.writeControl(loadMusicEnvelopeByte(sq2EnvelopeCtrl))
             pulse2.writeSweep(0x7F)
         }
 
@@ -1219,8 +1253,6 @@ private struct NES2A03Core: Sendable {
                     offsetSquare1 = (offsetSquare1 + 1) & 0xFF
                     fetchGuard += 1
                     if b != 0 { break }
-                    pulse1.writeControl(0x83)
-                    pulse1.writeSweep(0x94)
                     altRegContentFlag = 0x94
                 }
                 sq1NoteLenCounter = alternateLengthLookup(b)
@@ -1229,8 +1261,13 @@ private struct NES2A03Core: Sendable {
                     let isRest = dumpFreqRegs(channel: 1, noteOffset: note)
                     if isRest {
                         sq1EnvelopeCtrl = 0
+                        altRegContentFlag = 0
                         pulse1.writeSweep(0x7F)
-                        pulse1.writeControl(0x82)
+                        pulse1.writeControl(0x90)
+                    } else if altRegContentFlag != 0 {
+                        sq1EnvelopeCtrl = 0
+                        pulse1.writeControl(0x83)
+                        pulse1.writeSweep(altRegContentFlag)
                     } else {
                         let regs = loadMusicControlRegs()
                         sq1EnvelopeCtrl = regs.envStart
@@ -1240,14 +1277,12 @@ private struct NES2A03Core: Sendable {
                 }
             }
 
-            if square1Buffer == 0 {
-                if (eventMusicBuffer & 0x91) == 0 {
-                    if sq1EnvelopeCtrl > 0 {
-                        sq1EnvelopeCtrl -= 1
-                    }
+            if square1Buffer == 0 && altRegContentFlag == 0 {
+                if sq1EnvelopeCtrl > 0 {
+                    sq1EnvelopeCtrl -= 1
                     pulse1.writeControl(loadMusicEnvelopeByte(sq1EnvelopeCtrl))
                 }
-                pulse1.writeSweep(altRegContentFlag != 0 ? altRegContentFlag : 0x7F)
+                pulse1.writeSweep(0x7F)
             }
         }
 
@@ -1258,25 +1293,27 @@ private struct NES2A03Core: Sendable {
                 var b = romByte(musicDataBase + offsetTriangle)
                 offsetTriangle = (offsetTriangle + 1) & 0xFF
                 if b == 0 {
-                    triangle.writeControl(0x00)
+                    triangle.silenceForRest()
                     triangleHalted = true
                 } else {
                     var validNote = true
                     if (b & 0x80) != 0 {
-                         triNoteLenBuffer = processLengthData(b)
+                        triNoteLenBuffer = processLengthData(b)
                         triangle.writeControl(0x1F)
                         b = romByte(musicDataBase + offsetTriangle)
                         offsetTriangle = (offsetTriangle + 1) & 0xFF
                         if b == 0 {
-                            triangle.writeControl(0x00)
+                            triangle.silenceForRest()
                             triangleHalted = true
                             validNote = false
                         }
                     }
                     if validNote {
-                        dumpFreqRegs(channel: 3, noteOffset: b)
+                        let isRest = dumpFreqRegs(channel: 3, noteOffset: b)
                         triNoteLenCounter = triNoteLenBuffer
-                        if (eventMusicBuffer & 0x6E) != 0 || (areaMusicBuffer & 0x0A) != 0 {
+                        if isRest {
+                            triangle.silenceForRest()
+                        } else if (eventMusicBuffer & 0x6E) != 0 || (areaMusicBuffer & 0x0A) != 0 {
                             if triNoteLenBuffer >= 0x12 {
                                 triangle.writeControl(0xFF)
                             } else if (eventMusicBuffer & MarioMusicScores.eventEndOfCastleMusic) != 0 {
@@ -1284,13 +1321,15 @@ private struct NES2A03Core: Sendable {
                             } else {
                                 triangle.writeControl(0x1F)
                             }
+                        } else {
+                            triangle.writeControl(0x1F)
                         }
                     }
                 }
             }
         }
 
-        // 4. Noise (Percussion Loop: Hi-Hat / Snare / Open Cymbal)
+        // 4. Noise (Percussion Loop: Closed Hi-Hat / Low Snare / Open Brushed Cymbal)
         if (areaMusicBuffer & 0xF3) != 0 {
             noiseBeatLenCounter &-= 1
             if noiseBeatLenCounter == 0 {
@@ -1310,15 +1349,15 @@ private struct NES2A03Core: Sendable {
                 if noiseBuffer == 0 {
                     let beat = b & 0x3E
                     if beat == 0x30 {
-                        noise.writeControl(0x1C)
+                        noise.writeControl(0x01)
                         noise.writePeriod(0x03)
                         noise.writeLength(0x58)
                     } else if beat == 0x20 {
-                        noise.writeControl(0x1C)
+                        noise.writeControl(0x01)
                         noise.writePeriod(0x0C)
                         noise.writeLength(0x18)
                     } else if (beat & 0x10) != 0 {
-                        noise.writeControl(0x1C)
+                        noise.writeControl(0x00)
                         noise.writePeriod(0x03)
                         noise.writeLength(0x18)
                     } else {
@@ -1353,11 +1392,10 @@ private struct NES2A03Core: Sendable {
     mutating func renderInto(_ output: UnsafeMutablePointer<Float>, count: Int) -> Bool {
         guard count > 0 else { return false }
         let masterGain = isMuted ? 0.0 : Double(max(0.0, min(1.0, volume)))
-        let hurryClockScale = (hurryUpActive && eventMusicBuffer == 0 && areaMusicBuffer != 0) ? 1.06 : 1.0
         var producedNonZero = false
 
         for i in 0..<count {
-            nmiCycleAccum += cyclesPerSample * hurryClockScale
+            nmiCycleAccum += cyclesPerSample
             if nmiCycleAccum >= Self.cyclesPerNMIFrame {
                 nmiCycleAccum -= Self.cyclesPerNMIFrame
                 stepSoundEngineFrame()
@@ -1587,6 +1625,19 @@ public final class NESAudioEngine: @unchecked Sendable {
         }
 
         return reports
+    }
+
+    public static func verifyHurryUpAudioHeadless() -> [AudioDiagnosticReport] {
+        let sr = 44_100.0
+        let duration = 2.0
+        let count = Int(sr * duration)
+        let hurryTracks: [AudioTrack] = [.overworld, .underground, .underwater, .castle, .starman]
+        return hurryTracks.map { track in
+            let engine = NESAudioEngine(sampleRate: sr, headless: true)
+            engine.setTrack(track, hurryUp: true)
+            let samples = engine.renderSamples(count: count)
+            return evaluateSamples(name: "\(track.rawValue)_hurry", category: "HURRY", duration: duration, samples: samples)
+        }
     }
 
     private static func evaluateSamples(

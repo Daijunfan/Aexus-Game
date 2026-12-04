@@ -155,8 +155,15 @@ public enum LevelVerifier {
         // 4. PipeTriggers, SubAreas & MazeCheckpoints Validation
         let bypassedCols = validatePipesSubAreasAndMazes(for: level, issues: &issues)
 
-        // 5. Traversable Chasm / Gap Analysis
+        // 5. Traversable Chasm / Gap Analysis (Forward + Reverse Backtrack Symmetry)
         let maxGap = analyzeTraversableGaps(
+            for: level,
+            bypassedCols: bypassedCols,
+            issues: &issues
+        )
+
+        // 6. Bidirectional Backtracking Safety (Left-Boundary Footing & Mid-Stage One-Way Cliff Guards)
+        validateBidirectionalBacktracking(
             for: level,
             bypassedCols: bypassedCols,
             issues: &issues
@@ -354,12 +361,34 @@ public enum LevelVerifier {
             if let warpW = pipe.warpWorld, !(1...8).contains(warpW) {
                 issues.append("PipeTrigger at col \(pipe.col) has invalid warpWorld \(warpW)")
             }
-            if pipe.entryDirection == .right {
+            if pipe.entryDirection == .down {
+                let t = level.tileAt(col: pipe.col, row: pipe.row)
+                if t != .pipeTopLeft && t != .pipeTopRight {
+                    issues.append("Down-entering PipeTrigger at (\(pipe.col), \(pipe.row)) is misaligned with pipeTop tiles (\(t))")
+                }
+                let leftCol = (t == .pipeTopRight) ? max(0, pipe.col - 1) : pipe.col
+                let rightCol = min(level.widthCols - 1, leftCol + 1)
+                if pipe.row < 2 {
+                    issues.append("Down-entering PipeTrigger at (\(pipe.col), \(pipe.row)) lacks vertical headroom")
+                } else {
+                    for c in [leftCol, rightCol] {
+                        for hr in (pipe.row - 2)...(pipe.row - 1) where hr >= 0 {
+                            if level.tileAt(col: c, row: hr).isSolidFromTopAndSides {
+                                issues.append("Down-entering PipeTrigger at (\(pipe.col), \(pipe.row)) has blocked 32px Super Mario headroom at (\(c), \(hr))")
+                            }
+                        }
+                    }
+                }
+            } else if pipe.entryDirection == .right {
                 let t0 = level.tileAt(col: pipe.col, row: pipe.row)
                 let t1 = level.tileAt(col: min(level.widthCols - 1, pipe.col + 1), row: pipe.row)
                 let validMouth = (t0 == .sidePipeTopLeft || t0 == .sidePipeBottomLeft || t1 == .sidePipeTopLeft || t1 == .sidePipeBottomLeft)
                 if !validMouth {
                     issues.append("Right-entering PipeTrigger at (\(pipe.col), \(pipe.row)) is misaligned with sidePipe tiles")
+                }
+                if pipe.col > 0 && level.tileAt(col: pipe.col - 1, row: pipe.row).isSolidFromTopAndSides &&
+                   level.tileAt(col: pipe.col - 1, row: min(level.heightRows - 1, pipe.row + 1)).isSolidFromTopAndSides {
+                    issues.append("Right-entering PipeTrigger mouth at (\(pipe.col), \(pipe.row)) is sealed shut at col \(pipe.col - 1)")
                 }
             }
             if let destSubID = pipe.destinationSubArea {
@@ -388,11 +417,25 @@ public enum LevelVerifier {
                 let exR = Int(pipe.exitRow.rounded(.down))
                 if exC < 0 || exC >= level.widthCols || exR < 0 || exR >= level.heightRows {
                     issues.append("Intra-level PipeTrigger at col \(pipe.col) has out-of-bounds target (\(pipe.exitCol), \(pipe.exitRow))")
-                } else if pipe.entryDirection == .right && exC > pipe.col + 2 {
-                    let lo = max(0, pipe.col + 1)
-                    let hi = min(level.widthCols - 1, exC - 1)
-                    if lo <= hi {
-                        bypassedCols.insert(integersIn: lo...hi)
+                } else {
+                    if !hasSafeFootingInMain(level: level, col: exC, fromRow: exR) {
+                        issues.append("Intra-level PipeTrigger target (\(pipe.exitCol), \(pipe.exitRow)) lacks safe non-lava footing")
+                    }
+                    if pipe.entryDirection == .right && exC > pipe.col + 2 {
+                        let lo = max(0, pipe.col + 1)
+                        let hi = min(level.widthCols - 1, exC - 1)
+                        if lo <= hi {
+                            bypassedCols.insert(integersIn: lo...hi)
+                        }
+                        // Underwater cavern -> surface flagpole exit must have a full-height dividing wall preventing leftward backtrack clipping
+                        if level.theme == .underwater {
+                            let hasSealingWall = (lo...hi).contains { wc in
+                                (2...12).allSatisfy { wr in level.tileAt(col: wc, row: wr).isSolidFromTopAndSides }
+                            }
+                            if !hasSealingWall {
+                                issues.append("Underwater surface exit pipe at col \(pipe.col) -> \(exC) lacks full-height dividing wall for bidirectional camera")
+                            }
+                        }
                     }
                 }
             }
@@ -408,15 +451,49 @@ public enum LevelVerifier {
             if sub.pipes.isEmpty && sub.fallExitCol == nil {
                 issues.append("SubArea \(sub.id) has neither exit PipeTrigger nor fallExitCol")
             }
+            let subStartC = Int(sub.startCol.rounded(.down))
+            let subStartR = Int(sub.startRow.rounded(.down))
+            if subStartC < 0 || subStartC >= sub.widthCols || subStartR < 0 || subStartR >= sub.heightRows {
+                issues.append("SubArea \(sub.id) start (\(sub.startCol), \(sub.startRow)) is out of bounds")
+            } else if sub.tiles.count == sub.widthCols * sub.heightRows {
+                let st = sub.tiles[subStartR * sub.widthCols + subStartC]
+                if st.isSolidFromTopAndSides {
+                    issues.append("SubArea \(sub.id) start (\(subStartC), \(subStartR)) is embedded in solid tile \(st)")
+                }
+            }
             if let fallCol = sub.fallExitCol {
                 let fc = Int(fallCol.rounded(.down))
                 if fc < 0 || fc >= level.widthCols {
                     issues.append("SubArea \(sub.id) has out-of-bounds fallExitCol \(fallCol)")
+                } else {
+                    if !hasSafeFootingInMain(level: level, col: fc, fromRow: 2) {
+                        issues.append("SubArea \(sub.id) fallExitCol \(fallCol) drops into pit or lava")
+                    }
+                    let hitsPiranha = level.enemies.contains {
+                        $0.kind == .piranhaPlant && abs($0.col - fallCol) <= 1.2
+                    }
+                    if hitsPiranha {
+                        issues.append("SubArea \(sub.id) fallExitCol \(fallCol) drops directly onto a Piranha Plant")
+                    }
                 }
             }
             for sp in sub.pipes {
                 if sp.col < 0 || sp.col >= sub.widthCols || sp.row < 0 || sp.row >= sub.heightRows {
                     issues.append("SubArea \(sub.id) PipeTrigger (\(sp.col), \(sp.row)) is out of bounds")
+                } else if sub.tiles.count == sub.widthCols * sub.heightRows {
+                    if sp.entryDirection == .down {
+                        let st = sub.tiles[sp.row * sub.widthCols + sp.col]
+                        if st != .pipeTopLeft && st != .pipeTopRight {
+                            issues.append("SubArea \(sub.id) down PipeTrigger (\(sp.col), \(sp.row)) is misaligned with pipeTop tiles")
+                        }
+                    } else if sp.entryDirection == .right {
+                        let st0 = sub.tiles[sp.row * sub.widthCols + sp.col]
+                        let st1 = sub.tiles[sp.row * sub.widthCols + min(sub.widthCols - 1, sp.col + 1)]
+                        let ok = (st0 == .sidePipeTopLeft || st0 == .sidePipeBottomLeft || st1 == .sidePipeTopLeft || st1 == .sidePipeBottomLeft)
+                        if !ok {
+                            issues.append("SubArea \(sub.id) right PipeTrigger (\(sp.col), \(sp.row)) is misaligned with sidePipe tiles")
+                        }
+                    }
                 }
                 if let nestedSub = sp.destinationSubArea {
                     if subMap[nestedSub] == nil {
@@ -427,6 +504,8 @@ public enum LevelVerifier {
                     let exR = Int(sp.exitRow.rounded(.down))
                     if exC < 0 || exC >= level.widthCols || exR < 0 || exR >= level.heightRows {
                         issues.append("SubArea \(sub.id) return PipeTrigger target (\(sp.exitCol), \(sp.exitRow)) is out of main bounds")
+                    } else if !hasSafeFootingInMain(level: level, col: exC, fromRow: exR) {
+                        issues.append("SubArea \(sub.id) return PipeTrigger target (\(sp.exitCol), \(sp.exitRow)) lacks safe footing in main level")
                     }
                 }
             }
@@ -435,12 +514,25 @@ public enum LevelVerifier {
         for cp in level.mazeCheckpoints {
             if cp.checkCol <= 0 || cp.checkCol >= level.widthCols {
                 issues.append("MazeCheckpoint checkCol \(cp.checkCol) out of bounds")
+                continue
             }
             if cp.loopBackCol < 0 || cp.loopBackCol >= cp.checkCol {
                 issues.append("MazeCheckpoint loopBackCol \(cp.loopBackCol) must be in 0..<\(cp.checkCol)")
+            } else if !hasSafeFootingInMain(level: level, col: cp.loopBackCol, fromRow: 2) {
+                issues.append("MazeCheckpoint loopBackCol \(cp.loopBackCol) lacks safe non-lava footing")
             }
             if cp.minRow < 0 || cp.maxRow >= level.heightRows || cp.minRow > cp.maxRow {
                 issues.append("MazeCheckpoint row window \(cp.minRow)...\(cp.maxRow) is invalid")
+            } else if cp.maxRow >= 3 {
+                // Corridor-selection maze checkpoint (e.g. 4-4, 7-4): verify target row band has a standable corridor floor
+                let hasPassableCorridor = (cp.minRow...cp.maxRow).contains { r in
+                    !level.tileAt(col: cp.checkCol, row: r).isSolidFromTopAndSides &&
+                    r + 1 < level.heightRows &&
+                    level.tileAt(col: cp.checkCol, row: r + 1).isSolidFromTopAndSides
+                }
+                if !hasPassableCorridor {
+                    issues.append("MazeCheckpoint at col \(cp.checkCol) (\(cp.minRow)...\(cp.maxRow)) has no standable corridor floor")
+                }
             }
         }
 
@@ -573,6 +665,108 @@ public enum LevelVerifier {
         let allowed = hasSpringLaunch ? maxSpringAssistedGapCols : maxRunningJumpGapCols
         if gapLen > allowed {
             issues.append("Untraversable chasm of \(gapLen) cols at col \(gapStart)..<\(gapStart + gapLen) (max allowed \(allowed))")
+        }
+    }
+
+    private static func hasSafeFootingInMain(level: LevelDefinition, col: Int, fromRow: Int) -> Bool {
+        guard col >= 0, col < level.widthCols, level.tiles.count == level.widthCols * level.heightRows else {
+            return false
+        }
+        if level.theme == .underwater {
+            return true
+        }
+        let startR = max(0, min(level.heightRows - 1, fromRow))
+        for r in startR..<level.heightRows {
+            let t = level.tileAt(col: col, row: r)
+            if t == .lavaTop || t == .lavaBody {
+                return false
+            }
+            if t.isSolidFromTopAndSides {
+                return true
+            }
+        }
+        for plat in level.platforms {
+            let pStart = Int(plat.col.rounded(.down))
+            let pEnd = pStart + max(1, plat.widthSegments) - 1
+            if (pStart...pEnd).contains(col) {
+                return true
+            }
+        }
+        return false
+    }
+
+    /// Validates bidirectional camera backtracking safety:
+    /// 1. Stage left border (0...startCol) has solid non-lava footing so walking left to x = 0 never kills Mario.
+    /// 2. No mid-stage (startCol + 4 ..< goalCol - 16) open-topped vertical cliff of >= 7 tiles (>= 112px) traps Mario on its right side without a right-side stepping block, springboard, or moving platform.
+    private static func validateBidirectionalBacktracking(
+        for level: LevelDefinition,
+        bypassedCols: IndexSet,
+        issues: inout [String]
+    ) {
+        guard level.widthCols > 0, level.tiles.count == level.widthCols * level.heightRows else { return }
+        if level.theme == .underwater { return }
+
+        // 1. Left-border footing check under unlocked minAllowedX = 0
+        let startC = max(0, min(level.widthCols - 1, Int(level.startCol.rounded(.down))))
+        for c in 0...startC {
+            if !hasSafeFootingInMain(level: level, col: c, fromRow: 2) {
+                issues.append("Bidirectional left-border hazard: column \(c) near stage start lacks solid non-lava footing")
+                break
+            }
+        }
+
+        // 2. Mid-stage unclimbable reverse vertical cliff check (open-topped pillars topRow in 3...6 continuous to row 12)
+        if level.theme == .athletic || level.theme == .athleticNight || level.theme == .snowNight {
+            return
+        }
+        let rawGoal = level.flagpoleCol ?? level.axeCol ?? (level.widthCols - 1)
+        let scanStart = min(level.widthCols - 1, startC + 4)
+        let scanEnd = max(scanStart, rawGoal - 16)
+        guard scanStart < scanEnd else { return }
+
+        for c in scanStart..<scanEnd where !bypassedCols.contains(c) {
+            // Skip full-height room/section divider walls connected to ceiling row 2 (e.g. 1-2/4-2 Warp Zone walls, 8-4 pipe rooms)
+            if level.tileAt(col: c, row: 2).isSolidFromTopAndSides {
+                continue
+            }
+            guard level.tileAt(col: c, row: 12).isSolidFromTopAndSides else { continue }
+            var topSolidRow = 12
+            while topSolidRow > 2 && level.tileAt(col: c, row: topSolidRow - 1).isSolidFromTopAndSides {
+                topSolidRow -= 1
+            }
+            guard topSolidRow >= 3 && topSolidRow <= 6 else { continue }
+            if c + 1 < level.widthCols && level.tileAt(col: c + 1, row: topSolidRow).isSolidFromTopAndSides {
+                continue
+            }
+
+            let rightLookMax = min(level.widthCols - 1, c + 8)
+            guard c + 1 <= rightLookMax else { continue }
+
+            var hasRightSideReturnAid = false
+            for rc in (c + 1)...rightLookMax {
+                for rr in (topSolidRow + 1)...11 {
+                    let rt = level.tileAt(col: rc, row: rr)
+                    if rt.isSolidFromTopAndSides || rt == .springTop || rt == .springBottom {
+                        hasRightSideReturnAid = true
+                        break
+                    }
+                }
+                if hasRightSideReturnAid { break }
+                if level.tileAt(col: rc, row: 12) == .springBottom || level.tileAt(col: rc, row: 11) == .springTop {
+                    hasRightSideReturnAid = true
+                    break
+                }
+            }
+            if !hasRightSideReturnAid {
+                hasRightSideReturnAid = level.platforms.contains { plat in
+                    let pStart = Int(plat.col.rounded(.down))
+                    let pEnd = pStart + max(1, plat.widthSegments) - 1
+                    return pEnd >= c + 1 && pStart <= rightLookMax
+                }
+            }
+            if !hasRightSideReturnAid {
+                issues.append("Bidirectional backtrack trap: \(13 - topSolidRow)-tile vertical cliff at col \(c) (topRow=\(topSolidRow)) has no right-side return step or lift")
+            }
         }
     }
 

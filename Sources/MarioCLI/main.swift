@@ -38,6 +38,8 @@ private struct CLIAudioCheckResponse: Sendable, Codable {
     let totalChecked: Int
     let bgmCount: Int
     let sfxCount: Int
+    let hurryCount: Int
+    let romIntegrityPassed: Bool
     let passedCount: Int
     let allPassed: Bool
     let reports: [AudioDiagnosticReport]
@@ -55,6 +57,40 @@ private struct CLISnapshotResponse: Sendable, Codable {
     let cameraX: Double
     let marioX: Double
     let marioY: Double
+}
+
+private struct CLISnapshotSuiteResponse: Sendable, Codable {
+    let outputDirectory: String
+    let scale: Int
+    let scanlines: Bool
+    let totalGenerated: Int
+    let snapshots: [CLISnapshotResponse]
+}
+
+private struct CLIBacktrackLevelReport: Sendable, Codable {
+    let level: String
+    let theme: String
+    let startMarioX: Double
+    let peakForwardMarioX: Double
+    let peakForwardCameraX: Double
+    let minBacktrackMarioX: Double
+    let minBacktrackCameraX: Double
+    let reAdvancedMarioX: Double
+    let marioMovedLeftPx: Double
+    let cameraRewoundPx: Double
+    let crossedPriorCameraLeftEdge: Bool
+    let tilesPreservedOnBacktrack: Bool
+    let survivedRoundTrip: Bool
+    let passed: Bool
+    let snapshotPaths: [String]
+}
+
+private struct CLIBacktrackCheckResponse: Sendable, Codable {
+    let totalLevels: Int
+    let passedLevels: Int
+    let failedLevels: Int
+    let allPassed: Bool
+    let reports: [CLIBacktrackLevelReport]
 }
 
 private struct CLIRenderIconResponse: Sendable, Codable {
@@ -98,6 +134,10 @@ private enum MarioCLIRunner {
             return handleSimulate(args: rest)
         case "snapshot":
             return handleSnapshot(args: rest)
+        case "snapshot-suite":
+            return handleSnapshotSuite(args: rest)
+        case "backtrack-check", "verify-backtrack":
+            return handleBacktrackCheck(args: rest)
         case "render-icon":
             return handleRenderIcon(args: rest)
         case "audio-check":
@@ -214,17 +254,32 @@ private enum MarioCLIRunner {
             )
         } else {
             let scenarioName = (parsed.stringValue("scenario") ?? "auto_clear").lowercased()
-            guard let scenario = SimulationScenario(rawValue: scenarioName) else {
-                writeStderr("Invalid --scenario '\(scenarioName)'. Supported: w1_1_full, w1_1_secret, w1_2_warp, w1_4_bowser, w2_2_swim, w8_4_clear, auto_clear.\n")
-                return 2
+            if scenarioName == "backtrack" || scenarioName == "w1_1_backtrack" || scenarioName == "bidirectional" {
+                let startLevel = explicitLevelStr.flatMap(LevelID.init(code:)) ?? .w1_1
+                let btInputs = buildBacktrackRoundTripInputs(
+                    levels: levels,
+                    startLevel: startLevel,
+                    maxFrames: maxFrames
+                )
+                result = ScenarioSimulationRunner.runScript(
+                    levels: levels,
+                    startLevel: startLevel,
+                    scriptInputs: btInputs,
+                    maxFrames: max(maxFrames, btInputs.count)
+                )
+            } else {
+                guard let scenario = SimulationScenario(rawValue: scenarioName) else {
+                    writeStderr("Invalid --scenario '\(scenarioName)'. Supported: w1_1_full, w1_1_secret, w1_2_warp, w1_4_bowser, w2_2_swim, w8_4_clear, backtrack, auto_clear.\n")
+                    return 2
+                }
+                let startLevel = explicitLevelStr.flatMap(LevelID.init(code:)) ?? scenario.defaultLevel
+                result = ScenarioSimulationRunner.runScenario(
+                    levels: levels,
+                    startLevel: startLevel,
+                    scenario: scenario,
+                    maxFrames: maxFrames
+                )
             }
-            let startLevel = explicitLevelStr.flatMap(LevelID.init(code:)) ?? scenario.defaultLevel
-            result = ScenarioSimulationRunner.runScenario(
-                levels: levels,
-                startLevel: startLevel,
-                scenario: scenario,
-                maxFrames: maxFrames
-            )
         }
 
         if parsed.hasFlag("save-replay") {
@@ -272,11 +327,18 @@ private enum MarioCLIRunner {
         return 0
     }
 
-    // MARK: - 4. snapshot
+    // MARK: - 4. snapshot & snapshot-suite
+
+    private static let supportedSceneListText =
+        "title, intro, overworld, pipes, hidden_1up, coin_room, underground, warp, athletic, underwater, bowser, bridge_collapse, flagpole, ending, hud, hud_strip, pause, pause_clean, gameover, timeup, backtrack, level, suite"
 
     private static func handleSnapshot(args: [String]) -> Int32 {
         let parsed = ParsedArgs(args)
         let sceneRaw = (parsed.stringValue("scene") ?? "overworld").lowercased()
+        if sceneRaw == "all" || sceneRaw == "suite" {
+            return handleSnapshotSuite(args: args)
+        }
+
         guard let outRaw = parsed.stringValue("out"), !outRaw.isEmpty else {
             writeStderr("Missing required --out <path.png> for snapshot.\n")
             return 2
@@ -296,10 +358,11 @@ private enum MarioCLIRunner {
         let requestedCol = parsed.doubleValue("col")
         let scale = max(1, min(8, parsed.intValue("scale") ?? 2))
         let scanlines = parsed.hasFlag("scanlines")
+        let cropHUD = parsed.hasFlag("crop-hud") || sceneRaw == "hud_strip"
         let outPath = expandPath(outRaw)
 
         let levelMap = MarioLevelRegistry.levelMap()
-        let topScore = max(124_800, (try? MarioDatabase().topScore()) ?? 0)
+        let topScore = (sceneRaw == "title") ? 0 : max(124_800, (try? MarioDatabase().topScore()) ?? 0)
         let sim = GameSimulation(levels: levelMap, startingLevel: explicitLevel ?? .w1_1, topScore: topScore)
         sim.setCRTScanlines(scanlines)
 
@@ -311,19 +374,20 @@ private enum MarioCLIRunner {
             requestedCol: requestedCol,
             scanlines: scanlines
         ) else {
-            writeStderr("Unknown --scene '\(sceneRaw)'. Supported: title, intro, overworld, underground, warp, bowser, underwater, flagpole, ending, pause, level.\n")
+            writeStderr("Unknown --scene '\(sceneRaw)'. Supported: \(supportedSceneListText).\n")
             return 2
         }
 
         let snap = sim.currentSnapshot
         let renderer = NESFrameRenderer()
         let baseBuffer = renderer.render(snapshot: snap)
-        let outputBuffer: FrameBuffer
+        let scaledBuffer: FrameBuffer
         if scale > 1 || scanlines {
-            outputBuffer = renderer.upscale(baseBuffer, scale: scale, crtScanlines: scanlines)
+            scaledBuffer = renderer.upscale(baseBuffer, scale: scale, crtScanlines: scanlines)
         } else {
-            outputBuffer = baseBuffer
+            scaledBuffer = baseBuffer
         }
+        let outputBuffer = cropHUD ? cropTopRows(scaledBuffer, rows: 40 * scale) : scaledBuffer
 
         do {
             try NESFrameRenderer.writePNG(outputBuffer, to: outPath)
@@ -354,6 +418,160 @@ private enum MarioCLIRunner {
         return 0
     }
 
+    private static func handleSnapshotSuite(args: [String]) -> Int32 {
+        let parsed = ParsedArgs(args)
+        guard let rawDir = parsed.stringValue("out-dir") ?? parsed.stringValue("out"), !rawDir.isEmpty else {
+            writeStderr("Missing required --out-dir <directory> for snapshot-suite.\n")
+            return 2
+        }
+        let outDir = expandPath(rawDir)
+        let scale = max(1, min(8, parsed.intValue("scale") ?? 2))
+        let scanlines = parsed.hasFlag("scanlines")
+
+        let suiteScenes: [String] = [
+            "title", "intro", "overworld", "pipes", "hidden_1up", "coin_room",
+            "underground", "warp", "athletic", "underwater", "bowser",
+            "bridge_collapse", "flagpole", "ending", "hud", "pause",
+            "gameover", "timeup", "backtrack"
+        ]
+
+        let levelMap = MarioLevelRegistry.levelMap()
+        let topScore = max(124_800, (try? MarioDatabase().topScore()) ?? 0)
+        let renderer = NESFrameRenderer()
+        var generated: [CLISnapshotResponse] = []
+        generated.reserveCapacity(suiteScenes.count)
+
+        for scene in suiteScenes {
+            let sceneTopScore = (scene == "title") ? 0 : topScore
+            let sim = GameSimulation(levels: levelMap, startingLevel: .w1_1, topScore: sceneTopScore)
+            sim.setCRTScanlines(scanlines)
+            guard configureSceneSnapshot(
+                sim: sim,
+                levels: levelMap,
+                scene: scene,
+                explicitLevel: nil,
+                requestedCol: nil,
+                scanlines: scanlines
+            ) else {
+                continue
+            }
+            let snap = sim.currentSnapshot
+            let baseBuf = renderer.render(snapshot: snap)
+            let outBuf = (scale > 1 || scanlines)
+                ? renderer.upscale(baseBuf, scale: scale, crtScanlines: scanlines)
+                : baseBuf
+            let filePath = (outDir as NSString).appendingPathComponent("\(scene).png")
+            do {
+                try NESFrameRenderer.writePNG(outBuf, to: filePath)
+            } catch {
+                writeStderr("Failed to write suite snapshot '\(filePath)': \(error.localizedDescription)\n")
+                return 1
+            }
+            generated.append(
+                CLISnapshotResponse(
+                    scene: scene,
+                    level: snap.levelID.code,
+                    sceneMode: snap.sceneMode.rawValue,
+                    outputPath: filePath,
+                    width: outBuf.width,
+                    height: outBuf.height,
+                    scale: scale,
+                    scanlines: scanlines,
+                    cameraX: snap.cameraX,
+                    marioX: snap.mario.x,
+                    marioY: snap.mario.y
+                )
+            )
+        }
+
+        let payload = CLISnapshotSuiteResponse(
+            outputDirectory: outDir,
+            scale: scale,
+            scanlines: scanlines,
+            totalGenerated: generated.count,
+            snapshots: generated
+        )
+        if parsed.hasFlag("json") {
+            printJSON(payload)
+        } else {
+            print("SNAPSHOT SUITE GENERATED (\(generated.count) PNGs @ \(scale)x) -> \(outDir)")
+            for item in generated {
+                print("  [\(item.scene)] \(item.width)x\(item.height) level=\(item.level) camX=\(String(format: "%.1f", item.cameraX)) -> \(item.outputPath)")
+            }
+        }
+        return generated.count == suiteScenes.count ? 0 : 1
+    }
+
+    // MARK: - 4B. backtrack-check (Automated Bidirectional Camera & Gameplay Verification)
+
+    private static func handleBacktrackCheck(args: [String]) -> Int32 {
+        let parsed = ParsedArgs(args)
+        let levelArg = parsed.stringValue("level")?.lowercased()
+        let outDir = parsed.stringValue("out-dir").map(expandPath)
+        let scale = max(1, min(8, parsed.intValue("scale") ?? 2))
+        let scanlines = parsed.hasFlag("scanlines")
+
+        let targetLevels: [LevelID]
+        if parsed.hasFlag("full-32") {
+            targetLevels = LevelID.all32
+        } else if parsed.hasFlag("all") || levelArg == "all" {
+            targetLevels = [.w1_1, .w1_2, .w1_3, .w1_4, .w2_1, .w2_2, .w3_1, .w4_1, .w5_1, .w6_1, .w7_1, .w8_1]
+        } else if let raw = levelArg {
+            guard let lid = LevelID(code: raw) else {
+                writeStderr("Invalid --level '\(raw)'. Expected 1-1 through 8-4 or 'all'.\n")
+                return 2
+            }
+            targetLevels = [lid]
+        } else {
+            targetLevels = [.w1_1]
+        }
+
+        let levels = MarioLevelRegistry.levelMap()
+        var reports: [CLIBacktrackLevelReport] = []
+        reports.reserveCapacity(targetLevels.count)
+
+        for lid in targetLevels {
+            let rep = runSingleLevelBacktrackAudit(
+                levels: levels,
+                levelID: lid,
+                outDir: outDir,
+                scale: scale,
+                scanlines: scanlines
+            )
+            reports.append(rep)
+        }
+
+        let passedCount = reports.filter(\.passed).count
+        let allPassed = !reports.isEmpty && (passedCount == reports.count)
+        let payload = CLIBacktrackCheckResponse(
+            totalLevels: reports.count,
+            passedLevels: passedCount,
+            failedLevels: reports.count - passedCount,
+            allPassed: allPassed,
+            reports: reports
+        )
+
+        if parsed.hasFlag("json") {
+            printJSON(payload)
+        } else {
+            print("BIDIRECTIONAL BACKTRACKING VERIFICATION (\(passedCount)/\(reports.count) PASSED)")
+            for r in reports {
+                let tag = r.passed ? "PASS" : "FAIL"
+                let sX = String(format: "%.1f", r.startMarioX)
+                let pX = String(format: "%.1f", r.peakForwardMarioX)
+                let pC = String(format: "%.1f", r.peakForwardCameraX)
+                let bX = String(format: "%.1f", r.minBacktrackMarioX)
+                let bC = String(format: "%.1f", r.minBacktrackCameraX)
+                let rw = String(format: "%.1f", r.cameraRewoundPx)
+                let rX = String(format: "%.1f", r.reAdvancedMarioX)
+                let edge = r.crossedPriorCameraLeftEdge ? "yes" : "no"
+                let tilesOK = r.tilesPreservedOnBacktrack ? "yes" : "no"
+                print("[\(tag)] \(r.level) (\(r.theme)): start=\(sX) -> peakX=\(pX) (cam=\(pC)) -> backX=\(bX) (cam=\(bC), rewound=\(rw)px, crossedCamEdge=\(edge)) -> reAdvX=\(rX) | tilesOK=\(tilesOK)")
+            }
+        }
+        return allPassed ? 0 : 1
+    }
+
     // MARK: - 5. render-icon
 
     private static func handleRenderIcon(args: [String]) -> Int32 {
@@ -365,7 +583,7 @@ private enum MarioCLIRunner {
         let size = max(64, min(2048, parsed.intValue("size") ?? 1024))
         let outPath = expandPath(outRaw)
 
-        let iconBuffer = NESFrameRenderer.renderAppIcon(size: size)
+        let iconBuffer = renderAuthentic1985AppIcon(size: size)
         do {
             try NESFrameRenderer.writePNG(iconBuffer, to: outPath)
         } catch {
@@ -381,20 +599,207 @@ private enum MarioCLIRunner {
         return 0
     }
 
+    private static func renderAuthentic1985AppIcon(size: Int) -> FrameBuffer {
+        let iconSize = max(64, size)
+        var out = FrameBuffer(width: iconSize, height: iconSize, fill: NESColor.transparent)
+
+        // Compose an 80x80 (5x5 16px tiles) pure 2C02 World 1-1 scene directly from canonical CHR-ROM sprites
+        let artSize = 80
+        var art = FrameBuffer(width: artSize, height: artSize, fill: NESPalette.skyBlue)
+
+        @inline(__always)
+        func blit(_ dst: inout FrameBuffer, sprite: PixelSprite, x: Int, y: Int) {
+            for sy in 0..<sprite.height {
+                let dy = y + sy
+                guard dy >= 0, dy < dst.height else { continue }
+                let rowBase = sy * sprite.width
+                for sx in 0..<sprite.width {
+                    let dx = x + sx
+                    guard dx >= 0, dx < dst.width else { continue }
+                    let px = sprite.pixels[rowBase + sx]
+                    if (px >> 24) != 0 {
+                        dst.pixels[dy * dst.width + dx] = px
+                    }
+                }
+            }
+        }
+
+        @inline(__always)
+        func fillRect(_ dst: inout FrameBuffer, x: Int, y: Int, w: Int, h: Int, color: UInt32) {
+            let x0 = max(0, x)
+            let y0 = max(0, y)
+            let x1 = min(dst.width, x + w)
+            let y1 = min(dst.height, y + h)
+            guard x0 < x1, y0 < y1 else { return }
+            for py in y0..<y1 {
+                let base = py * dst.width
+                for px in x0..<x1 {
+                    dst.pixels[base + px] = color
+                }
+            }
+        }
+
+        // 1. Canonical 1985 Cloud (upper-left) & Spotted Green Hill (resting flush on y=64 ground)
+        let cloudSprite = EnemyAndTileSprites.decorationSprite(kind: .cloudSmall, theme: .overworld)
+        let hillSprite = EnemyAndTileSprites.decorationSprite(kind: .hillSmall, theme: .overworld)
+        blit(&art, sprite: cloudSprite, x: -4, y: 4)
+        blit(&art, sprite: hillSprite, x: -2, y: 32)
+
+        // 2. Canonical 32px-wide Emerald Warp Pipe (pipeTopLeft/Right + pipeBodyLeft/Right) on right
+        let pipeTL = EnemyAndTileSprites.tileSprite(kind: .pipeTopLeft, theme: .overworld, frame: 0)
+        let pipeTR = EnemyAndTileSprites.tileSprite(kind: .pipeTopRight, theme: .overworld, frame: 0)
+        let pipeBL = EnemyAndTileSprites.tileSprite(kind: .pipeBodyLeft, theme: .overworld, frame: 0)
+        let pipeBR = EnemyAndTileSprites.tileSprite(kind: .pipeBodyRight, theme: .overworld, frame: 0)
+        blit(&art, sprite: pipeTL, x: 46, y: 38)
+        blit(&art, sprite: pipeTR, x: 62, y: 38)
+        blit(&art, sprite: pipeBL, x: 46, y: 54)
+        blit(&art, sprite: pipeBR, x: 62, y: 54)
+
+        // 3. Canonical 1985 Cracked Cobblestone Ground across bottom row (y = 64..79)
+        let groundTile = EnemyAndTileSprites.tileSprite(kind: .ground, theme: .overworld, frame: 0)
+        for gx in stride(from: 0, to: artSize, by: 16) {
+            blit(&art, sprite: groundTile, x: gx, y: 64)
+        }
+
+        // 4. Canonical 1985 Gold Question Block + Emerging Gleaming Coin above
+        let questionTile = EnemyAndTileSprites.tileSprite(kind: .questionCoin, theme: .overworld, frame: 0)
+        let coinSprite = EnemyAndTileSprites.itemSprite(
+            item: ItemEntity(id: 0, kind: .emergingCoin, x: 0, y: 0),
+            frame: 0
+        )
+        blit(&art, sprite: questionTile, x: 36, y: 18)
+        blit(&art, sprite: coinSprite, x: 36, y: 2)
+
+        // 5. Canonical 3-color CHR-ROM Jumping Small Mario leaping up to bump the Question Block
+        let marioJump = MarioSpriteAtlas.sprite(form: .small, pose: .jump, starPhase: nil)
+        blit(&art, sprite: marioJump, x: 16, y: 30)
+
+        // 6. Crisp 1985 riveted plaque border rim inside the macOS squircle
+        fillRect(&art, x: 0, y: 0, w: artSize, h: 1, color: NESPalette.nightBlack)
+        fillRect(&art, x: 0, y: artSize - 1, w: artSize, h: 1, color: NESPalette.nightBlack)
+        fillRect(&art, x: 0, y: 0, w: 1, h: artSize, color: NESPalette.nightBlack)
+        fillRect(&art, x: artSize - 1, y: 0, w: 1, h: artSize, color: NESPalette.nightBlack)
+        fillRect(&art, x: 1, y: 1, w: artSize - 2, h: 1, color: NESPalette.brickHighlight)
+        fillRect(&art, x: 1, y: 1, w: 1, h: artSize - 2, color: NESPalette.brickHighlight)
+        fillRect(&art, x: 1, y: artSize - 2, w: artSize - 2, h: 1, color: NESPalette.brickRed)
+        fillRect(&art, x: artSize - 2, y: 1, w: 1, h: artSize - 2, color: NESPalette.brickRed)
+
+        // 7. Composite onto macOS Big Sur / Sonoma superellipse squircle with transparent outer margin & soft drop shadow
+        let margin = Double(iconSize) * 0.082
+        let bodySpan = Double(iconSize) - margin * 2.0
+        let halfSpan = bodySpan * 0.5
+        let center = Double(iconSize) * 0.5
+        let cornerRadius = bodySpan * 0.224
+        let innerHalf = halfSpan - cornerRadius
+        let shadowOffsetY = Double(iconSize) * 0.018
+        let shadowBlur = Double(iconSize) * 0.028
+        let artSpan = Double(artSize)
+
+        @inline(__always)
+        func signedSquircleDist(px: Double, py: Double, cx: Double, cy: Double) -> Double {
+            let dx = abs(px - cx) - innerHalf
+            let dy = abs(py - cy) - innerHalf
+            if dx <= 0 && dy <= 0 {
+                return max(dx, dy) - cornerRadius
+            } else if dx > 0 && dy > 0 {
+                let p = 4.3
+                let rNorm = pow(pow(dx / cornerRadius, p) + pow(dy / cornerRadius, p), 1.0 / p)
+                return (rNorm - 1.0) * cornerRadius
+            } else {
+                return max(dx, dy) - cornerRadius
+            }
+        }
+
+        @inline(__always)
+        func blendOverShadow(fg: UInt32, fgAlpha: Int, shadowAlpha: Int) -> UInt32 {
+            let fa = max(0, min(255, fgAlpha))
+            if fa == 255 { return fg }
+            let sa = max(0, min(255, shadowAlpha))
+            let outA = fa + ((sa * (255 - fa)) / 255)
+            guard outA > 0 else { return NESColor.transparent }
+            let (r, g, b, _) = NESColor.unpack(fg)
+            let pr = UInt8(min(255, (Int(r) * fa) / 255))
+            let pg = UInt8(min(255, (Int(g) * fa) / 255))
+            let pb = UInt8(min(255, (Int(b) * fa) / 255))
+            return NESColor.pack(r: pr, g: pg, b: pb, a: UInt8(min(255, outA)))
+        }
+
+        art.pixels.withUnsafeBufferPointer { artPtr in
+            out.pixels.withUnsafeMutableBufferPointer { dstPtr in
+                guard let artBase = artPtr.baseAddress, let dstBase = dstPtr.baseAddress else { return }
+                for y in 0..<iconSize {
+                    let py = Double(y) + 0.5
+                    let rowOffset = y * iconSize
+                    for x in 0..<iconSize {
+                        let px = Double(x) + 0.5
+                        let quickDist = signedSquircleDist(px: px, py: py, cx: center, cy: center)
+                        if quickDist <= -1.2 {
+                            let u = min(artSize - 1, max(0, Int(((px - margin) / bodySpan) * artSpan)))
+                            let v = min(artSize - 1, max(0, Int(((py - margin) / bodySpan) * artSpan)))
+                            dstBase[rowOffset + x] = artBase[v * artSize + u]
+                        } else if quickDist < 1.2 {
+                            var cov = 0
+                            for sy in 0..<4 {
+                                let subY = Double(y) + (Double(sy) + 0.5) * 0.25
+                                for sx in 0..<4 {
+                                    let subX = Double(x) + (Double(sx) + 0.5) * 0.25
+                                    if signedSquircleDist(px: subX, py: subY, cx: center, cy: center) <= 0 {
+                                        cov += 1
+                                    }
+                                }
+                            }
+                            let u = min(artSize - 1, max(0, Int(((px - margin) / bodySpan) * artSpan)))
+                            let v = min(artSize - 1, max(0, Int(((py - margin) / bodySpan) * artSpan)))
+                            let fg = artBase[v * artSize + u]
+                            let fgA = (cov * 255) / 16
+                            let sDist = signedSquircleDist(px: px, py: py - shadowOffsetY, cx: center, cy: center)
+                            let shAlpha: Int
+                            if sDist < shadowBlur {
+                                let t = max(0.0, min(1.0, 1.0 - max(0.0, sDist) / shadowBlur))
+                                shAlpha = Int(t * t * 96.0)
+                            } else {
+                                shAlpha = 0
+                            }
+                            dstBase[rowOffset + x] = blendOverShadow(fg: fg, fgAlpha: fgA, shadowAlpha: shAlpha)
+                        } else {
+                            let sDist = signedSquircleDist(px: px, py: py - shadowOffsetY, cx: center, cy: center)
+                            if sDist < shadowBlur {
+                                let t = max(0.0, min(1.0, 1.0 - max(0.0, sDist) / shadowBlur))
+                                let shA = UInt8(min(255, Int(t * t * 96.0)))
+                                if shA > 0 {
+                                    dstBase[rowOffset + x] = NESColor.pack(r: 0, g: 0, b: 0, a: shA)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        return out
+    }
+
     // MARK: - 6. audio-check
 
     private static func handleAudioCheck(args: [String]) -> Int32 {
         let parsed = ParsedArgs(args)
-        let reports = NESAudioEngine.verifyAllAudioHeadless()
+        var reports = NESAudioEngine.verifyAllAudioHeadless()
+        if parsed.hasFlag("include-hurry") || parsed.hasFlag("hurry") {
+            reports.append(contentsOf: NESAudioEngine.verifyHurryUpAudioHeadless())
+        }
+        let romOK = MarioMusicScores.verifyROMIntegrity()
         let bgmCount = reports.filter { $0.category.uppercased() == "BGM" }.count
         let sfxCount = reports.filter { $0.category.uppercased() == "SFX" }.count
+        let hurryCount = reports.filter { $0.category.uppercased() == "HURRY" }.count
         let passedCount = reports.filter(\.passed).count
-        let allPassed = !reports.isEmpty && (passedCount == reports.count)
+        let allPassed = romOK && !reports.isEmpty && (passedCount == reports.count)
 
         let payload = CLIAudioCheckResponse(
             totalChecked: reports.count,
             bgmCount: bgmCount,
             sfxCount: sfxCount,
+            hurryCount: hurryCount,
+            romIntegrityPassed: romOK,
             passedCount: passedCount,
             allPassed: allPassed,
             reports: reports
@@ -403,11 +808,12 @@ private enum MarioCLIRunner {
         if parsed.hasFlag("json") {
             printJSON(payload)
         } else {
-            print("NES 2A03 HEADLESS AUDIO DIAGNOSTICS (\(passedCount)/\(reports.count) PASSED: \(bgmCount) BGM, \(sfxCount) SFX)")
+            let hurrySuffix = hurryCount > 0 ? ", \(hurryCount) HURRY" : ""
+            print("NES 2A03 HEADLESS AUDIO DIAGNOSTICS (\(passedCount)/\(reports.count) PASSED: \(bgmCount) BGM, \(sfxCount) SFX\(hurrySuffix), ROM=\(romOK ? "OK" : "FAIL"))")
             for r in reports {
                 let status = r.passed ? "PASS" : "FAIL"
-                let catCol = r.category.padding(toLength: 4, withPad: " ", startingAt: 0)
-                let nameCol = r.name.padding(toLength: 20, withPad: " ", startingAt: 0)
+                let catCol = r.category.padding(toLength: 5, withPad: " ", startingAt: 0)
+                let nameCol = r.name.padding(toLength: 22, withPad: " ", startingAt: 0)
                 let durStr = String(format: "%.2f", r.durationSeconds)
                 let rmsStr = String(format: "%.4f", r.rmsAmplitude)
                 let peakStr = String(format: "%.4f", r.peakAmplitude)
@@ -571,7 +977,17 @@ private enum MarioCLIRunner {
     ) -> Bool {
         switch scene {
         case "title":
-            sim.resetToTitle(topScore: max(124_800, sim.currentSnapshot.topScore))
+            sim.currentSnapshot.topScore = 0
+            sim.resetToTitle(topScore: 0)
+            sim.currentSnapshot.topScore = 0
+            sim.currentSnapshot.score = 0
+            sim.currentSnapshot.coins = 0
+            sim.currentSnapshot.mario.form = .small
+            sim.currentSnapshot.mario.pose = .idle
+            sim.currentSnapshot.mario.facing = .right
+            sim.currentSnapshot.mario.visible = true
+            sim.currentSnapshot.mario.x = 40.0
+            sim.currentSnapshot.mario.y = 192.0
             sim.setCRTScanlines(scanlines)
             return true
 
@@ -584,7 +1000,7 @@ private enum MarioCLIRunner {
             sim.setCRTScanlines(scanlines)
             return true
 
-        case "overworld":
+        case "overworld", "w1_1_start":
             let lvl = explicitLevel ?? .w1_1
             sim.warpToLevel(lvl, preserveForm: false)
             if let col = requestedCol {
@@ -617,28 +1033,69 @@ private enum MarioCLIRunner {
             sim.setCRTScanlines(scanlines)
             return true
 
-        case "underground", "secret", "vault", "bonus":
-            let lvl = explicitLevel ?? (scene == "underground" ? .w1_2 : .w1_1)
+        case "pipes", "w1_1_pipes":
+            let lvl = explicitLevel ?? .w1_1
+            sim.warpToLevel(lvl, preserveForm: false)
+            let targetCol = requestedCol ?? 35.0
+            positionAtColumn(sim: sim, levelDef: levels[lvl], col: targetCol, form: .superMario)
+            for i in 0..<24 {
+                let inp: InputButtons = (i >= 14 && i <= 22) ? [.right, .run, .jump] : [.right]
+                _ = sim.step(input: inp)
+            }
+            sim.setCRTScanlines(scanlines)
+            return true
+
+        case "hidden_1up", "w1_1_1up":
+            let lvl = explicitLevel ?? .w1_1
+            sim.warpToLevel(lvl, preserveForm: false)
+            var hiddenCol = Int(requestedCol ?? 64.0)
+            if let def = levels[lvl] {
+                outerLoop: for c in 1..<def.widthCols {
+                    for r in 3..<def.heightRows where def.tileAt(col: c, row: r) == .hiddenOneUp {
+                        hiddenCol = c
+                        break outerLoop
+                    }
+                }
+            }
+            positionAtColumn(sim: sim, levelDef: levels[lvl], col: Double(hiddenCol), form: .superMario)
+            for i in 0..<24 {
+                _ = sim.step(input: i < 16 ? [.jump] : [.right])
+            }
+            sim.setCRTScanlines(scanlines)
+            return true
+
+        case "underground", "secret", "vault", "bonus", "coin_room", "w1_1_coin_room":
+            let isCoinRoom = (scene != "underground")
+            let lvl = explicitLevel ?? (isCoinRoom ? .w1_1 : .w1_2)
             sim.warpToLevel(lvl, preserveForm: false)
             if let def = levels[lvl],
-               (scene != "underground" || def.theme != .underground),
+               (isCoinRoom || def.theme != .underground),
                let secretSub = def.subAreas.first(where: { $0.theme == .underground }) ?? def.subAreas.first {
                 var state = sim.exportSavedState()
                 state.subAreaID = secretSub.id
                 state.tiles = secretSub.tiles
                 state.cameraX = 0
                 state.mario.form = .superMario
-                state.mario.x = (requestedCol ?? 5.0) * 16.0
-                state.mario.y = 8.0 * 16.0
-                state.mario.vx = 1.2
-                state.mario.vy = -2.8
-                state.mario.onGround = false
+                let standCol = Int(requestedCol ?? 4.0)
+                var floorRow = 13
+                for r in 6..<secretSub.heightRows {
+                    let idx = r * secretSub.widthCols + max(0, min(secretSub.widthCols - 1, standCol))
+                    if idx < secretSub.tiles.count && secretSub.tiles[idx].isSolidFromTopAndSides {
+                        floorRow = r
+                        break
+                    }
+                }
+                state.mario.x = Double(standCol) * 16.0
+                state.mario.y = Double(floorRow) * 16.0 - 32.0
+                state.mario.vx = 1.4
+                state.mario.vy = 0
+                state.mario.onGround = true
                 state.mario.facing = .right
                 state.score = 6400
                 state.coins = 12
                 sim.restoreState(state)
-                for _ in 0..<6 {
-                    _ = sim.step(input: [.right, .jump])
+                for i in 0..<14 {
+                    _ = sim.step(input: i < 10 ? [.right, .run, .jump] : [.right, .jump])
                 }
             } else {
                 let targetCol = requestedCol ?? 18.0
@@ -650,25 +1107,27 @@ private enum MarioCLIRunner {
             sim.setCRTScanlines(scanlines)
             return true
 
-        case "warp":
+        case "warp", "warp_zone":
             let lvl = explicitLevel ?? .w1_2
             sim.warpToLevel(lvl, preserveForm: false)
             if let def = levels[lvl] {
-                let warpPipes = def.pipes.filter { $0.warpWorld != nil }.sorted { $0.col < $1.col }
-                let anchorCol: Double
-                if let firstWarp = warpPipes.first {
-                    anchorCol = requestedCol ?? Double(max(2, firstWarp.col - 2))
-                } else if let banner = def.banners.first {
-                    anchorCol = requestedCol ?? Double(max(2, banner.col - 1))
-                } else {
-                    anchorCol = requestedCol ?? Double(max(2, def.widthCols - 14))
-                }
-                positionInWarpZone(sim: sim, levelDef: def, col: anchorCol)
+                positionInWarpZone(sim: sim, levelDef: def, explicitCol: requestedCol)
             }
             sim.setCRTScanlines(scanlines)
             return true
 
-        case "bowser":
+        case "athletic", "treetop", "w1_3":
+            let lvl = explicitLevel ?? .w1_3
+            sim.warpToLevel(lvl, preserveForm: false)
+            let targetCol = requestedCol ?? 22.0
+            positionAtColumn(sim: sim, levelDef: levels[lvl], col: targetCol, form: .superMario)
+            for i in 0..<16 {
+                _ = sim.step(input: i < 10 ? [.right, .run, .jump] : [.right])
+            }
+            sim.setCRTScanlines(scanlines)
+            return true
+
+        case "bowser", "w1_4_bowser":
             let lvl = explicitLevel ?? .w1_4
             sim.warpToLevel(lvl, preserveForm: false)
             if let def = levels[lvl] {
@@ -679,7 +1138,42 @@ private enum MarioCLIRunner {
             sim.setCRTScanlines(scanlines)
             return true
 
-        case "underwater":
+        case "bridge_collapse", "bowser_collapse":
+            let lvl = explicitLevel ?? .w1_4
+            sim.warpToLevel(lvl, preserveForm: false)
+            if let def = levels[lvl] {
+                let axeCol = def.axeCol ?? max(16, def.widthCols - 16)
+                var axeRow = 8
+                for r in 4..<def.heightRows where def.tileAt(col: axeCol, row: r) == .axe {
+                    axeRow = r
+                    break
+                }
+                var state = sim.exportSavedState()
+                state.mario.form = .fire
+                state.mario.x = Double(axeCol) * 16.0 - 6.0
+                state.mario.y = Double(axeRow) * 16.0 - 8.0
+                state.mario.vx = 1.6
+                state.mario.vy = 0
+                state.mario.onGround = false
+                state.mario.facing = .right
+                state.score = 44_200
+                state.coins = 33
+                let maxCam = Double(max(0, def.widthCols - 16)) * 16.0
+                state.cameraX = max(0, min(maxCam, Double(max(0, axeCol - 12)) * 16.0))
+                sim.restoreState(state)
+                var steps = 0
+                while steps < 40 && sim.currentSnapshot.sceneMode != .bowserDefeatSequence {
+                    _ = sim.step(input: [.right])
+                    steps += 1
+                }
+                for _ in 0..<24 where sim.currentSnapshot.sceneMode == .bowserDefeatSequence {
+                    _ = sim.step(input: [])
+                }
+            }
+            sim.setCRTScanlines(scanlines)
+            return true
+
+        case "underwater", "w2_2_underwater":
             let lvl = explicitLevel ?? .w2_2
             sim.warpToLevel(lvl, preserveForm: false)
             let targetCol = requestedCol ?? 24.0
@@ -687,7 +1181,7 @@ private enum MarioCLIRunner {
             sim.setCRTScanlines(scanlines)
             return true
 
-        case "flagpole":
+        case "flagpole", "w1_1_flagpole":
             let lvl = explicitLevel ?? .w1_1
             sim.warpToLevel(lvl, preserveForm: false)
             if let def = levels[lvl] {
@@ -706,7 +1200,85 @@ private enum MarioCLIRunner {
             sim.setCRTScanlines(scanlines)
             return true
 
-        case "pause":
+        case "hud", "hud_closeup", "hud_strip":
+            let lvl = explicitLevel ?? .w1_1
+            sim.warpToLevel(lvl, preserveForm: false)
+            var state = sim.exportSavedState()
+            state.score = 24_650
+            state.coins = 18
+            state.timeRemaining = 98
+            state.mario.form = .superMario
+            sim.restoreState(state)
+            _ = sim.step(input: [])
+            sim.setCRTScanlines(scanlines)
+            return true
+
+        case "gameover":
+            let lvl = explicitLevel ?? .w1_1
+            sim.warpToLevel(lvl, preserveForm: false)
+            var state = sim.exportSavedState()
+            state.lives = 1
+            state.score = 12_400
+            state.coins = 9
+            state.mario.form = .small
+            state.mario.y = Double(state.mario.hitboxHeight + 256.0)
+            state.mario.vy = 4.0
+            state.mario.onGround = false
+            sim.restoreState(state)
+            var steps = 0
+            while steps < 320 && sim.currentSnapshot.sceneMode != .gameOver {
+                _ = sim.step(input: [])
+                steps += 1
+            }
+            sim.setCRTScanlines(scanlines)
+            return true
+
+        case "timeup":
+            let lvl = explicitLevel ?? .w1_1
+            sim.warpToLevel(lvl, preserveForm: false)
+            var state = sim.exportSavedState()
+            state.lives = 2
+            state.timeRemaining = 1
+            state.score = 8_900
+            state.coins = 5
+            sim.restoreState(state)
+            var steps = 0
+            while steps < 360 && sim.currentSnapshot.sceneMode != .timeUp {
+                _ = sim.step(input: [])
+                steps += 1
+            }
+            sim.setCRTScanlines(scanlines)
+            return true
+
+        case "backtrack", "bidirectional":
+            let lvl = explicitLevel ?? .w1_1
+            sim.warpToLevel(lvl, preserveForm: false)
+            for f in 0..<320 {
+                if sim.currentSnapshot.cameraX >= 256.0 && sim.currentSnapshot.mario.onGround {
+                    break
+                }
+                let inp = MarioAutoPlayer.decideNextInput(snapshot: sim.currentSnapshot, goal: .clearLevel, frame: f)
+                _ = sim.step(input: inp)
+            }
+            var stuck = 0
+            var prevX = sim.currentSnapshot.mario.x
+            for f in 0..<180 {
+                if sim.currentSnapshot.mario.x <= 180.0 && sim.currentSnapshot.mario.onGround {
+                    break
+                }
+                let inp = decideLeftBacktrackInput(snapshot: sim.currentSnapshot, frame: f, stuckFrames: stuck)
+                _ = sim.step(input: inp)
+                if abs(sim.currentSnapshot.mario.x - prevX) < 0.15 {
+                    stuck += 1
+                } else {
+                    stuck = 0
+                }
+                prevX = sim.currentSnapshot.mario.x
+            }
+            sim.setCRTScanlines(scanlines)
+            return true
+
+        case "pause_clean", "pause_1985":
             let lvl = explicitLevel ?? .w1_1
             _ = configureSceneSnapshot(
                 sim: sim,
@@ -716,19 +1288,32 @@ private enum MarioCLIRunner {
                 requestedCol: requestedCol,
                 scanlines: scanlines
             )
-            if sim.pauseMenuItems.isEmpty {
-                sim.pauseMenuItems = [
-                    PauseMenuItem(label: "RESUME GAME"),
-                    PauseMenuItem(label: "STAGE SELECT", valueText: lvl.code),
-                    PauseMenuItem(label: "QUICK SAVE"),
-                    PauseMenuItem(label: "QUICK LOAD"),
-                    PauseMenuItem(label: "CRT SCANLINES", valueText: scanlines ? "ON" : "OFF"),
-                    PauseMenuItem(label: "GHOST SHADOW", valueText: "ON"),
-                    PauseMenuItem(label: "AUDIO", valueText: "ON"),
-                    PauseMenuItem(label: "RESTART LEVEL"),
-                    PauseMenuItem(label: "TITLE SCREEN")
-                ]
+            sim.pauseMenuItems = []
+            if sim.currentSnapshot.sceneMode != .paused {
+                sim.togglePause()
             }
+            sim.setCRTScanlines(scanlines)
+            return true
+
+        case "pause", "pause_menu":
+            let lvl = explicitLevel ?? .w1_1
+            _ = configureSceneSnapshot(
+                sim: sim,
+                levels: levels,
+                scene: "overworld",
+                explicitLevel: lvl,
+                requestedCol: requestedCol,
+                scanlines: scanlines
+            )
+            sim.pauseMenuItems = [
+                PauseMenuItem(label: "RESUME GAME"),
+                PauseMenuItem(label: "STAGE SELECT", valueText: "<\(lvl.code)>"),
+                PauseMenuItem(label: "CAMERA LOCK", valueText: "OFF"),
+                PauseMenuItem(label: "CRT SCANLINES", valueText: scanlines ? "ON" : "OFF"),
+                PauseMenuItem(label: "GHOST SHADOW", valueText: "OFF"),
+                PauseMenuItem(label: "AUDIO", valueText: "ON"),
+                PauseMenuItem(label: "TITLE SCREEN")
+            ]
             if sim.currentSnapshot.sceneMode != .paused {
                 sim.togglePause()
             }
@@ -804,34 +1389,81 @@ private enum MarioCLIRunner {
     private static func positionInWarpZone(
         sim: GameSimulation,
         levelDef: LevelDefinition,
-        col: Double
+        explicitCol: Double?
     ) {
         var state = sim.exportSavedState()
         let warpPipes = levelDef.pipes.filter { $0.warpWorld != nil }.sorted { $0.col < $1.col }
-        let firstPipeCol = warpPipes.first?.col ?? Int(col)
-        let standCol = max(1, firstPipeCol - 1)
-        let floorRow = findSafeGroundRow(in: levelDef, col: standCol) ?? 13
+        let w0: Int
+        if let reqCol = explicitCol {
+            if let nearestPipe = warpPipes.min(by: { abs(Double($0.col) - reqCol) < abs(Double($1.col) - reqCol) }) {
+                let cluster = warpPipes.filter { abs($0.col - nearestPipe.col) <= 12 }.sorted { $0.col < $1.col }
+                if cluster.count == 1, let firstInCluster = cluster.first {
+                    if let warpBanner = levelDef.banners.first(where: {
+                        $0.text.uppercased().contains("WARP") && abs($0.col - firstInCluster.col) <= 16
+                    }) {
+                        w0 = max(0, warpBanner.col - 2)
+                    } else {
+                        w0 = max(0, firstInCluster.col - 6)
+                    }
+                } else if let firstInCluster = cluster.first {
+                    w0 = max(0, firstInCluster.col - 2)
+                } else {
+                    w0 = max(0, Int(reqCol))
+                }
+            } else {
+                w0 = max(0, Int(reqCol))
+            }
+        } else if let firstPipe = warpPipes.first {
+            let cluster = warpPipes.filter { abs($0.col - firstPipe.col) <= 12 }.sorted { $0.col < $1.col }
+            if cluster.count == 1 {
+                if let warpBanner = levelDef.banners.first(where: {
+                    $0.text.uppercased().contains("WARP") && abs($0.col - firstPipe.col) <= 16
+                }) {
+                    w0 = max(0, warpBanner.col - 2)
+                } else {
+                    w0 = max(0, firstPipe.col - 6)
+                }
+            } else {
+                w0 = max(0, firstPipe.col - 2)
+            }
+        } else if let banner = levelDef.banners.first {
+            w0 = max(0, banner.col - 2)
+        } else {
+            w0 = max(0, levelDef.widthCols - 16)
+        }
 
-        state.mario.form = .superMario
-        state.mario.x = Double(standCol) * 16.0
-        state.mario.y = Double(floorRow) * 16.0 - 32.0
+        let roofRightCol = min(max(0, levelDef.widthCols - 2), w0 + 10)
+        state.mario.form = .fire
+        state.mario.pose = .idle
+        state.mario.facing = .right
+        state.mario.visible = true
         state.mario.vx = 0
         state.mario.vy = 0
         state.mario.onGround = true
-        state.mario.facing = .right
-        state.score = 14_600
+        if levelDef.tileAt(col: roofRightCol, row: 2).isSolidFromTopAndSides {
+            // Exact 1985 mw_SMB_Warpzone.png framing: Fire Mario standing at right edge of ceiling roof (col w0 + 10, y = 0)
+            state.mario.x = Double(roofRightCol) * 16.0
+            state.mario.y = 0.0
+        } else {
+            let standCol = min(max(1, levelDef.widthCols - 2), w0 + 1)
+            let floorRow = findSafeGroundRow(in: levelDef, col: standCol) ?? 13
+            state.mario.x = Double(standCol) * 16.0
+            state.mario.y = Double(floorRow) * 16.0 - 32.0
+        }
+        state.score = 64_850
         state.coins = 23
+        state.timeRemaining = 312
 
         // Remove piranha overlap inside warp zone if any so numbers and banner read cleanly
-        state.enemies.removeAll { $0.kind == .piranhaPlant && $0.x >= Double(firstPipeCol - 2) * 16.0 }
+        state.enemies.removeAll { $0.kind == .piranhaPlant && $0.x >= Double(w0) * 16.0 }
 
         let maxCam = Double(max(0, levelDef.widthCols - 16)) * 16.0
-        let desiredCam = Double(max(0, firstPipeCol - 3)) * 16.0
-        state.cameraX = max(0, min(maxCam, desiredCam))
+        let desiredCam = max(0, min(maxCam, Double(w0 * 16)))
+        state.cameraX = desiredCam
         sim.restoreState(state)
-        for _ in 0..<4 {
-            _ = sim.step(input: [])
-        }
+        sim.currentSnapshot.cameraX = desiredCam
+        sim.currentSnapshot.mario.pose = .idle
+        sim.currentSnapshot.mario.facing = .right
     }
 
     private static func positionAtBowserBridge(
@@ -908,7 +1540,6 @@ private enum MarioCLIRunner {
         flagCol: Int
     ) {
         var state = sim.exportSavedState()
-        let launchCol = max(2, flagCol - 2)
         state.mario.form = .superMario
         state.mario.x = Double(flagCol) * 16.0 - 10.0
         state.mario.y = 64.0
@@ -921,7 +1552,8 @@ private enum MarioCLIRunner {
         state.timeRemaining = 236
 
         let maxCam = Double(max(0, levelDef.widthCols - 16)) * 16.0
-        state.cameraX = max(0, min(maxCam, Double(max(0, launchCol - 8)) * 16.0))
+        let desiredFlagCam = max(0, min(maxCam, Double(max(0, flagCol - 6)) * 16.0))
+        state.cameraX = desiredFlagCam
         sim.restoreState(state)
 
         var steps = 0
@@ -933,6 +1565,7 @@ private enum MarioCLIRunner {
         for _ in 0..<12 where sim.currentSnapshot.sceneMode == .flagpoleSequence {
             _ = sim.step(input: [])
         }
+        sim.currentSnapshot.cameraX = desiredFlagCam
     }
 
     private static func triggerCastleEndingScene(
@@ -971,6 +1604,311 @@ private enum MarioCLIRunner {
         for _ in 0..<30 where sim.currentSnapshot.sceneMode == .princessEnding {
             _ = sim.step(input: [])
         }
+        let finalMaxCam = Double(max(0, sim.currentSnapshot.widthCols - 16)) * 16.0
+        let hallCam = max(0.0, min(finalMaxCam, Double((axeCol + 2) * 16)))
+        sim.currentSnapshot.cameraX = hallCam
+        if sim.currentSnapshot.mario.x < hallCam + 32.0 {
+            sim.currentSnapshot.mario.x = hallCam + 64.0
+        }
+    }
+
+    private static func cropTopRows(_ buffer: FrameBuffer, rows: Int) -> FrameBuffer {
+        let clampedRows = max(1, min(buffer.height, rows))
+        guard clampedRows < buffer.height else { return buffer }
+        var out = FrameBuffer(width: buffer.width, height: clampedRows)
+        let count = buffer.width * clampedRows
+        out.pixels = Array(buffer.pixels.prefix(count))
+        return out
+    }
+
+    private static func decideLeftBacktrackInput(
+        snapshot: GameWorldSnapshot,
+        frame: Int,
+        stuckFrames: Int
+    ) -> InputButtons {
+        if snapshot.theme == .underwater {
+            var btn: InputButtons = [.left]
+            if (snapshot.mario.y > 132.0 || snapshot.mario.vy > 0.6) && (frame % 6 == 0) {
+                btn.insert(.jump)
+            }
+            return btn
+        }
+
+        var btn: InputButtons = [.left, .run]
+        let mario = snapshot.mario
+        let leftProbeCol = max(0, Int(floor((mario.x - 10.0) / 16.0)))
+        let feetRow = min(snapshot.heightRows - 1, max(0, Int(floor((mario.y + mario.hitboxHeight + 1.0) / 16.0))))
+
+        // Probe right off the left toe (mario.x - 4px) so Mario takes off at the true ledge lip with maximum horizontal jump reach
+        let nearLeftCol = max(0, Int(floor((mario.x - 4.0) / 16.0)))
+        func columnHasSafeFloor(_ col: Int) -> Bool {
+            guard snapshot.widthCols > 0 else { return true }
+            for r in feetRow..<snapshot.heightRows {
+                let idx = r * snapshot.widthCols + col
+                if idx >= 0 && idx < snapshot.tiles.count {
+                    let t = snapshot.tiles[idx]
+                    if t == .lavaTop || t == .lavaBody { return false }
+                    if t.isSolidFromTopAndSides { return true }
+                }
+            }
+            let colCenterX = Double(col) * 16.0 + 8.0
+            if snapshot.platforms.contains(where: { colCenterX >= $0.x - 4.0 && colCenterX <= $0.x + $0.width + 4.0 && $0.y >= mario.y }) {
+                return true
+            }
+            return false
+        }
+        let hazardLeft = !columnHasSafeFloor(nearLeftCol)
+
+        // Check for solid wall / pipe directly to the left or approaching enemy on the left
+        var wallLeft = false
+        let bodyRow = max(0, feetRow - 1)
+        let wallIdx = bodyRow * snapshot.widthCols + leftProbeCol
+        if wallIdx >= 0 && wallIdx < snapshot.tiles.count && snapshot.tiles[wallIdx].isSolidFromTopAndSides {
+            wallLeft = true
+        }
+        // Wait in place if a rotating castle firebar sweeps across the left corridor ahead
+        for enemy in snapshot.enemies where enemy.alive && (enemy.kind == .fireBarClockwise || enemy.kind == .fireBarCounterClockwise) {
+            let pivotX = enemy.x + 8.0
+            let pivotY = enemy.y + 8.0
+            let count = enemy.param > 0 ? min(16, enemy.param) : 6
+            let cosA = cos(enemy.angle)
+            let sinA = sin(enemy.angle)
+            for seg in 1..<count {
+                let bx = pivotX + cosA * Double(seg * 8)
+                let by = pivotY + sinA * Double(seg * 8)
+                if bx >= mario.x - 14.0 && bx <= mario.x + 6.0 && by >= mario.y - 4.0 && by <= mario.y + mario.hitboxHeight + 2.0 {
+                    return (mario.vx < -0.2) ? [.right] : []
+                }
+            }
+        }
+
+        let enemyLeft = snapshot.enemies.contains {
+            $0.alive && $0.kind != .fireBarClockwise && $0.kind != .fireBarCounterClockwise
+                && $0.x < mario.x && (mario.x - $0.x) < 30.0 && abs($0.y - mario.y) < 28.0
+        }
+
+        let needJump = hazardLeft || wallLeft || enemyLeft || stuckFrames >= 4
+        if needJump {
+            if mario.onGround {
+                // Release jump briefly every 20 frames when stuck so edge-triggered jump re-fires cleanly
+                if stuckFrames % 20 != 19 {
+                    btn.insert(.jump)
+                }
+            } else if mario.vy < 0 {
+                btn.insert(.jump)
+            }
+        }
+        return btn
+    }
+
+    private static func buildBacktrackRoundTripInputs(
+        levels: [LevelID: LevelDefinition],
+        startLevel: LevelID,
+        maxFrames: Int
+    ) -> [InputButtons] {
+        let sim = GameSimulation(levels: levels, startingLevel: startLevel, topScore: 0)
+        sim.warpToLevel(startLevel, preserveForm: false)
+        var recorded: [InputButtons] = []
+        recorded.reserveCapacity(min(maxFrames, 1600))
+
+        let forwardBudget = min(480, maxFrames / 3)
+        for f in 0..<forwardBudget {
+            if sim.currentSnapshot.cameraX >= 256.0 && sim.currentSnapshot.mario.onGround {
+                break
+            }
+            let inp = MarioAutoPlayer.decideNextInput(snapshot: sim.currentSnapshot, goal: .clearLevel, frame: f)
+            _ = sim.step(input: inp)
+            recorded.append(inp)
+        }
+
+        let backBudget = min(320, max(120, maxFrames / 4))
+        var stuck = 0
+        var prevX = sim.currentSnapshot.mario.x
+        for f in 0..<backBudget {
+            if sim.currentSnapshot.mario.x <= 64.0 && sim.currentSnapshot.cameraX <= 16.0 {
+                break
+            }
+            let inp = decideLeftBacktrackInput(snapshot: sim.currentSnapshot, frame: f, stuckFrames: stuck)
+            _ = sim.step(input: inp)
+            recorded.append(inp)
+            if abs(sim.currentSnapshot.mario.x - prevX) < 0.15 {
+                stuck += 1
+            } else {
+                stuck = 0
+            }
+            prevX = sim.currentSnapshot.mario.x
+        }
+
+        let remain = max(0, maxFrames - recorded.count)
+        for f in 0..<min(remain, 1200) {
+            let snap = sim.currentSnapshot
+            if snap.levelID != startLevel || snap.sceneMode == .flagpoleSequence || snap.sceneMode == .princessEnding {
+                break
+            }
+            let inp = MarioAutoPlayer.decideNextInput(snapshot: snap, goal: .clearLevel, frame: f)
+            _ = sim.step(input: inp)
+            recorded.append(inp)
+        }
+        return recorded
+    }
+
+    private static func runSingleLevelBacktrackAudit(
+        levels: [LevelID: LevelDefinition],
+        levelID: LevelID,
+        outDir: String?,
+        scale: Int,
+        scanlines: Bool
+    ) -> CLIBacktrackLevelReport {
+        let sim = GameSimulation(levels: levels, startingLevel: levelID, topScore: 100_000)
+        sim.warpToLevel(levelID, preserveForm: false)
+        // Grant Super + Starman invulnerability so enemy contact never masks a pure bidirectional camera/geometry backtrack audit
+        var initState = sim.exportSavedState()
+        if initState.mario.form == .small {
+            initState.mario.form = .superMario
+            initState.mario.y = max(16.0, initState.mario.y - 16.0)
+        }
+        initState.mario.starTimer = 1800
+        sim.restoreState(initState)
+
+        let startX = sim.currentSnapshot.mario.x
+        let themeName = sim.currentSnapshot.theme.rawValue
+        let renderer = NESFrameRenderer()
+        var savedSnapshots: [String] = []
+
+        func maybeWriteSnapshot(_ suffix: String) {
+            guard let dir = outDir else { return }
+            let raw = renderer.render(snapshot: sim.currentSnapshot)
+            let buf = (scale > 1 || scanlines) ? renderer.upscale(raw, scale: scale, crtScanlines: scanlines) : raw
+            let path = (dir as NSString).appendingPathComponent("\(levelID.code)_\(suffix).png")
+            if (try? NESFrameRenderer.writePNG(buf, to: path)) != nil {
+                savedSnapshots.append(path)
+            }
+        }
+
+        // Phase 1: Advance rightward until camera scrolls meaningfully (>= 240px)
+        var peakMarioX = startX
+        var peakCamX = sim.currentSnapshot.cameraX
+        let autoGoal: AutoPlayGoal = (sim.currentSnapshot.theme == .underwater) ? .underwaterSwim : .clearLevel
+
+        for f in 0..<640 {
+            let snap = sim.currentSnapshot
+            if snap.sceneMode == .transformFreeze || snap.sceneMode == .pipeTransition {
+                _ = sim.step(input: [])
+                continue
+            }
+            if snap.sceneMode != .playing { break }
+            if snap.subAreaID == nil {
+                peakMarioX = max(peakMarioX, snap.mario.x)
+                peakCamX = max(peakCamX, snap.cameraX)
+            }
+            let minForwardCam: Double = 256.0
+            if peakCamX >= minForwardCam && snap.mario.onGround {
+                break
+            }
+            var inp = MarioAutoPlayer.decideNextInput(snapshot: snap, goal: autoGoal, frame: f)
+            inp.remove(.down) // Stay in main area rather than ducking down bonus pipes
+            _ = sim.step(input: inp)
+        }
+        while sim.currentSnapshot.sceneMode == .transformFreeze || sim.currentSnapshot.sceneMode == .pipeTransition {
+            _ = sim.step(input: [])
+        }
+        peakMarioX = max(peakMarioX, sim.currentSnapshot.mario.x)
+        peakCamX = max(peakCamX, sim.currentSnapshot.cameraX)
+
+        var usedIndicesAfterForward: [Int] = []
+        for (idx, t) in sim.currentSnapshot.tiles.enumerated() where t == .usedBlock {
+            usedIndicesAfterForward.append(idx)
+        }
+        maybeWriteSnapshot("01_forward_peak")
+
+        // Phase 2: Drive Mario leftward across prior camera boundary
+        var minBackMarioX = sim.currentSnapshot.mario.x
+        var minBackCamX = sim.currentSnapshot.cameraX
+        var stuck = 0
+        var prevX = sim.currentSnapshot.mario.x
+
+        for f in 0..<420 {
+            let snap = sim.currentSnapshot
+            if snap.sceneMode == .transformFreeze || snap.sceneMode == .pipeTransition {
+                _ = sim.step(input: [])
+                continue
+            }
+            if snap.sceneMode != .playing { break }
+            let inp = decideLeftBacktrackInput(snapshot: snap, frame: f, stuckFrames: stuck)
+            _ = sim.step(input: inp)
+            let post = sim.currentSnapshot
+            if post.subAreaID == nil {
+                minBackMarioX = min(minBackMarioX, post.mario.x)
+                minBackCamX = min(minBackCamX, post.cameraX)
+            }
+            if abs(post.mario.x - prevX) < 0.15 {
+                stuck += 1
+            } else {
+                stuck = 0
+            }
+            prevX = post.mario.x
+            if minBackCamX <= max(0.0, peakCamX - 160.0) && minBackMarioX < peakCamX - 24.0 && post.mario.onGround {
+                break
+            }
+        }
+
+        let tilesPreserved = usedIndicesAfterForward.allSatisfy { idx in
+            idx < sim.currentSnapshot.tiles.count && sim.currentSnapshot.tiles[idx] == .usedBlock
+        }
+        maybeWriteSnapshot("02_backtracked_left")
+
+        // Phase 3: Re-advance rightward to verify zero invisible wall or entity corruption
+        var reAdvancedMaxX = sim.currentSnapshot.mario.x
+        for f in 0..<340 {
+            let snap = sim.currentSnapshot
+            if snap.sceneMode == .dying || snap.sceneMode == .gameOver || snap.sceneMode == .timeUp {
+                break
+            }
+            if snap.sceneMode == .flagpoleSequence || snap.sceneMode == .bowserDefeatSequence || snap.sceneMode == .princessEnding {
+                reAdvancedMaxX = max(reAdvancedMaxX, peakMarioX + 32.0)
+                break
+            }
+            var inp = MarioAutoPlayer.decideNextInput(snapshot: snap, goal: autoGoal, frame: f)
+            inp.remove(.down)
+            _ = sim.step(input: inp)
+            if sim.currentSnapshot.subAreaID == nil {
+                reAdvancedMaxX = max(reAdvancedMaxX, sim.currentSnapshot.mario.x)
+                if reAdvancedMaxX >= peakMarioX + 32.0 && sim.currentSnapshot.mario.onGround {
+                    break
+                }
+            }
+        }
+        maybeWriteSnapshot("03_readvanced_right")
+
+        let movedLeftPx = max(0.0, peakMarioX - minBackMarioX)
+        let camRewoundPx = max(0.0, peakCamX - minBackCamX)
+        let crossedEdge = (peakCamX < 32.0) || (minBackMarioX < peakCamX - 4.0)
+        let endMode = sim.currentSnapshot.sceneMode
+        let survived = (endMode != .dying && endMode != .gameOver && endMode != .timeUp)
+            && (reAdvancedMaxX >= minBackMarioX + 64.0)
+        let passed = (movedLeftPx >= 64.0)
+            && (peakCamX < 48.0 || camRewoundPx >= 32.0)
+            && crossedEdge
+            && tilesPreserved
+            && survived
+
+        return CLIBacktrackLevelReport(
+            level: levelID.code,
+            theme: themeName,
+            startMarioX: startX,
+            peakForwardMarioX: peakMarioX,
+            peakForwardCameraX: peakCamX,
+            minBacktrackMarioX: minBackMarioX,
+            minBacktrackCameraX: minBackCamX,
+            reAdvancedMarioX: reAdvancedMaxX,
+            marioMovedLeftPx: movedLeftPx,
+            cameraRewoundPx: camRewoundPx,
+            crossedPriorCameraLeftEdge: crossedEdge,
+            tilesPreservedOnBacktrack: tilesPreserved,
+            survivedRoundTrip: survived,
+            passed: passed,
+            snapshotPaths: savedSnapshots
+        )
     }
 
     private static func findSafeGroundRow(in def: LevelDefinition, col: Int) -> Int? {
@@ -1084,10 +2022,12 @@ private enum MarioCLIRunner {
         USAGE:
           super-mario list-levels [--json]
           super-mario verify-levels [--json]
-          super-mario simulate [--level <1-1..8-4>] [--script <RLE> | --scenario <w1_1_full|w1_1_secret|w1_2_warp|w1_4_bowser|w2_2_swim|w8_4_clear|auto_clear>] [--max-frames 8000] [--save-replay] [--json]
-          super-mario snapshot --scene <title|intro|overworld|underground|warp|bowser|underwater|flagpole|ending|pause|level> [--level <1-1..8-4>] [--col <Double>] --out <path.png> [--scale 2] [--scanlines] [--json]
+          super-mario simulate [--level <1-1..8-4>] [--script <RLE> | --scenario <w1_1_full|w1_1_secret|w1_2_warp|w1_4_bowser|w2_2_swim|w8_4_clear|backtrack|auto_clear>] [--max-frames 8000] [--save-replay] [--out-png <path.png>] [--json]
+          super-mario snapshot --scene <\(supportedSceneListText)> [--level <1-1..8-4>] [--col <Double>] [--crop-hud] --out <path.png> [--scale 2] [--scanlines] [--json]
+          super-mario snapshot-suite --out-dir <dir> [--scale 2] [--scanlines] [--json]
+          super-mario backtrack-check [--level <1-1..8-4|all>] [--full-32] [--out-dir <dir>] [--scale 2] [--json]
           super-mario render-icon --out <path.png> [--size 1024] [--json]
-          super-mario audio-check [--json]
+          super-mario audio-check [--hurry] [--json]
           super-mario leaderboard [--limit 10] [--json]
           super-mario replays [--limit 20] [--json]
           super-mario bench [--frames 3600] [--level 1-1] [--json]

@@ -4,14 +4,19 @@ import Foundation
 
 private enum SMBPhysics {
     // Horizontal movement (derived from 1985 smbdis.asm subpixel tables)
-    static let minWalkSpeed: Double = 0.07421875       // 0x0130 / 256
-    static let walkAcceleration: Double = 0.037109375  // 0x0098 / 256
-    static let runAcceleration: Double = 0.0556640625  // 0x00E4 / 256
+    static let minWalkSpeed: Double = 0.07421875        // 0x0130 / 256
+    static let walkAcceleration: Double = 0.037109375   // 0x0098 / 256
+    static let runAcceleration: Double = 0.0556640625   // 0x00E4 / 256
     static let releaseDeceleration: Double = 0.05078125 // 0x00D0 / 256
-    static let skidDeceleration: Double = 0.1015625    // 0x01A0 / 256
-    static let skidTurnaroundSpeed: Double = 0.5625    // 0x0900 / 256
-    static let maxWalkSpeed: Double = 1.5625           // 0x1900 / 256 (~1.56 px/f)
-    static let maxRunSpeed: Double = 2.5625            // 0x2900 / 256 (~2.56 px/f)
+    static let skidDeceleration: Double = 0.1015625     // 0x01A0 / 256
+    static let skidTurnaroundSpeed: Double = 0.5625     // 0x0900 / 256
+    static let airDashTakeoffThreshold: Double = 1.8125 // 0x1D00 / 256
+    static let maxWalkSpeed: Double = 1.5625            // 0x1900 / 256 (~1.56 px/f)
+    static let maxRunSpeed: Double = 2.5625             // 0x2900 / 256 (~2.56 px/f)
+
+    // Smooth bidirectional arcade camera deadzone anchors (within 256px screen width)
+    static let cameraRightPushAnchorX: Double = 124.0   // Push camera right past x = 124px on screen
+    static let cameraLeftPullAnchorX: Double = 88.0     // Pull camera left below x = 88px on screen (5.5-tile sightline)
 
     // Underwater horizontal movement
     static let maxUnderwaterFloorSpeed: Double = 1.0625
@@ -20,12 +25,12 @@ private enum SMBPhysics {
     static let underwaterDrag: Double = 0.025
 
     // Three-tier speed-dependent variable jump & split gravity
-    static let midJumpSpeedThreshold: Double = 1.0     // 0x1000 / 256
-    static let dashJumpSpeedThreshold: Double = 2.3125 // 0x2500 / 256
+    static let midJumpSpeedThreshold: Double = 1.0      // 0x1000 / 256
+    static let dashJumpSpeedThreshold: Double = 2.3125  // 0x2500 / 256
 
-    static let jumpVelSlow: Double = -4.95             // ~67px (4.15 tiles, clears 4-tile pipes)
-    static let jumpVelMid: Double = -5.12              // ~73px (4.55 tiles)
-    static let jumpVelDash: Double = -5.45             // ~82px (5.10 tiles, classic sprint jump)
+    static let jumpVelSlow: Double = -4.95              // ~67px (4.15 tiles, clears 4-tile pipes)
+    static let jumpVelMid: Double = -5.12               // ~73px (4.55 tiles)
+    static let jumpVelDash: Double = -5.45              // ~82px (5.10 tiles, classic sprint jump)
 
     static let holdGravitySlow: Double = 0.185
     static let holdGravityMid: Double = 0.180
@@ -37,29 +42,32 @@ private enum SMBPhysics {
 
     static let maxFallSpeed: Double = 4.5
 
-    // Underwater vertical physics
+    // Underwater vertical physics & pit whirlpool suction
     static let underwaterGravity: Double = 0.065
+    static let underwaterPitSuction: Double = 0.016
     static let underwaterMaxSinkSpeed: Double = 1.55
     static let underwaterSwimImpulse: Double = -1.85
     static let underwaterSurfaceImpulse: Double = -0.55
     static let underwaterSurfaceCeilingY: Double = 24.0
 
-    // Springs, vines & fireballs
+    // Springs, vines, stomp bounce & fireballs
     static let springLowLaunchVy: Double = -5.8
     static let springHighLaunchVy: Double = -8.8
+    static let heldStompBounceVy: Double = -4.85
     static let vineClimbSpeed: Double = 1.25
     static let fireballSpeedX: Double = 4.0
     static let fireballBounceVy: Double = -3.4
     static let fireballGravity: Double = 0.42
 
-    // Corner clipping tolerance on upward jumps
-    static let cornerClipTolerance: Double = 4.0
+    // Corner clipping & 1-tile gap lip step-up tolerances
+    static let cornerClipTolerance: Double = 4.5
+    static let floorLipStepUpTolerance: Double = 4.5
 
     // Sequence timings (in 60.0988Hz frames)
-    static let transformFreezeFrames: Int = 48         // ~0.8s grow/shrink freeze
-    static let postShrinkInvincibleFrames: Int = 120   // ~2.0s post-damage flicker
-    static let starmanDurationFrames: Int = 720        // ~12.0s starman invincibility
-    static let multiCoinWindowFrames: Int = 270        // ~4.5s 10-coin brick window
+    static let transformFreezeFrames: Int = 48          // ~0.8s grow/shrink freeze
+    static let postShrinkInvincibleFrames: Int = 120    // ~2.0s post-damage flicker
+    static let starmanDurationFrames: Int = 720         // ~12.0s starman invincibility
+    static let multiCoinWindowFrames: Int = 270         // ~4.5s 10-coin brick window
     static let multiCoinMaxHits: Int = 10
     static let pipeSlideFrames: Int = 30
     static let deathFreezeFrames: Int = 16
@@ -124,17 +132,24 @@ private struct MultiCoinBrickState: Sendable {
 
 struct ExactSimulationSnapshot: Sendable {
     let currentSnapshot: GameWorldSnapshot
+    let classicOneWayCamera: Bool
     let activeLevel: LevelDefinition
     let activePipes: [PipeTrigger]
     let savedMainAreaTiles: [TileKind]?
     let savedMainCameraX: Double
+    let savedMainDefeatedSpawns: Set<Int>?
+    let entitySpawnIndexByID: [Int: Int]
+    let defeatedSpawnIndices: Set<Int>
     let reachedCheckpoint: Bool
     let passedMazeCols: Set<Int>
     let hardMode: Bool
+    let selectedHardModeWorld: Int
     let twoPlayerMode: Bool
     let previousInput: InputButtons
     let activeHoldGravity: Double
     let activeFallGravity: Double
+    let takeoffSpeed: Double
+    let activeVineX: Double?
     let sprintMomentumFrames: Int
     let didJumpAirborne: Bool
     let swimStrokeTimer: Int
@@ -158,6 +173,8 @@ struct ExactSimulationSnapshot: Sendable {
 
 public final class GameSimulation: @unchecked Sendable {
     public var currentSnapshot: GameWorldSnapshot
+    /// Optional 1985 hardware one-way camera lock. Defaults to `false` so bidirectional scrolling is active out of the box.
+    public var classicOneWayCamera: Bool
     public var pauseMenuItems: [PauseMenuItem] {
         didSet {
             currentSnapshot.pauseMenuItems = pauseMenuItems
@@ -173,20 +190,26 @@ public final class GameSimulation: @unchecked Sendable {
     private let levels: [LevelID: LevelDefinition]
     private let defaultStartingLevel: LevelID
 
-    // Active level & sub-area state
+    // Active level, sub-area & bidirectional spawn-persistence state
     private var activeLevel: LevelDefinition
     private var activePipes: [PipeTrigger] = []
     private var savedMainAreaTiles: [TileKind]?
     private var savedMainCameraX: Double = 0
+    private var savedMainDefeatedSpawns: Set<Int>?
+    private var entitySpawnIndexByID: [Int: Int] = [:]
+    private var defeatedSpawnIndices: Set<Int> = []
     private var reachedCheckpoint: Bool = false
     private var passedMazeCols: Set<Int> = []
     private var hardMode: Bool = false
+    private var selectedHardModeWorld: Int = 1
     private var twoPlayerMode: Bool = false
 
     // Input edge tracking & physics state
     private var previousInput: InputButtons = []
     private var activeHoldGravity: Double = SMBPhysics.holdGravitySlow
     private var activeFallGravity: Double = SMBPhysics.fallGravitySlow
+    private var takeoffSpeed: Double = 0
+    private var activeVineX: Double?
     private var sprintMomentumFrames: Int = 0
     private var didJumpAirborne: Bool = false
     private var swimStrokeTimer: Int = 0
@@ -215,9 +238,16 @@ public final class GameSimulation: @unchecked Sendable {
     // Ghost replay samples
     private var ghostSamplesByFrame: [Int: GhostSample] = [:]
 
-    public init(levels: [LevelID: LevelDefinition], startingLevel: LevelID = .w1_1, topScore: Int = 0) {
+    public init(
+        levels: [LevelID: LevelDefinition],
+        startingLevel: LevelID = .w1_1,
+        topScore: Int = 0,
+        classicOneWayCamera: Bool = false
+    ) {
         self.levels = levels
         self.defaultStartingLevel = startingLevel
+        self.classicOneWayCamera = classicOneWayCamera
+        self.selectedHardModeWorld = startingLevel.world
 
         let initialLevel = Self.resolveLevel(startingLevel, in: levels)
         self.activeLevel = initialLevel
@@ -268,7 +298,7 @@ public final class GameSimulation: @unchecked Sendable {
             flagpoleCol: initialLevel.flagpoleCol,
             flagY: 48.0,
             castleCol: initialLevel.castleCol,
-            castleFlagY: 112.0,
+            castleFlagY: 128.0,
             dialogLines: [],
             selectedTitleOption: 0,
             pauseMenuItems: defaultPauseItems,
@@ -287,19 +317,30 @@ public final class GameSimulation: @unchecked Sendable {
         )
         currentSnapshot.sceneMode = .titleScreen
         currentSnapshot.enemies = []
+        entitySpawnIndexByID.removeAll()
+        defeatedSpawnIndices.removeAll()
     }
 
     // MARK: - Public Lifecycle & Control API
 
+    public func setClassicOneWayCamera(_ enabled: Bool) {
+        self.classicOneWayCamera = enabled
+    }
+
     public func resetToTitle(topScore: Int) {
         let best = max(currentSnapshot.topScore, topScore)
-        let titleLevel = Self.resolveLevel(defaultStartingLevel, in: levels)
+        let targetTitleID = hardMode
+            ? LevelID(world: max(1, min(8, selectedHardModeWorld)), stage: 1)
+            : defaultStartingLevel
+        let titleLevel = Self.resolveLevel(targetTitleID, in: levels)
         activeLevel = titleLevel
         reachedCheckpoint = false
         savedMainAreaTiles = nil
+        savedMainDefeatedSpawns = nil
         activePipeTransition = nil
         flagpoleState = nil
         bowserState = nil
+        activeVineX = nil
         diedFromTimeUp = false
         previousInput = []
 
@@ -317,14 +358,17 @@ public final class GameSimulation: @unchecked Sendable {
         currentSnapshot.selectedTitleOption = 0
         currentSnapshot.dialogLines = []
         currentSnapshot.enemies = []
+        entitySpawnIndexByID.removeAll()
+        defeatedSpawnIndices.removeAll()
         currentSnapshot.sceneMode = .titleScreen
     }
 
     public func startNewGame(from level: LevelID = .w1_1, twoPlayer: Bool = false) {
         self.twoPlayerMode = twoPlayer
-        self.hardMode = false
         self.reachedCheckpoint = false
         self.savedMainAreaTiles = nil
+        self.savedMainDefeatedSpawns = nil
+        self.activeVineX = nil
         self.previousInput = []
 
         activeLevel = Self.resolveLevel(level, in: levels)
@@ -346,9 +390,11 @@ public final class GameSimulation: @unchecked Sendable {
     public func warpToLevel(_ level: LevelID, preserveForm: Bool = false) {
         reachedCheckpoint = false
         savedMainAreaTiles = nil
+        savedMainDefeatedSpawns = nil
         activePipeTransition = nil
         flagpoleState = nil
         bowserState = nil
+        activeVineX = nil
         diedFromTimeUp = false
 
         activeLevel = Self.resolveLevel(level, in: levels)
@@ -366,9 +412,13 @@ public final class GameSimulation: @unchecked Sendable {
     public func restoreState(_ savedState: SavedGameState) {
         activeLevel = Self.resolveLevel(savedState.levelID, in: levels)
         savedMainAreaTiles = nil
+        savedMainDefeatedSpawns = nil
+        entitySpawnIndexByID.removeAll()
+        defeatedSpawnIndices.removeAll()
         activePipeTransition = nil
         flagpoleState = nil
         bowserState = nil
+        activeVineX = nil
         activeBumpFrames.removeAll()
         multiCoinStates.removeAll()
         let restoredCol = Int(floor((savedState.mario.x + 8.0) / 16.0))
@@ -378,6 +428,7 @@ public final class GameSimulation: @unchecked Sendable {
         previousInput = []
         timerSubFrameCount = max(0, savedState.frameIndex) % NESConstants.framesPerTimerTick
         let restoredSpeed = abs(savedState.mario.vx)
+        takeoffSpeed = restoredSpeed
         sprintMomentumFrames = restoredSpeed > SMBPhysics.maxWalkSpeed ? 6 : 0
         didJumpAirborne = !savedState.mario.onGround
         swimStrokeTimer = 0
@@ -401,6 +452,7 @@ public final class GameSimulation: @unchecked Sendable {
         let banners: [TextBanner]
         let flagpoleCol: Int?
         let castleCol: Int?
+        let sourceSpawns: [EnemySpawn]
 
         if let subID = savedState.subAreaID,
            let sub = activeLevel.subAreas.first(where: { $0.id == subID }) {
@@ -414,6 +466,7 @@ public final class GameSimulation: @unchecked Sendable {
             castleCol = nil
             activePipes = sub.pipes
             savedMainAreaTiles = activeLevel.tiles
+            sourceSpawns = sub.enemies
         } else {
             theme = activeLevel.theme
             scenery = activeLevel.scenery
@@ -424,6 +477,7 @@ public final class GameSimulation: @unchecked Sendable {
             flagpoleCol = activeLevel.flagpoleCol
             castleCol = activeLevel.castleCol
             activePipes = activeLevel.pipes
+            sourceSpawns = activeLevel.enemies
         }
 
         let maxLoadedID = [
@@ -433,6 +487,15 @@ public final class GameSimulation: @unchecked Sendable {
             savedState.platforms.map(\.id).max() ?? 0
         ].max() ?? 0
         nextEntityID = max(nextEntityID, maxLoadedID + 1)
+
+        // Reconcile restored live enemies with spawn table so bidirectional respawning never duplicates active enemies
+        var matchedSpawns = Set<Int>()
+        for enemy in savedState.enemies where enemy.alive {
+            if let sIdx = Self.matchSpawnIndex(for: enemy, in: sourceSpawns, excluding: matchedSpawns) {
+                matchedSpawns.insert(sIdx)
+                entitySpawnIndexByID[enemy.id] = sIdx
+            }
+        }
 
         let expectedCount = widthCols * heightRows
         let safeTiles: [TileKind]
@@ -470,7 +533,7 @@ public final class GameSimulation: @unchecked Sendable {
         currentSnapshot.flagpoleCol = flagpoleCol
         currentSnapshot.flagY = 48.0
         currentSnapshot.castleCol = castleCol
-        currentSnapshot.castleFlagY = 112.0
+        currentSnapshot.castleFlagY = 128.0
         currentSnapshot.dialogLines = []
         alignCastleNPCsToFloor()
         syncDefaultStageInPauseMenu()
@@ -499,17 +562,24 @@ public final class GameSimulation: @unchecked Sendable {
     func saveExactSnapshot() -> ExactSimulationSnapshot {
         ExactSimulationSnapshot(
             currentSnapshot: currentSnapshot,
+            classicOneWayCamera: classicOneWayCamera,
             activeLevel: activeLevel,
             activePipes: activePipes,
             savedMainAreaTiles: savedMainAreaTiles,
             savedMainCameraX: savedMainCameraX,
+            savedMainDefeatedSpawns: savedMainDefeatedSpawns,
+            entitySpawnIndexByID: entitySpawnIndexByID,
+            defeatedSpawnIndices: defeatedSpawnIndices,
             reachedCheckpoint: reachedCheckpoint,
             passedMazeCols: passedMazeCols,
             hardMode: hardMode,
+            selectedHardModeWorld: selectedHardModeWorld,
             twoPlayerMode: twoPlayerMode,
             previousInput: previousInput,
             activeHoldGravity: activeHoldGravity,
             activeFallGravity: activeFallGravity,
+            takeoffSpeed: takeoffSpeed,
+            activeVineX: activeVineX,
             sprintMomentumFrames: sprintMomentumFrames,
             didJumpAirborne: didJumpAirborne,
             swimStrokeTimer: swimStrokeTimer,
@@ -532,17 +602,24 @@ public final class GameSimulation: @unchecked Sendable {
 
     func restoreExactSnapshot(_ exact: ExactSimulationSnapshot) {
         currentSnapshot = exact.currentSnapshot
+        classicOneWayCamera = exact.classicOneWayCamera
         activeLevel = exact.activeLevel
         activePipes = exact.activePipes
         savedMainAreaTiles = exact.savedMainAreaTiles
         savedMainCameraX = exact.savedMainCameraX
+        savedMainDefeatedSpawns = exact.savedMainDefeatedSpawns
+        entitySpawnIndexByID = exact.entitySpawnIndexByID
+        defeatedSpawnIndices = exact.defeatedSpawnIndices
         reachedCheckpoint = exact.reachedCheckpoint
         passedMazeCols = exact.passedMazeCols
         hardMode = exact.hardMode
+        selectedHardModeWorld = exact.selectedHardModeWorld
         twoPlayerMode = exact.twoPlayerMode
         previousInput = exact.previousInput
         activeHoldGravity = exact.activeHoldGravity
         activeFallGravity = exact.activeFallGravity
+        takeoffSpeed = exact.takeoffSpeed
+        activeVineX = exact.activeVineX
         sprintMomentumFrames = exact.sprintMomentumFrames
         didJumpAirborne = exact.didJumpAirborne
         swimStrokeTimer = exact.swimStrokeTimer
@@ -706,9 +783,24 @@ public final class GameSimulation: @unchecked Sendable {
             currentSnapshot.selectedTitleOption = (currentSnapshot.selectedTitleOption == 0) ? 1 : 0
             soundEffects.append(.coin)
         }
+        // Authentic 1985 Second Quest ("PUSH BUTTON B TO SELECT A WORLD") world selector on Title Screen
+        if hardMode && justPressed.contains(.run) {
+            selectedHardModeWorld = (selectedHardModeWorld % 8) + 1
+            let selectedID = LevelID(world: selectedHardModeWorld, stage: 1)
+            activeLevel = Self.resolveLevel(selectedID, in: levels)
+            currentSnapshot.levelID = activeLevel.id
+            soundEffects.append(.timerTick)
+        }
         if justPressed.contains(.start) || justPressed.contains(.jump) {
+            let startID: LevelID
+            if hardMode {
+                startID = LevelID(world: max(1, min(8, selectedHardModeWorld)), stage: 1)
+            } else {
+                startID = defaultStartingLevel
+                hardMode = false
+            }
             startNewGame(
-                from: defaultStartingLevel,
+                from: startID,
                 twoPlayer: currentSnapshot.selectedTitleOption == 1
             )
         }
@@ -804,6 +896,10 @@ public final class GameSimulation: @unchecked Sendable {
 
         currentSnapshot.mario.x += trans.dx
         currentSnapshot.mario.y += trans.dy
+        if abs(trans.dx) > 0.01 {
+            let walkCycle: [MarioPose] = [.walk1, .walk2, .walk3]
+            currentSnapshot.mario.pose = walkCycle[(currentSnapshot.frameIndex / 4) % 3]
+        }
         trans.framesRemaining -= 1
 
         if trans.framesRemaining > 0 {
@@ -820,6 +916,7 @@ public final class GameSimulation: @unchecked Sendable {
                 let keepForm = currentSnapshot.mario.form != .small
                 reachedCheckpoint = false
                 savedMainAreaTiles = nil
+                savedMainDefeatedSpawns = nil
                 activeLevel = Self.resolveLevel(target, in: levels)
                 loadAreaFromCurrentLevel(
                     subAreaID: nil,
@@ -837,6 +934,7 @@ public final class GameSimulation: @unchecked Sendable {
                 let keepForm = currentSnapshot.mario.form != .small
                 reachedCheckpoint = false
                 savedMainAreaTiles = nil
+                savedMainDefeatedSpawns = nil
                 activeLevel = Self.resolveLevel(exitLevel, in: levels)
                 loadAreaFromCurrentLevel(
                     subAreaID: nil,
@@ -854,6 +952,7 @@ public final class GameSimulation: @unchecked Sendable {
                 if currentSnapshot.subAreaID == nil {
                     savedMainAreaTiles = currentSnapshot.tiles
                     savedMainCameraX = currentSnapshot.cameraX
+                    savedMainDefeatedSpawns = defeatedSpawnIndices
                 }
                 let targetSub = activeLevel.subAreas.first(where: { $0.id == destSubID })
                 let useSubStart = (trigger.exitDirection == .none) &&
@@ -878,15 +977,20 @@ public final class GameSimulation: @unchecked Sendable {
                 }
             } else {
                 // Return from sub-area to main area (or intra-area pipe teleport)
+                let preservedDefeats = (currentSnapshot.subAreaID != nil)
+                    ? savedMainDefeatedSpawns
+                    : defeatedSpawnIndices
                 loadAreaFromCurrentLevel(
                     subAreaID: nil,
                     preserveForm: true,
                     useCheckpoint: false,
                     overrideCol: trigger.exitCol,
                     overrideRow: trigger.exitRow,
-                    restoringMainTiles: savedMainAreaTiles
+                    restoringMainTiles: savedMainAreaTiles,
+                    restoringDefeatedSpawns: preservedDefeats
                 )
                 savedMainAreaTiles = nil
+                savedMainDefeatedSpawns = nil
 
                 if trigger.exitDirection == .up {
                     startPipeExitUp(col: trigger.exitCol, topStandingRow: trigger.exitRow, soundEffects: &soundEffects)
@@ -943,7 +1047,7 @@ public final class GameSimulation: @unchecked Sendable {
         soundEffects.append(.pipeAndShrink)
 
         let maxCam = Double(max(0, currentSnapshot.widthCols * 16 - NESConstants.screenWidth))
-        currentSnapshot.cameraX = max(0, min(maxCam, currentSnapshot.mario.x - 64.0))
+        currentSnapshot.cameraX = isCameraLocked() ? 0.0 : max(0, min(maxCam, currentSnapshot.mario.x - 96.0))
 
         let frames = SMBPhysics.pipeSlideFrames
         activePipeTransition = ActivePipeTransition(
@@ -972,6 +1076,17 @@ public final class GameSimulation: @unchecked Sendable {
         mario.vy = 0
         mario.isCrouching = false
 
+        // Authentic 1985 vine side-flip on Left / Right press
+        if let vineX = activeVineX {
+            if justPressed.contains(.left) {
+                mario.x = vineX - 6.0
+                mario.facing = .right
+            } else if justPressed.contains(.right) {
+                mario.x = vineX + 4.0
+                mario.facing = .left
+            }
+        }
+
         if input.contains(.up) {
             mario.y -= SMBPhysics.vineClimbSpeed
             mario.pose = ((currentSnapshot.frameIndex / 6) % 2 == 0) ? .climb1 : .climb2
@@ -986,15 +1101,19 @@ public final class GameSimulation: @unchecked Sendable {
         if justPressed.contains(.jump) {
             mario.vy = -3.8
             if input.contains(.left) {
-                mario.vx = -1.2
+                mario.vx = -1.25
                 mario.facing = .left
             } else if input.contains(.right) {
-                mario.vx = 1.2
+                mario.vx = 1.25
                 mario.facing = .right
             }
+            takeoffSpeed = abs(mario.vx)
+            activeHoldGravity = SMBPhysics.holdGravitySlow
+            activeFallGravity = SMBPhysics.fallGravitySlow
             mario.onGround = false
             mario.pose = .jump
             didJumpAirborne = true
+            activeVineX = nil
             currentSnapshot.mario = mario
             currentSnapshot.sceneMode = .playing
             soundEffects.append(mario.form == .small ? .jumpSmall : .jumpSuper)
@@ -1007,6 +1126,8 @@ public final class GameSimulation: @unchecked Sendable {
             currentSnapshot.mario = mario
             savedMainAreaTiles = currentSnapshot.tiles
             savedMainCameraX = currentSnapshot.cameraX
+            savedMainDefeatedSpawns = defeatedSpawnIndices
+            activeVineX = nil
             loadAreaFromCurrentLevel(
                 subAreaID: vineSubID,
                 preserveForm: true,
@@ -1046,6 +1167,7 @@ public final class GameSimulation: @unchecked Sendable {
         }
 
         var mario = currentSnapshot.mario
+        let wasGroundedAtTickStart = mario.onGround
 
         // 2. Tick Mario transient timers (starman, post-damage flicker, fire throw pose, skid audio)
         if mario.starTimer > 0 {
@@ -1122,10 +1244,12 @@ public final class GameSimulation: @unchecked Sendable {
         // 7. Step moving platforms first so platform deltas carry Mario accurately
         stepMovingPlatforms(mario: &mario, soundEffects: &soundEffects)
 
-        // 8. Horizontal translation & X-axis solid tile resolution
+        // 8. Horizontal translation & X-axis solid tile resolution (bidirectional by default!)
         let prevMarioX = mario.x
         mario.x += mario.vx
-        let minAllowedX = isCameraLocked() ? 0.0 : currentSnapshot.cameraX
+        let minAllowedX: Double = (classicOneWayCamera && !isCameraLocked())
+            ? currentSnapshot.cameraX
+            : 0.0
         let maxAllowedX = Double(max(16, currentSnapshot.widthCols * 16) - 16)
         if mario.x < minAllowedX {
             mario.x = minAllowedX
@@ -1136,7 +1260,12 @@ public final class GameSimulation: @unchecked Sendable {
         }
 
         var hitSidePipe = false
-        resolveHorizontalTileCollisions(mario: &mario, prevX: prevMarioX, hitSidePipe: &hitSidePipe, soundEffects: &soundEffects)
+        resolveHorizontalTileCollisions(
+            mario: &mario,
+            prevX: prevMarioX,
+            hitSidePipe: &hitSidePipe,
+            soundEffects: &soundEffects
+        )
 
         // Check side-pipe entry right as Mario pushes against a horizontal pipe mouth
         if (mario.onGround || currentSnapshot.theme == .underwater) && input.contains(.right) {
@@ -1155,7 +1284,11 @@ public final class GameSimulation: @unchecked Sendable {
         mario.y += mario.vy
 
         if currentSnapshot.theme == .underwater {
-            mario.vy = min(SMBPhysics.underwaterMaxSinkSpeed, mario.vy + SMBPhysics.underwaterGravity)
+            var waterGrav = SMBPhysics.underwaterGravity
+            if mario.y > 132.0 && isOverUnderwaterAbyss(marioX: mario.x) {
+                waterGrav += SMBPhysics.underwaterPitSuction
+            }
+            mario.vy = min(SMBPhysics.underwaterMaxSinkSpeed, mario.vy + waterGrav)
             if mario.y < SMBPhysics.underwaterSurfaceCeilingY {
                 mario.y = SMBPhysics.underwaterSurfaceCeilingY
                 if mario.vy < 0 { mario.vy = 0 }
@@ -1164,6 +1297,8 @@ public final class GameSimulation: @unchecked Sendable {
             let g = (mario.vy < 0 && input.contains(.jump)) ? activeHoldGravity : activeFallGravity
             mario.vy = min(SMBPhysics.maxFallSpeed, mario.vy + g)
         }
+
+        let preLandingVy = mario.vy
 
         resolveVerticalCollisions(
             mario: &mario,
@@ -1175,6 +1310,16 @@ public final class GameSimulation: @unchecked Sendable {
             soundEffects: &soundEffects
         )
 
+        let justLandedFromAirThisTick = !wasGroundedAtTickStart && mario.onGround && preLandingVy > 0.35
+
+        if wasGroundedAtTickStart && !mario.onGround && !didJumpAirborne {
+            // Walked off a ledge without jumping: lock airborne speed tier & fall gravity cleanly
+            takeoffSpeed = abs(mario.vx)
+            activeFallGravity = (takeoffSpeed >= SMBPhysics.dashJumpSpeedThreshold)
+                ? SMBPhysics.fallGravityDash
+                : SMBPhysics.fallGravitySlow
+        }
+
         // 10. Check static grid coins, lava hazards, flagpole, Bowser axe, vine grab & pits
         currentSnapshot.mario = mario
         if evaluateGridTriggersAndGoals(input: input, soundEffects: &soundEffects) {
@@ -1182,13 +1327,31 @@ public final class GameSimulation: @unchecked Sendable {
         }
         mario = currentSnapshot.mario
 
-        // 11. Update one-way rightward camera & checkpoint / castle maze loops
-        updateCameraAndMazeCheckpoints(mario: &mario)
+        // 11. Update smooth bidirectional camera (or optional 1985 one-way lock) & castle maze loops
+        let prevCameraX = currentSnapshot.cameraX
+        updateCameraAndMazeCheckpoints(mario: &mario, prevMarioX: prevMarioX)
         currentSnapshot.mario = mario
+
+        // Re-awaken unkilled off-screen spawns when scrolling bidirectionally into unexplored/revisited edges
+        if !classicOneWayCamera && abs(currentSnapshot.cameraX - prevCameraX) > 0.001 {
+            replenishOffscreenUnkilledEnemies(prevCameraX: prevCameraX)
+        }
 
         // 12. Invoke Lane 2 Entity System (enemies, items, projectiles, stomp/shell/Bowser interactions)
         let prevForm = mario.form
+        let prevVyBeforeEntity = mario.vy
         let prevFeetBeforeEntity = mario.y + mario.hitboxHeight
+
+        var preStepEnemyStates: [Int: EnemyEntity] = [:]
+        preStepEnemyStates.reserveCapacity(currentSnapshot.enemies.count)
+        for enemy in currentSnapshot.enemies {
+            preStepEnemyStates[enemy.id] = enemy
+            if enemy.phase == .squished || enemy.phase == .flippedDead {
+                if let sIdx = entitySpawnIndexByID[enemy.id] {
+                    defeatedSpawnIndices.insert(sIdx)
+                }
+            }
+        }
 
         var prevFireballPos: [Int: (Double, Double)] = [:]
         for p in currentSnapshot.projectiles where p.alive && p.kind == .marioFireball {
@@ -1203,6 +1366,14 @@ public final class GameSimulation: @unchecked Sendable {
             prevEffectTimers[ef.id] = ef.timer
         }
 
+        var entityMario = currentSnapshot.mario
+        if justLandedFromAirThisTick {
+            // Preserve downward landing velocity into entity step so landing on a floor tile simultaneous
+            // with touching a ground enemy's head resolves as an authentic stomp rather than side damage
+            entityMario.vy = preLandingVy
+            entityMario.onGround = false
+        }
+
         var entityCtx = EntityStepContext(
             frameIndex: currentSnapshot.frameIndex,
             levelID: currentSnapshot.levelID,
@@ -1211,7 +1382,7 @@ public final class GameSimulation: @unchecked Sendable {
             heightRows: currentSnapshot.heightRows,
             cameraX: currentSnapshot.cameraX,
             tiles: currentSnapshot.tiles,
-            mario: currentSnapshot.mario,
+            mario: entityMario,
             enemies: currentSnapshot.enemies,
             items: currentSnapshot.items,
             projectiles: currentSnapshot.projectiles,
@@ -1230,6 +1401,29 @@ public final class GameSimulation: @unchecked Sendable {
         }
 
         MarioEntitySystem.stepAll(context: &entityCtx)
+
+        if justLandedFromAirThisTick && entityCtx.mario.vy > 0 {
+            entityCtx.mario.vy = 0
+            entityCtx.mario.onGround = true
+        }
+
+        // Reconcile permanently killed/pit-fallen enemies vs camera-distance culled enemies
+        reconcilePostStepEnemySpawns(
+            preStepEnemies: preStepEnemyStates,
+            postStepEnemies: entityCtx.enemies
+        )
+
+        // Authentic 1985 variable-height stomp bounce when holding Jump (A)
+        if prevVyBeforeEntity >= -0.25 &&
+           entityCtx.mario.vy < -3.0 &&
+           !entityCtx.mario.onGround &&
+           entityCtx.soundEffects.contains(.stomp) {
+            activeHoldGravity = SMBPhysics.holdGravityMid
+            activeFallGravity = SMBPhysics.fallGravityMid
+            if input.contains(.jump) {
+                entityCtx.mario.vy = min(entityCtx.mario.vy, SMBPhysics.heldStompBounceVy)
+            }
+        }
 
         // Write back EntityStepContext state
         nextEntityID = entityCtx.nextEntityID
@@ -1289,7 +1483,9 @@ public final class GameSimulation: @unchecked Sendable {
                 $0.alive && $0.kind == .vine &&
                 AABB(x: $0.x + 4, y: $0.y, width: 8, height: max(16, $0.spawnOriginY - $0.y + 16)).intersects(mBox)
             }) {
-                currentSnapshot.mario.x = vine.x - 2.0
+                activeVineX = vine.x
+                currentSnapshot.mario.x = vine.x - 4.0
+                currentSnapshot.mario.facing = .right
                 currentSnapshot.mario.vx = 0
                 currentSnapshot.mario.vy = 0
                 currentSnapshot.mario.pose = .climb1
@@ -1335,8 +1531,8 @@ public final class GameSimulation: @unchecked Sendable {
         let testTopY = crouchedTopY - 16.0
         guard testTopY >= 0 else { return true }
         let topRow = Int(floor((testTopY + 1.0) / 16.0))
-        let colL = Int(floor((x + 2.5) / 16.0))
-        let colR = Int(floor((x + 13.5) / 16.0))
+        let colL = Int(floor((x + 2.05) / 16.0))
+        let colR = Int(floor((x + 13.95) / 16.0))
         for c in colL...colR {
             if isSolidTile(col: c, row: topRow) {
                 return false
@@ -1415,9 +1611,10 @@ public final class GameSimulation: @unchecked Sendable {
                 }
             }
 
-            // Three-tier speed-dependent jump initiation
+            // Three-tier speed-dependent jump initiation (1985 smbdis.asm)
             if justPressed.contains(.jump) {
                 let speed = abs(mario.vx)
+                takeoffSpeed = speed
                 if speed >= SMBPhysics.dashJumpSpeedThreshold {
                     mario.vy = SMBPhysics.jumpVelDash
                     activeHoldGravity = SMBPhysics.holdGravityDash
@@ -1437,22 +1634,49 @@ public final class GameSimulation: @unchecked Sendable {
                 soundEffects.append(mario.form == .small ? .jumpSmall : .jumpSuper)
             }
         } else {
-            // Authentic 1985 airborne horizontal control: zero drag on neutral, no mid-air facing flip
+            // Authentic 1985 smbdis.asm airborne horizontal control:
+            // - Zero air drag on neutral D-pad, facing direction locked in mid-air
+            // - Air speed cap governed by takeoff momentum (no mid-air B-button speed boost from standing jump)
+            // - Distinct forward air acceleration vs backward air braking
             mario.isSkidding = false
-            let airCap = (abs(mario.vx) > SMBPhysics.maxWalkSpeed || holdingRun)
+            let airCap = (takeoffSpeed >= SMBPhysics.airDashTakeoffThreshold || abs(mario.vx) > SMBPhysics.maxWalkSpeed)
                 ? SMBPhysics.maxRunSpeed
                 : SMBPhysics.maxWalkSpeed
 
             if input.contains(.right) && !input.contains(.left) {
-                let airAccel = (abs(mario.vx) >= SMBPhysics.maxWalkSpeed)
-                    ? SMBPhysics.runAcceleration
-                    : SMBPhysics.walkAcceleration
-                mario.vx = min(airCap, mario.vx + airAccel)
+                if mario.vx >= 0 {
+                    let fwdAccel = (abs(mario.vx) >= SMBPhysics.maxWalkSpeed)
+                        ? SMBPhysics.runAcceleration
+                        : SMBPhysics.walkAcceleration
+                    mario.vx = min(airCap, mario.vx + fwdAccel)
+                } else {
+                    let revDecel: Double
+                    if abs(mario.vx) >= SMBPhysics.maxWalkSpeed {
+                        revDecel = SMBPhysics.runAcceleration
+                    } else if takeoffSpeed >= SMBPhysics.airDashTakeoffThreshold {
+                        revDecel = SMBPhysics.releaseDeceleration
+                    } else {
+                        revDecel = SMBPhysics.walkAcceleration
+                    }
+                    mario.vx = min(airCap, mario.vx + revDecel)
+                }
             } else if input.contains(.left) && !input.contains(.right) {
-                let airAccel = (abs(mario.vx) >= SMBPhysics.maxWalkSpeed)
-                    ? SMBPhysics.runAcceleration
-                    : SMBPhysics.walkAcceleration
-                mario.vx = max(-airCap, mario.vx - airAccel)
+                if mario.vx <= 0 {
+                    let fwdAccel = (abs(mario.vx) >= SMBPhysics.maxWalkSpeed)
+                        ? SMBPhysics.runAcceleration
+                        : SMBPhysics.walkAcceleration
+                    mario.vx = max(-airCap, mario.vx - fwdAccel)
+                } else {
+                    let revDecel: Double
+                    if abs(mario.vx) >= SMBPhysics.maxWalkSpeed {
+                        revDecel = SMBPhysics.runAcceleration
+                    } else if takeoffSpeed >= SMBPhysics.airDashTakeoffThreshold {
+                        revDecel = SMBPhysics.releaseDeceleration
+                    } else {
+                        revDecel = SMBPhysics.walkAcceleration
+                    }
+                    mario.vx = max(-airCap, mario.vx - revDecel)
+                }
             }
         }
     }
@@ -1492,6 +1716,19 @@ public final class GameSimulation: @unchecked Sendable {
         }
     }
 
+    private func isOverUnderwaterAbyss(marioX: Double) -> Bool {
+        let centerCol = Int(floor((marioX + 8.0) / 16.0))
+        guard centerCol >= 0, centerCol < currentSnapshot.widthCols, currentSnapshot.heightRows >= 14 else {
+            return false
+        }
+        for r in 12..<currentSnapshot.heightRows {
+            if isSolidTile(col: centerCol, row: r) {
+                return false
+            }
+        }
+        return true
+    }
+
     // MARK: - Tile, Block Bump & Moving Platform Collisions
 
     private func resolveHorizontalTileCollisions(
@@ -1500,13 +1737,30 @@ public final class GameSimulation: @unchecked Sendable {
         hitSidePipe: inout Bool,
         soundEffects: inout [SoundEffect]
     ) {
+        let feetY = mario.y + mario.hitboxHeight
         let topY = mario.y + 1.5
-        let bottomY = mario.y + mario.hitboxHeight - 1.5
+        let bottomY = feetY - 1.5
         guard bottomY > 0 && topY < Double(currentSnapshot.heightRows * 16) else { return }
 
         let rowTop = max(0, Int(floor(topY / 16.0)))
         let rowBottom = min(currentSnapshot.heightRows - 1, Int(floor(bottomY / 16.0)))
         guard rowTop <= rowBottom else { return }
+
+        @inline(__always)
+        func isTraversableExposedFloorLip(col: Int, row: Int) -> Bool {
+            guard row == rowBottom, row > 0, mario.vy >= 0 else { return false }
+            let surfaceTopY = Double(row * 16)
+            let sinkIntoLip = feetY - surfaceTopY
+            guard sinkIntoLip >= 0 && sinkIntoLip <= SMBPhysics.floorLipStepUpTolerance else { return false }
+            // Only glide onto exposed top surfaces where Mario's body above `row` has clear headroom
+            let neededClearRows = (mario.hitboxHeight > 20.0) ? 2 : 1
+            for checkUp in 1...neededClearRows {
+                if row - checkUp >= 0 && isSolidTile(col: col, row: row - checkUp) {
+                    return false
+                }
+            }
+            return true
+        }
 
         if mario.x >= prevX {
             let rightEdge = mario.x + 14.0
@@ -1518,6 +1772,9 @@ public final class GameSimulation: @unchecked Sendable {
                     continue
                 }
                 if isSolidTile(col: colR, row: r) {
+                    if isTraversableExposedFloorLip(col: colR, row: r) {
+                        continue
+                    }
                     if kind == .sidePipeTopLeft || kind == .sidePipeBottomLeft {
                         hitSidePipe = true
                     }
@@ -1539,6 +1796,9 @@ public final class GameSimulation: @unchecked Sendable {
                     continue
                 }
                 if isSolidTile(col: colL, row: r) {
+                    if isTraversableExposedFloorLip(col: colL, row: r) {
+                        continue
+                    }
                     mario.x = Double((colL + 1) * 16) - 2.0
                     if mario.vx < 0 { mario.vx = 0 }
                     mario.isSkidding = false
@@ -1568,7 +1828,7 @@ public final class GameSimulation: @unchecked Sendable {
             func hitsCeilingTile(_ col: Int) -> Bool {
                 let kind = tileAt(col: col, row: headRow)
                 if kind == .hiddenCoin || kind == .hiddenOneUp {
-                    return prevY >= tileBottomY - 3.0
+                    return prevY >= tileBottomY - 4.0
                 }
                 return isSolidTile(col: col, row: headRow)
             }
@@ -1576,7 +1836,7 @@ public final class GameSimulation: @unchecked Sendable {
             var colL = Int(floor((mario.x + 2.5) / 16.0))
             var colR = Int(floor((mario.x + 13.5) / 16.0))
 
-            // Corner Correction: if clipping outer 3~4px of a solid block with an open shaft beside it, nudge sideways
+            // Corner Correction: if clipping outer 4px of a solid block with an open shaft beside it, nudge sideways
             if colL != colR {
                 let hitL = hitsCeilingTile(colL)
                 let hitR = hitsCeilingTile(colR)
@@ -1629,8 +1889,8 @@ public final class GameSimulation: @unchecked Sendable {
             let footRow = Int(floor(feetY / 16.0))
 
             if footRow >= 0 && footRow < currentSnapshot.heightRows {
-                let colL = Int(floor((mario.x + 2.5) / 16.0))
-                let colR = Int(floor((mario.x + 13.5) / 16.0))
+                let colL = Int(floor((mario.x + 2.05) / 16.0))
+                let colR = Int(floor((mario.x + 13.95) / 16.0))
                 let rowTopY = Double(footRow * 16)
 
                 if prevFeetY <= rowTopY + 6.5 {
@@ -1642,7 +1902,10 @@ public final class GameSimulation: @unchecked Sendable {
                             hitSpring = true
                             break
                         }
-                        if isSolidTile(col: c, row: footRow) {
+                        if isSolidTile(col: c, row: footRow) &&
+                           !isSolidTile(col: c, row: max(0, footRow - 1)) {
+                            hitSolidFloor = true
+                        } else if isSolidTile(col: c, row: footRow) && prevFeetY <= rowTopY + 1.5 {
                             hitSolidFloor = true
                         }
                     }
@@ -1651,6 +1914,7 @@ public final class GameSimulation: @unchecked Sendable {
                         mario.y = rowTopY - mario.hitboxHeight
                         let highBounce = input.contains(.jump)
                         mario.vy = highBounce ? SMBPhysics.springHighLaunchVy : SMBPhysics.springLowLaunchVy
+                        takeoffSpeed = abs(mario.vx)
                         activeHoldGravity = SMBPhysics.holdGravityDash
                         activeFallGravity = SMBPhysics.fallGravityMid
                         mario.onGround = false
@@ -1663,14 +1927,15 @@ public final class GameSimulation: @unchecked Sendable {
                         mario.onGround = true
                         mario.stompChain = 0
                         didJumpAirborne = false
+                        takeoffSpeed = abs(mario.vx)
                     }
                 }
             }
 
-            // Moving platform one-way top landing
+            // Moving platform one-way top landing (horizontal carry already applied once per tick in stepMovingPlatforms)
             if !mario.onGround {
                 for plat in currentSnapshot.platforms {
-                    let overlapsX = (mario.x + 13.5) > plat.x && (mario.x + 2.5) < (plat.x + plat.width)
+                    let overlapsX = (mario.x + 13.95) > plat.x && (mario.x + 2.05) < (plat.x + plat.width)
                     guard overlapsX else { continue }
                     let prevPlatY = plat.y - plat.vy
                     if prevFeetY <= max(plat.y, prevPlatY) + 6.5 && (mario.y + mario.hitboxHeight) >= plat.y {
@@ -1679,18 +1944,7 @@ public final class GameSimulation: @unchecked Sendable {
                         mario.onGround = true
                         mario.stompChain = 0
                         didJumpAirborne = false
-
-                        if abs(plat.vx) > 0.0001 {
-                            let oldX = mario.x
-                            mario.x += plat.vx
-                            var dummyPipe = false
-                            resolveHorizontalTileCollisions(
-                                mario: &mario,
-                                prevX: oldX,
-                                hitSidePipe: &dummyPipe,
-                                soundEffects: &soundEffects
-                            )
-                        }
+                        takeoffSpeed = abs(mario.vx)
                         break
                     }
                 }
@@ -1714,7 +1968,7 @@ public final class GameSimulation: @unchecked Sendable {
             setTile(.usedBlock, col: col, row: row)
             registerBlockBump(at: pt, into: &bumpedCellsThisTick)
             awardBlockCoin(col: col, row: row, soundEffects: &soundEffects)
-            mario.vy = 0.5
+            mario.vy = 0.8
 
         case .questionPowerUp, .brickPowerUp:
             setTile(.usedBlock, col: col, row: row)
@@ -1722,28 +1976,28 @@ public final class GameSimulation: @unchecked Sendable {
             let itemKind: ItemKind = (mario.form == .small) ? .superMushroom : .fireFlower
             deferredPowerUps.append((kind: itemKind, col: col, row: row))
             soundEffects.append(.powerUpAppear)
-            mario.vy = 0.5
+            mario.vy = 0.8
 
         case .questionStar, .brickStar:
             setTile(.usedBlock, col: col, row: row)
             registerBlockBump(at: pt, into: &bumpedCellsThisTick)
             deferredPowerUps.append((kind: .starman, col: col, row: row))
             soundEffects.append(.powerUpAppear)
-            mario.vy = 0.5
+            mario.vy = 0.8
 
         case .questionOneUp, .brickOneUp, .hiddenOneUp:
             setTile(.usedBlock, col: col, row: row)
             registerBlockBump(at: pt, into: &bumpedCellsThisTick)
             deferredPowerUps.append((kind: .oneUpMushroom, col: col, row: row))
             soundEffects.append(.powerUpAppear)
-            mario.vy = 0.5
+            mario.vy = 0.8
 
         case .brickVine:
             setTile(.usedBlock, col: col, row: row)
             registerBlockBump(at: pt, into: &bumpedCellsThisTick)
             deferredPowerUps.append((kind: .vine, col: col, row: row))
             soundEffects.append(.vine)
-            mario.vy = 0.5
+            mario.vy = 0.8
 
         case .brickMultiCoin:
             var state = multiCoinStates[pt] ?? MultiCoinBrickState(
@@ -1760,15 +2014,15 @@ public final class GameSimulation: @unchecked Sendable {
             } else {
                 multiCoinStates[pt] = state
             }
-            mario.vy = 0.5
+            mario.vy = 0.8
 
         case .brick:
             if mario.form == .small {
                 registerBlockBump(at: pt, into: &bumpedCellsThisTick)
                 soundEffects.append(.bump)
-                mario.vy = 0.5
+                mario.vy = 0.8
             } else {
-                // Super / Fire Mario smashes brick into 4 parabolic fragments
+                // Super / Fire Mario smashes brick into 4 parabolic fragments with crisp downward recoil!
                 setTile(.empty, col: col, row: row)
                 activeBumpFrames.removeValue(forKey: pt)
                 currentSnapshot.bumpedTiles.removeValue(forKey: pt)
@@ -1776,7 +2030,7 @@ public final class GameSimulation: @unchecked Sendable {
                 addScore(50)
                 soundEffects.append(.breakBlock)
                 spawnBrickDebris(col: col, row: row)
-                mario.vy = -1.2
+                mario.vy = 1.0
             }
 
         default:
@@ -1846,7 +2100,7 @@ public final class GameSimulation: @unchecked Sendable {
 
         func isMarioOnPlatform(_ p: MovingPlatform) -> Bool {
             guard mario.onGround else { return false }
-            let overlapsX = (mario.x + 13.5) > p.x && (mario.x + 2.5) < (p.x + p.width)
+            let overlapsX = (mario.x + 13.95) > p.x && (mario.x + 2.05) < (p.x + p.width)
             let onTop = abs(marioFeetY - p.y) <= 3.5
             return overlapsX && onTop
         }
@@ -1901,10 +2155,30 @@ public final class GameSimulation: @unchecked Sendable {
                 p.vx = 0
                 if standing {
                     p.vy = min(2.6, p.vy + 0.14)
-                } else if p.vy > 0 {
-                    p.vy = max(0, p.vy - 0.10)
+                    p.y += p.vy
+                } else {
+                    if p.vy > 0 {
+                        p.vy = max(0, p.vy - 0.14)
+                        p.y += p.vy
+                    } else {
+                        // Gently recover sunken falling platforms toward initial rest height (stored in minPos)
+                        // so bidirectional backtracking never softlocks across wide athletic chasms
+                        let restY = max(32.0, p.minPos)
+                        let marioBlockingFromAbove = (mario.x + 14.0) > p.x &&
+                            (mario.x + 2.0) < (p.x + p.width) &&
+                            (mario.y + mario.hitboxHeight) > (p.y - 2.0) &&
+                            mario.y < (p.y + 12.0)
+                        if p.y > restY && !marioBlockingFromAbove {
+                            let offscreen = (p.x + p.width < currentSnapshot.cameraX - 24.0) ||
+                                            (p.x > currentSnapshot.cameraX + Double(NESConstants.screenWidth) + 24.0)
+                            if offscreen && p.y > Double(currentSnapshot.heightRows * 16) {
+                                p.y = restY
+                            } else {
+                                p.y = max(restY, p.y - 0.75)
+                            }
+                        }
+                    }
                 }
-                p.y += p.vy
 
             case .balanceLift:
                 p.vx = 0
@@ -1927,6 +2201,16 @@ public final class GameSimulation: @unchecked Sendable {
                     p.phase = 1
                     p.vx = 1.25
                     p.x += p.vx
+                    // If Mario backtracked far left of the cloud ride's start station while cloud drifted off-screen, reset it
+                    let startX = p.minPos
+                    if !standing &&
+                       startX > 0 &&
+                       p.x > currentSnapshot.cameraX + Double(NESConstants.screenWidth) + 48.0 &&
+                       mario.x < startX - 32.0 {
+                        p.x = startX
+                        p.vx = 0
+                        p.phase = 0
+                    }
                 } else {
                     p.vx = 0
                 }
@@ -1973,7 +2257,7 @@ public final class GameSimulation: @unchecked Sendable {
         currentSnapshot.platforms = updated
     }
 
-    // MARK: - Pipes, Grid Triggers, Camera & Maze Loops
+    // MARK: - Pipes, Grid Triggers, Smooth Bidirectional Camera & Maze Loops
 
     private func tryEnterPipe(
         mario: inout MarioState,
@@ -2001,8 +2285,8 @@ public final class GameSimulation: @unchecked Sendable {
                 let pipeLeftX = Double(pipeLeftCol * 16)
                 let pipeTopY = Double(pipeTopRow * 16)
 
-                if marioCenterX >= pipeLeftX + 2.0 &&
-                   marioCenterX <= pipeLeftX + 30.0 &&
+                if marioCenterX >= pipeLeftX + 4.5 &&
+                   marioCenterX <= pipeLeftX + 27.5 &&
                    abs(marioFeetY - pipeTopY) <= 6.0 {
                     mario.x = pipeLeftX + 8.0
                     mario.vx = 0
@@ -2081,15 +2365,18 @@ public final class GameSimulation: @unchecked Sendable {
             if let subID = currentSnapshot.subAreaID,
                let sub = activeLevel.subAreas.first(where: { $0.id == subID }),
                let fallExitCol = sub.fallExitCol {
+                let preservedDefeats = savedMainDefeatedSpawns
                 loadAreaFromCurrentLevel(
                     subAreaID: nil,
                     preserveForm: true,
                     useCheckpoint: false,
                     overrideCol: fallExitCol,
                     overrideRow: 1.5,
-                    restoringMainTiles: savedMainAreaTiles
+                    restoringMainTiles: savedMainAreaTiles,
+                    restoringDefeatedSpawns: preservedDefeats
                 )
                 savedMainAreaTiles = nil
+                savedMainDefeatedSpawns = nil
                 currentSnapshot.mario.vy = 1.5
                 activeFallGravity = 0.25
                 return true
@@ -2151,12 +2438,64 @@ public final class GameSimulation: @unchecked Sendable {
         return false
     }
 
-    private func updateCameraAndMazeCheckpoints(mario: inout MarioState) {
-        if !isCameraLocked() {
+    private func updateCameraAndMazeCheckpoints(mario: inout MarioState, prevMarioX: Double) {
+        if isCameraLocked() {
+            currentSnapshot.cameraX = 0.0
+        } else {
             let maxCamX = Double(max(0, currentSnapshot.widthCols * 16 - NESConstants.screenWidth))
-            let targetCam = mario.x - 128.0
-            if targetCam > currentSnapshot.cameraX {
-                currentSnapshot.cameraX = min(maxCamX, targetCam)
+
+            // Authentic 1985 ScrollLockObject_Warp: frame the 16-column Warp Zone room [w0, w0+15]
+            // (left wall at w0, pipes at w0+2/6/10, banner at w0+2, right roof shaft at w0+11..13, 2-col right wall at w0+14..15)
+            var warpLockedCamX: Double? = nil
+            var warpRoofCapCamX: Double? = nil
+            let warpPipes = activePipes.filter { $0.warpWorld != nil }
+            if !warpPipes.isEmpty,
+               let firstWarpCol = warpPipes.map(\.col).min(),
+               let lastWarpCol = warpPipes.map(\.col).max() {
+                var lockCol = max(0, firstWarpCol - 2)
+                if firstWarpCol == lastWarpCol {
+                    if let warpBanner = currentSnapshot.banners.first(where: {
+                        $0.text.uppercased().contains("WARP") && abs($0.col - firstWarpCol) <= 16
+                    }) {
+                        lockCol = max(0, warpBanner.col - 2)
+                    } else {
+                        lockCol = max(0, firstWarpCol - 6)
+                    }
+                }
+                let roomMinX = Double(lockCol * 16)
+                let roomMaxX = Double(max(lockCol + 15, lastWarpCol + 5) * 16)
+                if mario.x >= roomMinX && mario.x <= roomMaxX {
+                    let clampedRoomCam = min(maxCamX, roomMinX)
+                    if mario.y >= 64.0 {
+                        warpLockedCamX = clampedRoomCam
+                    } else {
+                        warpRoofCapCamX = clampedRoomCam
+                    }
+                }
+            }
+
+            if let fixedWarpCam = warpLockedCamX {
+                currentSnapshot.cameraX = fixedWarpCam
+            } else {
+                if classicOneWayCamera {
+                    let targetCam = mario.x - SMBPhysics.cameraRightPushAnchorX
+                    if targetCam > currentSnapshot.cameraX {
+                        currentSnapshot.cameraX = min(maxCamX, targetCam)
+                    }
+                } else {
+                    // Smooth bidirectional deadzone camera: zero-jitter center window with 5.5-tile sightline left & right
+                    let screenX = mario.x - currentSnapshot.cameraX
+                    if screenX > SMBPhysics.cameraRightPushAnchorX {
+                        currentSnapshot.cameraX = max(0.0, min(maxCamX, mario.x - SMBPhysics.cameraRightPushAnchorX))
+                    } else if screenX < SMBPhysics.cameraLeftPullAnchorX {
+                        currentSnapshot.cameraX = max(0.0, min(maxCamX, mario.x - SMBPhysics.cameraLeftPullAnchorX))
+                    } else {
+                        currentSnapshot.cameraX = max(0.0, min(maxCamX, currentSnapshot.cameraX))
+                    }
+                }
+                if let roofCap = warpRoofCapCamX, currentSnapshot.cameraX > roofCap {
+                    currentSnapshot.cameraX = roofCap
+                }
             }
         }
 
@@ -2171,28 +2510,148 @@ public final class GameSimulation: @unchecked Sendable {
                 let feetRow = Int(floor((mario.y + mario.hitboxHeight - 2.0) / 16.0))
                 let midRow = Int(floor((mario.y + mario.hitboxHeight * 0.5) / 16.0))
 
-                // If a decoy pipe sent Mario backward before an earlier checkpoint, re-arm downstream checkpoints
+                // If Mario backtracked or took a decoy pipe backward before an earlier checkpoint, re-arm downstream checkpoints
                 passedMazeCols = passedMazeCols.filter { $0 <= marioCol }
 
-                for cp in activeLevel.mazeCheckpoints where !passedMazeCols.contains(cp.checkCol) {
-                    if marioCol >= cp.checkCol && marioCol <= cp.checkCol + 2 {
-                        let onCorrectRow = (cp.minRow...cp.maxRow).contains(feetRow) ||
-                                           (cp.minRow...cp.maxRow).contains(midRow)
-                        if onCorrectRow {
-                            passedMazeCols.insert(cp.checkCol)
-                        } else {
-                            // Loop Mario & camera seamlessly back to loopBackCol
-                            let shiftPx = Double(cp.checkCol - cp.loopBackCol) * 16.0
-                            mario.x = max(0, mario.x - shiftPx)
-                            currentSnapshot.cameraX = max(0, currentSnapshot.cameraX - shiftPx)
-                            passedMazeCols = passedMazeCols.filter { $0 < cp.loopBackCol }
-                            respawnEnemiesInCols(from: max(0, cp.loopBackCol - 2), to: cp.checkCol + 8)
-                            break
+                // Only evaluate forward rightward crossings so walking leftward never triggers backward loop teleports
+                if mario.x >= prevMarioX {
+                    for cp in activeLevel.mazeCheckpoints where !passedMazeCols.contains(cp.checkCol) {
+                        if marioCol >= cp.checkCol && marioCol <= cp.checkCol + 2 {
+                            let onCorrectRow = (cp.minRow...cp.maxRow).contains(feetRow) ||
+                                               (cp.minRow...cp.maxRow).contains(midRow)
+                            if onCorrectRow {
+                                passedMazeCols.insert(cp.checkCol)
+                            } else {
+                                // Loop Mario & camera seamlessly back to loopBackCol
+                                let shiftPx = Double(cp.checkCol - cp.loopBackCol) * 16.0
+                                mario.x = max(0, mario.x - shiftPx)
+                                currentSnapshot.cameraX = max(0, currentSnapshot.cameraX - shiftPx)
+                                passedMazeCols = passedMazeCols.filter { $0 < cp.loopBackCol }
+                                respawnEnemiesInCols(from: max(0, cp.loopBackCol - 2), to: cp.checkCol + 8)
+                                break
+                            }
                         }
                     }
                 }
             }
         }
+    }
+
+    // MARK: - Bidirectional Enemy Spawn Persistence & Off-Screen Replenishment
+
+    private func activeSpawnList() -> [EnemySpawn] {
+        if let subID = currentSnapshot.subAreaID,
+           let sub = activeLevel.subAreas.first(where: { $0.id == subID }) {
+            return sub.enemies
+        }
+        return activeLevel.enemies
+    }
+
+    private func reconcilePostStepEnemySpawns(
+        preStepEnemies: [Int: EnemyEntity],
+        postStepEnemies: [EnemyEntity]
+    ) {
+        let pitLineY = Double(currentSnapshot.heightRows * 16) + 8.0
+        var survivingIDs = Set<Int>()
+        survivingIDs.reserveCapacity(postStepEnemies.count)
+
+        for enemy in postStepEnemies where enemy.alive {
+            survivingIDs.insert(enemy.id)
+            if enemy.phase == .squished || enemy.phase == .flippedDead || enemy.y > pitLineY {
+                if let sIdx = entitySpawnIndexByID[enemy.id] {
+                    defeatedSpawnIndices.insert(sIdx)
+                }
+            }
+        }
+
+        // Distinguish killed/pit-fallen enemies from unkilled enemies culled solely by camera distance
+        for (oldID, oldEnemy) in preStepEnemies where !survivingIDs.contains(oldID) {
+            guard let sIdx = entitySpawnIndexByID.removeValue(forKey: oldID) else { continue }
+            let wasKilledOrFellInPit =
+                oldEnemy.phase == .squished ||
+                oldEnemy.phase == .flippedDead ||
+                oldEnemy.y + Double(max(0.0, oldEnemy.vy)) >= pitLineY ||
+                oldEnemy.kind == .bowser
+            if wasKilledOrFellInPit {
+                defeatedSpawnIndices.insert(sIdx)
+            }
+        }
+    }
+
+    private func replenishOffscreenUnkilledEnemies(prevCameraX: Double) {
+        let spawns = activeSpawnList()
+        guard !spawns.isEmpty else { return }
+
+        var liveSpawnIndices = Set<Int>()
+        for enemy in currentSnapshot.enemies where enemy.alive {
+            if let sIdx = entitySpawnIndexByID[enemy.id] {
+                liveSpawnIndices.insert(sIdx)
+            }
+        }
+
+        let camX = currentSnapshot.cameraX
+        let screenW = Double(NESConstants.screenWidth)
+        let scrollingLeft = camX < prevCameraX
+        let marioX = currentSnapshot.mario.x
+
+        for (sIdx, sp) in spawns.enumerated() {
+            if liveSpawnIndices.contains(sIdx) || defeatedSpawnIndices.contains(sIdx) {
+                continue
+            }
+            if sp.kind == .toad || sp.kind == .princess || sp.kind == .bowser || sp.kind == .lakitu {
+                continue
+            }
+            if (sp.kind == .cheepRed || sp.kind == .cheepGrey) && currentSnapshot.theme != .underwater {
+                continue
+            }
+
+            let spawnX = sp.col * 16.0
+            // Never pop an enemy onto the visible 256px screen or within 64px of Mario
+            if abs(spawnX - marioX) < 64.0 {
+                continue
+            }
+
+            let inOffscreenWakeBand: Bool
+            if scrollingLeft {
+                inOffscreenWakeBand = (spawnX >= camX - 64.0 && spawnX <= camX - 18.0)
+            } else {
+                inOffscreenWakeBand = (spawnX >= camX + screenW + 18.0 && spawnX <= camX + screenW + 64.0)
+            }
+
+            if inOffscreenWakeBand {
+                var adjusted = sp
+                if hardMode && adjusted.kind == .goomba {
+                    adjusted.kind = .buzzyBeetle
+                }
+                let newID = allocateEntityID()
+                let recreated = MarioEntitySystem.makeEnemy(from: adjusted, id: newID)
+                entitySpawnIndexByID[newID] = sIdx
+                currentSnapshot.enemies.append(recreated)
+            }
+        }
+    }
+
+    private static func matchSpawnIndex(
+        for enemy: EnemyEntity,
+        in spawns: [EnemySpawn],
+        excluding used: Set<Int>
+    ) -> Int? {
+        var bestIdx: Int? = nil
+        var bestDist: Double = 96.0
+        for (idx, sp) in spawns.enumerated() where !used.contains(idx) {
+            let sameFamily = (sp.kind == enemy.kind) ||
+                (sp.kind == .paratroopaGreen && enemy.kind == .koopaGreen) ||
+                (sp.kind == .paratroopaRed && enemy.kind == .koopaRed) ||
+                (sp.kind == .goomba && enemy.kind == .buzzyBeetle)
+            guard sameFamily else { continue }
+            let refX = (enemy.anchorX != 0) ? enemy.anchorX : enemy.x
+            let dist = abs(sp.col * 16.0 - refX)
+            if dist < bestDist {
+                bestDist = dist
+                bestIdx = idx
+            }
+        }
+        return bestIdx
     }
 
     // MARK: - Flagpole Victory Sequence
@@ -2201,15 +2660,15 @@ public final class GameSimulation: @unchecked Sendable {
         let timerOnesDigit = currentSnapshot.timeRemaining % 10
         let fireworksCount = (timerOnesDigit == 1 || timerOnesDigit == 3 || timerOnesDigit == 6) ? timerOnesDigit : 0
 
-        let grabY = currentSnapshot.mario.y
+        let grabFeetY = currentSnapshot.mario.y + currentSnapshot.mario.hitboxHeight
         let polePoints: Int
-        if grabY <= 60 {
+        if grabFeetY <= 72 {
             polePoints = 5000
-        } else if grabY <= 96 {
+        } else if grabFeetY <= 112 {
             polePoints = 2000
-        } else if grabY <= 132 {
+        } else if grabFeetY <= 144 {
             polePoints = 800
-        } else if grabY <= 168 {
+        } else if grabFeetY <= 176 {
             polePoints = 400
         } else {
             polePoints = 100
@@ -2221,10 +2680,10 @@ public final class GameSimulation: @unchecked Sendable {
                 id: allocateEntityID(),
                 kind: .scorePopup,
                 x: Double(flagCol * 16) + 12.0,
-                y: max(36.0, grabY),
+                y: max(40.0, min(176.0, grabFeetY - 12.0)),
                 vy: -0.9,
                 value: polePoints,
-                maxTimer: 48
+                maxTimer: 56
             )
         )
         soundEffects.append(.flagpole)
@@ -2322,7 +2781,7 @@ public final class GameSimulation: @unchecked Sendable {
                 let colM = Int(floor((mario.x + 8.0) / 16.0))
                 if isSolidTile(col: colM, row: footRow) {
                     var surfaceRow = footRow
-                    while surfaceRow > 3 && isSolidTile(col: colM, row: surfaceRow - 1) {
+                    while surfaceRow > 6 && isSolidTile(col: colM, row: surfaceRow - 1) {
                         surfaceRow -= 1
                     }
                     mario.y = Double(surfaceRow * 16) - mario.hitboxHeight
@@ -2351,10 +2810,10 @@ public final class GameSimulation: @unchecked Sendable {
 
         case .countingTime:
             if currentSnapshot.timeRemaining > 0 {
-                let stepTicks = min(3, currentSnapshot.timeRemaining)
-                currentSnapshot.timeRemaining -= stepTicks
-                addScore(stepTicks * 50)
-                if currentSnapshot.frameIndex % 2 == 0 {
+                // Authentic 1985 1-by-1 rolling digit countdown (60 ticks/sec, 50 pts per timer unit)
+                currentSnapshot.timeRemaining -= 1
+                addScore(50)
+                if currentSnapshot.frameIndex % 3 == 0 {
                     soundEffects.append(.timerTick)
                 }
             } else {
@@ -2362,8 +2821,17 @@ public final class GameSimulation: @unchecked Sendable {
             }
 
         case .raisingCastleFlag:
-            if currentSnapshot.castleFlagY > 80.0 {
-                currentSnapshot.castleFlagY = max(80.0, currentSnapshot.castleFlagY - 1.2)
+            // Align with authentic 5x5 castle (top battlement at row 8 -> y = 128, rising 32px to y = 96)
+            let raisedTargetY: Double = {
+                if let cCol = currentSnapshot.castleCol,
+                   cCol + 2 < currentSnapshot.widthCols,
+                   tileAt(col: cCol + 2, row: 6) != .empty {
+                    return 80.0
+                }
+                return 96.0
+            }()
+            if currentSnapshot.castleFlagY > raisedTargetY {
+                currentSnapshot.castleFlagY = max(raisedTargetY, currentSnapshot.castleFlagY - 1.2)
             } else if state.pendingFireworks > 0 {
                 state.subPhase = .fireworks
                 state.timer = 12
@@ -2438,20 +2906,21 @@ public final class GameSimulation: @unchecked Sendable {
         currentSnapshot.mario.visible = true
         currentSnapshot.mario.facing = .right
         currentSnapshot.mario.pose = .idle
-        soundEffects.append(.bump)
+        soundEffects.append(.breakBlock)
 
         let npcX: Double
+        let minHallStopX = Double((axeCol + 5) * 16)
         if let npc = currentSnapshot.enemies.first(where: { $0.kind == .toad || $0.kind == .princess }) {
-            npcX = npc.x - 28.0
+            npcX = max(minHallStopX, npc.x - 28.0)
         } else {
-            npcX = Double(min(currentSnapshot.widthCols - 4, axeCol + 6) * 16)
+            npcX = Double(min(currentSnapshot.widthCols - 4, axeCol + 8) * 16)
         }
 
         bowserState = BowserSequenceState(
             subPhase: .preFreeze,
             axeCol: axeCol,
             npcStopX: npcX,
-            timer: 14
+            timer: 10
         )
         currentSnapshot.sceneMode = .bowserDefeatSequence
     }
@@ -2485,7 +2954,7 @@ public final class GameSimulation: @unchecked Sendable {
                         }
                         if removedBridgeTile {
                             soundEffects.append(.breakBlock)
-                            state.timer = 4
+                            state.timer = 3
                             break
                         }
                     }
@@ -2541,7 +3010,7 @@ public final class GameSimulation: @unchecked Sendable {
                 let colM = Int(floor((mario.x + 8.0) / 16.0))
                 if isSolidTile(col: colM, row: footRow) {
                     var surfaceRow = footRow
-                    while surfaceRow > 3 && isSolidTile(col: colM, row: surfaceRow - 1) {
+                    while surfaceRow > 6 && isSolidTile(col: colM, row: surfaceRow - 1) {
                         surfaceRow -= 1
                     }
                     mario.y = Double(surfaceRow * 16) - mario.hitboxHeight
@@ -2552,7 +3021,8 @@ public final class GameSimulation: @unchecked Sendable {
             currentSnapshot.mario = mario
 
             let maxCamX = Double(max(0, currentSnapshot.widthCols * 16 - NESConstants.screenWidth))
-            let desiredCamX = min(maxCamX, state.npcStopX - 96.0)
+            let hallCamX = Double((state.axeCol + 2) * 16)
+            let desiredCamX = min(maxCamX, max(hallCamX, state.npcStopX - 192.0))
             if currentSnapshot.cameraX < desiredCamX {
                 currentSnapshot.cameraX = min(desiredCamX, currentSnapshot.cameraX + 1.5)
             }
@@ -2597,9 +3067,12 @@ public final class GameSimulation: @unchecked Sendable {
             currentSnapshot.dialogLines = [
                 "THANK YOU MARIO!",
                 "YOUR QUEST IS OVER.",
-                "WE PRESENT YOU A NEW QUEST."
+                "WE PRESENT YOU A NEW QUEST.",
+                "PUSH BUTTON B",
+                "TO SELECT A WORLD"
             ]
             hardMode = true
+            selectedHardModeWorld = 1
             modeTimer = 240
         } else {
             currentSnapshot.dialogLines = [
@@ -2623,7 +3096,7 @@ public final class GameSimulation: @unchecked Sendable {
                 gameCleared = true
             }
             modeTimer -= 1
-            if modeTimer <= 0 || justPressed.contains(.start) {
+            if modeTimer <= 0 || justPressed.contains(.start) || justPressed.contains(.run) {
                 resetToTitle(topScore: currentSnapshot.topScore)
             }
         } else {
@@ -2639,6 +3112,7 @@ public final class GameSimulation: @unchecked Sendable {
         let keepForm = currentSnapshot.mario.form != .small
         reachedCheckpoint = false
         savedMainAreaTiles = nil
+        savedMainDefeatedSpawns = nil
         if let nextID = currentSnapshot.levelID.next {
             activeLevel = Self.resolveLevel(nextID, in: levels)
             loadAreaFromCurrentLevel(
@@ -2695,6 +3169,7 @@ public final class GameSimulation: @unchecked Sendable {
         currentSnapshot.mario.invincibleTimer = 0
         currentSnapshot.mario.visible = true
         currentSnapshot.projectiles.removeAll()
+        activeVineX = nil
         modeTimer = 0
         currentSnapshot.sceneMode = .dying
     }
@@ -3001,7 +3476,8 @@ public final class GameSimulation: @unchecked Sendable {
         useCheckpoint: Bool,
         overrideCol: Double?,
         overrideRow: Double?,
-        restoringMainTiles: [TileKind]? = nil
+        restoringMainTiles: [TileKind]? = nil,
+        restoringDefeatedSpawns: Set<Int>? = nil
     ) {
         let keptForm: MarioForm = preserveForm ? currentSnapshot.mario.form : .small
         activeBumpFrames.removeAll()
@@ -3009,14 +3485,19 @@ public final class GameSimulation: @unchecked Sendable {
         activePipeTransition = nil
         flagpoleState = nil
         bowserState = nil
+        activeVineX = nil
+        takeoffSpeed = 0
         sprintMomentumFrames = 0
         didJumpAirborne = false
         swimStrokeTimer = 0
+        entitySpawnIndexByID.removeAll(keepingCapacity: true)
+        defeatedSpawnIndices = restoringDefeatedSpawns ?? []
 
         if subAreaID == nil && restoringMainTiles == nil {
             levelPlayFrameCount = 0
             timerSubFrameCount = 0
             passedMazeCols.removeAll()
+            defeatedSpawnIndices.removeAll()
             currentSnapshot.timeRemaining = activeLevel.timeLimit
             currentSnapshot.hurryUp = false
         }
@@ -3044,7 +3525,7 @@ public final class GameSimulation: @unchecked Sendable {
             currentSnapshot.dialogLines = []
 
             let maxCam = Double(max(0, sub.widthCols * 16 - NESConstants.screenWidth))
-            currentSnapshot.cameraX = sub.cameraLocked ? 0.0 : max(0.0, min(maxCam, spawnX - 64.0))
+            currentSnapshot.cameraX = sub.cameraLocked ? 0.0 : max(0.0, min(maxCam, spawnX - 88.0))
 
             currentSnapshot.mario = MarioState(
                 x: spawnX,
@@ -3058,7 +3539,7 @@ public final class GameSimulation: @unchecked Sendable {
                 starTimer: currentSnapshot.mario.starTimer
             )
 
-            currentSnapshot.enemies = instantiateEnemies(from: sub.enemies)
+            currentSnapshot.enemies = instantiateEnemies(from: sub.enemies, skippingDefeated: defeatedSpawnIndices)
             currentSnapshot.platforms = instantiatePlatforms(from: sub.platforms)
             activePipes = sub.pipes
             currentSnapshot.items = []
@@ -3092,14 +3573,14 @@ public final class GameSimulation: @unchecked Sendable {
             currentSnapshot.flagpoleCol = activeLevel.flagpoleCol
             currentSnapshot.flagY = 48.0
             currentSnapshot.castleCol = activeLevel.castleCol
-            currentSnapshot.castleFlagY = 112.0
+            currentSnapshot.castleFlagY = 128.0
             currentSnapshot.dialogLines = []
 
             let maxCam = Double(max(0, activeLevel.widthCols * 16 - NESConstants.screenWidth))
             if spawnCol <= activeLevel.startCol + 1.0 {
                 currentSnapshot.cameraX = 0.0
             } else {
-                currentSnapshot.cameraX = max(0.0, min(maxCam, spawnX - 64.0))
+                currentSnapshot.cameraX = max(0.0, min(maxCam, spawnX - 88.0))
             }
 
             currentSnapshot.mario = MarioState(
@@ -3114,7 +3595,7 @@ public final class GameSimulation: @unchecked Sendable {
                 starTimer: preserveForm ? currentSnapshot.mario.starTimer : 0
             )
 
-            currentSnapshot.enemies = instantiateEnemies(from: activeLevel.enemies)
+            currentSnapshot.enemies = instantiateEnemies(from: activeLevel.enemies, skippingDefeated: defeatedSpawnIndices)
             alignCastleNPCsToFloor()
             currentSnapshot.platforms = instantiatePlatforms(from: activeLevel.platforms)
             activePipes = activeLevel.pipes
@@ -3146,27 +3627,47 @@ public final class GameSimulation: @unchecked Sendable {
         return (activeLevel.startCol, activeLevel.startRow)
     }
 
-    private func instantiateEnemies(from spawns: [EnemySpawn]) -> [EnemyEntity] {
-        spawns.map { sp in
+    private func instantiateEnemies(from spawns: [EnemySpawn], skippingDefeated: Set<Int> = []) -> [EnemyEntity] {
+        var list: [EnemyEntity] = []
+        list.reserveCapacity(spawns.count)
+        for (idx, sp) in spawns.enumerated() where !skippingDefeated.contains(idx) {
             var adjusted = sp
             if hardMode && adjusted.kind == .goomba {
                 adjusted.kind = .buzzyBeetle
             }
-            let enemy = MarioEntitySystem.makeEnemy(from: adjusted, id: allocateEntityID())
-            return enemy
+            let id = allocateEntityID()
+            let enemy = MarioEntitySystem.makeEnemy(from: adjusted, id: id)
+            entitySpawnIndexByID[id] = idx
+            list.append(enemy)
         }
+        return list
     }
 
     private func respawnEnemiesInCols(from startCol: Int, to endCol: Int) {
-        currentSnapshot.enemies.removeAll {
-            let c = Int(floor($0.x / 16.0))
-            return c >= startCol && c <= endCol && $0.kind != .bowser && $0.kind != .toad && $0.kind != .princess
+        currentSnapshot.enemies.removeAll { enemy in
+            let c = Int(floor(enemy.x / 16.0))
+            let shouldRemove = c >= startCol && c <= endCol && enemy.kind != .bowser && enemy.kind != .toad && enemy.kind != .princess
+            if shouldRemove {
+                entitySpawnIndexByID.removeValue(forKey: enemy.id)
+            }
+            return shouldRemove
         }
-        let loopedSpawns = activeLevel.enemies.filter {
-            Int($0.col) >= startCol && Int($0.col) <= endCol &&
-            $0.kind != .bowser && $0.kind != .toad && $0.kind != .princess
+        for (idx, sp) in activeLevel.enemies.enumerated() {
+            let c = Int(sp.col)
+            guard c >= startCol && c <= endCol &&
+                  sp.kind != .bowser && sp.kind != .toad && sp.kind != .princess else {
+                continue
+            }
+            defeatedSpawnIndices.remove(idx)
+            var adjusted = sp
+            if hardMode && adjusted.kind == .goomba {
+                adjusted.kind = .buzzyBeetle
+            }
+            let newID = allocateEntityID()
+            let enemy = MarioEntitySystem.makeEnemy(from: adjusted, id: newID)
+            entitySpawnIndexByID[newID] = idx
+            currentSnapshot.enemies.append(enemy)
         }
-        currentSnapshot.enemies.append(contentsOf: instantiateEnemies(from: loopedSpawns))
     }
 
     private func instantiatePlatforms(from spawns: [PlatformSpawn]) -> [MovingPlatform] {
@@ -3177,16 +3678,27 @@ public final class GameSimulation: @unchecked Sendable {
         for sp in spawns {
             let id = allocateEntityID()
             assignedIDs.append(id)
+            let startX = sp.col * 16.0
+            let startY = sp.row * 16.0
+            let effectiveMinPos: Double
+            switch sp.kind {
+            case .falling:
+                effectiveMinPos = (abs(sp.minPos - 32.0) < 0.01) ? startY : sp.minPos
+            case .cloudRide:
+                effectiveMinPos = (abs(sp.minPos - 32.0) < 0.01) ? startX : sp.minPos
+            default:
+                effectiveMinPos = sp.minPos
+            }
             result.append(
                 MovingPlatform(
                     id: id,
                     kind: sp.kind,
-                    x: sp.col * 16.0,
-                    y: sp.row * 16.0,
+                    x: startX,
+                    y: startY,
                     width: Double(max(1, sp.widthSegments) * 16),
                     vx: 0,
                     vy: 0,
-                    minPos: sp.minPos,
+                    minPos: effectiveMinPos,
                     maxPos: sp.maxPos,
                     phase: sp.phase,
                     linkedID: nil
@@ -3219,8 +3731,8 @@ public final class GameSimulation: @unchecked Sendable {
     ) -> Bool {
         let footRow = Int(floor(feetY / 16.0))
         guard footRow >= 0 && footRow < heightRows else { return false }
-        let colL = max(0, min(widthCols - 1, Int(floor((x + 2.5) / 16.0))))
-        let colR = max(0, min(widthCols - 1, Int(floor((x + 13.5) / 16.0))))
+        let colL = max(0, min(widthCols - 1, Int(floor((x + 2.05) / 16.0))))
+        let colR = max(0, min(widthCols - 1, Int(floor((x + 13.95) / 16.0))))
         for c in colL...colR {
             if tiles[footRow * widthCols + c].isSolidFromTopAndSides {
                 return true
@@ -3256,7 +3768,7 @@ public final class GameSimulation: @unchecked Sendable {
     @inline(__always)
     private func isSolidTile(col: Int, row: Int) -> Bool {
         if row < 0 || row >= currentSnapshot.heightRows { return false }
-        if col < 0 || col >= currentSnapshot.widthCols { return true }
+        if col < 0 || col >= currentSnapshot.widthCols { return false }
         return tileAt(col: col, row: row).isSolidFromTopAndSides
     }
 
@@ -3278,7 +3790,7 @@ public final class GameSimulation: @unchecked Sendable {
             PauseMenuItem(label: "QUICK SAVE"),
             PauseMenuItem(label: "QUICK LOAD"),
             PauseMenuItem(label: "CRT SCANLINES", valueText: scanlines ? "ON" : "OFF"),
-            PauseMenuItem(label: "GHOST SHADOW", valueText: "ON"),
+            PauseMenuItem(label: "GHOST SHADOW", valueText: "OFF"),
             PauseMenuItem(label: "AUDIO", valueText: muted ? "MUTED" : "ON"),
             PauseMenuItem(label: "RESTART LEVEL"),
             PauseMenuItem(label: "TITLE SCREEN")
@@ -3314,5 +3826,3 @@ public final class GameSimulation: @unchecked Sendable {
         )
     }
 }
-
-

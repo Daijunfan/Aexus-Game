@@ -16,4 +16,6 @@ if ProcessInfo.processInfo.arguments.contains("--self-test") {
 let app = NSApplication.shared
 let controller = GameApplicationController()
 app.delegate = controller
-app.run()
+withExtendedLifetime(controller) {
+    app.run()
+}

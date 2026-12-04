@@ -3,7 +3,7 @@ import MarioCore
 
 /// Authentic 1985 NES *Super Mario Bros.* level definitions for Worlds 3, 4, and 5
 /// (Stages 3-1 through 5-4, 12 distinct full-length stages + secret underground, cloud,
-/// underwater, and Warp Zone sub-areas).
+/// underwater, and Warp Zone sub-areas, verified for seamless bidirectional camera scrolling).
 public enum World3To5Levels {
     public static func all() -> [LevelDefinition] {
         [
@@ -133,11 +133,11 @@ public enum World3To5Levels {
         )
         sub.fillGround(from: 0, to: 15, groundTile: .ground)
         sub.fillRect(.brick, colRange: 0...0, rowRange: 2...12)
-        sub.fillCeiling(from: 3, to: 13, row: 2, tile: .brick)
 
         switch variant {
         case 3:
-            // World 3-1 diamond brick & coin vault (ROM $c2 page 4)
+            // World 3-1 diamond brick & coin vault (ROM $c2 page 4; cols 1..3 open drop shaft)
+            sub.fillCeiling(from: 4, to: 10, row: 2, tile: .brick)
             sub.fillRect(.brick, colRange: 4...4, rowRange: 6...9)
             sub.fillRect(.brick, colRange: 5...5, rowRange: 6...7)
             sub.set(.brickPowerUp, col: 6, row: 6)
@@ -148,7 +148,8 @@ public enum World3To5Levels {
             addCoinRow(&sub, cols: 5...9, row: 9)
             addCoinRow(&sub, cols: 6...8, row: 10)
         case 4:
-            // World 4-1 / 4-2 raised brick shelf with 18 coins + hidden power-up
+            // World 4-1 / 4-2 raised brick shelf with 17 coins + hidden power-up
+            sub.fillCeiling(from: 4, to: 11, row: 2, tile: .brick)
             sub.fillRect(.brick, colRange: 3...3, rowRange: 9...11)
             sub.fillRect(.brick, colRange: 4...9, rowRange: 9...9)
             sub.fillRect(.brick, colRange: 10...10, rowRange: 9...11)
@@ -157,6 +158,7 @@ public enum World3To5Levels {
             addCoinRow(&sub, cols: 3...11, row: 12)
         default:
             // World 5-1 double-row upper coin gallery + multi-coin brick
+            sub.fillCeiling(from: 4, to: 11, row: 2, tile: .brick)
             sub.fillRect(.brick, colRange: 3...3, rowRange: 6...7)
             sub.fillRect(.brick, colRange: 4...8, rowRange: 7...7)
             sub.fillRect(.brick, colRange: 9...9, rowRange: 3...7)
@@ -165,10 +167,8 @@ public enum World3To5Levels {
             addCoinRow(&sub, cols: 4...8, row: 6)
         }
 
-        // Right-hand exit side pipe + vertical shaft
-        sub.addSidePipe(col: 13, topRow: 11, length: 3)
-        sub.fillRect(.pipeBodyLeft, colRange: 14...14, rowRange: 2...10)
-        sub.fillRect(.pipeBodyRight, colRange: 15...15, rowRange: 2...10)
+        // Seamless L-joint right-hand exit pipe + continuous vertical pipe shaft (cols 14..15, rows 2..12)
+        sub.addForkedExitPipe(mouthCol: 13, topRow: 11, shaftTopRow: 2)
 
         let exitPipe = PipeTrigger(
             col: 13,
@@ -319,8 +319,8 @@ public enum World3To5Levels {
         b.set(.brickVine, col: 131, row: 5)
         b.vineSubAreaID = 1
 
-        // Mid-late staircase & twin double-decker question formations
-        b.addAscendingStairs(startCol: 136, height: 6)
+        // Bidirectional 4-step plateau staircase & twin double-decker question formations
+        b.addAscendingStairs(startCol: 136, height: 4, topLandingExtraCols: 2)
         b.cutPit(cols: 142...143)
 
         b.set(.brick, col: 150, row: 5)
@@ -341,8 +341,10 @@ public enum World3To5Levels {
         b.set(.brickMultiCoin, col: 167, row: 9)
         b.fillRect(.brick, colRange: 168...170, rowRange: 9...9)
 
+        // Bidirectional stepped hurdle before pit 177..179 (3-high -> 4-high -> 2-high)
         b.fillRect(.hardBlock, colRange: 174...174, rowRange: 10...12)
-        b.fillRect(.hardBlock, colRange: 175...175, rowRange: 7...12)
+        b.fillRect(.hardBlock, colRange: 175...175, rowRange: 9...12)
+        b.fillRect(.hardBlock, colRange: 176...176, rowRange: 11...12)
         b.cutPit(cols: 177...179)
 
         // Classic 3-1 8-step final staircase (famous infinite 1-UP shell bounce setup)
@@ -367,7 +369,7 @@ public enum World3To5Levels {
             EnemySpawn(kind: .hammerBro, col: 113, row: 7.5),
             EnemySpawn(kind: .hammerBro, col: 117, row: 11.5),
             EnemySpawn(kind: .goomba, col: 139, row: 8.0),
-            EnemySpawn(kind: .goomba, col: 140, row: 7.0),
+            EnemySpawn(kind: .goomba, col: 140.5, row: 8.0),
             EnemySpawn(kind: .koopaGreen, col: 149, row: 11.5),
             EnemySpawn(kind: .koopaRed, col: 152, row: 3.5),
             EnemySpawn(kind: .goomba, col: 158, row: 12.0),
@@ -382,7 +384,7 @@ public enum World3To5Levels {
 
         b.subAreas = [
             makeUndergroundBonusSubArea(id: 0, variant: 3, exitCol: 67.5, exitRow: 10.0),
-            makeCloudCoinHeavenSubArea(id: 1, night: true, fallExitCol: 162.0)
+            makeCloudCoinHeavenSubArea(id: 1, night: true, fallExitCol: 163.0)
         ]
 
         return b.build()
@@ -523,25 +525,26 @@ public enum World3To5Levels {
         addCoinRow(&b, cols: 47...49, row: 6)
 
         b.addTreetopPlatform(startCol: 48, length: 5, row: 9)
-        b.addTreetopPlatform(startCol: 52, length: 11, row: 11)
+        b.addTreetopPlatform(startCol: 52, length: 12, row: 11)
         b.addTreetopPlatform(startCol: 53, length: 6, row: 7)
         b.set(.questionPowerUp, col: 55, row: 3)
         addCoinRow(&b, cols: 58...60, row: 9)
         b.addTreetopPlatform(startCol: 60, length: 5, row: 4)
         addCoinRow(&b, cols: 61...62, row: 3)
 
-        // Falling lift into wide canopy with 4 upper coin islets
+        // Bidirectional oscillating vertical lift bridging cols 64..69 into wide canopy
         b.platforms.append(
             PlatformSpawn(
-                kind: .falling,
-                col: 66.0,
-                row: 8.0,
+                kind: .oscillatingVertical,
+                col: 65.5,
+                row: 8.5,
                 widthSegments: 3,
                 minPos: 64.0,
-                maxPos: 224.0
+                maxPos: 192.0,
+                phase: 0
             )
         )
-        b.addTreetopPlatform(startCol: 71, length: 18, row: 13)
+        b.addTreetopPlatform(startCol: 70, length: 19, row: 13)
         b.addTreetopPlatform(startCol: 72, length: 3, row: 7)
         addCoinRow(&b, cols: 73...73, row: 6)
         b.addTreetopPlatform(startCol: 76, length: 3, row: 7)
@@ -632,7 +635,7 @@ public enum World3To5Levels {
             theme: .castle,
             scenery: .castleInterior,
             timeLimit: 300,
-            widthCols: 186,
+            widthCols: 190,
             startCol: 2.5,
             startRow: 12.0,
             checkpointCol: 94
@@ -689,11 +692,9 @@ public enum World3To5Levels {
         // Elevated approach ledge into Bowser's bridge
         b.fillRect(.castleBrick, colRange: 147...151, rowRange: 11...12)
 
-        // Section 5: Bowser Arena (world 3)
+        // Section 5: Bowser Arena & authentic Toad royal hall (world 3)
         b.addBowserArena(bridgeStartCol: 152, bridgeLength: 13, worldNumber: 3)
-        b.fillRect(.brick, colRange: 156...157, rowRange: 4...6)
-        b.fillRect(.castleBrick, colRange: 165...185, rowRange: 11...14)
-        b.fillRect(.castleBrick, colRange: 184...185, rowRange: 4...10)
+        b.fillRect(.brick, colRange: 156...157, rowRange: 5...5)
 
         b.platforms.append(
             PlatformSpawn(
@@ -837,12 +838,12 @@ public enum World3To5Levels {
             theme: .underground,
             scenery: .none,
             timeLimit: 400,
-            widthCols: 248,
+            widthCols: 254,
             startCol: 2.5,
             startRow: 12.0,
             checkpointCol: 98
         )
-        b.fillGround(from: 0, to: 247, groundTile: .ground)
+        b.fillGround(from: 0, to: 253, groundTile: .ground)
         b.fillCeiling(from: 5, to: 191, row: 2, tile: .brick)
 
         // Opening triple gap & enclosed brick power-up pocket (ROM L_UndergroundArea2)
@@ -892,11 +893,11 @@ public enum World3To5Levels {
         b.fillRect(.brick, colRange: 65...66, rowRange: 5...5)
         b.vineSubAreaID = 1
 
-        // Pipe & Buzzy Beetle cavern + enterable bonus pipe at col 84
+        // Pipe & Buzzy Beetle cavern + enterable bonus pipe at col 84 (4-high col 78 pipe keeps generous ceiling clearance)
         b.addPipe(col: 72, height: 3, hasPiranha: true)
         b.set(.brick, col: 76, row: 9)
         b.set(.brickMultiCoin, col: 77, row: 9)
-        b.addPipe(col: 78, height: 6, hasPiranha: true)
+        b.addPipe(col: 78, height: 4, hasPiranha: true)
         b.set(.brick, col: 80, row: 9)
         b.set(.brickStar, col: 81, row: 9)
         b.addPipe(col: 84, height: 3, hasPiranha: true)
@@ -968,34 +969,36 @@ public enum World3To5Levels {
             )
         )
 
-        // 10-coin brick gallery + ceiling access staircase for Warp Zone 5
+        // 10-coin brick gallery + ceiling access staircase for Warp Zone 5 (4-high col 180 pipe allows smooth bidirectional hops)
         b.set(.brickPowerUp, col: 161, row: 9)
         addCoinRow(&b, cols: 162...171, row: 8)
         b.fillRect(.brick, colRange: 162...171, rowRange: 9...9)
         b.addAscendingStairs(startCol: 173, height: 4)
         b.fillRect(.brick, colRange: 176...177, rowRange: 6...6)
-        b.addPipe(col: 180, height: 6, hasPiranha: true)
+        b.addPipe(col: 180, height: 4, hasPiranha: true)
         b.cutPit(cols: 182...183)
 
-        // Normal underground exit pipe at col 186 -> outdoor flagpole section at col 224
-        b.addSidePipe(col: 186, topRow: 11, length: 3)
-        b.fillRect(.pipeBodyLeft, colRange: 187...187, rowRange: 3...10)
-        b.fillRect(.pipeBodyRight, colRange: 188...188, rowRange: 3...10)
-        b.fillRect(.brick, colRange: 189...191, rowRange: 3...12)
+        // Normal underground exit L-joint pipe at col 186 -> outdoor flagpole section at col 228
+        b.addForkedExitPipe(mouthCol: 186, topRow: 11, shaftTopRow: 3)
+        b.fillRect(.brick, colRange: 189...191, rowRange: 2...12)
         b.pipes.append(
             PipeTrigger(
                 col: 186,
                 row: 11,
                 entryDirection: .right,
                 destinationSubArea: nil,
-                exitCol: 224.5,
+                exitCol: 228.5,
                 exitRow: 9.0,
                 exitDirection: .up
             )
         )
 
-        // Ceiling route -> Underground Warp Zone (World 5) at cols 193...216
-        b.fillCeiling(from: 193, to: 216, row: 2, tile: .brick)
+        // Authentic 16-column Underground Warp Zone (World 5) at w0 = 198 (cols 198..213; pre-room roof 192..197):
+        // - Left 1-col wall at col 198 (rows 2..12), 2-row ceiling at cols 198..208 (rows 2..3), right 3-col drop gap at 209..211, 2-col right wall at 212..213
+        b.fillRect(.brick, colRange: 192...197, rowRange: 2...12)
+        b.fillRect(.brick, colRange: 198...198, rowRange: 2...12)
+        b.fillRect(.brick, colRange: 198...208, rowRange: 2...3)
+        b.fillRect(.brick, colRange: 212...213, rowRange: 2...12)
         b.addPipe(col: 204, height: 3, hasPiranha: false)
         b.pipes.append(
             PipeTrigger(
@@ -1005,16 +1008,18 @@ public enum World3To5Levels {
                 warpWorld: 5
             )
         )
-        b.banners.append(TextBanner(col: 195, row: 5, text: "WELCOME TO WARP ZONE!"))
+        b.banners.append(TextBanner(col: 200, row: 6, text: "WELCOME TO WARP ZONE!"))
         b.banners.append(TextBanner(col: 204, row: 8, text: "5"))
 
-        // Full-height divider sealing Warp Zone 5 from outdoor flagpole area
-        b.fillRect(.hardBlock, colRange: 217...220, rowRange: 0...14)
+        // Solid 12-column camera isolation barrier sealing Warp Zone 5 from outdoor flagpole area (offscreen core cols 217..219 also seal rows 0..1 roof)
+        b.fillRect(.brick, colRange: 214...219, rowRange: 2...14)
+        b.fillRect(.brick, colRange: 217...219, rowRange: 0...1)
+        b.fillRect(.hardBlock, colRange: 220...225, rowRange: 2...14)
 
-        // Outdoor flagpole & castle goal area (cols 221...247)
-        b.addPipe(col: 224, height: 3, hasPiranha: false)
-        b.addAscendingStairs(startCol: 228, height: 8, topLandingExtraCols: 1)
-        b.addGoalFlagAndCastle(flagCol: 239, castleCol: 243)
+        // Outdoor flagpole & 5x5 castle goal area (cols 226...253)
+        b.addPipe(col: 228, height: 3, hasPiranha: false)
+        b.addAscendingStairs(startCol: 232, height: 8, topLandingExtraCols: 1)
+        b.addGoalFlagAndCastle(flagCol: 243, castleCol: 247)
 
         b.enemies.append(contentsOf: [
             EnemySpawn(kind: .goomba, col: 36, row: 9.0),
@@ -1037,13 +1042,13 @@ public enum World3To5Levels {
             id: .w4_2,
             theme: .overworld,
             scenery: .treesAndFences,
-            widthCols: 68,
+            widthCols: 64,
             heightRows: 15,
             startCol: 2.5,
             startRow: 12.0
         )
         warpSub.fillGround(from: 0, to: 10)
-        warpSub.fillGround(from: 39, to: 67)
+        warpSub.fillGround(from: 39, to: 63)
         warpSub.addMushroomPlatform(startCol: 12, length: 4, row: 9)
         addCoinRow(&warpSub, cols: 12...15, row: 8)
         warpSub.addMushroomPlatform(startCol: 16, length: 4, row: 5)
@@ -1060,17 +1065,16 @@ public enum World3To5Levels {
         addCoinRow(&warpSub, cols: 35...37, row: 9)
 
         warpSub.addAscendingStairs(startCol: 40, height: 8, topLandingExtraCols: 1)
-        warpSub.fillRect(.hardBlock, colRange: 49...61, rowRange: 4...4)
         warpSub.addPipe(col: 50, height: 3, hasPiranha: false)
         warpSub.addPipe(col: 54, height: 3, hasPiranha: false)
         warpSub.addPipe(col: 58, height: 3, hasPiranha: false)
-        warpSub.fillRect(.hardBlock, colRange: 64...67, rowRange: 2...12)
+        warpSub.fillRect(.hardBlock, colRange: 62...63, rowRange: 2...12)
 
         let vineWarpZone = SubAreaDefinition(
             id: 1,
             theme: .overworld,
             scenery: .treesAndFences,
-            widthCols: 68,
+            widthCols: 64,
             heightRows: 15,
             startCol: 2.5,
             startRow: 12.0,
@@ -1082,7 +1086,7 @@ public enum World3To5Levels {
                 PipeTrigger(col: 58, row: 10, entryDirection: .down, warpWorld: 6)
             ],
             banners: [
-                TextBanner(col: 48, row: 3, text: "WELCOME TO WARP ZONE!"),
+                TextBanner(col: 50, row: 6, text: "WELCOME TO WARP ZONE!"),
                 TextBanner(col: 50, row: 8, text: "8"),
                 TextBanner(col: 54, row: 8, text: "7"),
                 TextBanner(col: 58, row: 8, text: "6")
@@ -1114,13 +1118,14 @@ public enum World3To5Levels {
         b.fillGround(from: 0, to: 14)
         addCloudSkyScenery(&b)
 
-        // Giant Red Mushroom Ledge cluster #1 (ROM L_GroundArea13)
+        // Giant Red Mushroom Ledge cluster #1 (ROM L_GroundArea13 + overlapping lower caps for bidirectional traversal)
         b.addMushroomPlatform(startCol: 16, length: 5, row: 12)
         b.addMushroomPlatform(startCol: 20, length: 5, row: 5)
         addCoinRow(&b, cols: 21...23, row: 4)
 
         b.addMushroomPlatform(startCol: 24, length: 7, row: 9)
         addCoinRow(&b, cols: 25...29, row: 8)
+        b.addMushroomPlatform(startCol: 33, length: 4, row: 11)
         b.addMushroomPlatform(startCol: 34, length: 3, row: 4)
         b.addMushroomPlatform(startCol: 38, length: 7, row: 12)
         addCoinRow(&b, cols: 40...42, row: 11)
@@ -1179,10 +1184,11 @@ public enum World3To5Levels {
         addCoinRow(&b, cols: 122...122, row: 4)
         b.addMushroomPlatform(startCol: 124, length: 3, row: 10)
 
-        // Final mushroom caps & vertical lift onto goal cliff
+        // Final mushroom caps (with bidirectional lower cap at cols 140..143) & vertical lift onto goal cliff
         b.addMushroomPlatform(startCol: 133, length: 5, row: 9)
         addCoinRow(&b, cols: 133...137, row: 8)
-        b.addMushroomPlatform(startCol: 139, length: 4, row: 6)
+        b.addMushroomPlatform(startCol: 140, length: 4, row: 9)
+        b.addMushroomPlatform(startCol: 139, length: 4, row: 5)
         b.addMushroomPlatform(startCol: 144, length: 7, row: 12)
         b.addMushroomPlatform(startCol: 152, length: 5, row: 10)
         b.platforms.append(
@@ -1223,13 +1229,13 @@ public enum World3To5Levels {
             theme: .castle,
             scenery: .castleInterior,
             timeLimit: 400,
-            widthCols: 196,
+            widthCols: 200,
             startCol: 2.5,
             startRow: 12.0,
             checkpointCol: 88
         )
-        b.fillGround(from: 0, to: 195, groundTile: .castleBrick)
-        b.fillRect(.castleBrick, colRange: 0...195, rowRange: 2...2)
+        b.fillGround(from: 0, to: 199, groundTile: .castleBrick)
+        b.fillRect(.castleBrick, colRange: 0...199, rowRange: 2...2)
 
         // Opening lava bridge piers (ROM L_CastleArea2)
         cutLavaPit(&b, cols: 7...8)
@@ -1289,22 +1295,20 @@ public enum World3To5Levels {
             )
         )
 
-        // Pre-Bowser lava hurdles & Bowser Arena (world 4)
+        // Pre-Bowser lava hurdles & Bowser Arena + authentic Toad royal hall (world 4)
         cutLavaPit(&b, cols: 150...152)
         cutLavaPit(&b, cols: 156...158)
         b.fillRect(.castleBrick, colRange: 159...161, rowRange: 11...12)
 
         b.addBowserArena(bridgeStartCol: 162, bridgeLength: 13, worldNumber: 4)
-        b.set(.usedBlock, col: 164, row: 11)
-        b.fillRect(.castleBrick, colRange: 175...195, rowRange: 11...14)
-        b.fillRect(.castleBrick, colRange: 194...195, rowRange: 3...10)
+        b.set(.usedBlock, col: 164, row: 10)
 
         b.enemies.append(contentsOf: [
             EnemySpawn(kind: .fireBarClockwise, col: 60.0, row: 11.0, param: 6),
             EnemySpawn(kind: .fireBarCounterClockwise, col: 70.0, row: 11.0, param: 6),
             EnemySpawn(kind: .fireBarClockwise, col: 120.0, row: 9.0, param: 6),
             EnemySpawn(kind: .fireBarCounterClockwise, col: 132.0, row: 6.0, param: 6),
-            EnemySpawn(kind: .fireBarClockwise, col: 164.0, row: 11.0, param: 6),
+            EnemySpawn(kind: .fireBarClockwise, col: 164.0, row: 10.0, param: 6),
             EnemySpawn(kind: .podobo, col: 168.0, row: 12.5)
         ])
 
@@ -1368,9 +1372,12 @@ public enum World3To5Levels {
         b.addPipe(col: 163, height: 2, hasPiranha: false) // Bonus exit pipe
         b.addCannon(col: 170, height: 2)
 
-        // Closing staircase + signature 2-col tall wall jump before flagpole
-        b.addAscendingStairs(startCol: 182, height: 5)
-        b.fillRect(.hardBlock, colRange: 189...190, rowRange: 6...12)
+        // Closing staircase + bidirectional stepped summit before flagpole (zero pocket softlock & smooth leftward return)
+        b.addAscendingStairs(startCol: 182, height: 4, topLandingExtraCols: 1)
+        b.fillRect(.hardBlock, colRange: 187...188, rowRange: 10...12)
+        b.fillRect(.hardBlock, colRange: 189...190, rowRange: 7...12)
+        b.fillRect(.hardBlock, colRange: 191...191, rowRange: 9...12)
+        b.fillRect(.hardBlock, colRange: 192...192, rowRange: 11...12)
         b.addGoalFlagAndCastle(flagCol: 199, castleCol: 203)
 
         b.enemies.append(contentsOf: [
@@ -1456,10 +1463,12 @@ public enum World3To5Levels {
             )
         )
 
+        // Bidirectional stepped monoliths across pit 66..67 (4-high -> 5-high -> 3-high right step)
         b.addAscendingStairs(startCol: 62, height: 4)
         b.cutPit(cols: 66...67)
-        b.fillRect(.hardBlock, colRange: 68...68, rowRange: 8...12)
-        b.fillRect(.hardBlock, colRange: 69...70, rowRange: 7...12)
+        b.fillRect(.hardBlock, colRange: 68...68, rowRange: 9...12)
+        b.fillRect(.hardBlock, colRange: 69...69, rowRange: 8...12)
+        b.fillRect(.hardBlock, colRange: 70...70, rowRange: 10...12)
 
         // 5-question-block row + hidden coin stepping stone to Vine Brick (Cloud Heaven SubArea 1)
         for c in 78...82 {
@@ -1555,8 +1564,8 @@ public enum World3To5Levels {
         addCoinRow(&waterSub, cols: 53...56, row: 5)
         waterSub.fillRect(.underwaterGround, colRange: 53...56, rowRange: 6...6)
         waterSub.addAscendingStairs(startCol: 57, height: 2)
-        waterSub.addSidePipe(col: 60, topRow: 11, length: 4)
-        waterSub.fillRect(.underwaterGround, colRange: 61...63, rowRange: 2...10)
+        waterSub.fillRect(.underwaterGround, colRange: 61...63, rowRange: 2...12)
+        waterSub.addForkedExitPipe(mouthCol: 60, topRow: 11, shaftTopRow: 9)
 
         let underwaterBonus = SubAreaDefinition(
             id: 0,
@@ -1590,7 +1599,7 @@ public enum World3To5Levels {
 
         b.subAreas = [
             underwaterBonus,
-            makeCloudCoinHeavenSubArea(id: 1, night: false, fallExitCol: 130.0)
+            makeCloudCoinHeavenSubArea(id: 1, night: false, fallExitCol: 131.0)
         ]
 
         return b.build()
@@ -1616,7 +1625,7 @@ public enum World3To5Levels {
         // Opening cannon gives World 5-3 authentic Bullet Bill aerial pressure
         b.addCannon(col: 13, height: 2)
 
-        // Stepped treetop ascent & high coin ridge
+        // Stepped treetop ascent & high coin ridge (with lower canopy at cols 46..50 row 9 for bidirectional backtracking)
         b.addTreetopPlatform(startCol: 18, length: 5, row: 12)
         b.addTreetopPlatform(startCol: 25, length: 8, row: 9)
         b.addTreetopPlatform(startCol: 27, length: 5, row: 5)
@@ -1625,6 +1634,7 @@ public enum World3To5Levels {
         b.addTreetopPlatform(startCol: 34, length: 4, row: 12)
         addCoinRow(&b, cols: 35...36, row: 11)
         b.addTreetopPlatform(startCol: 38, length: 6, row: 8)
+        b.addTreetopPlatform(startCol: 46, length: 5, row: 9)
         b.addTreetopPlatform(startCol: 44, length: 7, row: 4)
         addCoinRow(&b, cols: 45...48, row: 3)
         b.addTreetopPlatform(startCol: 53, length: 5, row: 12)
@@ -1679,12 +1689,12 @@ public enum World3To5Levels {
         )
         addCoinRow(&b, cols: 104...106, row: 6)
 
-        // Late-stage Red Paratroopa canopy sequence
+        // Late-stage Red Paratroopa canopy sequence (row 10 at cols 129..132 keeps bidirectional jump height <= 3 tiles)
         b.addTreetopPlatform(startCol: 111, length: 5, row: 11)
         b.addTreetopPlatform(startCol: 118, length: 9, row: 7)
         b.addCannon(col: 125, height: 2, baseRow: 6)
-        b.addTreetopPlatform(startCol: 129, length: 4, row: 12)
-        addCoinRow(&b, cols: 129...131, row: 11)
+        b.addTreetopPlatform(startCol: 129, length: 4, row: 10)
+        addCoinRow(&b, cols: 129...131, row: 9)
         b.addTreetopPlatform(startCol: 135, length: 5, row: 9)
         addCoinRow(&b, cols: 139...141, row: 5)
         b.addTreetopPlatform(startCol: 142, length: 6, row: 9)
@@ -1739,6 +1749,8 @@ public enum World3To5Levels {
         )
         b.fillGround(from: 0, to: 191, groundTile: .castleBrick)
         b.fillRect(.castleBrick, colRange: 0...191, rowRange: 2...3)
+        b.set(.castleBrick, col: 0, row: 10)
+        b.fillRect(.castleBrick, colRange: 0...1, rowRange: 11...12)
 
         // Section 1: Lava chasm with stepped stone islands + Giant 9-Fireball Long Firebar!
         cutLavaPit(&b, cols: 15...21)
@@ -1802,11 +1814,9 @@ public enum World3To5Levels {
         }
         b.fillRect(.castleBrick, colRange: 151...153, rowRange: 11...12)
 
-        // Section 5: Bowser Arena (world 5)
+        // Section 5: Bowser Arena & authentic Toad royal hall (world 5)
         b.addBowserArena(bridgeStartCol: 154, bridgeLength: 13, worldNumber: 5)
         b.fillRect(.brick, colRange: 155...161, rowRange: 5...5)
-        b.fillRect(.castleBrick, colRange: 167...191, rowRange: 11...14)
-        b.fillRect(.castleBrick, colRange: 190...191, rowRange: 4...10)
 
         b.platforms.append(
             PlatformSpawn(
