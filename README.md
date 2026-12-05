@@ -1,33 +1,45 @@
-# Hobo Brawl
+# Hobo Brawl for macOS
 
-Pure native **Swift 6 + Metal 120 Hz + CoreGraphics @2x Retina + AVAudioEngine Street-Funk DSP + SQLite3 WAL** 1:1 macOS remake of SeethingSwarm & Armor Games' classic October 2008 Flash street beat-'em-up **Hobo** (4399《无敌流浪汉 1》).
+Play *Hobo*, the 2008 single-player Flash street brawler by SeethingSwarm, in a macOS window. Armor Games published the original on October 27, 2008. The app loads the game locally and requires no game account. [Armor Games](https://armorgames.com/play/2529/hobo) · [Author’s credits and controls on Newgrounds](https://www.newgrounds.com/portal/view/467050)
 
-## Architecture
+## Playing
 
-- **120 Hz 2.5D Belt-Scroller Combat (`HoboCore`)**: Authentic `600×470` logical (`1200×940` @2x Retina) Z-depth street combat with `260 ms` double-tap sprinting, 4-hit Belly-Strike punch chain (`A-A-A-A`), 3-hit Headbutt & Rear-Kick chain (`S-S-S`), Dash Belly Slam (`Run + A`), Sliding Dropkick (`Run + S`), single-use street Trash Can & Glass Bottle pickup/throwing, and all 6 progressively unlocked bodily combos (`AAS` Spit, `SSA` Snot Rocket, `AS` Mega Belch, `SA` Toxic Fart, `ASA` Vomit Torrent, `SAS` Dung Blast).
-- **4 Authentic Street Sections & 4 Bosses (`HoboWorld`)**: Landfill & Hotdogs Alley (`Football Jock` Boss -> `HOTDOGS`), Granny's Coffee & Stoner Park (`Mad Executive` Boss -> `PARKLIFE`), Arus Groceries & Nightclub (`Angry Cop` Boss -> `PUSSYCAT`), and Truck Yard Showdown (`City Dump Truck` vehicle Boss + Final Police Squad -> Prison Cell Surrender Ending & `SUPERHOBO`).
-- **Thick-Ink Flash Cartoon Vector Renderer (`HoboRenderer`)**: Hand-crafted SeethingSwarm comic outlines, symmetric top-left Hobo & top-right Target live expression portraits, crimson-gold menus, 2×3 Pause Combo Gallery, 11-beat Intro & 5-beat Prison Ending cutscenes, and 10-size Apple HIG Squircle `AppIcon.icns`.
-- **Real-Time Street Funk & Punk Synthesizer (`HoboAudio`)**: Zero-allocation `AVAudioEngine` slap-bass funk & punk-rock BGM loops plus 22 zero-clipping brawl SFX with strict headless silence protection.
-- **SQLite3 WAL Persistence (`HoboStorage`)**: Local zero-cloud progress, unlocked combos, checkpoint passwords, and high-score leaderboard in `~/Library/Application Support/HoboBrawl/hobo.sqlite3`.
+Click inside the game window to give it focus. In a fight, press **P** or the controller’s **Menu** button to see the combinations you have unlocked. The macOS host uses Apple’s GameController framework to translate an extended gamepad’s buttons into the original keyboard inputs. The table uses Xbox-style button labels.
 
-## Controls
+| Action | Keyboard | Gamepad |
+| --- | --- | --- |
+| Move | Arrow keys | D-pad or left stick |
+| Run | Double-tap Left or Right | Tap the D-pad left or right twice |
+| Punch | A | X |
+| Pick up a bottle or trash can, then throw it | A to pick up, A again to throw | X to pick up, X again to throw |
+| Kick | S | Y or B |
+| Perform an unlocked combo | Follow the A/S sequence on the pause screen | Use X for A and Y or B for S |
+| Pause or resume and view combos | P | Menu |
+| Change graphics quality | Q | — |
+| Cycle menu focus forward or backward | Tab or Shift + Tab | Right or left shoulder |
+| Activate the focused menu control | Enter | A |
 
-| Action | Keyboard | Controller |
-| :--- | :--- | :--- |
-| Move (2.5D Street Lane) | `Arrow Keys` / `WASD` | `D-Pad` / `Left Stick` |
-| Sprint / Run | Double-tap `Left` / `Right` (or `Shift`) | `L2` / `L3` |
-| Punch / Pick Up & Throw | `A` (or `J`) | `X` / `Square` |
-| Kick / Headbutt Chain | `S` (or `K`) | `Y` / `Triangle` |
-| Pause & View 6 Combos | `P` / `Esc` | `Menu` / `Options` |
-| Toggle Mute / Quality | `M` / `Q` | `R1` |
+## Game and player
 
-## CLI Reference
+The Swift macOS app hosts a WebKit `WKWebView`. Its `OriginalPlayer/` directory contains the game file (`original.swf`) and the bundled Ruffle JavaScript and WebAssembly player (`player/`). Ruffle plays the original game's menus, cutscenes, art, sound and combat on its **600 × 450 stage at a nominal 25 frames per second**. The application bundle carries these resources under `Contents/Resources/OriginalPlayer/`. The project targets macOS 14 or later.
 
-```bash
-hobo-brawl verify-game --json
-hobo-brawl simulate --section all --difficulty normal --json
-hobo-brawl snapshot --scene all --out /tmp/hobo_shots --scale 2
-hobo-brawl render-icon --out /tmp/hobo_icon.png --size 1024
-hobo-brawl audio-check --json
-hobo-brawl bench --frames 2400 --render-frames 120 --json
-```
+Ruffle mixes the music and effects from the SWF in Web Audio. The host passes the final stereo PCM mix to `AVAudioEngine` for playback. If the native output cannot accept it, the bridge can play subsequent audio through Web Audio.
+
+The sponsor SWF has SHA-256 `bac2ce02a078dad91d91144a576bacdfb4e872fd2d6ef2b053eb472df84cba35`. The original movie includes the creators’ art and music credits. The Ruffle license files ship alongside the player. [Original game file](https://cache.armorgames.com/files/games/hobo-2529.swf?v=1373587520) · [Ruffle](https://ruffle.rs/)
+
+## Command-line tools
+
+| Command | What it uses |
+| --- | --- |
+| `hobo-brawl snapshot --scene title --out /tmp/hobo-title.png` | A captured original game frame |
+| `hobo-brawl verify-game --json` | The separate Swift regression model |
+| `hobo-brawl simulate --section all --difficulty normal --json` | The model's simulated campaign |
+| `hobo-brawl bench --frames 1200 --render-frames 120 --json` | The Swift simulation and rendering benchmark |
+
+The Swift model advances at 120 simulation steps per second. Its regression results describe that implementation. The playable game follows the timing and ActionScript in the SWF.
+
+## Verifying a playthrough of the original
+
+The developer harness in [scripts/verify_original](scripts/verify_original/) drives the Ruffle player with keyboard and mouse input in muted headless Chrome. It adds read-only observations to a temporary copy of the movie so it can follow the campaign. The packaged game uses the original SWF.
+
+From `scripts/verify_original/`, install the dependencies listed in `package.json`, then use `node verify.cjs`. The harness uses a temporary evidence directory by default. Pass `--out` with a new or empty directory to keep the input log (`events.jsonl`), result (`result.json`) and screenshots together. A successful run must observe all four street sections in sequence, the final wave (20.4), and a frame of the ending. The result file records whether that particular run reached the ending.

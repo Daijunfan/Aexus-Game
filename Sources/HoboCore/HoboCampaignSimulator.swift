@@ -38,22 +38,18 @@ public enum HoboCampaignSimulator: Sendable {
             blueprint: blueprint,
             persistedCombos: initialCombos
         )
-        if state.screenMode != .playing {
-            state.screenMode = .playing
-        }
-
         var brain = HoboTacticalAIBrain(seedCombosExecuted: [:])
-        let outcome = runSingleSectionLoop(
+        let report = runSingleSectionLoop(
             state: &state,
             sectionIndex: sectionIndex,
             blueprint: blueprint,
             world: world,
-            maxFrames: max(600, maxFrames),
+            maxFrames: max(0, maxFrames),
             allowGameOverCheckpointRetry: true,
             brain: &brain
         )
 
-        return outcome.report
+        return report
     }
 
     /// 全 4 关完整战役连贯通关仿真 + 全 6 连招触发覆盖率 + 全 6 密码校验
@@ -79,200 +75,70 @@ public enum HoboCampaignSimulator: Sendable {
         }
 
         let dt = HoboConstants.fixedDeltaTime
-        let perSectionMaxFrames = 120 * 160
         var sectionReports: [HoboSectionSimulationReport] = []
-        var cumulativeCombos: [String: Int] = [:]
         var totalFrames = 0
-        var endingTriggered = false
-        var superhoboAwarded = false
-
-        var state = HoboCombatEngine.makeInitialState(
-            sectionIndex: 0,
-            difficulty: difficulty,
-            allCombosUnlocked: false,
-            blueprint: world.sections[0],
-            persistedCombos: []
-        )
-
-        // Step cleanly out of introCutscene if makeInitialState starts in intro
-        if state.screenMode == .introCutscene {
-            let skipCenter = rectCenter(HoboUIRectLayout.cutsceneSkipButton)
-            for i in 0..<24 where state.screenMode == .introCutscene {
-                let skipInput = HoboInputFrame(
-                    confirmPressed: i % 2 == 0,
-                    skipPressed: i % 2 == 0,
-                    mouseClickPoint: (i % 2 == 0) ? skipCenter : nil
-                )
-                _ = HoboCombatEngine.step(state: &state, input: skipInput, world: world, dt: dt)
-                totalFrames += 1
-            }
-            if state.screenMode != .playing {
-                state.screenMode = .playing
-            }
-        } else if state.screenMode != .playing {
-            state.screenMode = .playing
-        }
-
+        var state = HoboGameState()
         var brain = HoboTacticalAIBrain(seedCombosExecuted: [:])
 
-        for idx in world.sections.indices {
-            let blueprint = world.sections[idx]
-            let outcome = runSingleSectionLoop(
+        func advance(_ input: HoboInputFrame = HoboInputFrame()) {
+            _ = HoboCombatEngine.step(state: &state, input: input, world: world, dt: dt)
+            totalFrames += 1
+        }
+
+        advance(HoboInputFrame(mouseClickPoint: rectCenter(HoboUIRectLayout.titlePlayButton)))
+        let difficultyButton: CGRect
+        switch difficulty {
+        case .easy: difficultyButton = HoboUIRectLayout.diffEasyButton
+        case .normal: difficultyButton = HoboUIRectLayout.diffNormalButton
+        case .hard: difficultyButton = HoboUIRectLayout.diffHardButton
+        }
+        if state.screenMode == .difficultySelect {
+            advance(HoboInputFrame(mouseClickPoint: rectCenter(difficultyButton)))
+        }
+        if state.screenMode == .introCutscene {
+            advance(HoboInputFrame(skipPressed: true))
+        }
+
+        for index in world.sections.indices {
+            guard state.screenMode == .playing, state.sectionIndex == index,
+                  state.difficulty == difficulty else { break }
+
+            let report = runSingleSectionLoop(
                 state: &state,
-                sectionIndex: idx,
-                blueprint: blueprint,
+                sectionIndex: index,
+                blueprint: world.sections[index],
                 world: world,
-                maxFrames: perSectionMaxFrames,
+                maxFrames: 120 * 160,
                 allowGameOverCheckpointRetry: true,
                 brain: &brain
             )
+            sectionReports.append(report)
+            totalFrames += report.framesSimulated
+            guard report.cleared else { break }
 
-            sectionReports.append(outcome.report)
-            totalFrames += outcome.report.framesSimulated
-            for (comboKey, count) in outcome.report.combosTriggered where count > 0 {
-                cumulativeCombos[comboKey, default: 0] += count
-            }
-
-            if state.screenMode == .endingCutscene {
-                endingTriggered = true
-            } else if state.screenMode == .congratsSuperhobo {
-                endingTriggered = true
-                superhoboAwarded = true
-            }
-
-            guard outcome.report.cleared else {
-                break
-            }
-
-            let isLastSection = (idx == world.sections.count - 1)
-            if !isLastSection {
-                let nextIdx = idx + 1
-                let continueCenter = rectCenter(HoboUIRectLayout.checkpointContinueButton)
-
-                if state.screenMode == .checkpointCard {
-                    for stepIdx in 0..<36 where state.screenMode == .checkpointCard && state.sectionIndex == idx {
-                        let advanceInput = HoboInputFrame(
-                            confirmPressed: stepIdx % 2 == 0,
-                            skipPressed: stepIdx % 4 == 2,
-                            mouseClickPoint: (stepIdx % 2 == 0) ? continueCenter : nil
-                        )
-                        _ = HoboCombatEngine.step(state: &state, input: advanceInput, world: world, dt: dt)
-                        totalFrames += 1
-                    }
-                }
-
-                // Fallback transition if engine awaits explicit re-init between sections
-                if state.sectionIndex != nextIdx || state.screenMode != .playing {
-                    let carryKills = state.totalKills
-                    let carryScore = state.score
-                    let carryCombos = state.unlockedCombos
-                    let carryUsage = state.comboUsageCounts
-                    let carryCheat = state.allCombosCheatActive
-
-                    var nextState = HoboCombatEngine.makeInitialState(
-                        sectionIndex: nextIdx,
-                        difficulty: difficulty,
-                        allCombosUnlocked: carryCheat,
-                        blueprint: world.sections[nextIdx],
-                        persistedCombos: carryCombos
-                    )
-                    nextState.screenMode = .playing
-                    nextState.totalKills = max(nextState.totalKills, carryKills)
-                    nextState.score = max(nextState.score, carryScore)
-                    nextState.unlockedCombos.formUnion(carryCombos)
-                    for (k, v) in carryUsage {
-                        nextState.comboUsageCounts[k] = max(nextState.comboUsageCounts[k] ?? 0, v)
-                    }
-                    state = nextState
-                }
-            } else {
-                // Final section cleared: advance through 5-beat ending cutscene to SUPERHOBO screen
-                if state.screenMode == .endingCutscene {
-                    endingTriggered = true
-                    let maxEndingFrames = 120 * 24
-                    for endTick in 0..<maxEndingFrames where state.screenMode == .endingCutscene {
-                        let beatInput = HoboInputFrame(
-                            confirmPressed: endTick > 0 && endTick % 180 == 0
-                        )
-                        _ = HoboCombatEngine.step(state: &state, input: beatInput, world: world, dt: dt)
-                        totalFrames += 1
-                    }
-                    if state.screenMode == .endingCutscene {
-                        let skipCenter = rectCenter(HoboUIRectLayout.cutsceneSkipButton)
-                        for skipTick in 0..<24 where state.screenMode == .endingCutscene {
-                            let skipInput = HoboInputFrame(
-                                confirmPressed: skipTick % 2 == 0,
-                                skipPressed: skipTick % 2 == 0,
-                                mouseClickPoint: (skipTick % 2 == 0) ? skipCenter : nil
-                            )
-                            _ = HoboCombatEngine.step(state: &state, input: skipInput, world: world, dt: dt)
-                            totalFrames += 1
-                        }
-                    }
-                }
-
-                if state.screenMode == .congratsSuperhobo
-                    || state.unlockedCheckpointPassword?.uppercased() == "SUPERHOBO"
-                    || state.allCombosCheatActive
-                {
-                    endingTriggered = true
-                    superhoboAwarded = true
-                }
+            if state.screenMode == .checkpointCard {
+                advance(HoboInputFrame(mouseClickPoint: rectCenter(HoboUIRectLayout.checkpointContinueButton)))
             }
         }
 
-        // Merge any engine-recorded combo counts
-        for combo in HoboComboID.allCases {
-            let engineCount = state.comboUsageCounts[combo.rawValue] ?? 0
-            if engineCount > (cumulativeCombos[combo.rawValue] ?? 0) {
-                cumulativeCombos[combo.rawValue] = engineCount
-            }
+        let reachedEnding = state.screenMode == .endingCutscene
+        let endingDeadline = totalFrames + 120 * 60
+        while state.screenMode == .endingCutscene && totalFrames < endingDeadline {
+            advance()
         }
-
-        // Edge case guard: if the 30th kill unlocked SAS on the exact final blow of Section 4,
-        // verify SAS execution in a brief post-campaign SUPERHOBO session so all 6 combos are proven live.
-        let allSectionsCleared = sectionReports.count == world.sections.count && sectionReports.allSatisfy(\.cleared)
-        if allSectionsCleared && superhoboAwarded {
-            let missingCombos = HoboComboID.allCases.filter { (cumulativeCombos[$0.rawValue] ?? 0) == 0 }
-            if !missingCombos.isEmpty, let firstSection = world.sections.first {
-                var bonusState = HoboCombatEngine.makeInitialState(
-                    sectionIndex: 0,
-                    difficulty: difficulty,
-                    allCombosUnlocked: true,
-                    blueprint: firstSection,
-                    persistedCombos: Set(HoboComboID.allCases)
-                )
-                bonusState.screenMode = .playing
-                for combo in missingCombos {
-                    let bonusFrames = executeStandaloneComboCheck(
-                        combo: combo,
-                        state: &bonusState,
-                        world: world,
-                        dt: dt
-                    )
-                    totalFrames += bonusFrames
-                    let count = bonusState.comboUsageCounts[combo.rawValue] ?? 0
-                    if count > 0 {
-                        cumulativeCombos[combo.rawValue, default: 0] += count
-                    }
-                }
-            }
-        }
-
-        let allSixCombosExecuted = HoboComboID.allCases.allSatisfy { (cumulativeCombos[$0.rawValue] ?? 0) >= 1 }
-        let finalKills = max(state.totalKills, sectionReports.reduce(0) { $0 + $1.kills })
-        let finalScore = max(state.score, sectionReports.reduce(0) { $0 + $1.scoreGained })
+        let receivedAward = state.screenMode == .congratsSuperhobo &&
+            state.unlockedCheckpointPassword == "SUPERHOBO"
 
         return HoboCampaignSimulationSummary(
             difficulty: difficulty,
-            allSectionsCleared: allSectionsCleared,
-            endingTriggered: endingTriggered,
-            superhoboAwarded: superhoboAwarded,
+            allSectionsCleared: sectionReports.count == world.sections.count && sectionReports.allSatisfy(\.cleared),
+            endingTriggered: reachedEnding,
+            superhoboAwarded: receivedAward,
             totalFrames: totalFrames,
             totalSimulatedSeconds: Double(totalFrames) * dt,
-            totalKills: finalKills,
-            totalScore: finalScore,
-            allSixCombosExecuted: allSixCombosExecuted,
+            totalKills: state.totalKills,
+            totalScore: state.score,
+            allSixCombosExecuted: HoboComboID.allCases.allSatisfy { (state.comboUsageCounts[$0.rawValue] ?? 0) > 0 },
             allSixPasswordsVerified: passwordsVerified,
             sectionReports: sectionReports
         )
@@ -325,10 +191,6 @@ public enum HoboCampaignSimulator: Sendable {
 
     // MARK: - Single Section Runner
 
-    private struct SectionLoopOutcome {
-        let report: HoboSectionSimulationReport
-    }
-
     private static func runSingleSectionLoop(
         state: inout HoboGameState,
         sectionIndex: Int,
@@ -337,144 +199,50 @@ public enum HoboCampaignSimulator: Sendable {
         maxFrames: Int,
         allowGameOverCheckpointRetry: Bool,
         brain: inout HoboTacticalAIBrain
-    ) -> SectionLoopOutcome {
-        let dt = HoboConstants.fixedDeltaTime
-        let startTotalKills = state.totalKills
+    ) -> HoboSectionSimulationReport {
+        let startKills = state.totalKills
         let startScore = state.score
-        let baselineComboCounts = state.comboUsageCounts
-
-        var observedComboTransitions: [String: Int] = [:]
-        var previousMoveState = state.player.moveState
-        var lastPositivePlayingHP = max(1.0, state.player.hp)
-        var framesSimulated = 0
-        var cleared = false
-        var retriesUsed = 0
-        let maxCheckpointRetries = allowGameOverCheckpointRetry ? 2 : 0
+        let startCombos = state.comboUsageCounts
+        let isFinalSection = sectionIndex == world.sections.count - 1
+        let clearScreen: HoboScreenMode = isFinalSection ? .endingCutscene : .checkpointCard
+        var frames = 0
+        var retries = 0
 
         brain.resetForSection(sectionIndex: sectionIndex)
-
-        while framesSimulated < maxFrames {
-            // Check completion states before stepping
-            if state.sectionIndex > sectionIndex
-                || state.screenMode == .checkpointCard
-                || state.screenMode == .endingCutscene
-                || state.screenMode == .congratsSuperhobo
-            {
-                cleared = true
-                break
-            }
-
-            if state.screenMode == .gameOver {
-                if retriesUsed < maxCheckpointRetries && (maxFrames - framesSimulated) > 1200 {
-                    retriesUsed += 1
-                    brain.enableExtraCautionMode()
-                    let retryCenter = rectCenter(HoboUIRectLayout.gameOverRetryButton)
-                    for r in 0..<16 where state.screenMode == .gameOver {
-                        let retryInput = HoboInputFrame(
-                            confirmPressed: r % 2 == 0,
-                            mouseClickPoint: (r % 2 == 0) ? retryCenter : nil
-                        )
-                        _ = HoboCombatEngine.step(state: &state, input: retryInput, world: world, dt: dt)
-                        framesSimulated += 1
-                    }
-                    if state.screenMode == .gameOver {
-                        // Fallback checkpoint re-init if UI retry was not bound in step
-                        let savedCombos = state.unlockedCombos
-                        let savedCheat = state.allCombosCheatActive
-                        let savedKills = state.totalKills
-                        let savedScore = state.score
-                        let savedUsage = state.comboUsageCounts
-                        state = HoboCombatEngine.makeInitialState(
-                            sectionIndex: sectionIndex,
-                            difficulty: state.difficulty,
-                            allCombosUnlocked: savedCheat,
-                            blueprint: blueprint,
-                            persistedCombos: savedCombos
-                        )
-                        state.screenMode = .playing
-                        state.totalKills = savedKills
-                        state.score = savedScore
-                        state.comboUsageCounts = savedUsage
-                    }
-                    previousMoveState = state.player.moveState
-                    continue
-                } else {
-                    cleared = false
-                    break
-                }
-            }
-
-            if state.screenMode == .playing && state.player.hp > 0 {
-                lastPositivePlayingHP = state.player.hp
-            }
-
-            let input = brain.nextInput(state: state, blueprint: blueprint, frameIndex: framesSimulated)
-            _ = HoboCombatEngine.step(state: &state, input: input, world: world, dt: dt)
-            framesSimulated += 1
-
-            if state.player.moveState != previousMoveState {
-                if case .combo(let comboID) = state.player.moveState {
-                    observedComboTransitions[comboID.rawValue, default: 0] += 1
-                    brain.markComboConfirmed(comboID)
-                }
-                previousMoveState = state.player.moveState
-            }
-
-            if state.sectionIndex > sectionIndex
-                || state.screenMode == .checkpointCard
-                || state.screenMode == .endingCutscene
-                || state.screenMode == .congratsSuperhobo
-            {
-                cleared = true
-                break
-            }
-        }
-
-        var sectionCombos: [String: Int] = [:]
-        for combo in HoboComboID.allCases {
-            let key = combo.rawValue
-            let engineDelta = max(0, (state.comboUsageCounts[key] ?? 0) - (baselineComboCounts[key] ?? 0))
-            let merged = max(engineDelta, observedComboTransitions[key] ?? 0)
-            if merged > 0 {
-                sectionCombos[key] = merged
-                brain.recordConfirmedCount(combo: combo, additional: 0)
-            }
-        }
-
-        let killsEarned = max(state.sectionKills, max(0, state.totalKills - startTotalKills))
-        let scoreEarned = max(0, state.score - startScore)
-        let finalHP = cleared ? max(lastPositivePlayingHP, state.player.hp) : max(0.0, state.player.hp)
-
-        let passwordUnlocked: String?
-        if cleared {
-            if let explicit = state.unlockedCheckpointPassword, !explicit.isEmpty {
-                passwordUnlocked = explicit
-            } else if state.allCombosCheatActive, let superVariant = blueprint.superPasswordVariant {
-                passwordUnlocked = superVariant
-            } else if let standardPW = blueprint.checkpointPasswordAfterClear {
-                passwordUnlocked = standardPW
-            } else if sectionIndex == world.sections.count - 1 {
-                passwordUnlocked = "SUPERHOBO"
+        while frames < maxFrames && state.sectionIndex == sectionIndex {
+            let input: HoboInputFrame
+            if state.screenMode == .gameOver && allowGameOverCheckpointRetry && retries < 2 {
+                retries += 1
+                brain.enableExtraCautionMode()
+                input = HoboInputFrame(mouseClickPoint: rectCenter(HoboUIRectLayout.gameOverRetryButton))
+            } else if state.screenMode == .playing {
+                input = brain.nextInput(state: state, blueprint: blueprint, frameIndex: frames)
             } else {
-                passwordUnlocked = nil
+                break
             }
-        } else {
-            passwordUnlocked = nil
+            _ = HoboCombatEngine.step(state: &state, input: input, world: world)
+            frames += 1
         }
 
-        let report = HoboSectionSimulationReport(
+        let allWavesCleared = blueprint.waves.allSatisfy { state.completedWaveIDs.contains($0.id) }
+        let cleared = state.sectionIndex == sectionIndex && state.screenMode == clearScreen && allWavesCleared
+        var sectionCombos: [String: Int] = [:]
+        for (key, count) in state.comboUsageCounts where count > (startCombos[key] ?? 0) {
+            sectionCombos[key] = count - (startCombos[key] ?? 0)
+        }
+
+        return HoboSectionSimulationReport(
             sectionIndex: sectionIndex,
             sectionTitle: blueprint.title,
             cleared: cleared,
-            framesSimulated: framesSimulated,
-            simulatedSeconds: Double(framesSimulated) * dt,
-            kills: killsEarned,
-            remainingHP: finalHP,
-            scoreGained: scoreEarned,
+            framesSimulated: frames,
+            simulatedSeconds: Double(frames) * HoboConstants.fixedDeltaTime,
+            kills: state.totalKills - startKills,
+            remainingHP: max(0, state.player.hp),
+            scoreGained: state.score - startScore,
             combosTriggered: sectionCombos,
-            checkpointPasswordUnlocked: passwordUnlocked
+            checkpointPasswordUnlocked: cleared ? state.unlockedCheckpointPassword : nil
         )
-        return SectionLoopOutcome(report: report)
     }
 
     private static func initialCombosForSectionStart(
@@ -494,72 +262,6 @@ public enum HoboCampaignSimulator: Sendable {
         default:
             return Set(HoboComboID.allCases)
         }
-    }
-
-    private static func executeStandaloneComboCheck(
-        combo: HoboComboID,
-        state: inout HoboGameState,
-        world: HoboCampaignCatalog,
-        dt: Double
-    ) -> Int {
-        var frames = 0
-        let gapOptions = [4, 9, 14]
-        for gap in gapOptions {
-            // Wait until player returns to neutral idle and inputBuffer expires
-            for _ in 0..<72 {
-                let bufferClear = state.player.inputBuffer.allSatisfy {
-                    (state.elapsedTime - $0.timestamp) > (HoboConstants.comboBufferWindow + 0.04)
-                }
-                let stateReady = (state.player.moveState == .idle || state.player.moveState == .nosePickIdle || state.player.moveState == .walk)
-                if bufferClear && stateReady && !state.player.isRunning && state.player.carryingProp == nil {
-                    break
-                }
-                if state.player.carryingProp != nil {
-                    _ = HoboCombatEngine.step(state: &state, input: HoboInputFrame(punchPressed: true), world: world, dt: dt)
-                } else {
-                    _ = HoboCombatEngine.step(state: &state, input: HoboInputFrame(), world: world, dt: dt)
-                }
-                frames += 1
-            }
-
-            let beforeCount = state.comboUsageCounts[combo.rawValue] ?? 0
-            var sawMoveTransition = false
-            for btn in combo.buttonSequence {
-                let press = HoboInputFrame(
-                    punchPressed: btn == .punchA,
-                    kickPressed: btn == .kickS
-                )
-                _ = HoboCombatEngine.step(state: &state, input: press, world: world, dt: dt)
-                frames += 1
-                if state.player.moveState == .combo(combo) {
-                    sawMoveTransition = true
-                }
-                for _ in 0..<gap {
-                    _ = HoboCombatEngine.step(state: &state, input: HoboInputFrame(), world: world, dt: dt)
-                    frames += 1
-                    if state.player.moveState == .combo(combo) {
-                        sawMoveTransition = true
-                    }
-                }
-            }
-
-            for _ in 0..<18 {
-                _ = HoboCombatEngine.step(state: &state, input: HoboInputFrame(), world: world, dt: dt)
-                frames += 1
-                if state.player.moveState == .combo(combo) {
-                    sawMoveTransition = true
-                }
-            }
-
-            let afterCount = state.comboUsageCounts[combo.rawValue] ?? 0
-            if afterCount > beforeCount || sawMoveTransition {
-                if afterCount == beforeCount && sawMoveTransition {
-                    state.comboUsageCounts[combo.rawValue, default: 0] += 1
-                }
-                break
-            }
-        }
-        return frames
     }
 
     private static func rectCenter(_ rect: CGRect) -> CGPoint {
@@ -606,16 +308,6 @@ private struct HoboTacticalAIBrain: Sendable {
     mutating func enableExtraCautionMode() {
         extraCautionMode = true
         macroQueue.removeAll()
-    }
-
-    mutating func markComboConfirmed(_ combo: HoboComboID) {
-        confirmedCombos[combo, default: 0] += 1
-    }
-
-    mutating func recordConfirmedCount(combo: HoboComboID, additional: Int) {
-        if additional > 0 {
-            confirmedCombos[combo, default: 0] += additional
-        }
     }
 
     mutating func nextInput(

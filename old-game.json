@@ -1,16 +1,16 @@
 {
   "id": "hobo-brawl",
   "title": "Hobo Brawl",
-  "subtitle": "SeethingSwarm's Hobo (2008 Native macOS Remake)",
-  "tagline": "Wake up on the wrong side of the trashcan, unlock 6 outrageous combos, and smash the City Dump Truck at 120 Hz.",
-  "editorialSummary": "Pure native Swift 6, Metal 120 Hz, CoreGraphics @2x Retina, and real-time AVAudioEngine street-punk/funk DSP 1:1 remake of SeethingSwarm & Armor Games' iconic October 2008 Flash street beat-'em-up Hobo (4399 无敌流浪汉 1). Features responsive 2.5D belt-scrolling combat, double-tap sprinting, 4-hit belly-strike & 3-hit headbutt/mule-kick chains, dash belly-slams & sliding dropkicks, throwable street trash cans & glass bottles, all 6 progressively unlocked gross-out combos (AAS Spit, SSA Snot, AS Belch, SA Fart, ASA Vomit Torrent, SAS Poop Blast), 4 authentic graffiti-filled city sections, 4 Boss fights culminating in the ramming City Dump Truck & prison-cell nap ending, all 6 classic passwords (HOTDOGS, PARKLIFE, PUSSYCAT, SUPERHOBO, SUPERDOGS, SUPERPARK), and SQLite WAL persistence.",
+  "subtitle": "Hobo (2008) for macOS",
+  "tagline": "Brawl through the streets and unlock Hobo’s special moves.",
+  "editorialSummary": "SeethingSwarm’s 2008 Flash street brawler, published by Armor Games. A Swift macOS app plays the original SWF in a WebKit view using bundled Ruffle. The original 600 × 450 game stages its fights, cutscenes and combo demonstrations at a nominal 25 frames per second. Play locally with a keyboard or a compatible gamepad, with no game account required.",
   "releaseYear": 2008,
-  "version": "1.0.0",
-  "developer": "SeethingSwarm (Native macOS Remake)",
+  "version": "2.0.0",
+  "developer": "SeethingSwarm",
   "category": "arcadeAction",
   "playersBadge": "1 Player Street Brawler",
-  "frameRateBadge": "120 Hz",
-  "engineBadge": "Swift 6 · Metal · Street Funk DSP",
+  "frameRateBadge": "25 fps",
+  "engineBadge": "Original SWF · Ruffle · WebKit",
   "controllerSupport": true,
   "accentHex": "#AB1500",
   "secondaryAccentHex": "#F3E891",
@@ -33,42 +33,63 @@
     "assets/shot4.png"
   ],
   "architectureHighlights": [
-    "1:1 faithful 2.5D belt-scroller physics (600×470 logical @2x Retina, Z-depth lane sorting, 260ms double-tap sprint, 4-punch belly strike, 3-kick headbutt chain, dash belly-slam & slide kick)",
-    "All 6 authentic progressive combos (AAS Spit, SSA Snot, AS Belch, SA Fart, ASA Vomit, SAS Poop Blast) with 420ms cancel buffer, disgust stun, and 2×3 Pause Combo Gallery",
-    "All 4 classic 2008 sections (City Dump & Hotdogs Alley, Granny's Coffee & Stoner Park, Groceries & Nightclub, Truck Yard vs City Dump Truck Boss) + 11-beat Intro & 5-beat Prison Surrender Ending",
-    "Hand-drawn SeethingSwarm thick-ink Flash comic aesthetic with symmetric top-left/top-right live expression portraits, crimson-gold UI, and all 6 passwords including SUPERHOBO",
-    "Real-time AVAudioEngine slap-bass funk & street-punk DSP synthesizer + 26 zero-clipping cartoon brawl SFX + SQLite3 WAL save & high scores"
+    "Original game logic, artwork and sound in the 2008 SWF",
+    "Bundled Ruffle JavaScript and WebAssembly player in a Swift-hosted WKWebView",
+    "600 × 450 Flash stage at 25 fps",
+    "Separate 120 Hz Swift simulation for command-line regression checks",
+    "Native GameController input mapped to Flash keyboard events",
+    "Original Web Audio stereo mix delivered to AVAudioEngine for playback"
   ],
   "controls": [
     {
-      "action": "Move (2.5D Street Lane)",
-      "keyboard": "Arrow Keys / WASD",
-      "controller": "D-Pad / Left Stick"
+      "action": "Move",
+      "keyboard": "Arrow keys",
+      "controller": "D-pad or left stick"
     },
     {
-      "action": "Run / Sprint",
-      "keyboard": "Double-Tap Left or Right (or Hold Shift)",
-      "controller": "L2 / Left Stick Click"
+      "action": "Run",
+      "keyboard": "Double-tap Left or Right",
+      "controller": "Tap the D-pad left or right twice"
     },
     {
-      "action": "Punch / Pick Up & Throw Prop",
-      "keyboard": "A (or J)",
-      "controller": "X / Square"
+      "action": "Punch",
+      "keyboard": "A",
+      "controller": "X"
     },
     {
-      "action": "Kick / Headbutt Chain",
-      "keyboard": "S (or K)",
-      "controller": "Y / Triangle"
+      "action": "Pick up a bottle or trash can, then throw it",
+      "keyboard": "A to pick up, A again to throw",
+      "controller": "X to pick up, X again to throw"
     },
     {
-      "action": "Special Combos",
-      "keyboard": "AAS · SSA · AS · SA · ASA · SAS",
-      "controller": "X / Y Sequences"
+      "action": "Kick",
+      "keyboard": "S",
+      "controller": "Y or B"
     },
     {
-      "action": "Pause & View Combos / Mute",
-      "keyboard": "P or Esc (Pause) · M (Mute) · Q (Quality)",
-      "controller": "Menu / Options"
+      "action": "Perform an unlocked combo",
+      "keyboard": "Follow the A/S sequence on the pause screen",
+      "controller": "Use X for A and Y or B for S"
+    },
+    {
+      "action": "Pause or resume and view combos",
+      "keyboard": "P",
+      "controller": "Menu"
+    },
+    {
+      "action": "Change graphics quality",
+      "keyboard": "Q",
+      "controller": "—"
+    },
+    {
+      "action": "Cycle menu focus forward or backward",
+      "keyboard": "Tab or Shift + Tab",
+      "controller": "Right or left shoulder"
+    },
+    {
+      "action": "Activate the focused menu control",
+      "keyboard": "Enter",
+      "controller": "A"
     }
   ],
   "cliExamples": [

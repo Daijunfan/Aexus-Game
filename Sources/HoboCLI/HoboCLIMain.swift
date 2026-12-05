@@ -18,22 +18,23 @@ struct HoboCLIMain {
             return
         }
 
+        let arguments = args.dropFirst()
         do {
             switch subcommand {
             case "render-icon":
-                try handleRenderIcon(args: Array(args.dropFirst()))
+                try handleRenderIcon(args: options(arguments, valueFlags: ["--out", "--size"]))
             case "render-assets":
-                try handleRenderAssets(args: Array(args.dropFirst()))
+                try handleRenderAssets(args: options(arguments, valueFlags: ["--out"]))
             case "snapshot":
-                try handleSnapshot(args: Array(args.dropFirst()))
+                try handleSnapshot(args: options(arguments, valueFlags: ["--scene", "--out", "--scale"]))
             case "verify-game":
-                try handleVerifyGame(args: Array(args.dropFirst()))
+                try handleVerifyGame(args: options(arguments, valueFlags: []))
             case "simulate":
-                try handleSimulate(args: Array(args.dropFirst()))
+                try handleSimulate(args: options(arguments, valueFlags: ["--section", "--difficulty"], switches: ["--json", "--all-combos"]))
             case "audio-check":
-                try handleAudioCheck(args: Array(args.dropFirst()))
+                try handleAudioCheck(args: options(arguments, valueFlags: []))
             case "bench":
-                try handleBench(args: Array(args.dropFirst()))
+                try handleBench(args: options(arguments, valueFlags: ["--frames", "--render-frames"]))
             case "--help", "-h", "help":
                 printUsage()
             default:
@@ -47,69 +48,94 @@ struct HoboCLIMain {
         }
     }
 
-    private static func flagValue(_ flag: String, in args: [String]) -> String? {
-        guard let idx = args.firstIndex(of: flag), idx + 1 < args.count else { return nil }
-        return args[idx + 1]
+    private static func argumentError(_ message: String) -> NSError {
+        NSError(domain: "HoboCLI", code: 1, userInfo: [NSLocalizedDescriptionKey: message])
     }
 
-    private static func handleRenderIcon(args: [String]) throws {
-        let outPath = flagValue("--out", in: args) ?? "/tmp/hobo_icon.png"
-        let size = Int(flagValue("--size", in: args) ?? "1024") ?? 1024
-        try HoboMasterCompositor.renderIconPNG(size: size, to: URL(fileURLWithPath: outPath))
-        if args.contains("--json") {
-            print("{\"status\":\"ok\",\"out\":\"\(outPath)\",\"size\":\(size)}")
+    private static func options(
+        _ arguments: ArraySlice<String>,
+        valueFlags: Set<String>,
+        switches: Set<String> = ["--json"]
+    ) throws -> [String: String] {
+        var parsed: [String: String] = [:]
+        var iterator = arguments.makeIterator()
+        while let key = iterator.next() {
+            guard parsed[key] == nil else { throw argumentError("Duplicate option \(key)") }
+            if switches.contains(key) {
+                parsed[key] = "true"
+            } else if valueFlags.contains(key) {
+                guard let value = iterator.next(), !value.isEmpty, !value.hasPrefix("--") else {
+                    throw argumentError("Missing value for \(key)")
+                }
+                parsed[key] = value
+            } else {
+                throw argumentError("Unknown option \(key)")
+            }
+        }
+        return parsed
+    }
+
+    private static func printJSON(_ payload: [String: Any]) throws {
+        let data = try JSONSerialization.data(withJSONObject: payload, options: [.prettyPrinted, .sortedKeys])
+        print(String(decoding: data, as: UTF8.self))
+    }
+
+    private static func handleRenderIcon(args: [String: String]) throws {
+        let path = args["--out"] ?? "/tmp/hobo_icon.png"
+        guard let size = Int(args["--size"] ?? "1024"), (16...1024).contains(size) else {
+            throw argumentError("--size must be an integer between 16 and 1024")
+        }
+        try OriginalFrameArtwork.renderIcon(size: size, to: URL(fileURLWithPath: path))
+        if args["--json"] != nil {
+            try printJSON(["status": "ok", "out": path, "size": size, "source": "original-frame"])
         } else {
-            print("Rendered \(size)x\(size) AppIcon -> \(outPath)")
+            print("Exported \(size)x\(size) icon from original artwork -> \(path)")
         }
     }
 
-    private static func handleRenderAssets(args: [String]) throws {
-        let outDir = flagValue("--out", in: args) ?? "./assets"
-        let world = HoboCampaignBuilder.buildCatalog()
-        try HoboMasterCompositor.renderContainerAssets(to: URL(fileURLWithPath: outDir), world: world)
-        print("Rendered cover.png, hero.png, and shot1..shot4.png -> \(outDir)")
+    private static func handleRenderAssets(args: [String: String]) throws {
+        let path = args["--out"] ?? "./assets"
+        try OriginalFrameArtwork.renderAssets(to: URL(fileURLWithPath: path, isDirectory: true))
+        if args["--json"] != nil {
+            try printJSON(["status": "ok", "dir": path, "source": "original-frame"])
+        } else {
+            print("Exported original-frame cover, banner and screenshots -> \(path)")
+        }
     }
 
-    private static func handleSnapshot(args: [String]) throws {
-        let scene = flagValue("--scene", in: args) ?? "title"
-        let outArg = flagValue("--out", in: args) ?? "/tmp/hobo_snapshot.png"
-        let scale = CGFloat(Double(flagValue("--scale", in: args) ?? "2") ?? 2.0)
-        let world = HoboCampaignBuilder.buildCatalog()
-
-        let allScenes = [
-            "title", "difficulty", "intro", "combos", "checkpoint",
-            "section1", "section2", "section3", "section4",
-            "ending", "superhobo", "gameover"
-        ]
-
+    private static func handleSnapshot(args: [String: String]) throws {
+        let scene = args["--scene"] ?? "title"
+        guard let scale = Double(args["--scale"] ?? "2"), scale.isFinite, scale > 0 else {
+            throw argumentError("--scale must be a finite positive number")
+        }
         if scene == "all" {
-            let dirURL = URL(fileURLWithPath: outArg)
-            try FileManager.default.createDirectory(at: dirURL, withIntermediateDirectories: true)
-            for sc in allScenes {
-                let st = HoboMasterCompositor.buildShowcaseState(scene: sc, world: world)
-                let fileURL = dirURL.appendingPathComponent("\(sc).png")
-                try HoboMasterCompositor.renderOffscreenPNG(state: st, world: world, scale: scale, to: fileURL)
-            }
-            if args.contains("--json") {
-                print("{\"status\":\"ok\",\"scenes\":\(allScenes.count),\"dir\":\"\(outArg)\"}")
+            let path = args["--out"] ?? "/tmp/hobo_snapshots"
+            try OriginalFrameArtwork.snapshots(scale: scale, to: URL(fileURLWithPath: path, isDirectory: true))
+            let count = OriginalFrameArtwork.scenes.count
+            if args["--json"] != nil {
+                try printJSON(["status": "ok", "scenes": count, "dir": path, "source": "original-frame"])
             } else {
-                print("Rendered \(allScenes.count) @\(Int(scale))x snapshots -> \(outArg)")
+                print("Exported \(count) original snapshots at \(scale)x -> \(path)")
             }
         } else {
-            let st = HoboMasterCompositor.buildShowcaseState(scene: scene, world: world)
-            try HoboMasterCompositor.renderOffscreenPNG(state: st, world: world, scale: scale, to: URL(fileURLWithPath: outArg))
-            if args.contains("--json") {
-                print("{\"status\":\"ok\",\"scene\":\"\(scene)\",\"out\":\"\(outArg)\"}")
+            let path = args["--out"] ?? "/tmp/hobo_snapshot.png"
+            try OriginalFrameArtwork.snapshot(scene: scene, scale: scale, to: URL(fileURLWithPath: path))
+            if args["--json"] != nil {
+                try printJSON(["status": "ok", "scene": scene, "out": path, "source": "original-frame"])
             } else {
-                print("Rendered snapshot '\(scene)' -> \(outArg)")
+                print("Exported original snapshot '\(scene)' -> \(path)")
             }
         }
     }
 
-    private static func handleSimulate(args: [String]) throws {
-        let secArg = flagValue("--section", in: args) ?? "all"
-        let diffRaw = (flagValue("--difficulty", in: args) ?? "normal").lowercased()
-        let difficulty = HoboDifficulty(rawValue: diffRaw) ?? .normal
+    private static func handleSimulate(args: [String: String]) throws {
+        // Preserve the Codable reports on stdout for existing simulation consumers.
+        FileHandle.standardError.write(Data("Running independent Swift campaign regression\n".utf8))
+        let secArg = args["--section"] ?? "all"
+        let diffRaw = (args["--difficulty"] ?? "normal").lowercased()
+        guard let difficulty = HoboDifficulty(rawValue: diffRaw) else {
+            throw argumentError("Invalid --difficulty \(diffRaw)")
+        }
         let world = HoboCampaignBuilder.buildCatalog()
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
@@ -121,11 +147,11 @@ struct HoboCLIMain {
             if !summary.allSectionsCleared {
                 Foundation.exit(2)
             }
-        } else if let idx1 = Int(secArg), (1...world.sections.count).contains(idx1) {
+        } else if let idx1 = Int(secArg), idx1 >= 1, idx1 <= world.sections.count {
             let report = HoboCampaignSimulator.simulateSection(
                 sectionIndex: idx1 - 1,
                 difficulty: difficulty,
-                allCombosUnlocked: args.contains("--all-combos"),
+                allCombosUnlocked: args["--all-combos"] != nil,
                 world: world,
                 maxFrames: 120 * 120
             )
@@ -139,7 +165,7 @@ struct HoboCLIMain {
         }
     }
 
-    private static func handleAudioCheck(args: [String]) throws {
+    private static func handleAudioCheck(args: [String: String]) throws {
         let report = HoboAudioEngine.runSilentDiagnostics()
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
@@ -150,7 +176,7 @@ struct HoboCLIMain {
         }
     }
 
-    private static func handleVerifyGame(args: [String]) throws {
+    private static func handleVerifyGame(args: [String: String]) throws {
         let world = HoboCampaignBuilder.buildCatalog()
         guard world.sections.count == 4 else {
             throw NSError(domain: "HoboCLI", code: 20, userInfo: [NSLocalizedDescriptionKey: "Expected 4 sections, got \(world.sections.count)"])
@@ -197,8 +223,9 @@ struct HoboCLIMain {
             && prog.unlockedCombos.count == 6
             && !top.isEmpty
 
-        if args.contains("--json") {
+        if args["--json"] != nil {
             let payload: [String: Any] = [
+                "source": "swift-regression",
                 "healthy": healthy,
                 "sections": world.sections.count,
                 "introBeats": world.introBeats.count,
@@ -211,10 +238,10 @@ struct HoboCLIMain {
                 "audioHealthy": audio.healthy,
                 "sqliteWALHealthy": !top.isEmpty
             ]
-            let json = try JSONSerialization.data(withJSONObject: payload, options: [.prettyPrinted, .sortedKeys])
-            print(String(data: json, encoding: .utf8) ?? "{}")
+            try printJSON(payload)
         } else {
-            print("VERIFY_GAME_OK: sections=4, cleared=\(sim.allSectionsCleared), combos=6/6, kills=\(sim.totalKills), score=\(sim.totalScore), audioPeak=\(String(format: "%.4f", audio.maxPeakAmplitude))")
+            let verdict = healthy ? "VERIFY_GAME_OK" : "VERIFY_GAME_FAILED"
+            print("\(verdict): source=swift-regression, sections=4, cleared=\(sim.allSectionsCleared), combos=6/6, kills=\(sim.totalKills), score=\(sim.totalScore), audioPeak=\(String(format: "%.4f", audio.maxPeakAmplitude))")
         }
 
         if !healthy {
@@ -222,9 +249,13 @@ struct HoboCLIMain {
         }
     }
 
-    private static func handleBench(args: [String]) throws {
-        let simFrames = Int(flagValue("--frames", in: args) ?? "2400") ?? 2400
-        let renderFrames = Int(flagValue("--render-frames", in: args) ?? "120") ?? 120
+    private static func handleBench(args: [String: String]) throws {
+        guard let simFrames = Int(args["--frames"] ?? "2400"), simFrames >= 0 else {
+            throw argumentError("--frames must be a nonnegative integer")
+        }
+        guard let renderFrames = Int(args["--render-frames"] ?? "120"), renderFrames > 0 else {
+            throw argumentError("--render-frames must be a positive integer")
+        }
         let world = HoboCampaignBuilder.buildCatalog()
         var state = HoboMasterCompositor.buildShowcaseState(scene: "section4_dumptruck", world: world)
 
@@ -279,26 +310,28 @@ struct HoboCLIMain {
         let physicsHz = Double(simFrames) / simElapsed
 
         let payload: [String: Any] = [
+            "source": "swift-regression",
             "physicsFrames": simFrames,
             "physicsStepsPerSec": round(physicsHz * 10) / 10,
             "renderFramesAt2xRetina": renderFrames,
             "msPerFrame2x": round(msPerRender * 1000) / 1000,
             "effectiveRenderFPS": round(effectiveFPS * 10) / 10
         ]
-        let json = try JSONSerialization.data(withJSONObject: payload, options: [.prettyPrinted, .sortedKeys])
-        print(String(data: json, encoding: .utf8) ?? "{}")
+        try printJSON(payload)
     }
 
     private static func printUsage() {
         print("""
-        hobo-brawl — Native Swift 6 CLI for Hobo Brawl (2008 SeethingSwarm Remake)
+        hobo-brawl — Hobo (2008)
 
-        Subcommands:
+        Original Flash frame exports (missing frames cause an error):
           render-icon   --out <path.png> --size <16..1024> [--json]
-          render-assets --out <assets-dir>
-          snapshot      --scene <title|difficulty|intro|combos|checkpoint|section1..4|ending|superhobo|gameover|all> --out <path> [--scale 2] [--json]
+          render-assets --out <assets-dir> [--json]
+          snapshot      --scene <preloader|title|difficulty|intro|tutorial|combos|unlock|checkpoint|section1..4|ending|superhobo|gameover|all> --out <path> [--scale 2] [--json]
+
+        Independent Swift regression tools:
           verify-game   [--json]
-          simulate      [--section <1..4|all>] [--difficulty <easy|normal|hard>] [--json]
+          simulate      [--section <1..4|all>] [--difficulty <easy|normal|hard>] [--all-combos] [--json]
           audio-check   [--json]
           bench         [--frames 2400] [--render-frames 120] [--json]
         """)

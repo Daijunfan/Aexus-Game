@@ -51,18 +51,11 @@ let package = Package(
         ),
         .executableTarget(
             name: "HoboApp",
-            dependencies: [
-                "HoboCore",
-                "HoboWorld",
-                "HoboRenderer",
-                "HoboAudio",
-                "HoboStorage"
-            ],
+            dependencies: ["HoboRenderer"],
             linkerSettings: [
                 .linkedFramework("AppKit"),
-                .linkedFramework("Metal"),
-                .linkedFramework("MetalKit"),
-                .linkedFramework("QuartzCore"),
+                .linkedFramework("AVFoundation"),
+                .linkedFramework("WebKit"),
                 .linkedFramework("GameController")
             ]
         ),

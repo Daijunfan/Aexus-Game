@@ -1,20 +1,34 @@
 import AppKit
-import CoreGraphics
+import Darwin
 import Foundation
-import HoboAudio
-import HoboCore
 import HoboRenderer
-import HoboStorage
-import HoboWorld
+import WebKit
 
 @main
 @MainActor
 struct HoboBrawlApplicationMain {
     static func main() {
-        if CommandLine.arguments.contains("--self-test") {
+        let arguments = CommandLine.arguments
+        if arguments.contains("--self-test") || arguments.contains("--player-snapshot") {
             setenv("HOBO_SILENT", "1", 1)
-            _ = NSApplication.shared.setActivationPolicy(.prohibited)
-            runHeadlessSelfTestAndExit()
+            let app = NSApplication.shared
+            // A command-line process may already be prohibited and decline this transition.
+            _ = app.setActivationPolicy(.prohibited)
+            do {
+                try checkPlayer(snapshotURL: snapshotDestination(arguments))
+                if arguments.contains("--self-test") {
+                    guard try OriginalAudioBridge.verifyOffline() else {
+                        throw CheckFailure("native offline stereo verification failed")
+                    }
+                    print("OFFLINE_AUDIO_OK")
+                }
+                print("SELF_TEST_OK")
+                return
+            } catch {
+                FileHandle.standardError.write(Data("SELF_TEST_FAILED: \(error.localizedDescription)\n".utf8))
+                // checkPlayer has unwound, including its deferred teardown.
+                exit(EXIT_FAILURE)
+            }
         }
 
         let app = NSApplication.shared
@@ -26,109 +40,135 @@ struct HoboBrawlApplicationMain {
         }
     }
 
-    private static func writeStdErr(_ message: String) {
-        if let data = (message + "\n").data(using: .utf8) {
-            FileHandle.standardError.write(data)
-        }
+    private struct CheckFailure: LocalizedError {
+        let message: String
+        init(_ message: String) { self.message = message }
+        var errorDescription: String? { message }
     }
 
-    private static func runHeadlessSelfTestAndExit() -> Never {
-        let fm = FileManager.default
-        let tempDir = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
-        let runUUID = UUID().uuidString
-        let shotURL = tempDir.appendingPathComponent("hobo_selftest_shot_\(runUUID).png")
-        let iconURL = tempDir.appendingPathComponent("hobo_selftest_icon_\(runUUID).png")
-        let dbURL = tempDir.appendingPathComponent("hobo_selftest_db_\(runUUID).sqlite3")
+    private static func snapshotDestination(_ arguments: [String]) throws -> URL? {
+        guard let option = arguments.firstIndex(of: "--player-snapshot") else { return nil }
+        let path = arguments.dropFirst(option + 1).first
+        guard let path, !path.isEmpty, !path.hasPrefix("--") else {
+            throw CheckFailure("--player-snapshot requires a PNG output path")
+        }
+        return URL(fileURLWithPath: path)
+    }
 
+    private static func checkPlayer(snapshotURL: URL?) throws {
+        let resources = try OriginalResources.directory()
+        let stage = NSRect(x: 0, y: 0, width: 600, height: 450)
+        let window = NSWindow(contentRect: stage, styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let view = OriginalGameView(frame: stage, resources: resources)
+        // Suspend WebKit media before the first run-loop turn can deliver movie data.
+        view.setAllMediaPlaybackSuspended(true, completionHandler: nil)
+        window.contentView = view
+        view.layoutSubtreeIfNeeded()
+
+        var outcome: Result<Void, Error>?
+        var lastState = "waiting for WebKit"
+        let probe = Task { @MainActor in
+            do {
+                while true {
+                    try Task.checkCancellation()
+                    if view.isLoading {
+                        try await Task.sleep(for: .milliseconds(150))
+                        continue
+                    }
+                    let value = try await view.evaluateJavaScript(probeScript, in: nil, contentWorld: .page)
+                    guard let state = value as? String else {
+                        throw CheckFailure("unexpected response from the original player")
+                    }
+                    if state != lastState {
+                        lastState = state
+                        FileHandle.standardError.write(Data("PLAYER: \(state)\n".utf8))
+                    }
+                    if state.hasPrefix("error:") { throw CheckFailure(state) }
+                    if state == "ready" { break }
+                    try await Task.sleep(for: .milliseconds(150))
+                }
+                if let snapshotURL {
+                    lastState = "encoding the original movie canvas"
+                    try await saveSnapshot(of: view, to: snapshotURL)
+                }
+                outcome = .success(())
+            } catch {
+                outcome = .failure(error)
+            }
+        }
         defer {
-            try? fm.removeItem(at: shotURL)
-            try? fm.removeItem(at: iconURL)
-            try? fm.removeItem(at: dbURL)
-            try? fm.removeItem(atPath: dbURL.path + "-wal")
-            try? fm.removeItem(atPath: dbURL.path + "-shm")
+            probe.cancel()
+            view.stopLoading()
+            window.contentView = nil
+            window.close()
         }
 
-        do {
-            // 1. Verify world catalog structure (4 sections, 11 intro beats, 5 ending beats)
-            let world = HoboCampaignBuilder.buildCatalog()
-            guard world.sections.count == 4,
-                  world.introBeats.count == 11,
-                  world.endingBeats.count == 5 else {
-                writeStdErr("SELF_TEST_FAILED: Invalid campaign catalog counts")
-                Foundation.exit(1)
-            }
-
-            // 2. Verify 120Hz core combat engine & password resolution
-            guard HoboCombatEngine.resolvePassword("SUPERHOBO")?.unlockAllCombos == true else {
-                writeStdErr("SELF_TEST_FAILED: SUPERHOBO password resolution failed")
-                Foundation.exit(1)
-            }
-
-            var state = HoboMasterCompositor.buildShowcaseState(scene: "section1_brawl", world: world)
-            for i in 0..<60 {
-                let input = HoboInputFrame(
-                    moveX: i < 30 ? 1.0 : 0.0,
-                    punchPressed: (i == 10 || i == 18),
-                    kickPressed: (i == 26)
-                )
-                _ = HoboCombatEngine.step(
-                    state: &state,
-                    input: input,
-                    world: world,
-                    dt: HoboConstants.fixedDeltaTime
-                )
-            }
-
-            // 3. Verify @2x Retina offscreen compositor & AppIcon rendering
-            try HoboMasterCompositor.renderOffscreenPNG(
-                state: state,
-                world: world,
-                scale: 2.0,
-                to: shotURL
-            )
-            try HoboMasterCompositor.renderIconPNG(size: 128, to: iconURL)
-
-            let shotData = try Data(contentsOf: shotURL)
-            let iconData = try Data(contentsOf: iconURL)
-            guard shotData.count > 2_048, iconData.count > 1_024 else {
-                writeStdErr("SELF_TEST_FAILED: Offscreen PNG output too small")
-                Foundation.exit(1)
-            }
-
-            // 4. Verify pure in-memory DSP audio diagnostics (zero hardware output)
-            let audioReport = HoboAudioEngine.runSilentDiagnostics()
-            guard audioReport.healthy, !audioReport.hasNaNOrInf, audioReport.maxPeakAmplitude <= 0.95 else {
-                writeStdErr("SELF_TEST_FAILED: Audio DSP diagnostics failed")
-                Foundation.exit(1)
-            }
-
-            // 5. Verify SQLite3 WAL temporary database persistence
-            let db = try HoboDatabase(customPath: dbURL.path)
-            let sampleProgress = HoboSavedProgress(
-                unlockedCombos: [.spitAAS, .snotSSA],
-                unlockedPasswords: ["HOTDOGS"],
-                highestSectionReached: 1,
-                superhoboUnlocked: false,
-                preferredDifficulty: .normal,
-                totalKills: 12,
-                totalCampaignClears: 0
-            )
-            try db.saveProgress(sampleProgress)
-            let loadedProgress = try db.loadProgress()
-            try db.recordHighScore(score: 4200, difficulty: .normal, sectionsCleared: 1, kills: 12)
-            let scores = try db.topHighScores(limit: 3)
-            guard loadedProgress == sampleProgress, scores.first?.score == 4200 else {
-                writeStdErr("SELF_TEST_FAILED: SQLite3 WAL persistence mismatch")
-                Foundation.exit(1)
-            }
-
-            print("SELF_TEST_OK")
-            Foundation.exit(0)
-        } catch {
-            writeStdErr("SELF_TEST_FAILED: \(error.localizedDescription)")
-            Foundation.exit(1)
+        // Keep AppKit and WebKit serviced even if a WebContent process never replies.
+        let deadline = ProcessInfo.processInfo.systemUptime + 60
+        while outcome == nil && ProcessInfo.processInfo.systemUptime < deadline {
+            _ = RunLoop.main.run(mode: .default, before: Date(timeIntervalSinceNow: 0.05))
         }
+        guard let outcome else {
+            throw CheckFailure("original player timed out (\(lastState), URL \(view.url?.absoluteString ?? "unavailable"), page progress \(view.estimatedProgress))")
+        }
+        try outcome.get()
     }
+
+    private static func saveSnapshot(of view: WKWebView, to url: URL) async throws {
+        let value = try await view.evaluateJavaScript("""
+            window.hoboHost.player.shadowRoot.querySelector('canvas').toDataURL('image/png')
+            """, in: nil, contentWorld: .page)
+        try Task.checkCancellation()
+        let prefix = "data:image/png;base64,"
+        guard let value = value as? String, value.hasPrefix(prefix),
+              let png = Data(base64Encoded: String(value.dropFirst(prefix.count))),
+              NSBitmapImageRep(data: png) != nil else {
+            throw CheckFailure("could not encode the rendered WebKit canvas as PNG")
+        }
+        try png.write(to: url, options: .atomic)
+    }
+
+    private static let probeScript = """
+        (() => {
+            const host = window.hoboHost;
+            if (!host) return 'waiting for player host';
+            if (host.error) return 'error: ' + host.error;
+            if (host.ready !== true) return 'loading original.swf';
+            const api = host.player.ruffle();
+            const m = api.metadata;
+            if (!m) return 'waiting for movie metadata';
+            if (m.width !== 600 || m.height !== 450 || m.frameRate !== 25) {
+                return 'error: unexpected movie ' + m.width + 'x' + m.height + ' @ ' + m.frameRate;
+            }
+            api.volume = 0;
+            if (api.volume !== 0) return 'error: could not mute original player';
+            // An unordered NSWindow was hidden before the player subscribed to visibilitychange.
+            // Deliver that initial state once so Ruffle starts its built-in background clock.
+            if (!host.offscreenClockStarted) {
+                host.offscreenClockStarted = true;
+                api.resume();
+                if (document.hidden) document.dispatchEvent(new Event('visibilitychange'));
+            }
+            const canvas = host.player.shadowRoot?.querySelector('canvas');
+            if (!canvas || !canvas.width || !canvas.height) return 'waiting for movie canvas';
+            const sample = document.createElement('canvas');
+            sample.width = 48;
+            sample.height = 36;
+            const ctx = sample.getContext('2d');
+            ctx.drawImage(canvas, 0, 0, sample.width, sample.height);
+            const pixels = ctx.getImageData(0, 0, sample.width, sample.height).data;
+            const colors = new Set();
+            for (let i = 0; i < pixels.length; i += 4) {
+                if (pixels[i + 3] < 128) continue;
+                colors.add(((pixels[i] >> 4) << 8) | ((pixels[i+1] >> 4) << 4) | (pixels[i+2] >> 4));
+                if (colors.size >= 4) return 'ready';
+            }
+            return 'loaded 600x450 @ 25, waiting for painted canvas (' + canvas.width + 'x' +
+                canvas.height + ', ' + document.visibilityState + ', mode=' +
+                api.loadedConfig?.backgroundExecutionMode + ', playing=' + api.isPlaying + ')';
+        })()
+        """
 }
 
 @MainActor
@@ -136,15 +176,7 @@ final class HoboAppDelegate: NSObject, NSApplicationDelegate {
     private var windowController: HoboWindowController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        let world = HoboCampaignBuilder.buildCatalog()
-        let audio = HoboAudioEngine(silentMode: false)
-        let db = try? HoboDatabase()
-
-        let controller = HoboWindowController(
-            world: world,
-            audioEngine: audio,
-            database: db
-        )
+        let controller = HoboWindowController()
         self.windowController = controller
         installMainMenu(targeting: controller)
 

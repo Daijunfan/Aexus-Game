@@ -1,99 +1,89 @@
 import AppKit
-import Foundation
-import HoboAudio
-import HoboCore
-import HoboStorage
-import HoboWorld
+import HoboRenderer
+import WebKit
 
 @MainActor
-public final class HoboWindowController: NSWindowController, NSWindowDelegate {
-    public let brawlView: MetalBrawlView
-    private let audioEngine: HoboAudioEngine
-    private let database: HoboDatabase?
-    private var didShutdown: Bool = false
+final class HoboWindowController: NSWindowController, NSWindowDelegate {
+    private weak var gameView: OriginalGameView?
 
-    public init(
-        world: HoboCampaignCatalog,
-        audioEngine: HoboAudioEngine,
-        database: HoboDatabase?
-    ) {
-        self.audioEngine = audioEngine
-        self.database = database
-
-        let initialContentRect = NSRect(x: 0, y: 0, width: 960, height: 752)
-        let view = MetalBrawlView(
-            frame: initialContentRect,
-            world: world,
-            audioEngine: audioEngine,
-            database: database
-        )
-        view.autoresizingMask = [.width, .height]
-        self.brawlView = view
-
-        let styleMask: NSWindow.StyleMask = [.titled, .closable, .miniaturizable, .resizable]
+    init(resourceDirectory: () throws -> URL = { try OriginalResources.directory() }) {
+        let stageSize = NSSize(width: 600, height: 450)
+        let frame = NSRect(origin: .zero, size: stageSize)
         let window = NSWindow(
-            contentRect: initialContentRect,
-            styleMask: styleMask,
+            contentRect: frame,
+            styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered,
             defer: false
         )
+        super.init(window: window)
+
         window.title = "Hobo Brawl"
-        window.appearance = NSAppearance(named: .darkAqua)
-        window.backgroundColor = NSColor(calibratedRed: 0.08, green: 0.015, blue: 0.01, alpha: 1.0)
-        window.contentAspectRatio = NSSize(
-            width: HoboConstants.logicalWidth,
-            height: HoboConstants.logicalHeight
-        )
-        window.contentMinSize = NSSize(
-            width: HoboConstants.logicalWidth,
-            height: HoboConstants.logicalHeight
-        )
+        window.contentAspectRatio = stageSize
+        window.contentMinSize = stageSize
+        window.backgroundColor = .black
         window.collectionBehavior = [.fullScreenPrimary, .managed]
         window.isReleasedWhenClosed = false
-        window.contentView = view
-        window.center()
-
-        super.init(window: window)
         window.delegate = self
-        window.makeFirstResponder(view)
+
+        do {
+            let resources = try resourceDirectory()
+            let player = OriginalGameView(frame: frame, resources: resources)
+            window.contentView = player
+            gameView = player
+            window.makeFirstResponder(player)
+        } catch {
+            let panel = NSView(frame: frame)
+            let message = NSTextField(wrappingLabelWithString:
+                "Unable to load Hobo\n\n" + error.localizedDescription
+            )
+            message.alignment = .center
+            message.textColor = .white
+            message.isSelectable = true
+            message.translatesAutoresizingMaskIntoConstraints = false
+            panel.addSubview(message)
+            NSLayoutConstraint.activate([
+                message.leadingAnchor.constraint(equalTo: panel.leadingAnchor, constant: 32),
+                message.trailingAnchor.constraint(equalTo: panel.trailingAnchor, constant: -32),
+                message.centerYAnchor.constraint(equalTo: panel.centerYAnchor)
+            ])
+            window.contentView = panel
+        }
+        window.center()
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) is not supported")
+    required init?(coder: NSCoder) { return nil }
+
+    func shutdownCleanly() {
+        guard let player = gameView else { return }
+        player.stopLoading()
+        window?.contentView = nil
+        gameView = nil
     }
 
-    public func shutdownCleanly() {
-        guard !didShutdown else { return }
-        didShutdown = true
-        brawlView.isPaused = true
-        brawlView.flushProgressToDisk()
-        audioEngine.stopAll()
-    }
-
-    public func windowWillClose(_ notification: Notification) {
+    func windowWillClose(_ notification: Notification) {
         shutdownCleanly()
     }
 
-    public func windowDidBecomeKey(_ notification: Notification) {
-        window?.makeFirstResponder(brawlView)
+    func windowDidBecomeKey(_ notification: Notification) {
+        if let player = gameView {
+            window?.makeFirstResponder(player)
+        }
     }
 
-    // MARK: - Menu Actions
-
-    @objc public func handleTogglePause(_ sender: Any?) {
-        brawlView.togglePauseAction()
+    @objc func handleTogglePause(_ sender: Any?) {
+        gameView?.evaluateJavaScript("void window.hoboHost?.key('p')", completionHandler: nil)
     }
 
-    @objc public func handleToggleMute(_ sender: Any?) {
-        brawlView.toggleMuteAction()
+    @objc func handleToggleQuality(_ sender: Any?) {
+        gameView?.evaluateJavaScript("void window.hoboHost?.key('q')", completionHandler: nil)
     }
 
-    @objc public func handleToggleQuality(_ sender: Any?) {
-        brawlView.toggleQualityAction()
+    @objc func handleToggleMute(_ sender: Any?) {
+        gameView?.evaluateJavaScript("void window.hoboHost?.mute()", completionHandler: nil)
     }
 
-    @objc public func handleReturnToTitle(_ sender: Any?) {
-        brawlView.returnToTitleAction()
+    @objc func handleReturnToTitle(_ sender: Any?) {
+        gameView?.evaluateJavaScript("void window.hoboHost?.restart()", completionHandler: nil)
     }
 }
