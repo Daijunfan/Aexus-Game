@@ -9,18 +9,9 @@ DEST_APP="/Applications/$APP_NAME"
 CLI_DEST="$HOME/.local/bin/old-games"
 DIST_DIR="$ROOT/dist"
 
-echo "[1/6] Stopping any running OldGamesApp instance gently..."
-pkill -TERM -x "OldGamesApp" 2>/dev/null || true
-sleep 0.3
-
-echo "[2/6] Removing previous installations and staging directories..."
-rm -rf "$DEST_APP"
-rm -rf "$HOME/Applications/"*"Old Games"* 2>/dev/null || true
-rm -f "$CLI_DEST"
-rm -rf "$DIST_DIR"
+echo "[1/6] Preparing release staging..."
 mkdir -p "$DIST_DIR" "$HOME/.local/bin"
-
-echo "[3/6] Compiling Swift 6 release binaries..."
+echo "[2/6] Building both Swift 6 release products..."
 cd "$ROOT"
 swift build -c release
 
@@ -50,6 +41,7 @@ fi
 
 echo "[5/6] Assembling /Applications/Old Games.app and ~/.local/bin/old-games..."
 STAGE_APP="$DIST_DIR/$APP_NAME"
+rm -rf "$STAGE_APP"
 mkdir -p "$STAGE_APP/Contents/MacOS" "$STAGE_APP/Contents/Resources"
 
 cp "$REL_APP_BIN" "$STAGE_APP/Contents/MacOS/OldGamesApp"
@@ -80,11 +72,14 @@ cat > "$STAGE_APP/Contents/Info.plist" << 'PLIST'
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.0.0</string>
+    <string>2.0.0</string>
     <key>CFBundleVersion</key>
     <string>2026.12</string>
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.games</string>
+    <key>CFBundleURLTypes</key>
+    <array><dict><key>CFBundleURLName</key><string>com.oldgames.play</string>
+    <key>CFBundleURLSchemes</key><array><string>oldgames</string></array></dict></array>
     <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
     <key>NSHighResolutionCapable</key>
@@ -98,11 +93,39 @@ PLIST
 echo -n "APPL????" > "$STAGE_APP/Contents/PkgInfo"
 
 codesign --force --deep --sign - "$STAGE_APP"
-mv "$STAGE_APP" "$DEST_APP"
+codesign --verify --strict "$STAGE_APP"
+"$STAGE_APP/Contents/MacOS/OldGamesApp" --self-test >/dev/null
+STAGE_CLI="$DIST_DIR/old-games"
+cp "$REL_CLI_BIN" "$STAGE_CLI"
+chmod +x "$STAGE_CLI"
+codesign --force --sign - "$STAGE_CLI"
+codesign --verify --strict "$STAGE_CLI"
 
-cp "$REL_CLI_BIN" "$CLI_DEST"
-chmod +x "$CLI_DEST"
-codesign --force --sign - "$CLI_DEST"
+# Keep the previous working pair through the installed health checks.
+if pgrep -x OldGamesApp >/dev/null; then
+    /usr/bin/swift -e 'import AppKit
+    for app in NSRunningApplication.runningApplications(withBundleIdentifier:"com.oldgames.hub") { _ = app.terminate() }'
+    for attempt in {1..50}; do pgrep -x OldGamesApp >/dev/null || break; sleep 0.1; done
+    if pgrep -x OldGamesApp >/dev/null; then echo "Old Games is still running" >&2; exit 1; fi
+fi
+backup="$(mktemp -d "$DIST_DIR/previous.XXXXXX")"
+had_app=0
+had_cli=0
+installed_app=0
+installed_cli=0
+rollback() {
+    if [[ "$installed_app" = 1 ]]; then rm -rf "$DEST_APP"; fi
+    if [[ "$installed_cli" = 1 ]]; then rm -f "$CLI_DEST"; fi
+    if [[ "$had_app" = 1 ]]; then mv "$backup/Old Games.app" "$DEST_APP"; fi
+    if [[ "$had_cli" = 1 ]]; then mv "$backup/old-games" "$CLI_DEST"; fi
+}
+trap 'rollback' ZERR
+if [[ -e "$DEST_APP" ]]; then mv "$DEST_APP" "$backup/Old Games.app"; had_app=1; fi
+if [[ -e "$CLI_DEST" || -L "$CLI_DEST" ]]; then mv "$CLI_DEST" "$backup/old-games"; had_cli=1; fi
+mv "$STAGE_APP" "$DEST_APP"
+installed_app=1
+mv "$STAGE_CLI" "$CLI_DEST"
+installed_cli=1
 
 echo "[6/6] Running silent headless verification..."
 ls -la "$DEST_APP/Contents/MacOS/OldGamesApp"
@@ -111,3 +134,17 @@ ls -la "$CLI_DEST"
 du -sh "$DEST_APP"
 "$DEST_APP/Contents/MacOS/OldGamesApp" --self-test
 "$CLI_DEST" doctor --json
+
+"$CLI_DEST" list --json | /usr/bin/python3 -c '
+import json, sys
+games = json.load(sys.stdin)["games"]
+ids = [game["id"] for game in games]
+expected = {f"pack{p:02}-{i:02}" for p in range(1,21) for i in range(1,16)}
+required = {"super-mario","fireboy-watergirl","pirate-legion-treasure","hobo-brawl"}
+assert len(ids) == len(set(ids))
+assert expected == {game_id for game_id in ids if game_id.startswith("pack")}
+assert required <= set(ids), required-set(ids)
+print("Installed catalog verified:", len(ids))
+'
+trap - ZERR
+rm -rf "$backup"

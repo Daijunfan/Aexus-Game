@@ -1,6 +1,11 @@
 // swift-tools-version: 6.0
 import PackageDescription
 
+let packNames = (1...20).map { "Pack" + ($0 < 10 ? "0" : "") + String($0) }
+let arcadeTargets: [Target] = [.target(name: "OldGamesArcadeCore")] +
+    packNames.map { .target(name: $0, dependencies: ["OldGamesArcadeCore"]) } +
+    [.target(name: "OldGamesArcade", dependencies: [.target(name: "OldGamesArcadeCore")] + packNames.map { .target(name: $0) })]
+
 let package = Package(
     name: "OldGamesHub",
     platforms: [
@@ -15,7 +20,7 @@ let package = Package(
         .executable(name: "OldGamesApp", targets: ["OldGamesApp"]),
         .executable(name: "old-games", targets: ["OldGamesCLI"])
     ],
-    targets: [
+    targets: arcadeTargets + [
         .target(
             name: "OldGamesCore",
             dependencies: []
@@ -29,7 +34,7 @@ let package = Package(
         ),
         .target(
             name: "OldGamesDiscovery",
-            dependencies: ["OldGamesCore", "OldGamesStorage"],
+            dependencies: ["OldGamesCore", "OldGamesStorage", "OldGamesArcade"],
             linkerSettings: [
                 .linkedFramework("AppKit"),
                 .linkedFramework("CoreServices")
@@ -37,7 +42,7 @@ let package = Package(
         ),
         .target(
             name: "OldGamesArt",
-            dependencies: ["OldGamesCore"],
+            dependencies: ["OldGamesCore", "OldGamesArcade"],
             linkerSettings: [
                 .linkedFramework("AppKit"),
                 .linkedFramework("CoreGraphics"),
@@ -49,6 +54,7 @@ let package = Package(
             name: "OldGamesUI",
             dependencies: [
                 "OldGamesCore",
+                "OldGamesArcade",
                 "OldGamesStorage",
                 "OldGamesDiscovery",
                 "OldGamesArt"
@@ -64,6 +70,7 @@ let package = Package(
             name: "OldGamesApp",
             dependencies: [
                 "OldGamesCore",
+                "OldGamesArcade",
                 "OldGamesStorage",
                 "OldGamesDiscovery",
                 "OldGamesArt",
@@ -79,6 +86,7 @@ let package = Package(
             name: "OldGamesCLI",
             dependencies: [
                 "OldGamesCore",
+                "OldGamesArcade",
                 "OldGamesStorage",
                 "OldGamesDiscovery",
                 "OldGamesArt",
@@ -94,6 +102,7 @@ let package = Package(
             name: "OldGamesTests",
             dependencies: [
                 "OldGamesCore",
+                "OldGamesArcade",
                 "OldGamesStorage",
                 "OldGamesDiscovery",
                 "OldGamesArt",

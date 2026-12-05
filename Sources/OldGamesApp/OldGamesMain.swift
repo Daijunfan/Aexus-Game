@@ -3,6 +3,7 @@ import Darwin
 import AppKit
 import SwiftUI
 import GameController
+import OldGamesArcade
 import OldGamesCore
 import OldGamesStorage
 import OldGamesDiscovery
@@ -42,8 +43,9 @@ private final class HubMainWindow: NSWindow {
 // MARK: - Desktop Application Delegate
 
 @MainActor
-private final class HubApplicationDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
+private final class HubApplicationDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuItemValidation {
     let store: HubStoreViewModel
+    private var pendingGames = [URL]()
     private var mainWindow: HubMainWindow?
 
     private weak var discoverMenuItem: NSMenuItem?
@@ -88,8 +90,23 @@ private final class HubApplicationDelegate: NSObject, NSApplicationDelegate, NSW
         buildMainMenu()
         createAndShowMainWindow()
         syncMenuState()
+        let pending = pendingGames; pendingGames.removeAll(); application(NSApplication.shared,open:pending)
     }
 
+    func application(_ application: NSApplication, open urls: [URL]) {
+        guard mainWindow != nil else { pendingGames.append(contentsOf:urls); return }
+        for url in urls where url.scheme == "oldgames" && url.host == "play" {
+            if let item = ArcadeLibrary.game(url.lastPathComponent) {
+                CartridgeWindows.shared.show(item,database:store.database)
+            }
+        }
+    }
+
+    func applicationWillTerminate(_ notification: Notification) { CartridgeWindows.shared.closeAll() }
+    func validateMenuItem(_ item: NSMenuItem) -> Bool {
+        if item.action == #selector(closeDetailAction(_:)) { return !CartridgeWindows.shared.hasKeyGame && store.selectedGameID != nil }
+        return true
+    }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         false
     }

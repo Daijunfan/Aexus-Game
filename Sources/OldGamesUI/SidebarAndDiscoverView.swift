@@ -115,7 +115,7 @@ public struct OldGamesRootView: View {
                 ArcadeLibraryGridView(
                     store: store,
                     headingTitle: category.displayTitle,
-                    headingSubtitle: "Curated \(category.displayTitle.lowercased()) remakes in your local Old Games vault"
+                    headingSubtitle: "浏览此类别的本地游戏"
                 )
             }
         }
@@ -156,7 +156,9 @@ public struct HubSidebarView: View {
                     .padding(.bottom, 14)
 
                 if NSApplication.shared.activationPolicy() == .prohibited {
-                    sidebarNavigationSections
+                    GeometryReader { space in
+                        sidebarNavigationSections.frame(width:space.size.width,alignment:.topLeading).fixedSize(horizontal:false,vertical:true)
+                    }.clipped()
                 } else {
                     ScrollView(.vertical, showsIndicators: false) {
                         sidebarNavigationSections
@@ -196,7 +198,7 @@ public struct HubSidebarView: View {
                     .foregroundStyle(ArcadeTheme.primaryText)
                     .lineLimit(1)
 
-                Text("APPLE SILICON ARCADE")
+                Text("LOCAL ARCADE")
                     .font(.system(size: 9.0, weight: .bold, design: .rounded))
                     .tracking(0.8)
                     .foregroundStyle(ArcadeTheme.secondaryText)
@@ -483,7 +485,7 @@ public struct HubSidebarView: View {
             return Color(red: 0.16, green: 0.72, blue: 0.96)
         case .platformer:
             return Color(red: 0.96, green: 0.26, blue: 0.30)
-        case .retroClassics:
+        default:
             return Color(red: 0.68, green: 0.42, blue: 0.98)
         }
     }
@@ -625,6 +627,13 @@ public struct DiscoverHomeView: View {
                 }
 
                 if !store.games.isEmpty {
+                    HStack(spacing:12) {
+                        ForEach(["4399 经典","双人同屏","红白机","经营模拟"],id:\.self) { topic in
+                            Button(topic) {
+                                store.selectedCategoryFilter = nil; store.selectedSidebar = .arcadeLibrary; store.searchQuery = topic
+                            }.buttonStyle(.bordered)
+                        }
+                    }
                     mustPlayEditorialSection
                 }
 
@@ -769,7 +778,8 @@ public struct DiscoverHomeView: View {
                 .buttonStyle(.plain)
             }
 
-            let mustPlayItems = Array(store.games.prefix(4).enumerated())
+            let picks = ["pack09-03","pack06-01","pack01-01","pack11-04"].compactMap { id in store.games.first { $0.id == id } }
+            let mustPlayItems = Array((picks.isEmpty ? Array(store.games.prefix(4)):picks).enumerated())
             VStack(spacing: 18) {
                 ForEach(stride(from: 0, to: mustPlayItems.count, by: 2).map { $0 }, id: \.self) { rowStart in
                     HStack(alignment: .top, spacing: 18) {
@@ -859,7 +869,7 @@ public struct DiscoverHomeView: View {
             }
 
             VStack(spacing: 10) {
-                ForEach(store.games) { game in
+                ForEach(store.games.filter { !$0.isEmbedded }) { game in
                     PlugAndPlayGameRow(store: store, game: game)
                 }
 
@@ -1405,7 +1415,7 @@ private struct HeroSpotlightStageCard: View {
             }
             .buttonStyle(.plain)
 
-            ForEach(Array(featuredGames.enumerated()), id: \.element.id) { idx, candidate in
+            ForEach(Array(featuredGames.enumerated()).filter { abs($0.offset - store.featuredHeroIndex) <= 1 }, id: \.element.id) { idx, candidate in
                 let isCurrent = candidate.id == heroGame.id
                 Button {
                     withAnimation(.spring(response: 0.32, dampingFraction: 0.84)) {

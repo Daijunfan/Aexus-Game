@@ -7,7 +7,7 @@ public enum HubConstants {
     public static let applicationsPath = "/Applications"
     public static let appBundleName = "Old Games.app"
     public static let bundleIdentifier = "com.oldgames.hub"
-    public static let appVersion = "1.0.0"
+    public static let appVersion = "2.0.0"
     public static let buildNumber = "2026.12"
 }
 
@@ -16,13 +16,35 @@ public enum GameCategory: String, Codable, CaseIterable, Sendable, Hashable {
     case cooperativePuzzle
     case platformer
     case retroClassics
+    case shooting
+    case fighting
+    case towerDefense
+    case puzzle
+    case board
+    case sports
+    case racing
+    case dungeon
+    case simulation
+    case rhythm
+    case reaction
 
     public var displayTitle: String {
         switch self {
         case .arcadeAction: return "Arcade Action"
         case .cooperativePuzzle: return "Co-Op & Puzzle"
-        case .platformer: return "Platformer"
-        case .retroClassics: return "Retro Classics"
+        case .platformer: return "横版闯关"
+        case .retroClassics: return "红白机 / 街机"
+        case .shooting: return "射击弹幕"
+        case .fighting: return "动作格斗"
+        case .towerDefense: return "塔防策略"
+        case .puzzle: return "解谜益智"
+        case .board: return "棋牌桌游"
+        case .sports: return "体育竞技"
+        case .racing: return "竞速跑酷"
+        case .dungeon: return "地牢冒险"
+        case .simulation: return "经营模拟"
+        case .rhythm: return "节奏与休闲"
+        case .reaction: return "休闲敏捷"
         }
     }
 
@@ -32,17 +54,30 @@ public enum GameCategory: String, Codable, CaseIterable, Sendable, Hashable {
         case .cooperativePuzzle: return "flame.fill"
         case .platformer: return "figure.jumprope"
         case .retroClassics: return "arcade.stick.console.fill"
+        case .shooting: return "scope"
+        case .fighting: return "figure.boxing"
+        case .towerDefense: return "shield.lefthalf.filled"
+        case .puzzle: return "puzzlepiece.fill"
+        case .board: return "checkerboard.rectangle"
+        case .sports: return "sportscourt.fill"
+        case .racing: return "flag.checkered"
+        case .dungeon: return "map.fill"
+        case .simulation: return "building.2.fill"
+        case .rhythm: return "music.note.list"
+        case .reaction: return "timelapse"
         }
     }
 }
 
 public enum GameInstallState: Codable, Sendable, Equatable, Hashable {
+    case embedded
     case installed(appPath: String, bundleID: String?, version: String?)
     case sourceOnly(scriptPath: String?)
     case building(stepDescription: String, progress: Double)
     case buildFailed(reason: String)
 
     public var isInstalled: Bool {
+        if case .embedded = self { return true }
         if case .installed = self { return true }
         return false
     }
@@ -56,13 +91,14 @@ public enum GameInstallState: Codable, Sendable, Equatable, Hashable {
         switch self {
         case .sourceOnly, .buildFailed, .installed:
             return true
-        case .building:
+        case .building, .embedded:
             return false
         }
     }
 
     public var badgeText: String {
         switch self {
+        case .embedded: return "内嵌卡带"
         case .installed: return "INSTALLED"
         case .sourceOnly: return "SOURCE READY"
         case .building(let step, _): return step.isEmpty ? "BUILDING…" : step
@@ -72,7 +108,7 @@ public enum GameInstallState: Codable, Sendable, Equatable, Hashable {
 
     public var primaryActionTitle: String {
         switch self {
-        case .installed: return "PLAY"
+        case .embedded, .installed: return "PLAY"
         case .sourceOnly: return "BUILD & PLAY"
         case .building: return "BUILDING…"
         case .buildFailed: return "RETRY BUILD"
@@ -320,6 +356,8 @@ public struct DiscoveredGame: Identifiable, Codable, Sendable, Equatable, Hashab
         self.isFeaturedHero = isFeaturedHero
     }
 
+    public var isEmbedded: Bool { installState == .embedded }
+
     public var formattedPlaytime: String {
         if totalPlaySeconds <= 0 { return "Never Played" }
         if totalPlaySeconds < 60 { return "\(totalPlaySeconds)s" }
@@ -450,6 +488,7 @@ public enum HubThemeMode: String, CaseIterable, Codable, Sendable {
 }
 
 public enum HubSnapshotScene: Sendable, Equatable {
+    case category(GameCategory)
     case discover
     case library
     case detail(gameID: String)

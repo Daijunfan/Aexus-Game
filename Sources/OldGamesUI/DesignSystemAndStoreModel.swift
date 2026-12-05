@@ -3,6 +3,7 @@ import Observation
 import SwiftUI
 import AppKit
 import GameController
+import OldGamesArcade
 import OldGamesCore
 import OldGamesStorage
 import OldGamesDiscovery
@@ -341,18 +342,7 @@ public final class HubStoreViewModel {
         // 3. Search query filter across title, subtitle, tagline, id, tags, developer, engine
         let trimmedQuery = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         if !trimmedQuery.isEmpty {
-            let needle = trimmedQuery.lowercased()
-            list = list.filter { game in
-                if game.title.lowercased().contains(needle) { return true }
-                if game.subtitle.lowercased().contains(needle) { return true }
-                if game.tagline.lowercased().contains(needle) { return true }
-                if game.id.lowercased().contains(needle) { return true }
-                if game.developer.lowercased().contains(needle) { return true }
-                if game.engineBadge.lowercased().contains(needle) { return true }
-                if game.category.displayTitle.lowercased().contains(needle) { return true }
-                if game.tags.contains(where: { $0.lowercased().contains(needle) }) { return true }
-                return false
-            }
+            list = list.filter { $0.matchesLibraryQuery(trimmedQuery) }
         }
 
         // 4. Deterministic sorting
@@ -457,7 +447,7 @@ public final class HubStoreViewModel {
                 mergedGames[idx].installState = failedState
             }
 
-            if buildLogsByGameID[gid] == nil,
+            if !mergedGames[idx].isEmbedded, buildLogsByGameID[gid] == nil,
                let persistedLog = database.latestBuildLog(for: gid),
                !persistedLog.logTail.isEmpty {
                 buildLogsByGameID[gid] = persistedLog.logTail
@@ -516,6 +506,8 @@ public final class HubStoreViewModel {
         switch resolved.installState {
         case .building:
             showToast("\(resolved.title) is currently building…")
+        case .embedded:
+            if let item = ArcadeLibrary.game(resolved.id) { CartridgeWindows.shared.show(item,database:database) }
         case .installed:
             launchInstalledGame(resolved)
         case .sourceOnly, .buildFailed:
@@ -525,6 +517,7 @@ public final class HubStoreViewModel {
 
     public func triggerRebuild(for game: DiscoveredGame) {
         let resolved = games.first(where: { $0.id == game.id }) ?? game
+        guard !resolved.isEmbedded else { return }
         if resolved.installState.isBuilding {
             showToast("\(resolved.title) is already building…")
             return
@@ -548,6 +541,7 @@ public final class HubStoreViewModel {
     }
 
     public func cycleHero(delta: Int) {
+        guard !CartridgeWindows.shared.hasKeyGame else { return }
         let count = featuredGames.count
         guard count > 0 else {
             featuredHeroIndex = 0
@@ -790,6 +784,7 @@ public final class HubStoreViewModel {
     }
 
     private func handleDirectionalInput(x: Float, y: Float, isDPad: Bool) {
+        guard !CartridgeWindows.shared.hasKeyGame else { return }
         let highThreshold: Float = isDPad ? 0.5 : 0.62
         let lowThreshold: Float = 0.28
 
@@ -845,6 +840,7 @@ public final class HubStoreViewModel {
     }
 
     private func handleGamepadPrimaryConfirm() {
+        guard !CartridgeWindows.shared.hasKeyGame else { return }
         if let detailGame = selectedGame {
             performPrimaryAction(for: detailGame)
             return
@@ -861,6 +857,7 @@ public final class HubStoreViewModel {
     }
 
     private func handleGamepadBack() {
+        guard !CartridgeWindows.shared.hasKeyGame else { return }
         if selectedGameID != nil {
             closeGameDetail()
         } else if !searchQuery.isEmpty {
@@ -871,6 +868,7 @@ public final class HubStoreViewModel {
     }
 
     private func handleGamepadToggleFavorite() {
+        guard !CartridgeWindows.shared.hasKeyGame else { return }
         if let detailGame = selectedGame {
             toggleFavorite(for: detailGame.id)
             return

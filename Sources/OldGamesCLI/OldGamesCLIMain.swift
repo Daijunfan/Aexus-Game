@@ -3,6 +3,7 @@ import Darwin
 import AppKit
 import CoreGraphics
 import ImageIO
+import OldGamesArcade
 import OldGamesCore
 import OldGamesStorage
 import OldGamesDiscovery
@@ -252,6 +253,14 @@ private enum OldGamesCLIRunner {
         }
 
         switch subcommand {
+        case "search":
+            let query = args.positionals.joined(separator:" ")
+            guard !query.isEmpty else { return emitError(message:"Usage: old-games search <query>",code:"MISSING_QUERY",asJSON:args.hasFlag("json"),exitCode:2) }
+            return handleList(args,query:query)
+        case "playtest-all":
+            return await handlePlaytests(args)
+        case "snapshot-game":
+            return handleCartridgeSnapshot(args)
         case "list", "ls":
             return handleList(args)
         case "inspect", "info", "show":
@@ -331,9 +340,7 @@ private enum OldGamesCLIRunner {
         }) {
             return exactApp
         }
-        return games.first(where: {
-            $0.id.lowercased().contains(lowered) || $0.title.lowercased().contains(lowered)
-        })
+        return games.first(where: { $0.subtitle.lowercased() == lowered }) ?? games.first(where: { $0.matchesLibraryQuery(trimmed) })
     }
 
     private static func expandPath(_ rawPath: String) -> String {
@@ -347,12 +354,12 @@ private enum OldGamesCLIRunner {
 
     // MARK: - 1. list
 
-    private static func handleList(_ args: CLIArguments) -> Int32 {
+    private static func handleList(_ args: CLIArguments, query: String = "") -> Int32 {
         let db = openDatabase(customPath: args.string("db"))
         let scanner = makeScanner(rootOverride: args.string("path"))
         let scanResult = scanner.scan(database: db)
 
-        var games = scanResult.games
+        var games = query.isEmpty ? scanResult.games : scanResult.games.filter { $0.matchesLibraryQuery(query) }
         if args.hasFlag("installed") {
             games = games.filter { $0.installState.isInstalled }
         }
@@ -424,7 +431,7 @@ private enum OldGamesCLIRunner {
             )
         }
 
-        let validation = scanResult.validationReports.first(where: { $0.gameID == game.id })
+        let validation = game.isEmbedded ? SpecValidationReport(gameID:game.id,directoryPath:game.sourceDirectoryPath,tier:"embedded-cartridge",isValidGameDirectory:true,issues:[]) : scanResult.validationReports.first(where: { $0.gameID == game.id })
             ?? GameDirectoryInspector.validateDirectory(at: URL(fileURLWithPath: game.sourceDirectoryPath))
         let pref = db?.preference(for: game.id) ?? GameUserPreference(gameID: game.id, isFavorite: game.isFavorite)
         let latestBuild = db?.latestBuildLog(for: game.id)
@@ -519,6 +526,7 @@ private enum OldGamesCLIRunner {
             fflush(nil)
         }
 
+        if game.isEmbedded { return emitError(message:"该卡带已内嵌至 Old Games。",code:"EMBEDDED_GAME",asJSON:asJSON,exitCode:2) }
         let coordinator = GameBuildCoordinator()
         let progressHandler: @Sendable (GameBuildUpdate) -> Void = { update in
             if !asJSON {
@@ -575,6 +583,20 @@ private enum OldGamesCLIRunner {
             )
         }
 
+        if let cartridge = ArcadeLibrary.game(game.id) {
+            if selfTestOnly {
+                let report = ArcadePlaytest.run(cartridge)
+                printJSON(report); return report.passed ? 0 : 1
+            }
+            do {
+                let url = URL(string:"oldgames://play/"+cartridge.id)!
+                let bundle = URL(fileURLWithPath:"/Applications/Old Games.app")
+                _ = try await NSWorkspace.shared.open([url],withApplicationAt:bundle,configuration:NSWorkspace.OpenConfiguration())
+                if asJSON { printJSON(CLILaunchPayload(gameID:game.id,title:game.title,appPath:bundle.path,selfTestOnly:false,launched:true)) }
+                else { print(game.title) }
+                return 0
+            } catch { return emitError(message:error.localizedDescription,code:"LAUNCH_FAILED",asJSON:asJSON,exitCode:1) }
+        }
         guard game.installState.isInstalled else {
             return emitError(
                 message: "'\(game.title)' is not installed yet. Run 'old-games build \(game.id)' first.",
@@ -840,6 +862,10 @@ private enum OldGamesCLIRunner {
             scenesToRender.append(("discover", .discover))
         case "library", "all-games", "arcade":
             scenesToRender.append(("library", .library))
+        case "category":
+            let raw = args.string("category") ?? "puzzle"
+            guard let genre = GameCategory.allCases.first(where:{ $0.rawValue == raw || $0.displayTitle == raw }) else { return 2 }
+            scenesToRender.append(("category_"+genre.rawValue,.category(genre)))
         case "detail":
             scenesToRender.append(("detail_\(requestedGameID)", .detail(gameID: requestedGameID)))
         case "search":
@@ -1055,7 +1081,11 @@ private enum OldGamesCLIRunner {
             )
         }
 
-        let healthy = rootExists && dbHealthy && iconHealthy && artworkHealthy && !games.isEmpty
+        let expected = Set(ArcadeLibrary.catalog.map(\.id))
+        let actual = Set(games.filter(\.isEmbedded).map(\.id))
+        let inventoryOK = rootPath != HubConstants.defaultGamesRootPath || (actual == expected && ArcadeLibrary.all.count == expected.count)
+        if !inventoryOK { warnings.append("Embedded cartridge inventory differs from the catalog") }
+        let healthy = rootExists && dbHealthy && iconHealthy && artworkHealthy && !games.isEmpty && inventoryOK
         let payload = CLIDoctorPayload(
             healthy: healthy,
             version: HubConstants.appVersion,
@@ -1106,6 +1136,68 @@ private enum OldGamesCLIRunner {
 
     // MARK: - Formatting & Output Utilities
 
+    private static func handleCartridgeSnapshot(_ args: CLIArguments) -> Int32 {
+        guard let id = args.positionals.first, let item = ArcadeLibrary.game(id), let out = args.string("out") else {
+            return emitError(message:"snapshot-game <id> --out file.png [--scale 2] [--level 1] [--tick 90]",code:"BAD_SNAPSHOT",asJSON:false,exitCode:2)
+        }
+        let scale = min(4,max(1,args.int("scale") ?? 2))
+        let level = min(3,max(1,args.int("level") ?? 1)), tick = min(120,max(0,args.int("tick") ?? 90))
+        let url = URL(fileURLWithPath:expandPath(out))
+        guard let frame = ArcadeImage.preview(item,tick:tick,level:level,width:960*scale,height:540*scale),
+              ArcadeImage.save(frame,url:url) else { return emitError(message:"无法生成 PNG",code:"SNAPSHOT_FAILED",asJSON:false,exitCode:1) }
+        print(url.path); return 0
+    }
+    private nonisolated static func isolatedPlaytest(_ id: String, executable: URL) -> PlaytestReport {
+        func failure(_ message: String) -> PlaytestReport {
+            PlaytestReport(id:id,issues:[message],inputDivergence:false,renderedChanges:0,frames:0)
+        }
+        let child = Process(), output = Pipe()
+        child.executableURL = executable; child.arguments = ["playtest-all","--game",id,"--json"]
+        child.standardOutput = output; child.standardError = FileHandle.nullDevice
+        do { try child.run() } catch { return failure(error.localizedDescription) }
+        let deadline = Date().addingTimeInterval(60)
+        while child.isRunning && Date()<deadline { Thread.sleep(forTimeInterval:0.025) }
+        if child.isRunning { child.terminate(); Thread.sleep(forTimeInterval:0.15); if child.isRunning { kill(child.processIdentifier,SIGKILL) } }
+        child.waitUntilExit()
+        guard let data = try? output.fileHandleForReading.readToEnd(),
+              let result = try? JSONDecoder().decode([PlaytestReport].self,from:data),result.count==1,
+              let first=result.first,first.id == id else { return failure("child exited \(child.terminationStatus) without a report") }
+        return first
+    }
+    private static func handlePlaytests(_ args: CLIArguments) async -> Int32 {
+        let selected = args.string("game")
+        let targets = ArcadeLibrary.catalog.filter { selected == nil || $0.id == selected }
+        guard !targets.isEmpty else { return emitError(message:"找不到测试卡带",code:"GAME_NOT_FOUND",asJSON:false,exitCode:2) }
+        var reports = [PlaytestReport]()
+        if selected == nil, let executable = Bundle.main.executableURL {
+            let ids = targets.map(\.id)
+            await withTaskGroup(of:PlaytestReport.self) { group in
+                var index = 0
+                func enqueue(_ id:String) { group.addTask { isolatedPlaytest(id,executable:executable) } }
+                while index < min(4,ids.count) { enqueue(ids[index]); index += 1 }
+                while let report = await group.next() {
+                    reports.append(report)
+                    if !args.hasFlag("json") { print(report.id, report.passed ? "PASS" : report.issues.joined(separator:", ")); fflush(nil) }
+                    if index < ids.count { enqueue(ids[index]); index += 1 }
+                }
+            }
+            reports.sort { $0.id < $1.id }
+        } else {
+        for entry in targets {
+            let matches = ArcadeLibrary.all.filter { $0.id == entry.id }
+            guard matches.count == 1, let item = matches.first else {
+                reports.append(PlaytestReport(id:entry.id,issues:["missing or duplicate registration"],inputDivergence:false,renderedChanges:0,frames:0)); continue
+            }
+            let report = autoreleasepool { ArcadePlaytest.run(item) }
+            reports.append(report)
+            if !args.hasFlag("json") { print(report.id, report.passed ? "PASS" : report.issues.joined(separator:", ")); fflush(nil) }
+        }
+        }
+        if args.hasFlag("json") { printJSON(reports) }
+        else { print("PASS",reports.filter(\.passed).count,"/",reports.count) }
+        return reports.allSatisfy(\.passed) && (selected != nil || ArcadeLibrary.all.count == targets.count) ? 0 : 1
+    }
+
     private static func printUsage() {
         let usage = """
         old-games \(HubConstants.appVersion) — Native macOS Retro Game Hub CLI
@@ -1116,6 +1208,10 @@ private enum OldGamesCLIRunner {
         SUBCOMMANDS:
           list [--installed|--ready|--favorites] [--json]
               List all auto-discovered games under \(HubConstants.defaultGamesRootPath).
+
+          search <中文、English 或别名> [--json]
+          playtest-all [--game <id>] [--json]
+          snapshot-game <id> --out <file.png> [--scale 2] [--level 1] [--tick 90]
 
           inspect <game-id> [--json]
               Inspect rich metadata, controls, spec validation, and stats for a game.

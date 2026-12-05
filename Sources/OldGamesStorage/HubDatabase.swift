@@ -517,6 +517,22 @@ public final class HubDatabase: @unchecked Sendable {
         return columnText(stmt, index: 0)
     }
 
+    public func recordArcadeHighScore(_ score: Int, gameID: String) -> Int {
+        lock.lock(); defer { lock.unlock() }
+        guard let db else { return score }
+        let sql = """
+        INSERT INTO hub_settings(key,value,updated_at) VALUES(?1,?2,?3)
+        ON CONFLICT(key) DO UPDATE SET value=MAX(CAST(value AS INTEGER),CAST(excluded.value AS INTEGER)),updated_at=excluded.updated_at
+        RETURNING CAST(value AS INTEGER)
+        """
+        var stmt:OpaquePointer?
+        guard sqlite3_prepare_v2(db,sql,-1,&stmt,nil) == SQLITE_OK else { return score }
+        defer { sqlite3_finalize(stmt) }
+        bindText(stmt,index:1,value:"arcade.best."+gameID); sqlite3_bind_int64(stmt,2,Int64(score))
+        sqlite3_bind_double(stmt,3,Date().timeIntervalSince1970)
+        return sqlite3_step(stmt) == SQLITE_ROW ? Int(sqlite3_column_int64(stmt,0)) : score
+    }
+
     public func setSetting(_ value: String?, forKey key: String) {
         lock.lock()
         defer { lock.unlock() }

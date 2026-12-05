@@ -136,7 +136,7 @@ public struct ArcadeGameCardView: View {
     @ViewBuilder
     private func cardArtworkHeader(for current: DiscoveredGame) -> some View {
         let coverImage = loadCustomOrProceduralCover(for: current)
-        let iconImage = EditorialArtworkRenderer.resolveGameIcon(for: current, size: 128)
+
 
         Color.clear
             .aspectRatio(16.0 / 10.0, contentMode: .fit)
@@ -155,7 +155,7 @@ public struct ArcadeGameCardView: View {
                     ],
                     startPoint: .top,
                     endPoint: .bottom
-                )
+                ).opacity(current.isEmbedded ? 0 : 1)
             )
             .overlay(alignment: .topLeading) {
                 HStack(spacing: 6) {
@@ -191,8 +191,9 @@ public struct ArcadeGameCardView: View {
                 .help(current.isFavorite ? "Remove from Favorites" : "Add to Favorites")
             }
             .overlay(alignment: .bottomLeading) {
+                if !current.isEmbedded {
                 HStack(alignment: .center, spacing: 10) {
-                    Image(nsImage: iconImage)
+                    Image(nsImage: EditorialArtworkRenderer.resolveGameIcon(for:current,size:128))
                         .resizable()
                         .interpolation(.high)
                         .scaledToFit()
@@ -228,6 +229,7 @@ public struct ArcadeGameCardView: View {
                     Spacer(minLength: 0)
                 }
                 .padding(12)
+                }
             }
             .clipped()
     }
@@ -334,12 +336,12 @@ public struct ArcadeGameCardView: View {
             .overlay(Capsule().strokeBorder(Color(red: 0.19, green: 0.82, blue: 0.35).opacity(0.65), lineWidth: 1))
         } else {
             switch current.installState {
-            case .installed:
+            case .installed, .embedded:
                 HStack(spacing: 4) {
                     Image(systemName: "checkmark.seal.fill")
                         .font(.system(size: 10, weight: .bold))
                         .foregroundStyle(Color(red: 0.22, green: 0.86, blue: 0.48))
-                    Text("INSTALLED")
+                    Text(current.installState.badgeText)
                         .font(.system(size: 9.5, weight: .heavy, design: .rounded))
                         .tracking(0.4)
                         .foregroundStyle(.white)
@@ -431,7 +433,7 @@ public struct ArcadeGameCardView: View {
             )
         }
         switch current.installState {
-        case .installed:
+        case .installed, .embedded:
             return LinearGradient(
                 colors: [ArcadeTheme.accentBlue, accentColor.opacity(0.92)],
                 startPoint: .topLeading,
@@ -502,7 +504,7 @@ public struct ArcadeLibraryGridView: View {
                     emptyLibraryState
                         .padding(.top, 18)
                 } else {
-                    eagerTwoColumnCardGrid(items: items)
+                    cartridgeGrid(items: items)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -514,16 +516,11 @@ public struct ArcadeLibraryGridView: View {
     }
 
     @ViewBuilder
-    private func libraryStageContainer<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+    private func libraryStageContainer<Content: View>(@ViewBuilder content: @escaping () -> Content) -> some View {
         if NSApplication.shared.activationPolicy() == .prohibited {
-            Color.clear
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .overlay(alignment: .topLeading) {
-                    content()
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .clipped()
+            GeometryReader { space in
+                content().frame(width:space.size.width,alignment:.topLeading).fixedSize(horizontal:false,vertical:true)
+            }.clipped()
         } else {
             ScrollView(.vertical, showsIndicators: true) {
                 content()
@@ -532,32 +529,12 @@ public struct ArcadeLibraryGridView: View {
     }
 
     @ViewBuilder
-    private func eagerTwoColumnCardGrid(items: [DiscoveredGame]) -> some View {
-        let rowCount = (items.count + 1) / 2
-        VStack(alignment: .leading, spacing: 22) {
-            ForEach(0..<rowCount, id: \.self) { rowIdx in
-                let leftIdx = rowIdx * 2
-                let rightIdx = leftIdx + 1
-                HStack(alignment: .top, spacing: 22) {
-                    ArcadeGameCardView(
-                        store: store,
-                        game: items[leftIdx],
-                        isControllerFocused: store.isControllerConnected && store.controllerFocusedIndex == leftIdx
-                    )
-                    .frame(maxWidth: .infinity, alignment: .top)
-
-                    if rightIdx < items.count {
-                        ArcadeGameCardView(
-                            store: store,
-                            game: items[rightIdx],
-                            isControllerFocused: store.isControllerConnected && store.controllerFocusedIndex == rightIdx
-                        )
-                        .frame(maxWidth: .infinity, alignment: .top)
-                    } else {
-                        Color.clear
-                            .frame(maxWidth: .infinity)
-                    }
-                }
+    private func cartridgeGrid(items: [DiscoveredGame]) -> some View {
+        let visible = NSApplication.shared.activationPolicy() == .prohibited ? Array(items.prefix(12)) : items
+        let columns = [GridItem(.adaptive(minimum:310,maximum:530),spacing:18,alignment:.top)]
+        LazyVGrid(columns:columns,alignment:.leading,spacing:20) {
+            ForEach(Array(visible.enumerated()),id:\.element.id) { index, game in
+                ArcadeGameCardView(store:store,game:game,isControllerFocused:store.isControllerConnected && store.controllerFocusedIndex == index)
             }
         }
     }
@@ -627,51 +604,20 @@ public struct ArcadeLibraryGridView: View {
     }
 
     @ViewBuilder
-    private var filterPillsRow: some View {
-        HStack(spacing: 8) {
-            categoryFilterPill(category: nil, title: "All Genres", symbol: "sparkles")
-            ForEach(GameCategory.allCases, id: \.self) { category in
-                categoryFilterPill(
-                    category: category,
-                    title: category.displayTitle,
-                    symbol: category.sfSymbolName
-                )
-            }
-
-            if !store.searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                HStack(spacing: 6) {
-                    Image(systemName: "magnifyingglass")
-                        .font(.system(size: 11, weight: .bold))
-                    Text("“\(store.searchQuery)”")
-                        .font(.system(size: 12, weight: .semibold))
-                        .lineLimit(1)
-                    Button {
-                        store.searchQuery = ""
-                    } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(.system(size: 12))
-                    }
-                    .buttonStyle(.plain)
-                }
-                .foregroundStyle(.white)
-                .padding(.horizontal, 11)
-                .padding(.vertical, 6)
-                .background(ArcadeTheme.accentBlue, in: Capsule())
-            }
-        }
-    }
-
-    @ViewBuilder
     private var filterAndSortStrip: some View {
-        HStack(spacing: 10) {
-            if NSApplication.shared.activationPolicy() == .prohibited {
-                filterPillsRow
-            } else {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    filterPillsRow
+        HStack(spacing:10) {
+            Menu {
+                Button("全部类别") { store.selectedCategoryFilter = nil }
+                ForEach(GameCategory.allCases,id:\.self) { genre in
+                    Button(genre.displayTitle) { store.selectedCategoryFilter = genre }
                 }
+            } label: {
+                Label(store.selectedCategoryFilter?.displayTitle ?? "全部类别",systemImage:"line.3.horizontal.decrease.circle")
+            }.fixedSize()
+            if !store.searchQuery.isEmpty {
+                Button { store.searchQuery = "" } label: { Label(store.searchQuery,systemImage:"xmark.circle.fill") }
+                .buttonStyle(.bordered).lineLimit(1)
             }
-
             Spacer(minLength: 8)
 
             Menu {
@@ -700,33 +646,6 @@ public struct ArcadeLibraryGridView: View {
             .menuStyle(.borderlessButton)
             .fixedSize()
         }
-    }
-
-    @ViewBuilder
-    private func categoryFilterPill(category: GameCategory?, title: String, symbol: String) -> some View {
-        let isSelected = store.selectedCategoryFilter == category
-        Button {
-            store.selectedCategoryFilter = category
-        } label: {
-            HStack(spacing: 5.5) {
-                Image(systemName: symbol)
-                    .font(.system(size: 11, weight: .semibold))
-                Text(title)
-                    .font(.system(size: 12, weight: .semibold, design: .rounded))
-            }
-            .foregroundStyle(isSelected ? Color.white : ArcadeTheme.primaryText)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6.5)
-            .background(
-                isSelected ? ArcadeTheme.accentBlue : ArcadeTheme.elevatedCardBackground,
-                in: Capsule()
-            )
-            .overlay(
-                Capsule()
-                    .strokeBorder(isSelected ? Color.clear : ArcadeTheme.cardBorder, lineWidth: 1)
-            )
-        }
-        .buttonStyle(.plain)
     }
 
     @ViewBuilder
@@ -1225,7 +1144,7 @@ public struct GameDetailPageView: View {
                     Spacer(minLength: 8)
 
                     HStack(spacing: 8) {
-                        ForEach(current.tags.prefix(3), id: \.self) { tag in
+                        ForEach((current.isEmbedded ? [current.category.displayTitle,current.playersBadge] : Array(current.tags.prefix(3))), id: \.self) { tag in
                             Text(tag)
                                 .font(.system(size: 11, weight: .semibold, design: .rounded))
                                 .foregroundStyle(Color.white.opacity(0.90))
@@ -1983,6 +1902,8 @@ public enum OffscreenSnapshotRenderer {
                 store.openGameDetail(fallback.id)
             }
 
+        case .category(let genre):
+            store.closeGameDetail(); store.searchQuery = ""; store.selectedSidebar = .category(genre); store.selectedCategoryFilter = genre
         case .search(let query):
             store.closeGameDetail()
             store.selectedSidebar = .arcadeLibrary
