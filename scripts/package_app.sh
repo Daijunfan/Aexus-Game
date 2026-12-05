@@ -7,14 +7,43 @@ cli_dest="$HOME/.local/bin/hobo-brawl"
 asset_dest="$root/assets"
 resources="$root/OriginalPlayer"
 cd "$root"
+export HOBO_SILENT=1
 
 fail() { print -ru2 -- "$*"; exit 1; }
 exists() { [[ -e "$1" || -L "$1" ]]; }
 
-# Fail before staging if the original player or any release frame is missing.
-for resource in index.html host.js audio-bridge.js gamepad.js original.swf player/ruffle.js; do
+# Check every route and its offline dependencies before building a candidate.
+for resource in index.html host.js audio-bridge.js gamepad.js NOTICE.txt original.swf \
+    player/{ruffle.js,LICENSE_MIT,LICENSE_APACHE,ruffle_web_bg.QDRSAAAZ.wasm,ruffle_web-wasm_mvp_bg.UMWKJ7EM.wasm}; do
     [[ -s "$resources/$resource" ]] || fail "Missing original player resource: $resource"
 done
+# The release catalog pins the publisher bytes and the reviewed patch outputs.
+verify_movie() {
+    local file="$1" field="$2" expected digest
+    expected=$(plutil -extract "$field" raw -o - "$root/old-game.json") || fail "Missing catalog digest: $field"
+    digest=$(shasum -a 256 < "$file")
+    [[ "${digest%% *}" == "$expected" ]] || fail "Movie SHA-256 mismatch: $file"
+}
+
+verify_collection() {
+    local directory="$1" number edition_dir original file row
+    for number in {1..7}; do
+        edition_dir="$directory/editions/hobo$number"
+        original="$edition_dir/original.swf"
+        if (( number == 1 )); then original="$directory/original.swf"; fi
+        for file in "$original" "$edition_dir"/{god.swf,cover.png,gameplay.png}; do
+            [[ -f "$file" && -s "$file" ]] || fail "Missing collection resource: $file"
+        done
+        row="editions.$((number - 1))"
+        verify_movie "$original" "$row.originalSHA256"
+        verify_movie "$edition_dir/god.swf" "$row.godSHA256"
+        if cmp -s "$original" "$edition_dir/god.swf"; then
+            fail "The original and god-mode movies are identical: hobo$number"
+        fi
+    done
+}
+verify_collection "$resources"
+
 frames=(preloader title difficulty intro tutorial combos unlock checkpoint section1 section2 section3 section4 ending superhobo gameover)
 for scene in "${frames[@]}"; do
     [[ -s "$resources/frames/$scene.png" ]] || fail "Missing original frame: $scene"
@@ -75,8 +104,10 @@ if exists "$app_dest"; then
     installed_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app_dest/Contents/Info.plist")
     [[ "$installed_id" == com.oldgames.hobobrawl ]] || fail "Unexpected application at $app_dest"
 fi
-for target in "$cli_dest" "$asset_dest"/{cover,hero,shot{1..4}}.png; do
-    [[ ! -d "$target" ]] || fail "Expected a file at $target"
+artwork_files=(cover.png hero.png shot{1..4}.png lobby-dark.png lobby-light.png toolbar.png)
+[[ ! -d "$cli_dest" ]] || fail "Expected a CLI file at $cli_dest"
+for artwork in "${artwork_files[@]}"; do
+    [[ ! -d "$asset_dest/$artwork" ]] || fail "Expected an artwork file at $asset_dest/$artwork"
 done
 
 app_work=$(mktemp -d "${app_dest:h}/.hobo-brawl.XXXXXXXX")
@@ -85,6 +116,10 @@ cli_work=$(mktemp -d "${cli_dest:h}/.hobo-brawl.XXXXXXXX")
 work_dirs+=("$cli_work")
 asset_work=$(mktemp -d "$asset_dest/.hobo-brawl.XXXXXXXX")
 work_dirs+=("$asset_work")
+
+# Snapshot all resource bytes, including HTML, JavaScript, artwork and both WASMs.
+resource_hashes="$app_work/resources.sha256"
+(cd "$resources" && find . -type f -exec shasum -a 256 {} +) > "$resource_hashes"
 
 print -- "Building release candidates"
 swift build -c release
@@ -96,10 +131,11 @@ mkdir -p "$contents/MacOS" "$contents/Resources"
 install -m 755 "$bin_dir/HoboBrawlApp" "$contents/MacOS/HoboBrawlApp"
 install -m 755 "$bin_dir/hobo-brawl" "$candidate_cli"
 ditto "$resources" "$contents/Resources/OriginalPlayer"
+(cd "$contents/Resources/OriginalPlayer" && shasum -a 256 --status -c "$resource_hashes")
 diff -qr "$resources" "$contents/Resources/OriginalPlayer"
+verify_collection "$contents/Resources/OriginalPlayer"
 
 print -- "Rendering the icon and catalog artwork from the original frames"
-export HOBO_SILENT=1
 iconset="$app_work/AppIcon.iconset"
 mkdir "$iconset"
 for size in 16 32 128 256 512; do
@@ -131,9 +167,20 @@ cat > "$candidate_app/Contents/Info.plist" << 'PLIST'
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>2.0.0</string>
+    <string>3.0.0</string>
     <key>CFBundleVersion</key>
-    <string>2008.2</string>
+    <string>2008.3</string>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>com.oldgames.hobobrawl.play</string>
+            <key>CFBundleURLSchemes</key>
+            <array><string>hobo-brawl</string></array>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+        </dict>
+    </array>
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.action-games</string>
     <key>LSMinimumSystemVersion</key>
@@ -153,13 +200,20 @@ codesign --verify --strict --verbose=2 "$candidate_cli"
 codesign --verify --deep --strict --verbose=2 "$candidate_app"
 
 # Verify both signed candidates while the old installation is still usable.
-"$contents/MacOS/HoboBrawlApp" --self-test
+for number in {1..7}; do
+    for mode in --original --god-mode; do
+        print -- "Checking signed candidate: hobo$number $mode"
+        "$contents/MacOS/HoboBrawlApp" --self-test --edition "hobo$number" "$mode"
+    done
+done
+"$contents/MacOS/HoboBrawlApp" --self-test-lobby
+"$contents/MacOS/HoboBrawlApp" --render-collection-ui "$asset_work"
 "$candidate_cli" verify-game --json
 
 staged_items=("$candidate_app" "$candidate_cli")
 destinations=("$app_dest" "$cli_dest")
 backups=("$app_work/previous.app" "$cli_work/previous-cli")
-for artwork in cover.png hero.png shot{1..4}.png; do
+for artwork in "${artwork_files[@]}"; do
     [[ -s "$asset_work/$artwork" ]] || fail "Missing rendered artwork: $artwork"
     staged_items+=("$asset_work/$artwork")
     destinations+=("$asset_dest/$artwork")
@@ -201,5 +255,6 @@ done
 # Exercise resource lookup from the installed CLI outside the source checkout.
 (cd "$cli_work" && "$cli_dest" snapshot --scene title --out "$cli_work/installed-title.png" --scale 2)
 [[ -s "$cli_work/installed-title.png" ]] || fail "Installed CLI did not export the title frame"
+(cd "$cli_work" && "$cli_dest" edition-info --edition hobo7 --god-mode --json)
 committed=1
 print -- "Installed $app_dest and $cli_dest"

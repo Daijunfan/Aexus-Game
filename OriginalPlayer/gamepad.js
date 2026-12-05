@@ -5,7 +5,8 @@
         ["ArrowLeft", "ArrowLeft", 37], ["ArrowRight", "ArrowRight", 39],
         ["ArrowUp", "ArrowUp", 38], ["ArrowDown", "ArrowDown", 40],
         ["a", "KeyA", 65], ["s", "KeyS", 83], ["p", "KeyP", 80],
-        ["Enter", "Enter", 13], ["Shift", "ShiftLeft", 16], ["Tab", "Tab", 9]
+        ["Enter", "Enter", 13], ["Shift", "ShiftLeft", 16], ["Tab", "Tab", 9],
+        ["d", "KeyD", 68], ["w", "KeyW", 87]
     ];
     let held = 0;
     let suspendedByWindow = false;

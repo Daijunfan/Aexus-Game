@@ -9,24 +9,36 @@ import HoboWorld
 
 @main
 struct HoboCLIMain {
-    static func main() {
-        // Strictly headless: never show Dock icon, window, or play external audio
-        setenv("HOBO_SILENT", "1", 1)
+    @MainActor
+    static func main() async {
         let args = Array(CommandLine.arguments.dropFirst())
         guard let subcommand = args.first else {
             printUsage()
             return
         }
 
+        // Interactive launch requests inherit the user's audio configuration.
+        if subcommand != "play" && subcommand != "launch" { setenv("HOBO_SILENT", "1", 1) }
         let arguments = args.dropFirst()
         do {
             switch subcommand {
+            case "list-editions":
+                try listEditions(options(arguments, valueFlags: []))
+            case "edition-info":
+                try editionInfo(options(arguments, valueFlags: ["--edition", "--mode"], switches: ["--original", "--god-mode", "--json"]))
+            case "play", "launch":
+                try await playEdition(options(arguments, valueFlags: ["--edition", "--mode"], switches: ["--original", "--god-mode", "--mute", "--json"]))
             case "render-icon":
                 try handleRenderIcon(args: options(arguments, valueFlags: ["--out", "--size"]))
             case "render-assets":
                 try handleRenderAssets(args: options(arguments, valueFlags: ["--out"]))
             case "snapshot":
-                try handleSnapshot(args: options(arguments, valueFlags: ["--scene", "--out", "--scale"]))
+                let parsed = try options(arguments, valueFlags: ["--edition", "--scene", "--out", "--scale"])
+                if parsed["--edition"] != nil {
+                    try exportEditionFrame(parsed)
+                } else {
+                    try handleSnapshot(args: parsed)
+                }
             case "verify-game":
                 try handleVerifyGame(args: options(arguments, valueFlags: []))
             case "simulate":
@@ -48,7 +60,7 @@ struct HoboCLIMain {
         }
     }
 
-    private static func argumentError(_ message: String) -> NSError {
+    static func argumentError(_ message: String) -> NSError {
         NSError(domain: "HoboCLI", code: 1, userInfo: [NSLocalizedDescriptionKey: message])
     }
 
@@ -75,7 +87,7 @@ struct HoboCLIMain {
         return parsed
     }
 
-    private static func printJSON(_ payload: [String: Any]) throws {
+    static func printJSON(_ payload: [String: Any]) throws {
         let data = try JSONSerialization.data(withJSONObject: payload, options: [.prettyPrinted, .sortedKeys])
         print(String(decoding: data, as: UTF8.self))
     }
@@ -322,7 +334,15 @@ struct HoboCLIMain {
 
     private static func printUsage() {
         print("""
-        hobo-brawl — Hobo (2008)
+        hobo-brawl — Hobo 1–7
+
+        Game collection:
+          list-editions [--json]
+          edition-info  --edition <hobo1..hobo7> [--mode original|god] [--json]
+          launch | play --edition <hobo1..hobo7> [--mode original|god] [--mute] [--json]
+          snapshot      --edition <hobo1..hobo7> [--scene cover|gameplay] [--out <path.png>] [--scale <factor>] [--json]
+        Mode defaults to original. --original and --god-mode are shorthand for --mode.
+        Edition snapshots export the captured PNG at its native size unless scaled.
 
         Original Flash frame exports (missing frames cause an error):
           render-icon   --out <path.png> --size <16..1024> [--json]

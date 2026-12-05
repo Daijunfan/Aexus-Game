@@ -9,13 +9,43 @@ import WebKit
 struct HoboBrawlApplicationMain {
     static func main() {
         let arguments = CommandLine.arguments
+        let options: HoboLaunchOptions
+        do { options = try HoboLaunchOptions(arguments) }
+        catch {
+            FileHandle.standardError.write(Data("\(error.localizedDescription)\n".utf8))
+            exit(EXIT_FAILURE)
+        }
+        if arguments.contains("--self-test-lobby") {
+            setenv("HOBO_SILENT", "1", 1)
+            _ = NSApplication.shared.setActivationPolicy(.prohibited)
+            do {
+                try HoboWindowController.checkLobbyRouting()
+                print("LOBBY_SELF_TEST_OK")
+                return
+            } catch {
+                FileHandle.standardError.write(Data("LOBBY_SELF_TEST_FAILED: \(error.localizedDescription)\n".utf8))
+                exit(EXIT_FAILURE)
+            }
+        }
+        if let i = arguments.firstIndex(of: "--render-collection-ui") {
+            _ = NSApplication.shared.setActivationPolicy(.prohibited)
+            do {
+                guard arguments.indices.contains(i + 1) else { throw CheckFailure("--render-collection-ui requires a directory") }
+                try CollectionCapture.render(to: URL(fileURLWithPath: arguments[i + 1], isDirectory: true))
+                print("COLLECTION_UI_OK")
+                return
+            } catch {
+                FileHandle.standardError.write(Data("COLLECTION_UI_FAILED: \(error.localizedDescription)\n".utf8))
+                exit(EXIT_FAILURE)
+            }
+        }
         if arguments.contains("--self-test") || arguments.contains("--player-snapshot") {
             setenv("HOBO_SILENT", "1", 1)
             let app = NSApplication.shared
             // A command-line process may already be prohibited and decline this transition.
             _ = app.setActivationPolicy(.prohibited)
             do {
-                try checkPlayer(snapshotURL: snapshotDestination(arguments))
+                try checkPlayer(snapshotURL: snapshotDestination(arguments), options: options)
                 if arguments.contains("--self-test") {
                     guard try OriginalAudioBridge.verifyOffline() else {
                         throw CheckFailure("native offline stereo verification failed")
@@ -33,7 +63,7 @@ struct HoboBrawlApplicationMain {
 
         let app = NSApplication.shared
         _ = app.setActivationPolicy(.regular)
-        let delegate = HoboAppDelegate()
+        let delegate = HoboAppDelegate(options: options)
         app.delegate = delegate
         withExtendedLifetime(delegate) {
             app.run()
@@ -55,12 +85,19 @@ struct HoboBrawlApplicationMain {
         return URL(fileURLWithPath: path)
     }
 
-    private static func checkPlayer(snapshotURL: URL?) throws {
+    private static func checkPlayer(snapshotURL: URL?, options: HoboLaunchOptions) throws {
         let resources = try OriginalResources.directory()
         let stage = NSRect(x: 0, y: 0, width: 600, height: 450)
         let window = NSWindow(contentRect: stage, styleMask: [.borderless], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
-        let view = OriginalGameView(frame: stage, resources: resources)
+        let edition = options.edition ?? HoboEdition.all[0]
+        let mode = options.godMode ? "god" : "original"
+        let expectedMovie = edition.number == 1 && !options.godMode ? "original.swf"
+            : "editions/\(edition.id)/\(mode).swf"
+        let view = OriginalGameView(frame: stage, resources: resources, offscreen: true, edition: edition, godMode: options.godMode)
+        let probeSource = probeScript.replacingOccurrences(of: "__EDITION__", with: edition.id)
+            .replacingOccurrences(of: "__MODE__", with: mode)
+            .replacingOccurrences(of: "__SOURCE__", with: expectedMovie)
         // Suspend WebKit media before the first run-loop turn can deliver movie data.
         view.setAllMediaPlaybackSuspended(true, completionHandler: nil)
         window.contentView = view
@@ -76,7 +113,7 @@ struct HoboBrawlApplicationMain {
                         try await Task.sleep(for: .milliseconds(150))
                         continue
                     }
-                    let value = try await view.evaluateJavaScript(probeScript, in: nil, contentWorld: .page)
+                    let value = try await view.evaluateJavaScript(probeSource, in: nil, contentWorld: .page)
                     guard let state = value as? String else {
                         throw CheckFailure("unexpected response from the original player")
                     }
@@ -138,7 +175,9 @@ struct HoboBrawlApplicationMain {
             const api = host.player.ruffle();
             const m = api.metadata;
             if (!m) return 'waiting for movie metadata';
-            if (m.width !== 600 || m.height !== 450 || m.frameRate !== 25) {
+            if (host.edition !== '__EDITION__' || host.mode !== '__MODE__' ||
+                !String(host.source).endsWith('__SOURCE__')) return 'error: unexpected edition or movie route';
+            if (!(m.width > 0 && m.height > 0 && m.frameRate > 0)) {
                 return 'error: unexpected movie ' + m.width + 'x' + m.height + ' @ ' + m.frameRate;
             }
             api.volume = 0;
@@ -164,7 +203,7 @@ struct HoboBrawlApplicationMain {
                 colors.add(((pixels[i] >> 4) << 8) | ((pixels[i+1] >> 4) << 4) | (pixels[i+2] >> 4));
                 if (colors.size >= 4) return 'ready';
             }
-            return 'loaded 600x450 @ 25, waiting for painted canvas (' + canvas.width + 'x' +
+            return 'loaded movie, waiting for painted canvas (' + canvas.width + 'x' +
                 canvas.height + ', ' + document.visibilityState + ', mode=' +
                 api.loadedConfig?.backgroundExecutionMode + ', playing=' + api.isPlaying + ')';
         })()
@@ -174,11 +213,31 @@ struct HoboBrawlApplicationMain {
 @MainActor
 final class HoboAppDelegate: NSObject, NSApplicationDelegate {
     private var windowController: HoboWindowController?
+    private let options: HoboLaunchOptions
+    private var pendingLaunch: (HoboEdition, Bool, Bool)?
+    init(options: HoboLaunchOptions) { self.options = options; super.init() }
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        for url in urls {
+            guard url.scheme == "hobo-brawl", url.host == "play",
+                  let edition = HoboEdition.named(url.lastPathComponent),
+                  let parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { continue }
+            let mode = parts.queryItems?.first { $0.name == "mode" }?.value ?? "original"
+            guard ["original", "god"].contains(mode) else { continue }
+            let muted = parts.queryItems?.first { $0.name == "mute" }?.value == "1"
+            if let controller = windowController { controller.play(edition, godMode: mode == "god", forceMute: muted) }
+            else { pendingLaunch = (edition, mode == "god", muted) }
+        }
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        let controller = HoboWindowController()
+        let controller = HoboWindowController(options: options)
         self.windowController = controller
         installMainMenu(targeting: controller)
+        if let (edition, god, muted) = pendingLaunch {
+            controller.play(edition, godMode: god, forceMute: muted)
+            pendingLaunch = nil
+        }
 
         controller.showWindow(nil)
         controller.window?.makeKeyAndOrderFront(nil)
@@ -238,6 +297,18 @@ final class HoboAppDelegate: NSObject, NSApplicationDelegate {
         let gameMenu = NSMenu(title: "Game")
         gameMenuItem.submenu = gameMenu
 
+        for (title, key, action) in [
+            ("版本大厅", "l", #selector(HoboWindowController.handleLobby(_:))),
+            ("切换原版 / 无限生命并重载", "g", #selector(HoboWindowController.handleToggleMode(_:))),
+            ("键位与出招表", "/", #selector(HoboWindowController.handleHelp(_:)))
+        ] {
+            let item = gameMenu.addItem(withTitle: title, action: action, keyEquivalent: key)
+            item.target = controller
+        }
+        gameMenu.addItem(.separator())
+        let progressItem = gameMenu.addItem(withTitle: "标记下一个检查点或通关", action: #selector(HoboWindowController.handleProgress(_:)), keyEquivalent: "p")
+        progressItem.keyEquivalentModifierMask = [.command, .shift]
+        progressItem.target = controller
         let pauseItem = NSMenuItem(
             title: "Pause / View Combos",
             action: #selector(HoboWindowController.handleTogglePause(_:)),

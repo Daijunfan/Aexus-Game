@@ -1,6 +1,6 @@
 Hobo (2008)
 Created by SeethingSwarm. Published by Armor Games.
-The local player runs the unmodified SWF supplied on the publisher's Hobo page.
+Original mode loads the unmodified SWF supplied on the publisher's Hobo page.
 Game page: https://armorgames.com/play/2529/hobo
 Author page: https://www.newgrounds.com/portal/view/467050
 Movie: https://cache.armorgames.com/files/games/hobo-2529.swf?v=1373587520
@@ -21,5 +21,9 @@ wave. The four street images show the opening police encounter, park football
 players, the nightclub and the City Dump Truck during wave 20.2.
 The checkpoint, tutorial, unlock, combo gallery, ending credits and SUPERHOBO
 stills use a separate diagnostic copy positioned on the original timeline.
-Frame selection in that copy supplies gallery images only. Playing the game
-always loads the unmodified original.swf identified above.
+Frame selection in that copy supplies gallery images only. Hobo 1 original
+mode loads the unmodified original.swf identified above.
+
+Collection edition 3.0.0
+Hobo 1–7 were created by SeethingSwarm and distributed by Armor Games.
+All seven original movies were preserved as published. Each corresponding god.swf is a separate local derivative with only the player's damage operands changed. Game art, embedded music and original credits remain in each movie. The editions/hoboN/cover.png and gameplay.png files are 2× runtime captures. Full source URLs and both SHA-256 digests for every edition are recorded in scripts/swf/README.md in the source repository and old-game.json records the release digests.

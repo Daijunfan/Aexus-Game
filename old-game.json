@@ -1,15 +1,15 @@
 {
   "id": "hobo-brawl",
   "title": "Hobo Brawl",
-  "subtitle": "Hobo (2008) for macOS",
-  "tagline": "Brawl through the streets and unlock Hobo’s special moves.",
-  "editorialSummary": "SeethingSwarm’s 2008 Flash street brawler, published by Armor Games. A Swift macOS app plays the original SWF in a WebKit view using bundled Ruffle. The original 600 × 450 game stages its fights, cutscenes and combo demonstrations at a nominal 25 frames per second. Play locally with a keyboard or a compatible gamepad, with no game account required.",
+  "subtitle": "Hobo 1–7 for macOS",
+  "tagline": "Fight from the streets to Heaven in all seven Hobo games.",
+  "editorialSummary": "Play SeethingSwarm’s seven Hobo Flash games offline. The native macOS lobby lets you pick an entry and switch between its original SWF and an infinite-health edition. The bundled Ruffle player runs each movie with its original art, story, music and controls.",
   "releaseYear": 2008,
-  "version": "2.0.0",
+  "version": "3.0.0",
   "developer": "SeethingSwarm",
   "category": "arcadeAction",
-  "playersBadge": "1 Player Street Brawler",
-  "frameRateBadge": "25 fps",
+  "playersBadge": "1 Player",
+  "frameRateBadge": "Native Flash timing",
   "engineBadge": "Original SWF · Ruffle · WebKit",
   "controllerSupport": true,
   "accentHex": "#AB1500",
@@ -27,16 +27,19 @@
   "coverImage": "assets/cover.png",
   "heroImage": "assets/hero.png",
   "screenshots": [
+    "assets/lobby-dark.png",
     "assets/shot1.png",
     "assets/shot2.png",
     "assets/shot3.png",
-    "assets/shot4.png"
+    "assets/shot4.png",
+    "assets/toolbar.png",
+    "assets/lobby-light.png"
   ],
   "architectureHighlights": [
-    "Original game logic, artwork and sound in the 2008 SWF",
-    "Bundled Ruffle JavaScript and WebAssembly player in a Swift-hosted WKWebView",
-    "600 × 450 Flash stage at 25 fps",
-    "Separate 120 Hz Swift simulation for command-line regression checks",
+    "Seven original Flash games with a separate infinite-health movie for each entry",
+    "Offline Ruffle JavaScript and WebAssembly in a Swift-hosted WKWebView",
+    "Native macOS edition and mode selection",
+    "Separate 120 Hz Swift simulation for Hobo 1 command-line regression checks",
     "Native GameController input mapped to Flash keyboard events",
     "Original Web Audio stereo mix delivered to AVAudioEngine for playback"
   ],
@@ -68,8 +71,8 @@
     },
     {
       "action": "Perform an unlocked combo",
-      "keyboard": "Follow the A/S sequence on the pause screen",
-      "controller": "Use X for A and Y or B for S"
+      "keyboard": "Use the sequence shown on the in-game pause screen",
+      "controller": "Use the mapped attack buttons and triggers"
     },
     {
       "action": "Pause or resume and view combos",
@@ -93,11 +96,67 @@
     }
   ],
   "cliExamples": [
+    "hobo-brawl list-editions --json",
+    "hobo-brawl edition-info --edition hobo7 --god-mode --json",
+    "hobo-brawl launch --edition hobo4 --god-mode --mute",
+    "hobo-brawl snapshot --edition hobo3 --scene gameplay --out /tmp/hobo3.png",
     "hobo-brawl verify-game --json",
     "hobo-brawl simulate --section all --difficulty normal --json",
     "hobo-brawl snapshot --scene all --out /tmp/hobo_shots --scale 2",
     "hobo-brawl render-icon --out /tmp/hobo_icon.png --size 1024",
     "hobo-brawl audio-check --json",
     "hobo-brawl bench --frames 1200 --render-frames 120 --json"
+  ],
+  "editions": [
+    {
+      "id": "hobo1",
+      "title": "Hobo",
+      "releaseYear": 2008,
+      "originalSHA256": "bac2ce02a078dad91d91144a576bacdfb4e872fd2d6ef2b053eb472df84cba35",
+      "godSHA256": "ff7f7f930e78d6847718d2dfa3452ce45e4be0f3f42e833514ee11190f5e11bc"
+    },
+    {
+      "id": "hobo2",
+      "title": "Hobo Prison Brawl",
+      "releaseYear": 2009,
+      "originalSHA256": "9a59e49481c35a9a9f8475300eb6683afb8ab247b629eca143a34a518286116a",
+      "godSHA256": "46439f392b9231c82337765caa5400497f9509224de532518507c362be83ce59"
+    },
+    {
+      "id": "hobo3",
+      "title": "Hobo 3 Wanted",
+      "releaseYear": 2010,
+      "originalSHA256": "27fd29d4fc1bc7b5cb66f5787921f57e6c166362afc5e049bbf7ba4d5c617457",
+      "godSHA256": "d06a839ce546e3ddbb700a47e887323466f5430c1ba0b1fc16e3c235f25cdc34"
+    },
+    {
+      "id": "hobo4",
+      "title": "Hobo 4 Total War",
+      "releaseYear": 2010,
+      "originalSHA256": "fb42eb259601a52bf07d6f65cb6e7eaf80b47256dc6e1077ba8c32c2d361771a",
+      "godSHA256": "50b38d6f1ac59d19d6cba9096c09b45dc604470604f4d0d32589f6a6ef7b8d55"
+    },
+    {
+      "id": "hobo5",
+      "title": "Hobo 5 Space Brawls",
+      "releaseYear": 2011,
+      "originalSHA256": "50be7ec0857ac26e8b65bdb3c995b84c50b88fe74d5b3bc19580fff77e6abc6c",
+      "godSHA256": "a93b7673194bd39d1b0c495002a1ceb3f8f1f1a8469036600b33a7af10d1f93e"
+    },
+    {
+      "id": "hobo6",
+      "title": "Hobo 6 Hell",
+      "releaseYear": 2012,
+      "originalSHA256": "032c63a45a39961d7ec1d7345fa36cd2b5692c36778baca61734f2de92843aec",
+      "godSHA256": "36a9b5a03baa1342794e6ae61b648ef55ae7c280c67d65f05cb9d6849f66a34f"
+    },
+    {
+      "id": "hobo7",
+      "title": "Hobo 7 Heaven",
+      "releaseYear": 2012,
+      "originalSHA256": "4cf8c3be580c7e14baa4281c4b99d3ebe263ffa7261249389d5a91d04e86d42f",
+      "newgroundsYear": 2013,
+      "godSHA256": "e8ce446be252cdf935a6a420bd27742fd98d1da97b47cdea5fd1f4e5292981d7"
+    }
   ]
 }

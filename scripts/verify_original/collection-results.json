@@ -1,0 +1,5109 @@
+{
+  "version": "3.0.0",
+  "verifiedAt": "2026-12-05T23:54:15+08:00",
+  "engine": "Local Ruffle WASM in muted headless Chrome, independently replayed with exact distribution bytes",
+  "scenario": "Authored title, menu, difficulty, intro and opening combat. Moved, attacked, and defeated at least one enemy. Source and observer frames cross-checked at 1200x900. Every tested difficulty started with 30 player HP.",
+  "coverage": "Opening combat was exercised at all three difficulties plus the final chapter at Easy using the game's checkpoint password. The release preserves the original timeline and all health/death paths except the damage operands listed in scripts/swf/README.md. These checks do not constitute complete live playthroughs of all campaigns or fights against every final boss.",
+  "nativeChecks": {
+    "swiftTests": 7,
+    "webKitOfflineAudioPlayerSelfTests": 14,
+    "lobbyActions": [
+      "edition",
+      "mode",
+      "guide",
+      "checkpoint",
+      "mute",
+      "restart",
+      "return"
+    ],
+    "gamepadMenuToCombat": [
+      "hobo1",
+      "hobo2",
+      "hobo3",
+      "hobo4",
+      "hobo5",
+      "hobo6",
+      "hobo7"
+    ]
+  },
+  "rounds": [
+    {
+      "difficulty": "easy",
+      "routes": [
+        {
+          "edition": "hobo1",
+          "mode": "original",
+          "difficulty": "easy",
+          "observedDifficulty": -1,
+          "requiredGodHitTicks": 3,
+          "distinctHitTicks": 1,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 138,
+          "minHP": 29,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 467,
+              "attempted": 1,
+              "hp": 29,
+              "sprite": 1845,
+              "frame": 1
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 290,
+          "battleTick": 482,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "bac2ce02a078dad91d91144a576bacdfb4e872fd2d6ef2b053eb472df84cba35",
+          "observedSha256": "c86ff7ed1e587643fb8bb261f5dd65d5314860afc79de6fa2a46a8b1fda748f5",
+          "binding": {
+            "edition": "hobo1",
+            "mode": "original",
+            "source": "./original.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 0,
+            "gameplay": 13.36
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 558,
+            "defeated": 1
+          }
+        },
+        {
+          "edition": "hobo1",
+          "mode": "god",
+          "difficulty": "easy",
+          "observedDifficulty": -1,
+          "requiredGodHitTicks": 3,
+          "distinctHitTicks": 3,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 282,
+          "minHP": 30,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 467,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 1845,
+              "frame": 1
+            },
+            {
+              "tick": 548,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 1852,
+              "frame": 1
+            },
+            {
+              "tick": 589,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 1852,
+              "frame": 1
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 290,
+          "battleTick": 482,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "ff7f7f930e78d6847718d2dfa3452ce45e4be0f3f42e833514ee11190f5e11bc",
+          "observedSha256": "636a7ce185cca26d52bc6243b5ea54887c5aa82051b600e0d6578d11b9308f5a",
+          "binding": {
+            "edition": "hobo1",
+            "mode": "god",
+            "source": "./editions/hobo1/god.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 0,
+            "gameplay": 1.31
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 702,
+            "defeated": 1
+          }
+        },
+        {
+          "edition": "hobo2",
+          "mode": "original",
+          "difficulty": "easy",
+          "observedDifficulty": -1,
+          "requiredGodHitTicks": 3,
+          "distinctHitTicks": 1,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 154,
+          "minHP": 29,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 471,
+              "attempted": 1,
+              "hp": 29,
+              "sprite": 1753,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 290,
+          "battleTick": 482,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "9a59e49481c35a9a9f8475300eb6683afb8ab247b629eca143a34a518286116a",
+          "observedSha256": "47b99ab774576e91eb5e23a8261ac9799bd1d20c773f1ed344ab880dfe80992d",
+          "binding": {
+            "edition": "hobo2",
+            "mode": "original",
+            "source": "./editions/hobo2/original.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 0,
+            "gameplay": 11.18
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 574,
+            "defeated": 1
+          }
+        },
+        {
+          "edition": "hobo2",
+          "mode": "god",
+          "difficulty": "easy",
+          "observedDifficulty": -1,
+          "requiredGodHitTicks": 3,
+          "distinctHitTicks": 3,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 206,
+          "minHP": 30,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 471,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 1753,
+              "frame": 3
+            },
+            {
+              "tick": 513,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 1753,
+              "frame": 3
+            },
+            {
+              "tick": 532,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 1753,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 290,
+          "battleTick": 482,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "46439f392b9231c82337765caa5400497f9509224de532518507c362be83ce59",
+          "observedSha256": "76401ea233ec635da568704f58477a968e7d9201052d247be160a84b3de3d128",
+          "binding": {
+            "edition": "hobo2",
+            "mode": "god",
+            "source": "./editions/hobo2/god.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 0,
+            "gameplay": 16.29
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 625,
+            "defeated": 1
+          }
+        },
+        {
+          "edition": "hobo3",
+          "mode": "original",
+          "difficulty": "easy",
+          "observedDifficulty": -1,
+          "requiredGodHitTicks": 3,
+          "distinctHitTicks": 1,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 138,
+          "minHP": 29,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 563,
+              "attempted": 1,
+              "hp": 29,
+              "sprite": 2414,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 370,
+          "battleTick": 562,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "27fd29d4fc1bc7b5cb66f5787921f57e6c166362afc5e049bbf7ba4d5c617457",
+          "observedSha256": "834e4281f4f29728fa5613f7bc8036ae3502f9c4ec63992f67d1e35039b07060",
+          "binding": {
+            "edition": "hobo3",
+            "mode": "original",
+            "source": "./editions/hobo3/original.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 1.5,
+            "gameplay": 0.95
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 638,
+            "defeated": 1
+          }
+        },
+        {
+          "edition": "hobo3",
+          "mode": "god",
+          "difficulty": "easy",
+          "observedDifficulty": -1,
+          "requiredGodHitTicks": 3,
+          "distinctHitTicks": 3,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 172,
+          "minHP": 30,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 563,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2414,
+              "frame": 3
+            },
+            {
+              "tick": 585,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2414,
+              "frame": 3
+            },
+            {
+              "tick": 603,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2414,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 370,
+          "battleTick": 562,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "d06a839ce546e3ddbb700a47e887323466f5430c1ba0b1fc16e3c235f25cdc34",
+          "observedSha256": "e8fe7cb3f57d1daa3a2ec20babe580c1d92a8244cdbf18662a3f564499b477d2",
+          "binding": {
+            "edition": "hobo3",
+            "mode": "god",
+            "source": "./editions/hobo3/god.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 0,
+            "gameplay": 0
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 672,
+            "defeated": 1
+          }
+        },
+        {
+          "edition": "hobo4",
+          "mode": "original",
+          "difficulty": "easy",
+          "observedDifficulty": -1,
+          "requiredGodHitTicks": 3,
+          "distinctHitTicks": 1,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 186,
+          "minHP": 29,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 554,
+              "attempted": 1,
+              "hp": 29,
+              "sprite": 2628,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 370,
+          "battleTick": 562,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "fb42eb259601a52bf07d6f65cb6e7eaf80b47256dc6e1077ba8c32c2d361771a",
+          "observedSha256": "062d2a097ab228e4ed3c05fb693a2ede36daf6a33a2e03047ce5dcb3e4e5b137",
+          "binding": {
+            "edition": "hobo4",
+            "mode": "original",
+            "source": "./editions/hobo4/original.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 0,
+            "gameplay": 0
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 685,
+            "defeated": 2
+          }
+        },
+        {
+          "edition": "hobo4",
+          "mode": "god",
+          "difficulty": "easy",
+          "observedDifficulty": -1,
+          "requiredGodHitTicks": 3,
+          "distinctHitTicks": 3,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 234,
+          "minHP": 30,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 550,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2628,
+              "frame": 3
+            },
+            {
+              "tick": 583,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2628,
+              "frame": 3
+            },
+            {
+              "tick": 607,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2635,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 366,
+          "battleTick": 558,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "50b38d6f1ac59d19d6cba9096c09b45dc604470604f4d0d32589f6a6ef7b8d55",
+          "observedSha256": "30f2909f4e99907fa5057070ce12e2c8171920b792d0fdefe5fff946f1ff2854",
+          "binding": {
+            "edition": "hobo4",
+            "mode": "god",
+            "source": "./editions/hobo4/god.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 0.74,
+            "gameplay": 0
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 729,
+            "defeated": 2
+          }
+        },
+        {
+          "edition": "hobo5",
+          "mode": "original",
+          "difficulty": "easy",
+          "observedDifficulty": -1,
+          "requiredGodHitTicks": 3,
+          "distinctHitTicks": 1,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 128,
+          "minHP": 29,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 564,
+              "attempted": 1,
+              "hp": 29,
+              "sprite": 2788,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 370,
+          "battleTick": 562,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "50be7ec0857ac26e8b65bdb3c995b84c50b88fe74d5b3bc19580fff77e6abc6c",
+          "observedSha256": "4a0f1bdfb8aa3f0dc3d17add7374b33b397355cd56e5810c337f0f32ed36ff37",
+          "binding": {
+            "edition": "hobo5",
+            "mode": "original",
+            "source": "./editions/hobo5/original.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 0,
+            "gameplay": 1.29
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 628,
+            "defeated": 1
+          }
+        },
+        {
+          "edition": "hobo5",
+          "mode": "god",
+          "difficulty": "easy",
+          "observedDifficulty": -1,
+          "requiredGodHitTicks": 3,
+          "distinctHitTicks": 3,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 228,
+          "minHP": 30,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 564,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2788,
+              "frame": 3
+            },
+            {
+              "tick": 585,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2788,
+              "frame": 3
+            },
+            {
+              "tick": 606,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2795,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 370,
+          "battleTick": 562,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "a93b7673194bd39d1b0c495002a1ceb3f8f1f1a8469036600b33a7af10d1f93e",
+          "observedSha256": "bb6bcb57adc5f43c7c042335c4a9e979d91e607c1f5bff13668d161273921ffb",
+          "binding": {
+            "edition": "hobo5",
+            "mode": "god",
+            "source": "./editions/hobo5/god.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 0,
+            "gameplay": 4.58
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 728,
+            "defeated": 1
+          }
+        },
+        {
+          "edition": "hobo6",
+          "mode": "original",
+          "difficulty": "easy",
+          "observedDifficulty": -1,
+          "requiredGodHitTicks": 3,
+          "distinctHitTicks": 3,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 198,
+          "minHP": 27,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 556,
+              "attempted": 1,
+              "hp": 29,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 627,
+              "attempted": 1,
+              "hp": 28,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 665,
+              "attempted": 1,
+              "hp": 27,
+              "sprite": 2751,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 370,
+          "battleTick": 562,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "032c63a45a39961d7ec1d7345fa36cd2b5692c36778baca61734f2de92843aec",
+          "observedSha256": "b91649ef6cbc8eaf35ff117e67742997b2d6d51e2570ea7eb790fb58c9a6a102",
+          "binding": {
+            "edition": "hobo6",
+            "mode": "original",
+            "source": "./editions/hobo6/original.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 0,
+            "gameplay": 32.32
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 697,
+            "defeated": 2
+          }
+        },
+        {
+          "edition": "hobo6",
+          "mode": "god",
+          "difficulty": "easy",
+          "observedDifficulty": -1,
+          "requiredGodHitTicks": 3,
+          "distinctHitTicks": 4,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 198,
+          "minHP": 30,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 563,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 578,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 601,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 607,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2751,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 370,
+          "battleTick": 562,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "36a9b5a03baa1342794e6ae61b648ef55ae7c280c67d65f05cb9d6849f66a34f",
+          "observedSha256": "a2509e7d00caecf89104c614ab316a799d2c75f6064a846931494682390d53e4",
+          "binding": {
+            "edition": "hobo6",
+            "mode": "god",
+            "source": "./editions/hobo6/god.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 0,
+            "gameplay": 0.76
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 697,
+            "defeated": 2
+          }
+        },
+        {
+          "edition": "hobo7",
+          "mode": "original",
+          "difficulty": "easy",
+          "observedDifficulty": -1,
+          "requiredGodHitTicks": 3,
+          "distinctHitTicks": 1,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 146,
+          "minHP": 29,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 564,
+              "attempted": 1,
+              "hp": 29,
+              "sprite": 5075,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 370,
+          "battleTick": 562,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "4cf8c3be580c7e14baa4281c4b99d3ebe263ffa7261249389d5a91d04e86d42f",
+          "observedSha256": "6258ece5ee4b4b42f6ee82cccab60deb70be83a6982ff658c7e578fd171e2926",
+          "binding": {
+            "edition": "hobo7",
+            "mode": "original",
+            "source": "./editions/hobo7/original.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 0,
+            "gameplay": 13.03
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 646,
+            "defeated": 1
+          }
+        },
+        {
+          "edition": "hobo7",
+          "mode": "god",
+          "difficulty": "easy",
+          "observedDifficulty": -1,
+          "requiredGodHitTicks": 3,
+          "distinctHitTicks": 3,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 166,
+          "minHP": 30,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 564,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 5075,
+              "frame": 3
+            },
+            {
+              "tick": 582,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 5075,
+              "frame": 3
+            },
+            {
+              "tick": 604,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 5075,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 370,
+          "battleTick": 562,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "e8ce446be252cdf935a6a420bd27742fd98d1da97b47cdea5fd1f4e5292981d7",
+          "observedSha256": "d1e169d650ce163b7047e92c4b542276e44ee0725a2f4d06f15221dd0e48cc0a",
+          "binding": {
+            "edition": "hobo7",
+            "mode": "god",
+            "source": "./editions/hobo7/god.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 0,
+            "gameplay": 0
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 665,
+            "defeated": 1
+          }
+        }
+      ]
+    },
+    {
+      "difficulty": "normal",
+      "routes": [
+        {
+          "edition": "hobo1",
+          "mode": "original",
+          "difficulty": "normal",
+          "observedDifficulty": 0,
+          "requiredGodHitTicks": 6,
+          "distinctHitTicks": 1,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 230,
+          "minHP": 29,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 465,
+              "attempted": 1,
+              "hp": 29,
+              "sprite": 1845,
+              "frame": 1
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 290,
+          "battleTick": 482,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "bac2ce02a078dad91d91144a576bacdfb4e872fd2d6ef2b053eb472df84cba35",
+          "observedSha256": "c86ff7ed1e587643fb8bb261f5dd65d5314860afc79de6fa2a46a8b1fda748f5",
+          "binding": {
+            "edition": "hobo1",
+            "mode": "original",
+            "source": "./original.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 0,
+            "gameplay": 16.16
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 649,
+            "defeated": 1
+          }
+        },
+        {
+          "edition": "hobo1",
+          "mode": "god",
+          "difficulty": "normal",
+          "observedDifficulty": 0,
+          "requiredGodHitTicks": 6,
+          "distinctHitTicks": 7,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 436,
+          "minHP": 30,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 467,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 1845,
+              "frame": 1
+            },
+            {
+              "tick": 488,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 1845,
+              "frame": 1
+            },
+            {
+              "tick": 507,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 1845,
+              "frame": 1
+            },
+            {
+              "tick": 586,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 1852,
+              "frame": 1
+            },
+            {
+              "tick": 605,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 1852,
+              "frame": 1
+            },
+            {
+              "tick": 624,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 1852,
+              "frame": 1
+            },
+            {
+              "tick": 665,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 1852,
+              "frame": 1
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 290,
+          "battleTick": 482,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "ff7f7f930e78d6847718d2dfa3452ce45e4be0f3f42e833514ee11190f5e11bc",
+          "observedSha256": "636a7ce185cca26d52bc6243b5ea54887c5aa82051b600e0d6578d11b9308f5a",
+          "binding": {
+            "edition": "hobo1",
+            "mode": "god",
+            "source": "./editions/hobo1/god.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 0,
+            "gameplay": 13.26
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 855,
+            "defeated": 1
+          }
+        },
+        {
+          "edition": "hobo2",
+          "mode": "original",
+          "difficulty": "normal",
+          "observedDifficulty": 0,
+          "requiredGodHitTicks": 6,
+          "distinctHitTicks": 1,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 254,
+          "minHP": 29,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 471,
+              "attempted": 1,
+              "hp": 29,
+              "sprite": 1753,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 290,
+          "battleTick": 482,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "9a59e49481c35a9a9f8475300eb6683afb8ab247b629eca143a34a518286116a",
+          "observedSha256": "47b99ab774576e91eb5e23a8261ac9799bd1d20c773f1ed344ab880dfe80992d",
+          "binding": {
+            "edition": "hobo2",
+            "mode": "original",
+            "source": "./editions/hobo2/original.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 0,
+            "gameplay": 2
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 674,
+            "defeated": 1
+          }
+        },
+        {
+          "edition": "hobo2",
+          "mode": "god",
+          "difficulty": "normal",
+          "observedDifficulty": 0,
+          "requiredGodHitTicks": 6,
+          "distinctHitTicks": 6,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 358,
+          "minHP": 30,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 471,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 1753,
+              "frame": 3
+            },
+            {
+              "tick": 492,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 1753,
+              "frame": 3
+            },
+            {
+              "tick": 514,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 1753,
+              "frame": 3
+            },
+            {
+              "tick": 535,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 1753,
+              "frame": 3
+            },
+            {
+              "tick": 577,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 1760,
+              "frame": 3
+            },
+            {
+              "tick": 598,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 1753,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 290,
+          "battleTick": 482,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "46439f392b9231c82337765caa5400497f9509224de532518507c362be83ce59",
+          "observedSha256": "76401ea233ec635da568704f58477a968e7d9201052d247be160a84b3de3d128",
+          "binding": {
+            "edition": "hobo2",
+            "mode": "god",
+            "source": "./editions/hobo2/god.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 0,
+            "gameplay": 2.18
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 777,
+            "defeated": 1
+          }
+        },
+        {
+          "edition": "hobo3",
+          "mode": "original",
+          "difficulty": "normal",
+          "observedDifficulty": 0,
+          "requiredGodHitTicks": 6,
+          "distinctHitTicks": 1,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 232,
+          "minHP": 29,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 559,
+              "attempted": 1,
+              "hp": 29,
+              "sprite": 2414,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 366,
+          "battleTick": 558,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "27fd29d4fc1bc7b5cb66f5787921f57e6c166362afc5e049bbf7ba4d5c617457",
+          "observedSha256": "834e4281f4f29728fa5613f7bc8036ae3502f9c4ec63992f67d1e35039b07060",
+          "binding": {
+            "edition": "hobo3",
+            "mode": "original",
+            "source": "./editions/hobo3/original.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 1.58,
+            "gameplay": 15.39
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 728,
+            "defeated": 1
+          }
+        },
+        {
+          "edition": "hobo3",
+          "mode": "god",
+          "difficulty": "normal",
+          "observedDifficulty": 0,
+          "requiredGodHitTicks": 6,
+          "distinctHitTicks": 7,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 356,
+          "minHP": 30,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 567,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2414,
+              "frame": 3
+            },
+            {
+              "tick": 590,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2414,
+              "frame": 3
+            },
+            {
+              "tick": 610,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2414,
+              "frame": 3
+            },
+            {
+              "tick": 629,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2414,
+              "frame": 3
+            },
+            {
+              "tick": 647,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2414,
+              "frame": 3
+            },
+            {
+              "tick": 668,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2414,
+              "frame": 3
+            },
+            {
+              "tick": 827,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2414,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 370,
+          "battleTick": 562,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "d06a839ce546e3ddbb700a47e887323466f5430c1ba0b1fc16e3c235f25cdc34",
+          "observedSha256": "e8fe7cb3f57d1daa3a2ec20babe580c1d92a8244cdbf18662a3f564499b477d2",
+          "binding": {
+            "edition": "hobo3",
+            "mode": "god",
+            "source": "./editions/hobo3/god.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 1.79,
+            "gameplay": 5.96
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 855,
+            "defeated": 1
+          }
+        },
+        {
+          "edition": "hobo4",
+          "mode": "original",
+          "difficulty": "normal",
+          "observedDifficulty": 0,
+          "requiredGodHitTicks": 6,
+          "distinctHitTicks": 6,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 352,
+          "minHP": 24,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 548,
+              "attempted": 1,
+              "hp": 29,
+              "sprite": 2628,
+              "frame": 3
+            },
+            {
+              "tick": 664,
+              "attempted": 1,
+              "hp": 28,
+              "sprite": 2635,
+              "frame": 3
+            },
+            {
+              "tick": 708,
+              "attempted": 1,
+              "hp": 27,
+              "sprite": 2635,
+              "frame": 3
+            },
+            {
+              "tick": 754,
+              "attempted": 1,
+              "hp": 26,
+              "sprite": 2635,
+              "frame": 3
+            },
+            {
+              "tick": 808,
+              "attempted": 1,
+              "hp": 25,
+              "sprite": 2628,
+              "frame": 3
+            },
+            {
+              "tick": 814,
+              "attempted": 1,
+              "hp": 24,
+              "sprite": 2635,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 366,
+          "battleTick": 558,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "fb42eb259601a52bf07d6f65cb6e7eaf80b47256dc6e1077ba8c32c2d361771a",
+          "observedSha256": "062d2a097ab228e4ed3c05fb693a2ede36daf6a33a2e03047ce5dcb3e4e5b137",
+          "binding": {
+            "edition": "hobo4",
+            "mode": "original",
+            "source": "./editions/hobo4/original.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 0.74,
+            "gameplay": 0
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 847,
+            "defeated": 1
+          }
+        },
+        {
+          "edition": "hobo4",
+          "mode": "god",
+          "difficulty": "normal",
+          "observedDifficulty": 0,
+          "requiredGodHitTicks": 6,
+          "distinctHitTicks": 11,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 606,
+          "minHP": 30,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 552,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2628,
+              "frame": 3
+            },
+            {
+              "tick": 583,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2628,
+              "frame": 3
+            },
+            {
+              "tick": 683,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2628,
+              "frame": 3
+            },
+            {
+              "tick": 697,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2628,
+              "frame": 3
+            },
+            {
+              "tick": 734,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2628,
+              "frame": 3
+            },
+            {
+              "tick": 753,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2628,
+              "frame": 3
+            },
+            {
+              "tick": 798,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2628,
+              "frame": 3
+            },
+            {
+              "tick": 927,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2635,
+              "frame": 3
+            },
+            {
+              "tick": 962,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2635,
+              "frame": 3
+            },
+            {
+              "tick": 993,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2635,
+              "frame": 3
+            },
+            {
+              "tick": 1087,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2635,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 370,
+          "battleTick": 562,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "50b38d6f1ac59d19d6cba9096c09b45dc604470604f4d0d32589f6a6ef7b8d55",
+          "observedSha256": "30f2909f4e99907fa5057070ce12e2c8171920b792d0fdefe5fff946f1ff2854",
+          "binding": {
+            "edition": "hobo4",
+            "mode": "god",
+            "source": "./editions/hobo4/god.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 0,
+            "gameplay": 0
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 1105,
+            "defeated": 1
+          }
+        },
+        {
+          "edition": "hobo5",
+          "mode": "original",
+          "difficulty": "normal",
+          "observedDifficulty": 0,
+          "requiredGodHitTicks": 6,
+          "distinctHitTicks": 2,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 252,
+          "minHP": 28,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 560,
+              "attempted": 1,
+              "hp": 29,
+              "sprite": 2788,
+              "frame": 3
+            },
+            {
+              "tick": 730,
+              "attempted": 1,
+              "hp": 28,
+              "sprite": 2795,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 366,
+          "battleTick": 558,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "50be7ec0857ac26e8b65bdb3c995b84c50b88fe74d5b3bc19580fff77e6abc6c",
+          "observedSha256": "4a0f1bdfb8aa3f0dc3d17add7374b33b397355cd56e5810c337f0f32ed36ff37",
+          "binding": {
+            "edition": "hobo5",
+            "mode": "original",
+            "source": "./editions/hobo5/original.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 2.86,
+            "gameplay": 0
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 747,
+            "defeated": 1
+          }
+        },
+        {
+          "edition": "hobo5",
+          "mode": "god",
+          "difficulty": "normal",
+          "observedDifficulty": 0,
+          "requiredGodHitTicks": 6,
+          "distinctHitTicks": 11,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 528,
+          "minHP": 30,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 564,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2788,
+              "frame": 3
+            },
+            {
+              "tick": 583,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2788,
+              "frame": 3
+            },
+            {
+              "tick": 602,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2788,
+              "frame": 3
+            },
+            {
+              "tick": 621,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2788,
+              "frame": 3
+            },
+            {
+              "tick": 661,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2788,
+              "frame": 3
+            },
+            {
+              "tick": 678,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2788,
+              "frame": 3
+            },
+            {
+              "tick": 952,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2795,
+              "frame": 3
+            },
+            {
+              "tick": 960,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2788,
+              "frame": 3
+            },
+            {
+              "tick": 986,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2788,
+              "frame": 3
+            },
+            {
+              "tick": 997,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2795,
+              "frame": 3
+            },
+            {
+              "tick": 1009,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2788,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 370,
+          "battleTick": 562,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "a93b7673194bd39d1b0c495002a1ceb3f8f1f1a8469036600b33a7af10d1f93e",
+          "observedSha256": "bb6bcb57adc5f43c7c042335c4a9e979d91e607c1f5bff13668d161273921ffb",
+          "binding": {
+            "edition": "hobo5",
+            "mode": "god",
+            "source": "./editions/hobo5/god.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 0,
+            "gameplay": 0
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 1028,
+            "defeated": 2
+          }
+        },
+        {
+          "edition": "hobo6",
+          "mode": "original",
+          "difficulty": "normal",
+          "observedDifficulty": 0,
+          "requiredGodHitTicks": 6,
+          "distinctHitTicks": 7,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 324,
+          "minHP": 23,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 556,
+              "attempted": 1,
+              "hp": 29,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 625,
+              "attempted": 1,
+              "hp": 28,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 657,
+              "attempted": 1,
+              "hp": 27,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 743,
+              "attempted": 1,
+              "hp": 26,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 760,
+              "attempted": 1,
+              "hp": 25,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 797,
+              "attempted": 1,
+              "hp": 24,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 814,
+              "attempted": 1,
+              "hp": 23,
+              "sprite": 2751,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 370,
+          "battleTick": 562,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "032c63a45a39961d7ec1d7345fa36cd2b5692c36778baca61734f2de92843aec",
+          "observedSha256": "b91649ef6cbc8eaf35ff117e67742997b2d6d51e2570ea7eb790fb58c9a6a102",
+          "binding": {
+            "edition": "hobo6",
+            "mode": "original",
+            "source": "./editions/hobo6/original.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 0.58,
+            "gameplay": 0
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 824,
+            "defeated": 2
+          }
+        },
+        {
+          "edition": "hobo6",
+          "mode": "god",
+          "difficulty": "normal",
+          "observedDifficulty": 0,
+          "requiredGodHitTicks": 6,
+          "distinctHitTicks": 9,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 456,
+          "minHP": 30,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 562,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 584,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 604,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 621,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 642,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 648,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 724,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 763,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 929,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 2751,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 370,
+          "battleTick": 562,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "36a9b5a03baa1342794e6ae61b648ef55ae7c280c67d65f05cb9d6849f66a34f",
+          "observedSha256": "a2509e7d00caecf89104c614ab316a799d2c75f6064a846931494682390d53e4",
+          "binding": {
+            "edition": "hobo6",
+            "mode": "god",
+            "source": "./editions/hobo6/god.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 0,
+            "gameplay": 19.35
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 955,
+            "defeated": 2
+          }
+        },
+        {
+          "edition": "hobo7",
+          "mode": "original",
+          "difficulty": "normal",
+          "observedDifficulty": 0,
+          "requiredGodHitTicks": 6,
+          "distinctHitTicks": 1,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 230,
+          "minHP": 29,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 563,
+              "attempted": 1,
+              "hp": 29,
+              "sprite": 5075,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 370,
+          "battleTick": 562,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "4cf8c3be580c7e14baa4281c4b99d3ebe263ffa7261249389d5a91d04e86d42f",
+          "observedSha256": "6258ece5ee4b4b42f6ee82cccab60deb70be83a6982ff658c7e578fd171e2926",
+          "binding": {
+            "edition": "hobo7",
+            "mode": "original",
+            "source": "./editions/hobo7/original.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 2.54,
+            "gameplay": 18.81
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 729,
+            "defeated": 1
+          }
+        },
+        {
+          "edition": "hobo7",
+          "mode": "god",
+          "difficulty": "normal",
+          "observedDifficulty": 0,
+          "requiredGodHitTicks": 6,
+          "distinctHitTicks": 6,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 494,
+          "minHP": 30,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 563,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 5075,
+              "frame": 3
+            },
+            {
+              "tick": 584,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 5075,
+              "frame": 3
+            },
+            {
+              "tick": 755,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 5075,
+              "frame": 3
+            },
+            {
+              "tick": 777,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 5075,
+              "frame": 3
+            },
+            {
+              "tick": 795,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 5075,
+              "frame": 3
+            },
+            {
+              "tick": 816,
+              "attempted": 1,
+              "hp": 30,
+              "sprite": 5075,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 370,
+          "battleTick": 562,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "e8ce446be252cdf935a6a420bd27742fd98d1da97b47cdea5fd1f4e5292981d7",
+          "observedSha256": "d1e169d650ce163b7047e92c4b542276e44ee0725a2f4d06f15221dd0e48cc0a",
+          "binding": {
+            "edition": "hobo7",
+            "mode": "god",
+            "source": "./editions/hobo7/god.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 0,
+            "gameplay": 17.99
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 993,
+            "defeated": 1
+          }
+        }
+      ]
+    },
+    {
+      "difficulty": "hard",
+      "routes": [
+        {
+          "edition": "hobo1",
+          "mode": "original",
+          "difficulty": "hard",
+          "observedDifficulty": 1,
+          "requiredGodHitTicks": 10,
+          "distinctHitTicks": 2,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 242,
+          "minHP": 26,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 464,
+              "attempted": 2,
+              "hp": 28,
+              "sprite": 1845,
+              "frame": 1
+            },
+            {
+              "tick": 497,
+              "attempted": 2,
+              "hp": 26,
+              "sprite": 1845,
+              "frame": 1
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 290,
+          "battleTick": 482,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "bac2ce02a078dad91d91144a576bacdfb4e872fd2d6ef2b053eb472df84cba35",
+          "observedSha256": "c86ff7ed1e587643fb8bb261f5dd65d5314860afc79de6fa2a46a8b1fda748f5",
+          "binding": {
+            "edition": "hobo1",
+            "mode": "original",
+            "source": "./original.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 0,
+            "gameplay": 14.1
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 661,
+            "defeated": 1
+          }
+        },
+        {
+          "edition": "hobo1",
+          "mode": "god",
+          "difficulty": "hard",
+          "observedDifficulty": 1,
+          "requiredGodHitTicks": 10,
+          "distinctHitTicks": 15,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 544,
+          "minHP": 30,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 465,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 1845,
+              "frame": 1
+            },
+            {
+              "tick": 480,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 1845,
+              "frame": 1
+            },
+            {
+              "tick": 498,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 1845,
+              "frame": 1
+            },
+            {
+              "tick": 514,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 1845,
+              "frame": 1
+            },
+            {
+              "tick": 530,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 1845,
+              "frame": 1
+            },
+            {
+              "tick": 550,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 1845,
+              "frame": 1
+            },
+            {
+              "tick": 566,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 1845,
+              "frame": 1
+            },
+            {
+              "tick": 604,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 1845,
+              "frame": 1
+            },
+            {
+              "tick": 671,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 1852,
+              "frame": 1
+            },
+            {
+              "tick": 689,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 1852,
+              "frame": 1
+            },
+            {
+              "tick": 718,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 1852,
+              "frame": 1
+            },
+            {
+              "tick": 752,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 1852,
+              "frame": 1
+            },
+            {
+              "tick": 784,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 1852,
+              "frame": 1
+            },
+            {
+              "tick": 820,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 1852,
+              "frame": 1
+            },
+            {
+              "tick": 898,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 1852,
+              "frame": 1
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 290,
+          "battleTick": 482,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "ff7f7f930e78d6847718d2dfa3452ce45e4be0f3f42e833514ee11190f5e11bc",
+          "observedSha256": "636a7ce185cca26d52bc6243b5ea54887c5aa82051b600e0d6578d11b9308f5a",
+          "binding": {
+            "edition": "hobo1",
+            "mode": "god",
+            "source": "./editions/hobo1/god.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 0,
+            "gameplay": 5.01
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 964,
+            "defeated": 1
+          }
+        },
+        {
+          "edition": "hobo2",
+          "mode": "original",
+          "difficulty": "hard",
+          "observedDifficulty": 1,
+          "requiredGodHitTicks": 10,
+          "distinctHitTicks": 1,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 208,
+          "minHP": 28,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 468,
+              "attempted": 2,
+              "hp": 28,
+              "sprite": 1753,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 290,
+          "battleTick": 482,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "9a59e49481c35a9a9f8475300eb6683afb8ab247b629eca143a34a518286116a",
+          "observedSha256": "47b99ab774576e91eb5e23a8261ac9799bd1d20c773f1ed344ab880dfe80992d",
+          "binding": {
+            "edition": "hobo2",
+            "mode": "original",
+            "source": "./editions/hobo2/original.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 0,
+            "gameplay": 1.72
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 628,
+            "defeated": 1
+          }
+        },
+        {
+          "edition": "hobo2",
+          "mode": "god",
+          "difficulty": "hard",
+          "observedDifficulty": 1,
+          "requiredGodHitTicks": 10,
+          "distinctHitTicks": 10,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 398,
+          "minHP": 30,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 468,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 1753,
+              "frame": 3
+            },
+            {
+              "tick": 487,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 1753,
+              "frame": 3
+            },
+            {
+              "tick": 503,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 1753,
+              "frame": 3
+            },
+            {
+              "tick": 521,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 1753,
+              "frame": 3
+            },
+            {
+              "tick": 539,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 1753,
+              "frame": 3
+            },
+            {
+              "tick": 555,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 1753,
+              "frame": 3
+            },
+            {
+              "tick": 573,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 1753,
+              "frame": 3
+            },
+            {
+              "tick": 589,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 1753,
+              "frame": 3
+            },
+            {
+              "tick": 607,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 1760,
+              "frame": 3
+            },
+            {
+              "tick": 625,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 1760,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 290,
+          "battleTick": 482,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "46439f392b9231c82337765caa5400497f9509224de532518507c362be83ce59",
+          "observedSha256": "76401ea233ec635da568704f58477a968e7d9201052d247be160a84b3de3d128",
+          "binding": {
+            "edition": "hobo2",
+            "mode": "god",
+            "source": "./editions/hobo2/god.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 0,
+            "gameplay": 0.86
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 817,
+            "defeated": 1
+          }
+        },
+        {
+          "edition": "hobo3",
+          "mode": "original",
+          "difficulty": "hard",
+          "observedDifficulty": 1,
+          "requiredGodHitTicks": 10,
+          "distinctHitTicks": 1,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 222,
+          "minHP": 28,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 560,
+              "attempted": 2,
+              "hp": 28,
+              "sprite": 2414,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 370,
+          "battleTick": 562,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "27fd29d4fc1bc7b5cb66f5787921f57e6c166362afc5e049bbf7ba4d5c617457",
+          "observedSha256": "834e4281f4f29728fa5613f7bc8036ae3502f9c4ec63992f67d1e35039b07060",
+          "binding": {
+            "edition": "hobo3",
+            "mode": "original",
+            "source": "./editions/hobo3/original.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 0,
+            "gameplay": 0
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 721,
+            "defeated": 1
+          }
+        },
+        {
+          "edition": "hobo3",
+          "mode": "god",
+          "difficulty": "hard",
+          "observedDifficulty": 1,
+          "requiredGodHitTicks": 10,
+          "distinctHitTicks": 12,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 428,
+          "minHP": 30,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 564,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2414,
+              "frame": 3
+            },
+            {
+              "tick": 585,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2414,
+              "frame": 3
+            },
+            {
+              "tick": 602,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2414,
+              "frame": 3
+            },
+            {
+              "tick": 620,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2414,
+              "frame": 3
+            },
+            {
+              "tick": 638,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2414,
+              "frame": 3
+            },
+            {
+              "tick": 657,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2414,
+              "frame": 3
+            },
+            {
+              "tick": 673,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2414,
+              "frame": 3
+            },
+            {
+              "tick": 688,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2414,
+              "frame": 3
+            },
+            {
+              "tick": 706,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2414,
+              "frame": 3
+            },
+            {
+              "tick": 724,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2414,
+              "frame": 3
+            },
+            {
+              "tick": 754,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2414,
+              "frame": 3
+            },
+            {
+              "tick": 818,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2414,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 370,
+          "battleTick": 562,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "d06a839ce546e3ddbb700a47e887323466f5430c1ba0b1fc16e3c235f25cdc34",
+          "observedSha256": "e8fe7cb3f57d1daa3a2ec20babe580c1d92a8244cdbf18662a3f564499b477d2",
+          "binding": {
+            "edition": "hobo3",
+            "mode": "god",
+            "source": "./editions/hobo3/god.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 0,
+            "gameplay": 18.73
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 928,
+            "defeated": 1
+          }
+        },
+        {
+          "edition": "hobo4",
+          "mode": "original",
+          "difficulty": "hard",
+          "observedDifficulty": 1,
+          "requiredGodHitTicks": 10,
+          "distinctHitTicks": 10,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 464,
+          "minHP": 10,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 550,
+              "attempted": 2,
+              "hp": 28,
+              "sprite": 2628,
+              "frame": 3
+            },
+            {
+              "tick": 681,
+              "attempted": 2,
+              "hp": 26,
+              "sprite": 2628,
+              "frame": 3
+            },
+            {
+              "tick": 701,
+              "attempted": 2,
+              "hp": 24,
+              "sprite": 2635,
+              "frame": 3
+            },
+            {
+              "tick": 740,
+              "attempted": 2,
+              "hp": 22,
+              "sprite": 2635,
+              "frame": 3
+            },
+            {
+              "tick": 829,
+              "attempted": 2,
+              "hp": 20,
+              "sprite": 2628,
+              "frame": 3
+            },
+            {
+              "tick": 839,
+              "attempted": 2,
+              "hp": 18,
+              "sprite": 2635,
+              "frame": 3
+            },
+            {
+              "tick": 849,
+              "attempted": 2,
+              "hp": 16,
+              "sprite": 2628,
+              "frame": 3
+            },
+            {
+              "tick": 873,
+              "attempted": 2,
+              "hp": 14,
+              "sprite": 2635,
+              "frame": 3
+            },
+            {
+              "tick": 900,
+              "attempted": 2,
+              "hp": 12,
+              "sprite": 2628,
+              "frame": 3
+            },
+            {
+              "tick": 906,
+              "attempted": 2,
+              "hp": 10,
+              "sprite": 2635,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 370,
+          "battleTick": 562,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "fb42eb259601a52bf07d6f65cb6e7eaf80b47256dc6e1077ba8c32c2d361771a",
+          "observedSha256": "062d2a097ab228e4ed3c05fb693a2ede36daf6a33a2e03047ce5dcb3e4e5b137",
+          "binding": {
+            "edition": "hobo4",
+            "mode": "original",
+            "source": "./editions/hobo4/original.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 0,
+            "gameplay": 20.13
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 963,
+            "defeated": 1
+          }
+        },
+        {
+          "edition": "hobo4",
+          "mode": "god",
+          "difficulty": "hard",
+          "observedDifficulty": 1,
+          "requiredGodHitTicks": 10,
+          "distinctHitTicks": 18,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 614,
+          "minHP": 30,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 550,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2628,
+              "frame": 3
+            },
+            {
+              "tick": 579,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2628,
+              "frame": 3
+            },
+            {
+              "tick": 683,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2628,
+              "frame": 3
+            },
+            {
+              "tick": 719,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2628,
+              "frame": 3
+            },
+            {
+              "tick": 738,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2628,
+              "frame": 3
+            },
+            {
+              "tick": 758,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2628,
+              "frame": 3
+            },
+            {
+              "tick": 767,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2628,
+              "frame": 3
+            },
+            {
+              "tick": 786,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2628,
+              "frame": 3
+            },
+            {
+              "tick": 823,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2628,
+              "frame": 3
+            },
+            {
+              "tick": 845,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2628,
+              "frame": 3
+            },
+            {
+              "tick": 875,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2628,
+              "frame": 3
+            },
+            {
+              "tick": 931,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2628,
+              "frame": 3
+            },
+            {
+              "tick": 948,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2628,
+              "frame": 3
+            },
+            {
+              "tick": 981,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2628,
+              "frame": 3
+            },
+            {
+              "tick": 1013,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2628,
+              "frame": 3
+            },
+            {
+              "tick": 1052,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2628,
+              "frame": 3
+            },
+            {
+              "tick": 1085,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2635,
+              "frame": 3
+            },
+            {
+              "tick": 1101,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2628,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 370,
+          "battleTick": 562,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "50b38d6f1ac59d19d6cba9096c09b45dc604470604f4d0d32589f6a6ef7b8d55",
+          "observedSha256": "30f2909f4e99907fa5057070ce12e2c8171920b792d0fdefe5fff946f1ff2854",
+          "binding": {
+            "edition": "hobo4",
+            "mode": "god",
+            "source": "./editions/hobo4/god.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 0,
+            "gameplay": 0
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 1114,
+            "defeated": 2
+          }
+        },
+        {
+          "edition": "hobo5",
+          "mode": "original",
+          "difficulty": "hard",
+          "observedDifficulty": 1,
+          "requiredGodHitTicks": 10,
+          "distinctHitTicks": 8,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 365,
+          "minHP": 14,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 557,
+              "attempted": 2,
+              "hp": 28,
+              "sprite": 2788,
+              "frame": 3
+            },
+            {
+              "tick": 658,
+              "attempted": 2,
+              "hp": 26,
+              "sprite": 2795,
+              "frame": 3
+            },
+            {
+              "tick": 665,
+              "attempted": 2,
+              "hp": 24,
+              "sprite": 2788,
+              "frame": 3
+            },
+            {
+              "tick": 673,
+              "attempted": 2,
+              "hp": 22,
+              "sprite": 2795,
+              "frame": 3
+            },
+            {
+              "tick": 696,
+              "attempted": 2,
+              "hp": 20,
+              "sprite": 2788,
+              "frame": 3
+            },
+            {
+              "tick": 703,
+              "attempted": 2,
+              "hp": 18,
+              "sprite": 2795,
+              "frame": 3
+            },
+            {
+              "tick": 712,
+              "attempted": 2,
+              "hp": 16,
+              "sprite": 2795,
+              "frame": 3
+            },
+            {
+              "tick": 740,
+              "attempted": 2,
+              "hp": 14,
+              "sprite": 2795,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 366,
+          "battleTick": 558,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "50be7ec0857ac26e8b65bdb3c995b84c50b88fe74d5b3bc19580fff77e6abc6c",
+          "observedSha256": "4a0f1bdfb8aa3f0dc3d17add7374b33b397355cd56e5810c337f0f32ed36ff37",
+          "binding": {
+            "edition": "hobo5",
+            "mode": "original",
+            "source": "./editions/hobo5/original.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 2.86,
+            "gameplay": 15.95
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 861,
+            "defeated": 1
+          }
+        },
+        {
+          "edition": "hobo5",
+          "mode": "god",
+          "difficulty": "hard",
+          "observedDifficulty": 1,
+          "requiredGodHitTicks": 10,
+          "distinctHitTicks": 19,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 784,
+          "minHP": 30,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 561,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2788,
+              "frame": 3
+            },
+            {
+              "tick": 579,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2788,
+              "frame": 3
+            },
+            {
+              "tick": 615,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2788,
+              "frame": 3
+            },
+            {
+              "tick": 633,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2788,
+              "frame": 3
+            },
+            {
+              "tick": 652,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2795,
+              "frame": 3
+            },
+            {
+              "tick": 706,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2795,
+              "frame": 3
+            },
+            {
+              "tick": 723,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2795,
+              "frame": 3
+            },
+            {
+              "tick": 741,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2795,
+              "frame": 3
+            },
+            {
+              "tick": 758,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2795,
+              "frame": 3
+            },
+            {
+              "tick": 790,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2788,
+              "frame": 3
+            },
+            {
+              "tick": 926,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2788,
+              "frame": 3
+            },
+            {
+              "tick": 1078,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2788,
+              "frame": 3
+            },
+            {
+              "tick": 1088,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2795,
+              "frame": 3
+            },
+            {
+              "tick": 1099,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2788,
+              "frame": 3
+            },
+            {
+              "tick": 1109,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2795,
+              "frame": 3
+            },
+            {
+              "tick": 1117,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2788,
+              "frame": 3
+            },
+            {
+              "tick": 1130,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2795,
+              "frame": 3
+            },
+            {
+              "tick": 1137,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2795,
+              "frame": 3
+            },
+            {
+              "tick": 1190,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2795,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 370,
+          "battleTick": 562,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "a93b7673194bd39d1b0c495002a1ceb3f8f1f1a8469036600b33a7af10d1f93e",
+          "observedSha256": "bb6bcb57adc5f43c7c042335c4a9e979d91e607c1f5bff13668d161273921ffb",
+          "binding": {
+            "edition": "hobo5",
+            "mode": "god",
+            "source": "./editions/hobo5/god.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 0,
+            "gameplay": 2.25
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 1284,
+            "defeated": 1
+          }
+        },
+        {
+          "edition": "hobo6",
+          "mode": "original",
+          "difficulty": "hard",
+          "startingChapter": 1,
+          "observedDifficulty": 1,
+          "requiredGodHitTicks": 10,
+          "distinctHitTicks": 5,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 300,
+          "minHP": 20,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 555,
+              "attempted": 2,
+              "hp": 28,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 701,
+              "attempted": 2,
+              "hp": 26,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 716,
+              "attempted": 2,
+              "hp": 24,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 726,
+              "attempted": 2,
+              "hp": 22,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 750,
+              "attempted": 2,
+              "hp": 20,
+              "sprite": 2751,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 366,
+          "battleTick": 558,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "032c63a45a39961d7ec1d7345fa36cd2b5692c36778baca61734f2de92843aec",
+          "observedSha256": "b91649ef6cbc8eaf35ff117e67742997b2d6d51e2570ea7eb790fb58c9a6a102",
+          "binding": {
+            "edition": "hobo6",
+            "mode": "original",
+            "source": "./editions/hobo6/original.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 7.63,
+            "gameplay": 26.13
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 796,
+            "defeated": 2
+          }
+        },
+        {
+          "edition": "hobo6",
+          "mode": "god",
+          "difficulty": "hard",
+          "startingChapter": 1,
+          "observedDifficulty": 1,
+          "requiredGodHitTicks": 10,
+          "distinctHitTicks": 17,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 496,
+          "minHP": 30,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 553,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 579,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 593,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 612,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 620,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 631,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 681,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 700,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 706,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 723,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 750,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 803,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 821,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 855,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 872,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 890,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2751,
+              "frame": 3
+            },
+            {
+              "tick": 925,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 2751,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 370,
+          "battleTick": 562,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "36a9b5a03baa1342794e6ae61b648ef55ae7c280c67d65f05cb9d6849f66a34f",
+          "observedSha256": "a2509e7d00caecf89104c614ab316a799d2c75f6064a846931494682390d53e4",
+          "binding": {
+            "edition": "hobo6",
+            "mode": "god",
+            "source": "./editions/hobo6/god.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 0,
+            "gameplay": 33.5
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 995,
+            "defeated": 2
+          }
+        },
+        {
+          "edition": "hobo7",
+          "mode": "original",
+          "difficulty": "hard",
+          "observedDifficulty": 1,
+          "requiredGodHitTicks": 10,
+          "distinctHitTicks": 1,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 234,
+          "minHP": 28,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 564,
+              "attempted": 2,
+              "hp": 28,
+              "sprite": 5075,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 370,
+          "battleTick": 562,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "4cf8c3be580c7e14baa4281c4b99d3ebe263ffa7261249389d5a91d04e86d42f",
+          "observedSha256": "6258ece5ee4b4b42f6ee82cccab60deb70be83a6982ff658c7e578fd171e2926",
+          "binding": {
+            "edition": "hobo7",
+            "mode": "original",
+            "source": "./editions/hobo7/original.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 2.23,
+            "gameplay": 23.92
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 733,
+            "defeated": 1
+          }
+        },
+        {
+          "edition": "hobo7",
+          "mode": "god",
+          "difficulty": "hard",
+          "observedDifficulty": 1,
+          "requiredGodHitTicks": 10,
+          "distinctHitTicks": 10,
+          "sceneHistory": [
+            1,
+            2,
+            9,
+            6,
+            3,
+            10
+          ],
+          "observedFrames": 489,
+          "minHP": 30,
+          "maxHP": 30,
+          "hits": [
+            {
+              "tick": 560,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 5075,
+              "frame": 3
+            },
+            {
+              "tick": 576,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 5075,
+              "frame": 3
+            },
+            {
+              "tick": 592,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 5075,
+              "frame": 3
+            },
+            {
+              "tick": 607,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 5075,
+              "frame": 3
+            },
+            {
+              "tick": 625,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 5075,
+              "frame": 3
+            },
+            {
+              "tick": 641,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 5075,
+              "frame": 3
+            },
+            {
+              "tick": 657,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 5075,
+              "frame": 3
+            },
+            {
+              "tick": 722,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 5075,
+              "frame": 3
+            },
+            {
+              "tick": 738,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 5075,
+              "frame": 3
+            },
+            {
+              "tick": 825,
+              "attempted": 2,
+              "hp": 30,
+              "sprite": 5075,
+              "frame": 3
+            }
+          ],
+          "movement": true,
+          "attacked": true,
+          "attackPose": true,
+          "damagedEnemy": true,
+          "killed": true,
+          "coverTick": 370,
+          "battleTick": 562,
+          "passed": true,
+          "captureOnly": false,
+          "sourceSha256": "e8ce446be252cdf935a6a420bd27742fd98d1da97b47cdea5fd1f4e5292981d7",
+          "observedSha256": "d1e169d650ce163b7047e92c4b542276e44ee0725a2f4d06f15221dd0e48cc0a",
+          "binding": {
+            "edition": "hobo7",
+            "mode": "god",
+            "source": "./editions/hobo7/god.swf",
+            "volume": 0,
+            "fps": 25
+          },
+          "frameDifference": {
+            "cover": 2.54,
+            "gameplay": 5.62
+          },
+          "consoleErrors": [],
+          "firstDefeat": {
+            "tick": 987,
+            "defeated": 1
+          }
+        }
+      ]
+    }
+  ],
+  "hostSHA256": {
+    "host.js": "cefcb07d293a4de47b01786d22a5210719c13ce58d1416dc9ae6ae0cfdf83393",
+    "audio-bridge.js": "77d84c86798f3f40869a4a1ac3be6e06fd8939c29cfd390759da62eb91674589",
+    "gamepad.js": "9b0f865c7fe2372084e5d6d14ac0a159c4eae3d04e7c9b03d56694044325276d",
+    "index.html": "47c0ef94627349b9cafe883adba9b383e9d79d774817f1372fbfddab35ce6c11"
+  },
+  "lastCheckpoint": {
+    "difficulty": "easy",
+    "route": "Entered the final checkpoint using the authored password field and Go button. Verified combat root frame 13 and defeated an enemy on both modes.",
+    "routes": [
+      {
+        "edition": "hobo1",
+        "mode": "original",
+        "difficulty": "easy",
+        "startingChapter": 4,
+        "observedDifficulty": -1,
+        "requiredGodHitTicks": 3,
+        "distinctHitTicks": 4,
+        "sceneHistory": [
+          1,
+          2,
+          9,
+          6,
+          13
+        ],
+        "observedFrames": 334,
+        "minHP": 26,
+        "maxHP": 30,
+        "hits": [
+          {
+            "tick": 510,
+            "attempted": 1,
+            "hp": 29,
+            "sprite": 1845,
+            "frame": 1
+          },
+          {
+            "tick": 537,
+            "attempted": 1,
+            "hp": 28,
+            "sprite": 1845,
+            "frame": 1
+          },
+          {
+            "tick": 557,
+            "attempted": 1,
+            "hp": 27,
+            "sprite": 1852,
+            "frame": 1
+          },
+          {
+            "tick": 600,
+            "attempted": 1,
+            "hp": 26,
+            "sprite": 1845,
+            "frame": 1
+          }
+        ],
+        "movement": true,
+        "attacked": true,
+        "attackPose": true,
+        "damagedEnemy": true,
+        "killed": true,
+        "coverTick": 290,
+        "battleTick": 426,
+        "passed": true,
+        "captureOnly": false,
+        "sourceSha256": "bac2ce02a078dad91d91144a576bacdfb4e872fd2d6ef2b053eb472df84cba35",
+        "observedSha256": "c86ff7ed1e587643fb8bb261f5dd65d5314860afc79de6fa2a46a8b1fda748f5",
+        "binding": {
+          "edition": "hobo1",
+          "mode": "original",
+          "source": "./original.swf",
+          "volume": 0,
+          "fps": 25
+        },
+        "frameDifference": {
+          "cover": 0,
+          "gameplay": 0
+        },
+        "consoleErrors": [],
+        "checkpointPassword": "PUSSYCAT"
+      },
+      {
+        "edition": "hobo1",
+        "mode": "god",
+        "difficulty": "easy",
+        "startingChapter": 4,
+        "observedDifficulty": -1,
+        "requiredGodHitTicks": 3,
+        "distinctHitTicks": 4,
+        "sceneHistory": [
+          1,
+          2,
+          9,
+          6,
+          13
+        ],
+        "observedFrames": 362,
+        "minHP": 30,
+        "maxHP": 30,
+        "hits": [
+          {
+            "tick": 466,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 1845,
+            "frame": 1
+          },
+          {
+            "tick": 487,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 1845,
+            "frame": 1
+          },
+          {
+            "tick": 528,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 1845,
+            "frame": 1
+          },
+          {
+            "tick": 655,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 1852,
+            "frame": 1
+          }
+        ],
+        "movement": true,
+        "attacked": true,
+        "attackPose": true,
+        "damagedEnemy": true,
+        "killed": true,
+        "coverTick": 290,
+        "battleTick": 426,
+        "passed": true,
+        "captureOnly": false,
+        "sourceSha256": "ff7f7f930e78d6847718d2dfa3452ce45e4be0f3f42e833514ee11190f5e11bc",
+        "observedSha256": "636a7ce185cca26d52bc6243b5ea54887c5aa82051b600e0d6578d11b9308f5a",
+        "binding": {
+          "edition": "hobo1",
+          "mode": "god",
+          "source": "./editions/hobo1/god.swf",
+          "volume": 0,
+          "fps": 25
+        },
+        "frameDifference": {
+          "cover": 0,
+          "gameplay": 0
+        },
+        "consoleErrors": [],
+        "checkpointPassword": "PUSSYCAT"
+      },
+      {
+        "edition": "hobo2",
+        "mode": "original",
+        "difficulty": "easy",
+        "startingChapter": 4,
+        "observedDifficulty": -1,
+        "requiredGodHitTicks": 3,
+        "distinctHitTicks": 3,
+        "sceneHistory": [
+          1,
+          2,
+          9,
+          6,
+          13
+        ],
+        "observedFrames": 296,
+        "minHP": 27,
+        "maxHP": 30,
+        "hits": [
+          {
+            "tick": 481,
+            "attempted": 1,
+            "hp": 29,
+            "sprite": 1753,
+            "frame": 3
+          },
+          {
+            "tick": 580,
+            "attempted": 1,
+            "hp": 28,
+            "sprite": 1753,
+            "frame": 3
+          },
+          {
+            "tick": 618,
+            "attempted": 1,
+            "hp": 27,
+            "sprite": 1753,
+            "frame": 3
+          }
+        ],
+        "movement": true,
+        "attacked": true,
+        "attackPose": true,
+        "damagedEnemy": true,
+        "killed": true,
+        "coverTick": 290,
+        "battleTick": 426,
+        "passed": true,
+        "captureOnly": false,
+        "sourceSha256": "9a59e49481c35a9a9f8475300eb6683afb8ab247b629eca143a34a518286116a",
+        "observedSha256": "47b99ab774576e91eb5e23a8261ac9799bd1d20c773f1ed344ab880dfe80992d",
+        "binding": {
+          "edition": "hobo2",
+          "mode": "original",
+          "source": "./editions/hobo2/original.swf",
+          "volume": 0,
+          "fps": 25
+        },
+        "frameDifference": {
+          "cover": 0,
+          "gameplay": 0
+        },
+        "consoleErrors": [],
+        "checkpointPassword": "PRISONBREAK"
+      },
+      {
+        "edition": "hobo2",
+        "mode": "god",
+        "difficulty": "easy",
+        "startingChapter": 4,
+        "observedDifficulty": -1,
+        "requiredGodHitTicks": 3,
+        "distinctHitTicks": 5,
+        "sceneHistory": [
+          1,
+          2,
+          9,
+          6,
+          13
+        ],
+        "observedFrames": 420,
+        "minHP": 30,
+        "maxHP": 30,
+        "hits": [
+          {
+            "tick": 512,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 1760,
+            "frame": 3
+          },
+          {
+            "tick": 571,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 1753,
+            "frame": 3
+          },
+          {
+            "tick": 591,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 1753,
+            "frame": 3
+          },
+          {
+            "tick": 665,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 1753,
+            "frame": 3
+          },
+          {
+            "tick": 745,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 1753,
+            "frame": 3
+          }
+        ],
+        "movement": true,
+        "attacked": true,
+        "attackPose": true,
+        "damagedEnemy": true,
+        "killed": true,
+        "coverTick": 290,
+        "battleTick": 426,
+        "passed": true,
+        "captureOnly": false,
+        "sourceSha256": "46439f392b9231c82337765caa5400497f9509224de532518507c362be83ce59",
+        "observedSha256": "76401ea233ec635da568704f58477a968e7d9201052d247be160a84b3de3d128",
+        "binding": {
+          "edition": "hobo2",
+          "mode": "god",
+          "source": "./editions/hobo2/god.swf",
+          "volume": 0,
+          "fps": 25
+        },
+        "frameDifference": {
+          "cover": 0,
+          "gameplay": 0
+        },
+        "consoleErrors": [],
+        "checkpointPassword": "PRISONBREAK"
+      },
+      {
+        "edition": "hobo3",
+        "mode": "original",
+        "difficulty": "easy",
+        "startingChapter": 4,
+        "observedDifficulty": -1,
+        "requiredGodHitTicks": 3,
+        "distinctHitTicks": 6,
+        "sceneHistory": [
+          1,
+          2,
+          9,
+          6,
+          13
+        ],
+        "observedFrames": 274,
+        "minHP": 24,
+        "maxHP": 30,
+        "hits": [
+          {
+            "tick": 530,
+            "attempted": 1,
+            "hp": 29,
+            "sprite": 2421,
+            "frame": 3
+          },
+          {
+            "tick": 577,
+            "attempted": 1,
+            "hp": 28,
+            "sprite": 2414,
+            "frame": 3
+          },
+          {
+            "tick": 597,
+            "attempted": 1,
+            "hp": 27,
+            "sprite": 2421,
+            "frame": 3
+          },
+          {
+            "tick": 611,
+            "attempted": 1,
+            "hp": 26,
+            "sprite": 2414,
+            "frame": 3
+          },
+          {
+            "tick": 634,
+            "attempted": 1,
+            "hp": 25,
+            "sprite": 2421,
+            "frame": 3
+          },
+          {
+            "tick": 649,
+            "attempted": 1,
+            "hp": 24,
+            "sprite": 2414,
+            "frame": 3
+          }
+        ],
+        "movement": true,
+        "attacked": true,
+        "attackPose": true,
+        "damagedEnemy": true,
+        "killed": true,
+        "coverTick": 370,
+        "battleTick": 506,
+        "passed": true,
+        "captureOnly": false,
+        "sourceSha256": "27fd29d4fc1bc7b5cb66f5787921f57e6c166362afc5e049bbf7ba4d5c617457",
+        "observedSha256": "834e4281f4f29728fa5613f7bc8036ae3502f9c4ec63992f67d1e35039b07060",
+        "binding": {
+          "edition": "hobo3",
+          "mode": "original",
+          "source": "./editions/hobo3/original.swf",
+          "volume": 0,
+          "fps": 25
+        },
+        "frameDifference": {
+          "cover": 0,
+          "gameplay": 3.33
+        },
+        "consoleErrors": [],
+        "checkpointPassword": "GUNS"
+      },
+      {
+        "edition": "hobo3",
+        "mode": "god",
+        "difficulty": "easy",
+        "startingChapter": 4,
+        "observedDifficulty": -1,
+        "requiredGodHitTicks": 3,
+        "distinctHitTicks": 12,
+        "sceneHistory": [
+          1,
+          2,
+          9,
+          6,
+          13
+        ],
+        "observedFrames": 326,
+        "minHP": 30,
+        "maxHP": 30,
+        "hits": [
+          {
+            "tick": 530,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 2421,
+            "frame": 3
+          },
+          {
+            "tick": 551,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 2414,
+            "frame": 3
+          },
+          {
+            "tick": 585,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 2421,
+            "frame": 3
+          },
+          {
+            "tick": 618,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 2421,
+            "frame": 3
+          },
+          {
+            "tick": 623,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 2414,
+            "frame": 3
+          },
+          {
+            "tick": 634,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 2421,
+            "frame": 3
+          },
+          {
+            "tick": 651,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 2421,
+            "frame": 3
+          },
+          {
+            "tick": 656,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 2414,
+            "frame": 3
+          },
+          {
+            "tick": 689,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 2421,
+            "frame": 3
+          },
+          {
+            "tick": 723,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 2421,
+            "frame": 3
+          },
+          {
+            "tick": 756,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 2414,
+            "frame": 3
+          },
+          {
+            "tick": 768,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 2421,
+            "frame": 3
+          }
+        ],
+        "movement": true,
+        "attacked": true,
+        "attackPose": true,
+        "damagedEnemy": true,
+        "killed": true,
+        "coverTick": 370,
+        "battleTick": 506,
+        "passed": true,
+        "captureOnly": false,
+        "sourceSha256": "d06a839ce546e3ddbb700a47e887323466f5430c1ba0b1fc16e3c235f25cdc34",
+        "observedSha256": "e8fe7cb3f57d1daa3a2ec20babe580c1d92a8244cdbf18662a3f564499b477d2",
+        "binding": {
+          "edition": "hobo3",
+          "mode": "god",
+          "source": "./editions/hobo3/god.swf",
+          "volume": 0,
+          "fps": 25
+        },
+        "frameDifference": {
+          "cover": 0,
+          "gameplay": 3.33
+        },
+        "consoleErrors": [],
+        "checkpointPassword": "GUNS"
+      },
+      {
+        "edition": "hobo4",
+        "mode": "original",
+        "difficulty": "easy",
+        "startingChapter": 4,
+        "observedDifficulty": -1,
+        "requiredGodHitTicks": 3,
+        "distinctHitTicks": 8,
+        "sceneHistory": [
+          1,
+          2,
+          9,
+          6,
+          13
+        ],
+        "observedFrames": 368,
+        "minHP": 22,
+        "maxHP": 30,
+        "hits": [
+          {
+            "tick": 554,
+            "attempted": 1,
+            "hp": 29,
+            "sprite": 2628,
+            "frame": 3
+          },
+          {
+            "tick": 587,
+            "attempted": 1,
+            "hp": 28,
+            "sprite": 2628,
+            "frame": 3
+          },
+          {
+            "tick": 620,
+            "attempted": 1,
+            "hp": 27,
+            "sprite": 2628,
+            "frame": 3
+          },
+          {
+            "tick": 641,
+            "attempted": 1,
+            "hp": 26,
+            "sprite": 2628,
+            "frame": 3
+          },
+          {
+            "tick": 686,
+            "attempted": 1,
+            "hp": 25,
+            "sprite": 2628,
+            "frame": 3
+          },
+          {
+            "tick": 719,
+            "attempted": 1,
+            "hp": 24,
+            "sprite": 2628,
+            "frame": 3
+          },
+          {
+            "tick": 752,
+            "attempted": 1,
+            "hp": 23,
+            "sprite": 2628,
+            "frame": 3
+          },
+          {
+            "tick": 785,
+            "attempted": 1,
+            "hp": 22,
+            "sprite": 2628,
+            "frame": 3
+          }
+        ],
+        "movement": true,
+        "attacked": true,
+        "attackPose": true,
+        "damagedEnemy": true,
+        "killed": true,
+        "coverTick": 370,
+        "battleTick": 506,
+        "passed": true,
+        "captureOnly": false,
+        "sourceSha256": "fb42eb259601a52bf07d6f65cb6e7eaf80b47256dc6e1077ba8c32c2d361771a",
+        "observedSha256": "062d2a097ab228e4ed3c05fb693a2ede36daf6a33a2e03047ce5dcb3e4e5b137",
+        "binding": {
+          "edition": "hobo4",
+          "mode": "original",
+          "source": "./editions/hobo4/original.swf",
+          "volume": 0,
+          "fps": 25
+        },
+        "frameDifference": {
+          "cover": 0.58,
+          "gameplay": 0
+        },
+        "consoleErrors": [],
+        "checkpointPassword": "CITYJUNGLE"
+      },
+      {
+        "edition": "hobo4",
+        "mode": "god",
+        "difficulty": "easy",
+        "startingChapter": 4,
+        "observedDifficulty": -1,
+        "requiredGodHitTicks": 3,
+        "distinctHitTicks": 10,
+        "sceneHistory": [
+          1,
+          2,
+          9,
+          6,
+          13
+        ],
+        "observedFrames": 438,
+        "minHP": 30,
+        "maxHP": 30,
+        "hits": [
+          {
+            "tick": 550,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 2628,
+            "frame": 3
+          },
+          {
+            "tick": 585,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 2628,
+            "frame": 3
+          },
+          {
+            "tick": 618,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 2628,
+            "frame": 3
+          },
+          {
+            "tick": 651,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 2628,
+            "frame": 3
+          },
+          {
+            "tick": 684,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 2628,
+            "frame": 3
+          },
+          {
+            "tick": 717,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 2628,
+            "frame": 3
+          },
+          {
+            "tick": 750,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 2628,
+            "frame": 3
+          },
+          {
+            "tick": 783,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 2628,
+            "frame": 3
+          },
+          {
+            "tick": 816,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 2628,
+            "frame": 3
+          },
+          {
+            "tick": 849,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 2628,
+            "frame": 3
+          }
+        ],
+        "movement": true,
+        "attacked": true,
+        "attackPose": true,
+        "damagedEnemy": true,
+        "killed": true,
+        "coverTick": 366,
+        "battleTick": 502,
+        "passed": true,
+        "captureOnly": false,
+        "sourceSha256": "50b38d6f1ac59d19d6cba9096c09b45dc604470604f4d0d32589f6a6ef7b8d55",
+        "observedSha256": "30f2909f4e99907fa5057070ce12e2c8171920b792d0fdefe5fff946f1ff2854",
+        "binding": {
+          "edition": "hobo4",
+          "mode": "god",
+          "source": "./editions/hobo4/god.swf",
+          "volume": 0,
+          "fps": 25
+        },
+        "frameDifference": {
+          "cover": 0.74,
+          "gameplay": 2.07
+        },
+        "consoleErrors": [],
+        "checkpointPassword": "CITYJUNGLE"
+      },
+      {
+        "edition": "hobo5",
+        "mode": "original",
+        "difficulty": "easy",
+        "startingChapter": 4,
+        "observedDifficulty": -1,
+        "requiredGodHitTicks": 3,
+        "distinctHitTicks": 2,
+        "sceneHistory": [
+          1,
+          2,
+          9,
+          6,
+          13
+        ],
+        "observedFrames": 250,
+        "minHP": 28,
+        "maxHP": 30,
+        "hits": [
+          {
+            "tick": 493,
+            "attempted": 1,
+            "hp": 29,
+            "sprite": 2788,
+            "frame": 3
+          },
+          {
+            "tick": 653,
+            "attempted": 1,
+            "hp": 28,
+            "sprite": 2788,
+            "frame": 3
+          }
+        ],
+        "movement": true,
+        "attacked": true,
+        "attackPose": true,
+        "damagedEnemy": true,
+        "killed": true,
+        "coverTick": 370,
+        "battleTick": 506,
+        "passed": true,
+        "captureOnly": false,
+        "sourceSha256": "50be7ec0857ac26e8b65bdb3c995b84c50b88fe74d5b3bc19580fff77e6abc6c",
+        "observedSha256": "4a0f1bdfb8aa3f0dc3d17add7374b33b397355cd56e5810c337f0f32ed36ff37",
+        "binding": {
+          "edition": "hobo5",
+          "mode": "original",
+          "source": "./editions/hobo5/original.swf",
+          "volume": 0,
+          "fps": 25
+        },
+        "frameDifference": {
+          "cover": 2.53,
+          "gameplay": 17.01
+        },
+        "consoleErrors": [],
+        "checkpointPassword": "CLONEWARS"
+      },
+      {
+        "edition": "hobo5",
+        "mode": "god",
+        "difficulty": "easy",
+        "startingChapter": 4,
+        "observedDifficulty": -1,
+        "requiredGodHitTicks": 3,
+        "distinctHitTicks": 4,
+        "sceneHistory": [
+          1,
+          2,
+          9,
+          6,
+          13
+        ],
+        "observedFrames": 326,
+        "minHP": 30,
+        "maxHP": 30,
+        "hits": [
+          {
+            "tick": 514,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 2788,
+            "frame": 3
+          },
+          {
+            "tick": 534,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 2788,
+            "frame": 3
+          },
+          {
+            "tick": 552,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 2788,
+            "frame": 3
+          },
+          {
+            "tick": 693,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 2788,
+            "frame": 3
+          }
+        ],
+        "movement": true,
+        "attacked": true,
+        "attackPose": true,
+        "damagedEnemy": true,
+        "killed": true,
+        "coverTick": 370,
+        "battleTick": 506,
+        "passed": true,
+        "captureOnly": false,
+        "sourceSha256": "a93b7673194bd39d1b0c495002a1ceb3f8f1f1a8469036600b33a7af10d1f93e",
+        "observedSha256": "bb6bcb57adc5f43c7c042335c4a9e979d91e607c1f5bff13668d161273921ffb",
+        "binding": {
+          "edition": "hobo5",
+          "mode": "god",
+          "source": "./editions/hobo5/god.swf",
+          "volume": 0,
+          "fps": 25
+        },
+        "frameDifference": {
+          "cover": 0,
+          "gameplay": 11.74
+        },
+        "consoleErrors": [],
+        "checkpointPassword": "CLONEWARS"
+      },
+      {
+        "edition": "hobo6",
+        "mode": "original",
+        "difficulty": "easy",
+        "startingChapter": 4,
+        "observedDifficulty": -1,
+        "requiredGodHitTicks": 3,
+        "distinctHitTicks": 2,
+        "sceneHistory": [
+          1,
+          2,
+          9,
+          6,
+          13
+        ],
+        "observedFrames": 220,
+        "minHP": 28,
+        "maxHP": 30,
+        "hits": [
+          {
+            "tick": 526,
+            "attempted": 1,
+            "hp": 29,
+            "sprite": 2751,
+            "frame": 3
+          },
+          {
+            "tick": 647,
+            "attempted": 1,
+            "hp": 28,
+            "sprite": 2751,
+            "frame": 3
+          }
+        ],
+        "movement": true,
+        "attacked": true,
+        "attackPose": true,
+        "damagedEnemy": true,
+        "killed": true,
+        "coverTick": 370,
+        "battleTick": 506,
+        "passed": true,
+        "captureOnly": false,
+        "sourceSha256": "032c63a45a39961d7ec1d7345fa36cd2b5692c36778baca61734f2de92843aec",
+        "observedSha256": "b91649ef6cbc8eaf35ff117e67742997b2d6d51e2570ea7eb790fb58c9a6a102",
+        "binding": {
+          "edition": "hobo6",
+          "mode": "original",
+          "source": "./editions/hobo6/original.swf",
+          "volume": 0,
+          "fps": 25
+        },
+        "frameDifference": {
+          "cover": 8.56,
+          "gameplay": 0
+        },
+        "consoleErrors": [],
+        "checkpointPassword": "POOP"
+      },
+      {
+        "edition": "hobo6",
+        "mode": "god",
+        "difficulty": "easy",
+        "startingChapter": 4,
+        "observedDifficulty": -1,
+        "requiredGodHitTicks": 3,
+        "distinctHitTicks": 4,
+        "sceneHistory": [
+          1,
+          2,
+          9,
+          6,
+          13
+        ],
+        "observedFrames": 202,
+        "minHP": 30,
+        "maxHP": 30,
+        "hits": [
+          {
+            "tick": 522,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 2751,
+            "frame": 3
+          },
+          {
+            "tick": 542,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 2751,
+            "frame": 3
+          },
+          {
+            "tick": 632,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 2758,
+            "frame": 3
+          },
+          {
+            "tick": 638,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 2758,
+            "frame": 3
+          }
+        ],
+        "movement": true,
+        "attacked": true,
+        "attackPose": true,
+        "damagedEnemy": true,
+        "killed": true,
+        "coverTick": 366,
+        "battleTick": 502,
+        "passed": true,
+        "captureOnly": false,
+        "sourceSha256": "36a9b5a03baa1342794e6ae61b648ef55ae7c280c67d65f05cb9d6849f66a34f",
+        "observedSha256": "a2509e7d00caecf89104c614ab316a799d2c75f6064a846931494682390d53e4",
+        "binding": {
+          "edition": "hobo6",
+          "mode": "god",
+          "source": "./editions/hobo6/god.swf",
+          "volume": 0,
+          "fps": 25
+        },
+        "frameDifference": {
+          "cover": 7.63,
+          "gameplay": 0
+        },
+        "consoleErrors": [],
+        "checkpointPassword": "POOP"
+      },
+      {
+        "edition": "hobo7",
+        "mode": "original",
+        "difficulty": "easy",
+        "startingChapter": 4,
+        "observedDifficulty": -1,
+        "requiredGodHitTicks": 3,
+        "distinctHitTicks": 7,
+        "sceneHistory": [
+          1,
+          2,
+          9,
+          6,
+          13
+        ],
+        "observedFrames": 324,
+        "minHP": 23,
+        "maxHP": 30,
+        "hits": [
+          {
+            "tick": 578,
+            "attempted": 1,
+            "hp": 29,
+            "sprite": 5075,
+            "frame": 3
+          },
+          {
+            "tick": 594,
+            "attempted": 1,
+            "hp": 28,
+            "sprite": 5082,
+            "frame": 3
+          },
+          {
+            "tick": 600,
+            "attempted": 1,
+            "hp": 27,
+            "sprite": 5082,
+            "frame": 3
+          },
+          {
+            "tick": 607,
+            "attempted": 1,
+            "hp": 26,
+            "sprite": 5082,
+            "frame": 3
+          },
+          {
+            "tick": 613,
+            "attempted": 1,
+            "hp": 25,
+            "sprite": 5082,
+            "frame": 3
+          },
+          {
+            "tick": 652,
+            "attempted": 1,
+            "hp": 24,
+            "sprite": 5082,
+            "frame": 3
+          },
+          {
+            "tick": 658,
+            "attempted": 1,
+            "hp": 23,
+            "sprite": 5082,
+            "frame": 3
+          }
+        ],
+        "movement": true,
+        "attacked": true,
+        "attackPose": true,
+        "damagedEnemy": true,
+        "killed": true,
+        "coverTick": 370,
+        "battleTick": 506,
+        "passed": true,
+        "captureOnly": false,
+        "sourceSha256": "4cf8c3be580c7e14baa4281c4b99d3ebe263ffa7261249389d5a91d04e86d42f",
+        "observedSha256": "6258ece5ee4b4b42f6ee82cccab60deb70be83a6982ff658c7e578fd171e2926",
+        "binding": {
+          "edition": "hobo7",
+          "mode": "original",
+          "source": "./editions/hobo7/original.swf",
+          "volume": 0,
+          "fps": 25
+        },
+        "frameDifference": {
+          "cover": 0,
+          "gameplay": 0
+        },
+        "consoleErrors": [],
+        "checkpointPassword": "ALMIGHTY"
+      },
+      {
+        "edition": "hobo7",
+        "mode": "god",
+        "difficulty": "easy",
+        "startingChapter": 4,
+        "observedDifficulty": -1,
+        "requiredGodHitTicks": 3,
+        "distinctHitTicks": 5,
+        "sceneHistory": [
+          1,
+          2,
+          9,
+          6,
+          13
+        ],
+        "observedFrames": 246,
+        "minHP": 30,
+        "maxHP": 30,
+        "hits": [
+          {
+            "tick": 578,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 5075,
+            "frame": 3
+          },
+          {
+            "tick": 596,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 5082,
+            "frame": 3
+          },
+          {
+            "tick": 614,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 5082,
+            "frame": 3
+          },
+          {
+            "tick": 631,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 5082,
+            "frame": 3
+          },
+          {
+            "tick": 637,
+            "attempted": 1,
+            "hp": 30,
+            "sprite": 5082,
+            "frame": 3
+          }
+        ],
+        "movement": true,
+        "attacked": true,
+        "attackPose": true,
+        "damagedEnemy": true,
+        "killed": true,
+        "coverTick": 370,
+        "battleTick": 506,
+        "passed": true,
+        "captureOnly": false,
+        "sourceSha256": "e8ce446be252cdf935a6a420bd27742fd98d1da97b47cdea5fd1f4e5292981d7",
+        "observedSha256": "d1e169d650ce163b7047e92c4b542276e44ee0725a2f4d06f15221dd0e48cc0a",
+        "binding": {
+          "edition": "hobo7",
+          "mode": "god",
+          "source": "./editions/hobo7/god.swf",
+          "volume": 0,
+          "fps": 25
+        },
+        "frameDifference": {
+          "cover": 0,
+          "gameplay": 0
+        },
+        "consoleErrors": [],
+        "checkpointPassword": "ALMIGHTY"
+      }
+    ]
+  },
+  "installedRelease": {
+    "bundleVersion": "3.0.0",
+    "bundlePath": "/Applications/Hobo Brawl.app",
+    "cliPath": "/Users/djf/.local/bin/hobo-brawl",
+    "signedAppAndCLI": true,
+    "checkedBundleSWFs": [
+      {
+        "edition": "hobo1",
+        "mode": "original",
+        "bytes": 4967978,
+        "sha256": "bac2ce02a078dad91d91144a576bacdfb4e872fd2d6ef2b053eb472df84cba35",
+        "path": "original.swf"
+      },
+      {
+        "edition": "hobo1",
+        "mode": "god",
+        "bytes": 4962067,
+        "sha256": "ff7f7f930e78d6847718d2dfa3452ce45e4be0f3f42e833514ee11190f5e11bc",
+        "path": "editions/hobo1/god.swf"
+      },
+      {
+        "edition": "hobo2",
+        "mode": "original",
+        "bytes": 5147172,
+        "sha256": "9a59e49481c35a9a9f8475300eb6683afb8ab247b629eca143a34a518286116a",
+        "path": "editions/hobo2/original.swf"
+      },
+      {
+        "edition": "hobo2",
+        "mode": "god",
+        "bytes": 5135889,
+        "sha256": "46439f392b9231c82337765caa5400497f9509224de532518507c362be83ce59",
+        "path": "editions/hobo2/god.swf"
+      },
+      {
+        "edition": "hobo3",
+        "mode": "original",
+        "bytes": 5694921,
+        "sha256": "27fd29d4fc1bc7b5cb66f5787921f57e6c166362afc5e049bbf7ba4d5c617457",
+        "path": "editions/hobo3/original.swf"
+      },
+      {
+        "edition": "hobo3",
+        "mode": "god",
+        "bytes": 5680974,
+        "sha256": "d06a839ce546e3ddbb700a47e887323466f5430c1ba0b1fc16e3c235f25cdc34",
+        "path": "editions/hobo3/god.swf"
+      },
+      {
+        "edition": "hobo4",
+        "mode": "original",
+        "bytes": 6330237,
+        "sha256": "fb42eb259601a52bf07d6f65cb6e7eaf80b47256dc6e1077ba8c32c2d361771a",
+        "path": "editions/hobo4/original.swf"
+      },
+      {
+        "edition": "hobo4",
+        "mode": "god",
+        "bytes": 6313039,
+        "sha256": "50b38d6f1ac59d19d6cba9096c09b45dc604470604f4d0d32589f6a6ef7b8d55",
+        "path": "editions/hobo4/god.swf"
+      },
+      {
+        "edition": "hobo5",
+        "mode": "original",
+        "bytes": 8110172,
+        "sha256": "50be7ec0857ac26e8b65bdb3c995b84c50b88fe74d5b3bc19580fff77e6abc6c",
+        "path": "editions/hobo5/original.swf"
+      },
+      {
+        "edition": "hobo5",
+        "mode": "god",
+        "bytes": 8090351,
+        "sha256": "a93b7673194bd39d1b0c495002a1ceb3f8f1f1a8469036600b33a7af10d1f93e",
+        "path": "editions/hobo5/god.swf"
+      },
+      {
+        "edition": "hobo6",
+        "mode": "original",
+        "bytes": 6783068,
+        "sha256": "032c63a45a39961d7ec1d7345fa36cd2b5692c36778baca61734f2de92843aec",
+        "path": "editions/hobo6/original.swf"
+      },
+      {
+        "edition": "hobo6",
+        "mode": "god",
+        "bytes": 6766359,
+        "sha256": "36a9b5a03baa1342794e6ae61b648ef55ae7c280c67d65f05cb9d6849f66a34f",
+        "path": "editions/hobo6/god.swf"
+      },
+      {
+        "edition": "hobo7",
+        "mode": "original",
+        "bytes": 7170232,
+        "sha256": "4cf8c3be580c7e14baa4281c4b99d3ebe263ffa7261249389d5a91d04e86d42f",
+        "path": "editions/hobo7/original.swf"
+      },
+      {
+        "edition": "hobo7",
+        "mode": "god",
+        "bytes": 7152806,
+        "sha256": "e8ce446be252cdf935a6a420bd27742fd98d1da97b47cdea5fd1f4e5292981d7",
+        "path": "editions/hobo7/god.swf"
+      }
+    ],
+    "nativeWebKitAndStereoChecks": [
+      [
+        "hobo1",
+        "original",
+        "SELF_TEST_OK",
+        "OFFLINE_AUDIO_OK"
+      ],
+      [
+        "hobo1",
+        "god",
+        "SELF_TEST_OK",
+        "OFFLINE_AUDIO_OK"
+      ],
+      [
+        "hobo2",
+        "original",
+        "SELF_TEST_OK",
+        "OFFLINE_AUDIO_OK"
+      ],
+      [
+        "hobo2",
+        "god",
+        "SELF_TEST_OK",
+        "OFFLINE_AUDIO_OK"
+      ],
+      [
+        "hobo3",
+        "original",
+        "SELF_TEST_OK",
+        "OFFLINE_AUDIO_OK"
+      ],
+      [
+        "hobo3",
+        "god",
+        "SELF_TEST_OK",
+        "OFFLINE_AUDIO_OK"
+      ],
+      [
+        "hobo4",
+        "original",
+        "SELF_TEST_OK",
+        "OFFLINE_AUDIO_OK"
+      ],
+      [
+        "hobo4",
+        "god",
+        "SELF_TEST_OK",
+        "OFFLINE_AUDIO_OK"
+      ],
+      [
+        "hobo5",
+        "original",
+        "SELF_TEST_OK",
+        "OFFLINE_AUDIO_OK"
+      ],
+      [
+        "hobo5",
+        "god",
+        "SELF_TEST_OK",
+        "OFFLINE_AUDIO_OK"
+      ],
+      [
+        "hobo6",
+        "original",
+        "SELF_TEST_OK",
+        "OFFLINE_AUDIO_OK"
+      ],
+      [
+        "hobo6",
+        "god",
+        "SELF_TEST_OK",
+        "OFFLINE_AUDIO_OK"
+      ],
+      [
+        "hobo7",
+        "original",
+        "SELF_TEST_OK",
+        "OFFLINE_AUDIO_OK"
+      ],
+      [
+        "hobo7",
+        "god",
+        "SELF_TEST_OK",
+        "OFFLINE_AUDIO_OK"
+      ]
+    ],
+    "cliFrameExports": 14,
+    "hubMetadataValid": true,
+    "uiInteractionTest": true,
+    "hubSelfTestLaunch": {
+      "appPath": "/Applications/Hobo Brawl.app",
+      "gameID": "hobo-brawl",
+      "launched": true,
+      "selfTestOnly": true,
+      "title": "Hobo Brawl"
+    }
+  },
+  "nativeCaptures": {
+    "lobby-light": {
+      "width": 2220,
+      "height": 1432,
+      "sha256": "64b615581201a7f9ab32902b2d4f6d11e7444cf15c8c0f351c33468c5e991b11"
+    },
+    "lobby-dark": {
+      "width": 2220,
+      "height": 1432,
+      "sha256": "17b300706f498f98700eb8ab498acbb0da12d9c63d9f43af5c65c5a59732dbb3"
+    },
+    "toolbar": {
+      "width": 2220,
+      "height": 1432,
+      "sha256": "f871672ce17f0634165c329a489b0f5df3118e6a151fcfaea0a0f431c26427dd"
+    }
+  }
+}

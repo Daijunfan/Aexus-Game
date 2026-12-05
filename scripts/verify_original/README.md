@@ -18,3 +18,19 @@ node scripts/verify_original/verify.cjs --out /tmp/hobo-campaign-01
 ## 按原版帧步进
 
 同一入口加 `--stepped` 即可加速完整对局，例如 `node scripts/verify_original/verify.cjs --stepped --out /tmp/hobo-stepped-01`。Chrome 仍接收真实按键和鼠标事件。每步推进宿主动画时钟 40 毫秒，每两步更新一次战斗按键，菜单的鼠标按下维持一帧。原片元数据须为 25 fps；每连续 100 个有效战斗步检查观测帧数落在 96–104。事件记录包括步号与采样结果，通关判据和策略文件与原速模式相同。`--minutes` 始终表示实际经过的分钟。两种模式均从无密码开局开始。
+
+## 七代合集的双模式验收
+
+从仓库根执行 `npm ci --prefix scripts/verify_original`，再执行下方命令。默认验收七部作品的两种模式。可通过 `--edition hobo7`、`--mode god` 缩小范围，`--player` 可指向已安装 App 的 OriginalPlayer 目录。每次使用新的空输出目录。
+
+```sh
+node scripts/verify_original/collection.cjs --difficulty easy --hits 3 --out /tmp/hobo-easy
+node scripts/verify_original/collection.cjs --difficulty normal --hits 6 --out /tmp/hobo-normal
+node scripts/verify_original/collection.cjs --difficulty hard --hits 10 --out /tmp/hobo-hard
+```
+
+每个组合都加载实际发布的 HTML、JavaScript 与 WASM。第一次运行从该模式 SWF 生成只读观察副本。验收从预载画面经主菜单、难度选择和开场进入真实战斗，逐帧读取实际难度、玩家 HP、位置、攻击动作和敌人状态。每次执行原作扣血指令时，探针记录原始伤害量与写入后的真实 HP。原版必须实际受伤，无限生命版每次受击后和每个采样帧均须保持 30 HP。两种模式均需能移动、攻击并击败敌人。
+
+第二次运行用该模式的完整发行字节重放菜单及开场输入，校验实际请求的文件与 SHA-256，导出 1200×900 标题、战斗画面，与观察副本的对应帧比对。验收要求静音、无外部请求、无新窗口及无控制台错误。每次输出包含逐击事件、逐段输入、截图和 JSON，`--capture-only` 的输出只代表采图。正式发行验收摘要在同目录的 `collection-results.json`。
+
+可加 `--last-checkpoint` 通过原作文本输入框和 Go 按钮提交该代第三个续关码。该模式要求战斗从根帧 13（第四章）开始，再执行同样的受击、移动、攻击、击倒及发行字节回放检查。

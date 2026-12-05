@@ -1,45 +1,53 @@
 # Hobo Brawl for macOS
 
-Play *Hobo*, the 2008 single-player Flash street brawler by SeethingSwarm, in a macOS window. Armor Games published the original on October 27, 2008. The app loads the game locally and requires no game account. [Armor Games](https://armorgames.com/play/2529/hobo) · [Author’s credits and controls on Newgrounds](https://www.newgrounds.com/portal/view/467050)
+在原生 macOS 大厅中选择 SeethingSwarm 的七部《无敌流浪汉》。每部都有发行方原版和独立的无限生命版。Swift 6 宿主通过 WKWebView 加载包内的 Ruffle WASM 和 SWF，通过 AVAudioEngine 输出原作立体声。适用于 macOS 14 及以上版本，离线运行。
 
-## Playing
-
-Click inside the game window to give it focus. In a fight, press **P** or the controller’s **Menu** button to see the combinations you have unlocked. The macOS host uses Apple’s GameController framework to translate an extended gamepad’s buttons into the original keyboard inputs. The table uses Xbox-style button labels.
-
-| Action | Keyboard | Gamepad |
-| --- | --- | --- |
-| Move | Arrow keys | D-pad or left stick |
-| Run | Double-tap Left or Right | Tap the D-pad left or right twice |
-| Punch | A | X |
-| Pick up a bottle or trash can, then throw it | A to pick up, A again to throw | X to pick up, X again to throw |
-| Kick | S | Y or B |
-| Perform an unlocked combo | Follow the A/S sequence on the pause screen | Use X for A and Y or B for S |
-| Pause or resume and view combos | P | Menu |
-| Change graphics quality | Q | — |
-| Cycle menu focus forward or backward | Tab or Shift + Tab | Right or left shoulder |
-| Activate the focused menu control | Enter | A |
-
-## Game and player
-
-The Swift macOS app hosts a WebKit `WKWebView`. Its `OriginalPlayer/` directory contains the game file (`original.swf`) and the bundled Ruffle JavaScript and WebAssembly player (`player/`). Ruffle plays the original game's menus, cutscenes, art, sound and combat on its **600 × 450 stage at a nominal 25 frames per second**. The application bundle carries these resources under `Contents/Resources/OriginalPlayer/`. The project targets macOS 14 or later.
-
-Ruffle mixes the music and effects from the SWF in Web Audio. The host passes the final stereo PCM mix to `AVAudioEngine` for playback. If the native output cannot accept it, the bridge can play subsequent audio through Web Audio.
-
-The sponsor SWF has SHA-256 `bac2ce02a078dad91d91144a576bacdfb4e872fd2d6ef2b053eb472df84cba35`. The original movie includes the creators’ art and music credits. The Ruffle license files ship alongside the player. [Original game file](https://cache.armorgames.com/files/games/hobo-2529.swf?v=1373587520) · [Ruffle](https://ruffle.rs/)
-
-## Command-line tools
-
-| Command | What it uses |
+| 作品 | 首发年份 |
 | --- | --- |
-| `hobo-brawl snapshot --scene title --out /tmp/hobo-title.png` | A captured original game frame |
-| `hobo-brawl verify-game --json` | The separate Swift regression model |
-| `hobo-brawl simulate --section all --difficulty normal --json` | The model's simulated campaign |
-| `hobo-brawl bench --frames 1200 --render-frames 120 --json` | The Swift simulation and rendering benchmark |
+| Hobo · 街头 | 2008 |
+| Hobo Prison Brawl · 监狱风云 | 2009 |
+| Hobo 3: Wanted · 通缉令 | 2010 |
+| Hobo 4: Total War · 全面战争 | 2010 |
+| Hobo 5: Space Brawls · 太空大战 | 2011 |
+| Hobo 6: Hell · 地狱 | 2012 |
+| Hobo 7: Heaven · 天堂 | 2012 |
 
-The Swift model advances at 120 simulation steps per second. Its regression results describe that implementation. The playable game follows the timing and ActionScript in the SWF.
+《天堂》由 Armor Games 于 2012-12-19 首发，作者于 2013-07-24 将其上传到 Newgrounds。七部原片来自 Armor Games 的发行文件。原作画面、配乐及游戏内署名均保留。[发行记录](https://armorgames.com/play/14404/hobo-7-heaven) · [作者上传记录](https://www.newgrounds.com/portal/view/622150) · [十四份 SHA-256 与补丁原理](scripts/swf/README.md)
 
-## Verifying a playthrough of the original
+## 游玩
 
-The developer harness in [scripts/verify_original](scripts/verify_original/) drives the Ruffle player with keyboard and mouse input in muted headless Chrome. It adds read-only observations to a temporary copy of the movie so it can follow the campaign. The packaged game uses the original SWF.
+打开 `/Applications/Hobo Brawl.app`。在大厅用方向键选卡、Return 开始、G 切换模式，或直接点选。游戏顶栏可返回大厅、切换模式、重开、静音和查看本作的键位及出招表。游戏中切换模式会从当前作品的开头重新载入。出招表也列出该作续关密码，可在指南中手动标记检查点或通关状态；大厅会显示本机标记。
 
-From `scripts/verify_original/`, install the dependencies listed in `package.json`, then use `node verify.cjs`. The harness uses a temporary evidence directory by default. Pass `--out` with a new or empty directory to keep the input log (`events.jsonl`), result (`result.json`) and screenshots together. A successful run must observe all four street sections in sequence, the final wave (20.4), and a frame of the ending. The result file records whether that particular run reached the ending.
+| 动作 | 键盘 | 手柄（Xbox 键名） |
+| --- | --- | --- |
+| 大厅选卡、开始、切换模式 | 方向键、Return、G | 十字键或左摇杆、A、Y |
+| 移动、奔跑 | 方向键，连续轻点左右方向 | 十字键或左摇杆 |
+| 拳击、拾取、使用物品 | A | X |
+| 踢击 | S | Y 或 B |
+| 后期作品追加连招键 | D、W | 右、左扳机 |
+| 原作暂停与已解锁招式 | P | Menu |
+| 原作菜单选项和确认 | Tab、Shift-Tab、Return | 右肩键、左肩键、A |
+| 游戏内顶栏操作 | 窗口顶栏或 macOS 菜单 | Options 或同时按下两个摇杆，再用方向键选择、A 确认 |
+
+每部原作以 600 × 450、25 fps 播放。图片库为实际运行时取得的 1200 × 900 PNG。无限生命版保留受击动画并将玩家生命扣减操作数归零，敌人仍可被击败。第一部原片沿用 `OriginalPlayer/original.swf`；其他原片及全部变体位于 `OriginalPlayer/editions/`。
+
+## 命令行
+
+```sh
+hobo-brawl list-editions --json
+hobo-brawl launch --edition hobo7 --god-mode
+hobo-brawl edition-info --edition hobo5 --mode original --json
+hobo-brawl snapshot --edition hobo4 --scene gameplay --out /tmp/hobo4.png
+```
+
+`edition-info` 从本地影片计算 SHA-256。`snapshot --edition` 导出指定作品的实机留帧。未指定作品时，原有的一代图库、`verify-game`、`simulate`、`audio-check` 和 `bench` 仍可使用。Swift 战役模型的结果与 SWF 运行记录分别保留。
+
+## 构建与核验
+
+```sh
+swift test
+swift build -c release
+./scripts/package_app.sh
+```
+
+打包脚本核对十四份影片的 SHA-256、逐文件复核候选包、签名，并逐作运行原版与无限生命版的静音 WebKit 自检。安装脚本替换现有 App 及 CLI。可执行文件及所有播放资源均位于本机。[实机验收方法](scripts/verify_original/README.md)

@@ -6,6 +6,7 @@ import WebKit
 @MainActor
 final class OriginalGameView: WKWebView, WKNavigationDelegate {
     private static let startURL = URL(string: "hobo-local://game/index.html")!
+    private var inputSuppressed = false
     private let audioBridge: OriginalAudioBridge?
     private let isDiagnostic: Bool
     private var controllerTimer: Timer?
@@ -13,12 +14,18 @@ final class OriginalGameView: WKWebView, WKNavigationDelegate {
     private var tickInFlight = false
     private var lastControllerMask: UInt16 = 0
 
-    init(frame: NSRect, resources: URL, offscreen: Bool = false) {
+    init(frame: NSRect, resources: URL, offscreen: Bool = false, edition: HoboEdition = HoboEdition.all[0],
+         godMode: Bool = false, startMuted: Bool = false) {
         let configuration = WKWebViewConfiguration()
         let process = ProcessInfo.processInfo
         let silent = offscreen || process.environment["HOBO_SILENT"] == "1"
-            || process.arguments.contains("--self-test") || process.arguments.contains("--player-snapshot")
-        isDiagnostic = offscreen || process.arguments.contains("--self-test") || process.arguments.contains("--player-snapshot")
+            || process.arguments.contains("--self-test") || process.arguments.contains("--player-snapshot") || process.arguments.contains("--self-test-lobby")
+        isDiagnostic = offscreen || process.arguments.contains("--self-test") || process.arguments.contains("--player-snapshot") || process.arguments.contains("--self-test-lobby")
+        if startMuted {
+            configuration.userContentController.addUserScript(WKUserScript(
+                source: "window.hoboStartMuted = true;", injectionTime: .atDocumentStart, forMainFrameOnly: true
+            ))
+        }
         if silent {
             configuration.websiteDataStore = .nonPersistent()
             configuration.userContentController.addUserScript(WKUserScript(
@@ -39,7 +46,10 @@ final class OriginalGameView: WKWebView, WKNavigationDelegate {
         navigationDelegate = self
         allowsBackForwardNavigationGestures = false
         autoresizingMask = [.width, .height]
-        load(URLRequest(url: Self.startURL))
+        var route = URLComponents(url: Self.startURL, resolvingAgainstBaseURL: false)!
+        route.queryItems = [URLQueryItem(name: "edition", value: edition.id),
+                            URLQueryItem(name: "mode", value: godMode ? "god" : "original")]
+        load(URLRequest(url: route.url!))
     }
 
     @available(*, unavailable)
@@ -113,11 +123,16 @@ final class OriginalGameView: WKWebView, WKNavigationDelegate {
         })();
         """
 
+    func setNativeInputSuppressed(_ suppressed: Bool) {
+        inputSuppressed = suppressed
+        windowFocusChanged()
+    }
+
     @objc private func windowFocusChanged(_ notification: Notification? = nil) {
         controllerTimer?.invalidate()
         controllerTimer = nil
         lastControllerMask = 0
-        let focused = window?.isKeyWindow == true
+        let focused = window?.isKeyWindow == true && !inputSuppressed
         evaluateJavaScript("void window.hoboInput?.setFocus(\(focused))", completionHandler: nil)
         guard focused else { return }
         window?.makeFirstResponder(self)
@@ -139,7 +154,7 @@ final class OriginalGameView: WKWebView, WKNavigationDelegate {
                 pad.dpad.up.isPressed || y > 0.4, pad.dpad.down.isPressed || y < -0.4,
                 pad.buttonX.isPressed, pad.buttonY.isPressed || pad.buttonB.isPressed,
                 pad.buttonMenu.isPressed, pad.buttonA.isPressed, pad.leftShoulder.isPressed,
-                pad.leftShoulder.isPressed || pad.rightShoulder.isPressed
+                pad.leftShoulder.isPressed || pad.rightShoulder.isPressed, pad.rightTrigger.isPressed, pad.leftTrigger.isPressed
             ]
             for (index, pressed) in buttons.enumerated() where pressed { mask |= UInt16(1) << index }
         }
