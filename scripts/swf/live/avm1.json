@@ -1,0 +1,47 @@
+{
+  "tank-2010": [
+    "var t = _root.eng.tank0;",
+    "this.watchValue('lives',_global,'lives',1,'protect',0);",
+    "this.watchValue('armor',t,'armor',1,'protect',0);",
+    "this.watchValue('mines',t,'mines',2,'fixed',3);",
+    "this.watchValue('charges',t,'charges',2,'fixed',99);",
+    "if (this.mask & 4) { var enemies = _root.eng.t_armor; for (var i in enemies) if (enemies[i] > 0) this.watchValue('enemy'+i,enemies,i,4,'kill',0); }"
+  ],
+  "ballistics-power-tank": [
+    "this.watchValue('lives',_root,'lives',1,'protect',0);",
+    "this.watchValue('upgrades',_root,'numberOfUpgrades',2,'fixed',9999);",
+    "this.watchValue('damage',_root,'damage',4,'fixed',99999);"
+  ],
+  "tank-trouble": [
+    "this.wrap(_root,'destroyTank',function(orig,args){ if ((_global.tankClassicTrainer.mask & 1) && args[0] == 0) return; return orig.apply(this,args); });"
+  ],
+  "maze-wii-tanks": [
+    "this.watchValue('player',_root.tank_container.player,'isDestroyed',1,'block',0);"
+  ],
+  "maze-super-tank": [
+    "this.wrap(_root,'hurt',function(orig,args){ if (!(_global.tankClassicTrainer.mask & 1)) return orig.apply(this,args); });",
+    "this.wrap(_root,'die',function(orig,args){ if (!(_global.tankClassicTrainer.mask & 1)) return orig.apply(this,args); });",
+    "if (this.mask & 4) { for (var k in _root) if (typeof(_root[k]) == 'movieclip' && k != 'player') this.watchValue('enemy'+k,_root[k],'health',4,'kill',0); this.watchValue('boss',_root.player,'bossHealth',4,'kill',0); }"
+  ],
+  "indestructotank-1": [
+    "var world = _root; var p = world.barry;",
+    "this.watchValue('fuel',p,'fuel',1,'protect',0); this.watchValue('exp',p,'totalEXP',2,'fixed',99999);",
+    "if (this.mask & 4) for (var k in world) if (k.substr(0,5) == 'enemy') this.watchValue(k,world[k],'health',4,'kill',0);"
+  ],
+  "indestructotank-2": [
+    "var world = _root.GAME; var p = world.barry;",
+    "this.watchValue('fuel',p,'fuel',1,'protect',0); this.watchValue('exp',p,'totalEXP',2,'fixed',99999);",
+    "if (this.mask & 4) for (var k in world) if (k.substr(0,5) == 'enemy') this.watchValue(k,world[k],'health',4,'kill',0);"
+  ],
+  "bubble-tanks-1": [
+    "var game = _root.game; this.watchValue('hp',game,'avatarLife',2,'fixed',Math.max(1,_root.avatar.gun._totalframes));",
+    "if (!(this.mask & 2)) this.watchValue('hp',game,'avatarLife',1,'protect',0);",
+    "if (this.mask & 4) { for (var n = 1; n <= 14; n++) this.wrap(_global['Enemy_'+n].prototype,'ReceiveDamage',function(orig,args){ if (_global.tankClassicTrainer.mask & 4) args[0] = 99999; return orig.apply(this,args); }); }"
+  ],
+  "bubble-tanks-2": [
+    "var game = _root.game;",
+    "this.wrap(game.avatarLife,'Set',function(orig,args){ var f = _global.tankClassicTrainer.mask; if (f & 2) args[0] = Math.max(args[0],_root.game.upgradePath.currentNode.nodeData._maxPoints+1); else if ((f & 1) && this.Get() > args[0]) return; return orig.apply(this,args); });",
+    "if ((this.mask & 2) && game.avatarLife != undefined && game.upgradePath.currentNode.nodeData._maxPoints > 0 && game.avatarLife.Get() <= game.upgradePath.currentNode.nodeData._maxPoints) game.avatarLife.Set(game.upgradePath.currentNode.nodeData._maxPoints+1);",
+    "if (this.mask & 4) { var enemies = ['Enemy','Enemy_Seeker','Enemy_Health_Leecher','Enemy_Sapper','Enemy_Leecher','Enemy_Orbital_Seeker']; for (var n in enemies) this.wrap(_global[enemies[n]].prototype,'ReceiveDamage',function(orig,args){if (_global.tankClassicTrainer.mask & 4) args[0] = 99999; return orig.apply(this,args);}); }"
+  ]
+}

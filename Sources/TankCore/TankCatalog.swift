@@ -160,6 +160,11 @@ public struct TankControlBinding: Codable, Equatable, Hashable, Sendable {
     }
 }
 
+public struct TankLiveOption: Codable, Equatable, Hashable, Identifiable, Sendable {
+    public let id: String
+    public let title: String
+}
+
 public struct TankGame: Codable, Equatable, Hashable, Identifiable, Sendable {
     public let id: String
     public let title: String
@@ -178,6 +183,8 @@ public struct TankGame: Codable, Equatable, Hashable, Identifiable, Sendable {
     public let godSHA256: String?
     public let sourceNote: String
     public let godModeDescription: String
+    public let liveOptions: [TankLiveOption]
+    public let stageLimit: Int
     public let nesCheats: [TankNESCheat]
     public let controls: [TankControlBinding]
     public let tips: String
@@ -221,6 +228,8 @@ public struct TankGame: Codable, Equatable, Hashable, Identifiable, Sendable {
         self.godSHA256 = godSHA256
         self.sourceNote = sourceNote
         self.godModeDescription = godModeDescription
+        self.liveOptions = []
+        self.stageLimit = 0
         self.nesCheats = nesCheats
         self.controls = controls
         self.tips = tips
@@ -229,7 +238,7 @@ public struct TankGame: Codable, Equatable, Hashable, Identifiable, Sendable {
     private enum CodingKeys: String, CodingKey {
         case id, title, englishTitle, category, runtime, year, developer, playersBadge, summary
         case aspectRatio, stageSize, originalFile, godFile, originalSHA256, godSHA256
-        case sourceNote, godModeDescription, nesCheats, controls, tips
+        case sourceNote, godModeDescription, nesCheats, controls, tips, liveOptions, stageLimit
     }
 
     public init(from decoder: Decoder) throws {
@@ -251,6 +260,8 @@ public struct TankGame: Codable, Equatable, Hashable, Identifiable, Sendable {
         godSHA256 = try container.decodeIfPresent(String.self, forKey: .godSHA256)
         sourceNote = try container.decodeIfPresent(String.self, forKey: .sourceNote) ?? ""
         godModeDescription = try container.decodeIfPresent(String.self, forKey: .godModeDescription) ?? "无限生命 / 受击不掉血"
+        liveOptions = try container.decodeIfPresent([TankLiveOption].self, forKey: .liveOptions) ?? []
+        stageLimit = try container.decodeIfPresent(Int.self, forKey: .stageLimit) ?? 0
         nesCheats = try container.decodeIfPresent([TankNESCheat].self, forKey: .nesCheats) ?? []
         controls = try container.decodeIfPresent([TankControlBinding].self, forKey: .controls) ?? []
         tips = try container.decodeIfPresent(String.self, forKey: .tips) ?? ""
@@ -278,7 +289,7 @@ public struct TankGame: Codable, Equatable, Hashable, Identifiable, Sendable {
     public func mediaFile(for mode: TankPlayMode) -> String {
         switch runtime {
         case .swf:
-            if mode == .god, let godFile, !godFile.isEmpty {
+            if (mode == .god || !liveOptions.isEmpty), let godFile, !godFile.isEmpty {
                 return godFile
             }
             return originalFile
@@ -290,7 +301,7 @@ public struct TankGame: Codable, Equatable, Hashable, Identifiable, Sendable {
     public func expectedSHA256(for mode: TankPlayMode) -> String? {
         switch runtime {
         case .swf:
-            return mode == .god ? godSHA256 : originalSHA256
+            return mode == .god || !liveOptions.isEmpty ? godSHA256 : originalSHA256
         case .nes:
             return originalSHA256
         }

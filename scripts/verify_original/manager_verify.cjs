@@ -49,7 +49,10 @@ function startServer(rootDir) {
 }
 
 async function analyzeCanvas(page) {
-  return page.evaluate(() => {
+  // A composited WebGL surface may discard its drawing buffer between frames.
+  const gl = await page.evaluate(() => window.tankHost?.game === "tank-2010" && window.tankHost.ready);
+  const screen = gl ? await page.screenshot({encoding: "base64"}) : null;
+  return page.evaluate(async screenshot => {
     const host = window.tankHost;
     if (!host) return { ok: false, reason: "no window.tankHost" };
     if (host.error) return { ok: false, reason: "host.error: " + host.error };
@@ -60,7 +63,14 @@ async function analyzeCanvas(page) {
     sample.width = 64;
     sample.height = 48;
     const ctx = sample.getContext("2d");
-    ctx.drawImage(canvas, 0, 0, sample.width, sample.height);
+    let source = canvas;
+    if (screenshot) {
+      const img = new Image();
+      img.src = "data:image/png;base64," + screenshot;
+      await img.decode();
+      source = img;
+    }
+    ctx.drawImage(source, 0, 0, sample.width, sample.height);
     const data = ctx.getImageData(0, 0, sample.width, sample.height).data;
     const colors = new Set();
     let nonBlack = 0;
@@ -90,7 +100,45 @@ async function analyzeCanvas(page) {
       meta,
       debug
     };
-  });
+  }, screen);
+}
+
+async function verifySharedControls(page, game) {
+  if (game.id === "battle-city-1985") {
+    const read = () => page.evaluate(() => {
+      const controls = window.tankHost.nes.controllers;
+      return [controls[1].state[4], controls[1].state[0], controls[2].state[4], controls[2].state[0]].map(n=>n&1);
+    });
+    const keys = ["KeyW","KeyJ","Space","ArrowUp","ShiftRight"];
+    for (const key of keys) await page.keyboard.down(key);
+    if ((await read()).join("") !== "1111") throw Error("two-player keyboard chord");
+    await page.evaluate(() => window.tankInput.setController(0,16));
+    for (const key of ["KeyW","KeyJ","Space","ShiftRight"]) await page.keyboard.up(key);
+    if ((await read()).join("") !== "0110") throw Error("keyboard/controller ownership");
+    await page.evaluate(() => window.tankInput.setController(0,0));
+    await page.keyboard.up("ArrowUp");
+    if ((await read()).join("") !== "0000") throw Error("stuck NES input");
+  }
+  if (game.id === "tank-trouble" || game.id === "ballistics-big-battle-tanks") {
+    const ok = await page.evaluate(maze => {
+      const h=window.tankHost, input=window.tankInput, log=[];
+      const record=e=>log.push([e.type,e.code].join("/"));
+      for (const event of ["keydown","keyup"]) h.player.addEventListener(event,record,true);
+      const canvas=h.getCanvas();
+      for (const event of ["pointerdown","pointerup"]) canvas.addEventListener(event,record,true);
+      input.setController(0,maze ? 20 : 16); input.setController(1,maze ? 20 : 16);
+      if (maze) { input.setController(2,18); input.setController(2,0); }
+      input.setController(0,0);
+      const sharedHeld=maze || !log.includes("keyup/Space");
+      input.setController(1,0);
+      for (const event of ["keydown","keyup"]) h.player.removeEventListener(event,record,true);
+      for (const event of ["pointerdown","pointerup"]) canvas.removeEventListener(event,record,true);
+      const keys=maze?["KeyE","KeyQ","ArrowUp","KeyM"]:["Space"];
+      return sharedHeld && keys.every(k=>["keydown","keyup"].every(t=>log.filter(x=>x===t+"/"+k).length===1))
+          && (!maze || ["pointerdown/","pointerup/"].every(k=>log.includes(k)));
+    }, game.id === "tank-trouble");
+    if (!ok) throw Error("shared Flash controls");
+  }
 }
 
 async function verifyOne(browser, port, game, mode, opts) {
@@ -111,7 +159,7 @@ async function verifyOne(browser, port, game, mode, opts) {
   });
   page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
   page.on("console", (msg) => {
-    if (msg.type() === "error") errors.push("console.error: " + msg.text());
+    if (msg.type() === "error" || /%cERROR%c/.test(msg.text())) errors.push("console.error: " + msg.text());
   });
   await page.evaluateOnNewDocument(() => {
     window.tankSilent = true;
@@ -135,6 +183,28 @@ async function verifyOne(browser, port, game, mode, opts) {
       return result;
     }
 
+    // Exercise every native option on one live player and read the VM/RAM state.
+    const live = await page.evaluate(() => {
+      const h = window.tankHost, core = h.nes || h.player, canvas = h.getCanvas(), url = location.href;
+      const originalMode = h.mode;
+      const checks = [];
+      h.setGod(false);
+      for (const {id} of h.entry.liveOptions) {
+        const on = h.setCheat(id, true) && h.getCheatState().enabled.includes(id);
+        const off = h.setCheat(id, false) && !h.getCheatState().enabled.includes(id);
+        checks.push([id, Boolean(on && off)]);
+      }
+      h.setGod(originalMode === "god");
+      return { checks, sameSession: h === window.tankHost && core === (h.nes || h.player) &&
+          canvas === h.getCanvas() && url === location.href };
+    });
+    result.live = live;
+    if (!live.sameSession || !live.checks.every(check => check[1])) {
+      result.reason = "live VM round trip failed"; return result;
+    }
+
+    await verifySharedControls(page,game);
+
     // Let animations settle a bit then capture cover
     await new Promise((r) => setTimeout(r, 900));
     if (opts.capture && mode === "original") {
@@ -145,14 +215,20 @@ async function verifyOne(browser, port, game, mode, opts) {
 
     // Send start / play inputs to test responsiveness and capture gameplay frame
     if (game.runtime === "nes") {
-      await page.keyboard.press("Enter");
-      await new Promise((r) => setTimeout(r, 400));
-      await page.keyboard.press("Enter");
-      await new Promise((r) => setTimeout(r, 1500));
-      await page.keyboard.down("ArrowUp");
-      await page.keyboard.press("Space");
-      await new Promise((r) => setTimeout(r, 450));
-      await page.keyboard.up("ArrowUp");
+      // Advance actual emulated frames, even when a headless tab receives few animation callbacks.
+      const advance = n => page.evaluate(count => window.tankHost.stepFrames(count), n);
+      await advance(110);
+      for (let press = 0; press < 4; press++) {
+        await page.keyboard.down("Enter");
+        await advance(2);
+        await page.keyboard.up("Enter");
+        await advance(72);
+      }
+      await page.keyboard.down("KeyW");
+      await page.keyboard.down("Space");
+      await advance(100);
+      await page.keyboard.up("Space");
+      await page.keyboard.up("KeyW");
     } else {
       // Click center/lower-center common Play button regions + press Enter/Space
       await page.mouse.click(300, 260);
@@ -167,7 +243,11 @@ async function verifyOne(browser, port, game, mode, opts) {
       await page.keyboard.up("ArrowRight");
     }
 
-    const postProbe = await analyzeCanvas(page);
+    let postProbe = await analyzeCanvas(page);
+    for (let i=0; !postProbe.ok && i<12; i++) {
+      await new Promise(resolve => setTimeout(resolve, 250));
+      postProbe = await analyzeCanvas(page);
+    }
     if (opts.capture && mode === "original") {
       const editionDir = path.join(PLAYER_DIR, "editions", game.id);
       await page.screenshot({ path: path.join(editionDir, "gameplay.png") });
@@ -236,7 +316,8 @@ async function main() {
   if (summary.failed > 0) process.exit(1);
 }
 
-main().catch((err) => {
+module.exports = {startServer, CHROME};
+if (require.main === module) main().catch((err) => {
   console.error(err);
   process.exit(1);
 });

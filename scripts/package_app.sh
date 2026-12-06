@@ -13,7 +13,7 @@ fail() { print -ru2 -- "$*"; exit 1; }
 exists() { [[ -e "$1" || -L "$1" ]]; }
 
 print -- "[1/6] Verifying offline runtime assets and catalog SHA-256 digests"
-for resource in index.html host.js nes-host.js audio-bridge.js gamepad.js NOTICE.txt catalog.json \
+for resource in index.html host.js nes-host.js nes-live.js offline-empty.swf offline-response.txt audio-bridge.js gamepad.js NOTICE.txt catalog.json \
     player/{ruffle.js,LICENSE_MIT,LICENSE_APACHE,ruffle_web_bg.QDRSAAAZ.wasm,ruffle_web-wasm_mvp_bg.UMWKJ7EM.wasm} \
     nes/{jsnes.min.js,LICENSE}; do
     [[ -s "$resources/$resource" ]] || fail "Missing offline player resource: $resource"
@@ -149,6 +149,7 @@ candidate_app="$app_work/${app_dest:t}"
 candidate_cli="$cli_work/tank-classics"
 contents="$candidate_app/Contents"
 mkdir -p "$contents/MacOS" "$contents/Resources"
+install -m 644 "$root/old-game.json" "$contents/Resources/old-game.json"
 install -m 755 "$bin_dir/TankClassicsApp" "$contents/MacOS/TankClassicsApp"
 install -m 755 "$bin_dir/tank-classics" "$candidate_cli"
 ditto "$resources" "$contents/Resources/OriginalPlayer"
@@ -189,9 +190,9 @@ cat > "$candidate_app/Contents/Info.plist" << 'PLIST'
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.0.0</string>
+    <string>2.0.0</string>
     <key>CFBundleVersion</key>
-    <string>2026.1</string>
+    <string>2026.2</string>
     <key>CFBundleURLTypes</key>
     <array>
         <dict>
@@ -216,6 +217,13 @@ cat > "$candidate_app/Contents/Info.plist" << 'PLIST'
 PLIST
 print -rn -- 'APPL????' > "$contents/PkgInfo"
 plutil -lint "$contents/Info.plist"
+"$contents/MacOS/TankClassicsApp" --render-collection-ui "$asset_work"
+"$contents/MacOS/TankClassicsApp" --game battle-city-1985 --god-mode --player-snapshot "$asset_work/battle-live.png"
+mkdir -p "$contents/Resources/assets"
+for artwork in cheats controls battle-live cover hero shot1 shot2 shot3 shot4 lobby-dark lobby-light toolbar; do
+    [[ -s "$asset_work/$artwork.png" ]] || fail "Missing rendered artwork: $artwork"
+    install -m 644 "$asset_work/$artwork.png" "$contents/Resources/assets/$artwork.png"
+done
 codesign --force --sign - "$candidate_cli"
 codesign --force --sign - "$candidate_app"
 codesign --verify --strict --verbose=2 "$candidate_cli"
@@ -223,7 +231,6 @@ codesign --verify --deep --strict --verbose=2 "$candidate_app"
 
 print -- "[5/6] Running silent offscreen self-tests across all catalog games"
 "$contents/MacOS/TankClassicsApp" --self-test-lobby
-"$contents/MacOS/TankClassicsApp" --render-collection-ui "$asset_work" || true
 "$candidate_cli" verify-catalog --resources "$contents/Resources/OriginalPlayer" --json >/dev/null
 
 game_ids=($(python3 - "$contents/Resources/OriginalPlayer/catalog.json" << 'PY'
@@ -245,7 +252,7 @@ staged_items=("$candidate_app" "$candidate_cli")
 destinations=("$app_dest" "$cli_dest")
 backups=("$app_work/previous.app" "$cli_work/previous-cli")
 
-for artwork in cover.png hero.png shot1.png shot2.png shot3.png shot4.png; do
+for artwork in cheats.png controls.png battle-live.png cover.png hero.png shot1.png shot2.png shot3.png shot4.png; do
     [[ -s "$asset_work/$artwork" ]] || fail "Missing rendered artwork: $artwork"
     staged_items+=("$asset_work/$artwork")
     destinations+=("$asset_dest/$artwork")

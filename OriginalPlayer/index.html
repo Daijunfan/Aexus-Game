@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' tank-local: blob: data:; object-src 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tank Classics</title>
 <link rel="icon" href="data:,">
@@ -53,6 +54,7 @@ ruffle-player {
 <script src="./audio-bridge.js"></script>
 <script src="./gamepad.js" defer></script>
 <script src="./nes/jsnes.min.js" defer></script>
+<script src="./nes-live.js" defer></script>
 <script src="./nes-host.js" defer></script>
 <script src="./host.js" defer></script>
 <script src="./player/ruffle.js" defer></script>

@@ -1,5 +1,6 @@
 import AppKit
 import ImageIO
+import SwiftUI
 import TankCore
 import UniformTypeIdentifiers
 
@@ -27,6 +28,23 @@ enum CollectionCapture {
                 history: [firstGame.id: 3]
             )
             try capture(lobby, appearance: appearance, to: directory.appendingPathComponent(filename))
+        }
+
+        let state = AssistState()
+        state.enabled = ["base", "fire", "life1"]
+        state.currentStage = 12
+        for (page, game, filename) in [
+            (AssistPage.cheats, firstGame, "cheats.png"),
+            (.keys, catalog.game(id: "tank-trouble") ?? firstGame, "controls.png")
+        ] {
+            let renderer = ImageRenderer(content: TankAssistView(game: game, page: page, state: state, capture: true)
+                .frame(width: 422).fixedSize(horizontal: false, vertical: true))
+            renderer.scale = 2
+            guard let cg = renderer.cgImage,
+                  let png = NSBitmapImageRep(cgImage: cg).representation(using: .png, properties: [:]) else {
+                throw CocoaError(.fileWriteUnknown)
+            }
+            try png.write(to: directory.appendingPathComponent(filename), options: .atomic)
         }
 
         let showcaseGame = catalog.games.first(where: {

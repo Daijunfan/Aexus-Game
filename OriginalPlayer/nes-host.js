@@ -61,39 +61,6 @@
         return NaN;
     }
 
-    function normalizeCheats(rawList) {
-        if (!Array.isArray(rawList)) return [];
-        const normalized = [];
-        for (const item of rawList) {
-            if (!item || typeof item !== "object") continue;
-            const address = parseHexOrInt(item.address);
-            const value = parseHexOrInt(item.value);
-            if (!Number.isFinite(address) || address < 0 || address > 0xFFFF) continue;
-            if (!Number.isFinite(value)) continue;
-            let condition = null;
-            if (item.condition && typeof item.condition === "object") {
-                const cAddr = parseHexOrInt(item.condition.address);
-                if (Number.isFinite(cAddr) && cAddr >= 0 && cAddr <= 0xFFFF) {
-                    condition = {
-                        address: cAddr,
-                        equals: item.condition.equals !== undefined ? parseHexOrInt(item.condition.equals) : null,
-                        notEquals: item.condition.notEquals !== undefined ? parseHexOrInt(item.condition.notEquals) : null,
-                        min: item.condition.min !== undefined ? parseHexOrInt(item.condition.min) : null,
-                        max: item.condition.max !== undefined ? parseHexOrInt(item.condition.max) : null
-                    };
-                }
-            }
-            normalized.push({
-                address,
-                value: value & 0xFF,
-                label: typeof item.label === "string" ? item.label : `0x${address.toString(16).toUpperCase()}`,
-                mode: typeof item.mode === "string" ? item.mode : "set",
-                condition
-            });
-        }
-        return normalized;
-    }
-
     function bytesToBinaryString(bytes) {
         // Chunked conversion avoids call stack limits on large ROMs.
         const chunks = [];
@@ -127,46 +94,6 @@
         } else {
             nes.cpu.write(address & 0xFFFF, byteVal);
         }
-    }
-
-    function evaluateCondition(nes, cond) {
-        if (!cond) return true;
-        const cur = readNesRam(nes, cond.address);
-        if (cond.equals !== null && cur !== (cond.equals & 0xFF)) return false;
-        if (cond.notEquals !== null && cur === (cond.notEquals & 0xFF)) return false;
-        if (cond.min !== null && cur < cond.min) return false;
-        if (cond.max !== null && cur > cond.max) return false;
-        return true;
-    }
-
-    function applyCheats(nes, cheats) {
-        let applied = 0;
-        for (let i = 0; i < cheats.length; i++) {
-            const c = cheats[i];
-            if (!evaluateCondition(nes, c.condition)) continue;
-            const cur = readNesRam(nes, c.address);
-            if (c.mode === "ifNonZero") {
-                if (cur > 0 && cur < c.value) {
-                    writeNesRam(nes, c.address, c.value);
-                    applied++;
-                }
-            } else if (c.mode === "min") {
-                if (cur < c.value) {
-                    writeNesRam(nes, c.address, c.value);
-                    applied++;
-                }
-            } else if (c.mode === "max") {
-                if (cur > c.value) {
-                    writeNesRam(nes, c.address, c.value);
-                    applied++;
-                }
-            } else {
-                // Default "set": unconditionally lock RAM address to target value.
-                writeNesRam(nes, c.address, c.value);
-                applied++;
-            }
-        }
-        return applied;
     }
 
     let activeSession = null;
@@ -337,11 +264,7 @@
 
         nes.loadROM(romBinary);
 
-        const rawCheats = Array.isArray(options.nesCheats)
-            ? options.nesCheats
-            : (Array.isArray(options.cheats) ? options.cheats : entry.nesCheats);
-        const cheats = mode === "god" ? normalizeCheats(rawCheats) : [];
-        let cheatAppliedFrames = 0;
+        const trainer = window.makeTankNesTrainer(nes, entry, mode === "god");
         let frameCount = 0;
 
         // Input state separation (keyboard vs gamepad vs synthetic) so releasing one never clobbers another
@@ -349,7 +272,7 @@
         const padState = [new Uint8Array(8), new Uint8Array(8)];
         const synthState = [new Uint8Array(8), new Uint8Array(8)];
         const appliedState = [new Uint8Array(8), new Uint8Array(8)];
-        let twoPlayerActive = false;
+        const pressedKeys = new Map();
 
         function syncButton(pIdx, btn) {
             const pressed = (kbState[pIdx][btn] | padState[pIdx][btn] | synthState[pIdx][btn]) !== 0;
@@ -375,13 +298,13 @@
                 padState[p].fill(0);
                 synthState[p].fill(0);
             }
+            pressedKeys.clear();
             syncAllButtons();
         }
 
         // Keyboard bindings (zero-ghosting, aligned with fc_catalog.json):
         // 1P: WASD + J/Space (A/Fire) + K/U/H (B/Cannon) + Enter (Start) + ShiftLeft/Tab (Select)
         // 2P: Arrows + Numpad1/Slash/ShiftRight (A/Fire) + Numpad2/Period/Comma (B) + NumpadEnter/Backspace (Start) + Numpad0/Backslash (Select)
-        // Note: Until 2P presses a 2P-specific key or 2nd gamepad connects, Arrow keys also steer 1P for effortless solo play!
         const P1_KEYS = {
             KeyW: BTN.UP,
             KeyS: BTN.DOWN,
@@ -418,40 +341,18 @@
         };
 
         function handleKey(event, isDown) {
-            if (event.metaKey || event.ctrlKey || event.altKey) return;
+            if (isDown && (event.metaKey || event.ctrlKey || event.altKey)) return;
             const code = event.code;
-            let handled = false;
-
-            if (code in P1_KEYS) {
-                kbState[0][P1_KEYS[code]] = isDown ? 1 : 0;
-                handled = true;
-            } else if (code in P2_EXCLUSIVE_KEYS) {
-                if (isDown && !twoPlayerActive) {
-                    twoPlayerActive = true;
-                    // Release any arrow keys previously mirrored to P1
-                    kbState[0][BTN.UP] = 0;
-                    kbState[0][BTN.DOWN] = 0;
-                    kbState[0][BTN.LEFT] = 0;
-                    kbState[0][BTN.RIGHT] = 0;
-                }
-                kbState[1][P2_EXCLUSIVE_KEYS[code]] = isDown ? 1 : 0;
-                handled = true;
-            } else if (code in P2_ARROWS) {
-                const btn = P2_ARROWS[code];
-                if (twoPlayerActive) {
-                    kbState[1][btn] = isDown ? 1 : 0;
-                } else {
-                    kbState[0][btn] = isDown ? 1 : 0;
-                    kbState[1][btn] = isDown ? 1 : 0;
-                }
-                handled = true;
-            }
-
-            if (handled) {
-                event.preventDefault();
-                if (isDown) resumeAudioIfNeeded();
-                syncAllButtons();
-            }
+            const p2 = code in P2_EXCLUSIVE_KEYS || (code in P2_ARROWS && entry.stageLimit > 0);
+            const button = P1_KEYS[code] ?? P2_ARROWS[code] ?? P2_EXCLUSIVE_KEYS[code];
+            if (button === undefined) return;
+            if (isDown) pressedKeys.set(code, [p2 ? 1 : 0, button]);
+            else pressedKeys.delete(code);
+            kbState.forEach(state => state.fill(0));
+            for (const [player, key] of pressedKeys.values()) kbState[player][key] = 1;
+            event.preventDefault();
+            if (isDown) resumeAudioIfNeeded();
+            syncAllButtons();
         }
 
         const onKeyDown = e => handleKey(e, true);
@@ -469,9 +370,6 @@
         function setController(playerIndex, mask) {
             const pIdx = playerIndex === 1 ? 1 : 0;
             const m = Number(mask) | 0;
-            if (pIdx === 1 && m !== 0 && !twoPlayerActive) {
-                twoPlayerActive = true;
-            }
             if (m !== 0) resumeAudioIfNeeded();
             padState[pIdx].fill(0);
             for (let i = 0; i < MASK_TO_NES.length; i++) {
@@ -487,7 +385,6 @@
             const pIdx = playerIndex === 1 ? 1 : 0;
             const btn = typeof button === "string" ? BTN[button.toUpperCase()] : button;
             if (btn === undefined || btn < 0 || btn > 7) return;
-            if (pIdx === 1 && pressed) twoPlayerActive = true;
             if (pressed) resumeAudioIfNeeded();
             padState[pIdx][btn] = pressed ? 1 : 0;
             syncButton(pIdx, btn);
@@ -532,15 +429,9 @@
         let accumulator = 0;
 
         function stepOneFrame() {
-            if (cheats.length > 0) {
-                applyCheats(nes, cheats);
-            }
+            trainer.tick();
             nes.frame();
             frameCount++;
-            if (cheats.length > 0) {
-                const count = applyCheats(nes, cheats);
-                if (count > 0) cheatAppliedFrames++;
-            }
         }
 
         function tick(now) {
@@ -631,7 +522,7 @@
 
         const hostObj = {
             game: gameId,
-            mode,
+            get mode() { return trainer.state().active ? "god" : "original"; },
             runtime: "nes",
             source,
             ready: true,
@@ -665,25 +556,20 @@
             },
             readRam(addr) { return readNesRam(nes, parseHexOrInt(addr)); },
             writeRam(addr, val) { writeNesRam(nes, parseHexOrInt(addr), parseHexOrInt(val)); },
-            getCheatState() {
-                return {
-                    active: mode === "god" && cheats.length > 0,
-                    count: cheats.length,
-                    appliedFrames: cheatAppliedFrames,
-                    values: cheats.map(c => ({
-                        address: "0x" + c.address.toString(16).padStart(4, "0"),
-                        target: c.value,
-                        current: readNesRam(nes, c.address),
-                        label: c.label,
-                        mode: c.mode
-                    }))
-                };
+            getCheatState: trainer.state,
+            selectStage: trainer.jump,
+            setCheat(id, on) {
+                return trainer.set(id, on);
+            },
+            setGod(on) {
+                trainer.preset(on);
+                return true;
             },
             getDebugState() {
                 return {
                     runtime: "nes",
                     game: gameId,
-                    mode,
+                    mode: this.mode,
                     frameCount,
                     cheats: this.getCheatState()
                 };

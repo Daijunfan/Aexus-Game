@@ -135,6 +135,21 @@ struct TankClassicsApplicationMain {
                     if state == "ready" { break }
                     try await Task.sleep(for: .milliseconds(150))
                 }
+                let liveCheck = try await view.evaluateJavaScript("""
+                    (() => {
+                        const host = window.tankHost, surface = host.getCanvas(), core = host.nes || host.player;
+                        const initial = host.mode;
+                        if (!host.setGod(false)) return false;
+                        for (const {id} of host.entry.liveOptions) {
+                            if (!host.setCheat(id, true) || !host.getCheatState().enabled.includes(id)) return false;
+                            if (!host.setCheat(id, false) || host.getCheatState().enabled.includes(id)) return false;
+                        }
+                        return host.setGod(initial === 'god') && host === window.tankHost &&
+                            core === (host.nes || host.player) && surface === host.getCanvas();
+                    })()
+                    """, in: nil, contentWorld: .page)
+                guard liveCheck as? Bool == true else { throw CheckFailure("live switches or player identity failed") }
+                print("LIVE_TOGGLE_OK \(game.id) options=\(game.liveOptions.count)")
                 if let snapshotURL {
                     lastState = "encoding rendered canvas PNG"
                     try await saveSnapshot(of: view, to: snapshotURL)
@@ -165,7 +180,22 @@ struct TankClassicsApplicationMain {
         let value = try await view.evaluateJavaScript("""
             (() => {
                 const canvas = window.tankHost?.getCanvas?.();
-                return canvas ? canvas.toDataURL('image/png') : '';
+                if (!canvas) return '';
+                const h = window.tankHost;
+                if (h.game === 'battle-city-1985') {
+                    for (let i=0; i<6 && h.readRam(0x68)!==128; i++) {
+                        h.stepFrames(80); h.setNesButton(0,"START",true); h.stepFrames(2); h.setNesButton(0,"START",false);
+                    }
+                    h.selectStage(12); h.stepFrames(220);
+                    h.setNesButton(0,"UP",true); h.setNesButton(0,"A",true); h.stepFrames(46);
+                    h.setNesButton(0,"UP",false); h.setNesButton(0,"A",false);
+                    if (h.readRam(0x85)!==12 || h.readRam(0x68)!==128) return '';
+                }
+                const image = document.createElement('canvas');
+                image.width=canvas.width*2; image.height=canvas.height*2;
+                const ctx=image.getContext('2d'); ctx.imageSmoothingEnabled=false;
+                ctx.drawImage(canvas,0,0,image.width,image.height);
+                return image.toDataURL('image/png');
             })()
             """, in: nil, contentWorld: .page)
         try Task.checkCancellation()
@@ -323,8 +353,8 @@ final class TankAppDelegate: NSObject, NSApplicationDelegate {
 
         for (title, key, action) in [
             ("合集大厅", "l", #selector(TankWindowController.handleLobby(_:))),
-            ("切换原版 / 无敌模式并重载", "g", #selector(TankWindowController.handleToggleMode(_:))),
-            ("键位与金手指速查", "/", #selector(TankWindowController.handleHelp(_:)))
+            ("实时切换原版 / 无敌模式", "g", #selector(TankWindowController.handleToggleMode(_:))),
+            ("查看本作键位", "/", #selector(TankWindowController.handleHelp(_:)))
         ] {
             let item = gameMenu.addItem(withTitle: title, action: action, keyEquivalent: key)
             item.target = controller

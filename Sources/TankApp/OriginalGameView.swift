@@ -16,7 +16,8 @@ final class OriginalGameView: WKWebView, WKNavigationDelegate {
     private var controllerTimer: Timer?
     private var diagnosticTimer: Timer?
     private var tickInFlight = false
-    private var lastControllerMasks: [UInt16] = [0, 0]
+    private var controllerSlots: [GCController?] = [nil, nil, nil]
+    private var lastControllerMasks: [UInt16] = [0, 0, 0]
 
     init(
         frame: NSRect,
@@ -112,7 +113,7 @@ final class OriginalGameView: WKWebView, WKNavigationDelegate {
         }
         controllerTimer?.invalidate()
         controllerTimer = nil
-        lastControllerMasks = [0, 0]
+        lastControllerMasks = [0, 0, 0]
         diagnosticTimer?.invalidate()
         diagnosticTimer = nil
         if newWindow == nil {
@@ -211,10 +212,13 @@ final class OriginalGameView: WKWebView, WKNavigationDelegate {
     @objc private func windowFocusChanged(_ notification: Notification? = nil) {
         controllerTimer?.invalidate()
         controllerTimer = nil
-        lastControllerMasks = [0, 0]
-        let focused = window?.isKeyWindow == true && !inputSuppressed
+        lastControllerMasks = [0, 0, 0]
+        let focused = window?.isKeyWindow == true
         evaluateJavaScript("void window.tankInput?.setFocus(\(focused ? "true" : "false"))", completionHandler: nil)
-        guard focused else { return }
+        if inputSuppressed {
+            evaluateJavaScript("void window.tankInput?.releaseAll()", completionHandler: nil)
+        }
+        guard focused, !inputSuppressed else { return }
         window?.makeFirstResponder(self)
         let timer = Timer(
             timeInterval: 1.0 / 60.0,
@@ -227,16 +231,22 @@ final class OriginalGameView: WKWebView, WKNavigationDelegate {
         controllerTimer = timer
     }
 
-    /// Standard 12-bit dual GameController mask per player (playerIndex 0 = P1, 1 = P2),
+    /// GameController mask per player, with the high four bits reserved for the right stick,
     /// matching OriginalPlayer/gamepad.js:
     /// bit 0: Left, 1: Right, 2: Up, 3: Down, 4: Primary (A/X), 5: Secondary (B/Y),
     /// bit 6: Start/Pause (Menu), 7: Select (Options), 8: L1, 9: R1, 10: R2, 11: L2.
     @objc private func sampleControllers(_ timer: Timer) {
         guard window?.isKeyWindow == true else { return }
-        let controllers = Array(GCController.controllers().prefix(2))
-        for playerIndex in 0..<2 {
+        let controllers = GCController.controllers().filter { $0.extendedGamepad != nil }
+        for index in controllerSlots.indices where !controllers.contains(where: { $0 === controllerSlots[index] }) {
+            controllerSlots[index] = nil
+        }
+        for pad in controllers where !controllerSlots.contains(where: { $0 === pad }) {
+            if let index = controllerSlots.firstIndex(where: { $0 == nil }) { controllerSlots[index] = pad }
+        }
+        for playerIndex in controllerSlots.indices {
             var mask: UInt16 = 0
-            if playerIndex < controllers.count, let pad = controllers[playerIndex].extendedGamepad {
+            if let pad = controllerSlots[playerIndex]?.extendedGamepad {
                 let x = pad.leftThumbstick.xAxis.value
                 let y = pad.leftThumbstick.yAxis.value
                 let buttons: [Bool] = [
@@ -251,7 +261,9 @@ final class OriginalGameView: WKWebView, WKNavigationDelegate {
                     pad.leftShoulder.isPressed,
                     pad.rightShoulder.isPressed,
                     pad.rightTrigger.isPressed,
-                    pad.leftTrigger.isPressed
+                    pad.leftTrigger.isPressed,
+                    pad.rightThumbstick.xAxis.value < -0.3, pad.rightThumbstick.xAxis.value > 0.3,
+                    pad.rightThumbstick.yAxis.value > 0.3, pad.rightThumbstick.yAxis.value < -0.3
                 ]
                 for (bit, pressed) in buttons.enumerated() where pressed {
                     mask |= UInt16(1) << bit
@@ -266,7 +278,7 @@ final class OriginalGameView: WKWebView, WKNavigationDelegate {
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         audioBridge?.stop()
-        lastControllerMasks = [0, 0]
+        lastControllerMasks = [0, 0, 0]
         reload()
     }
 

@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "2.0.0",
   "games": [
     {
       "id": "battle-city-1985",
@@ -24,7 +24,7 @@
       "originalSHA256": "a869aead5b6957fc62002ff9636e048cc34baf0100d629b07dc51aa18f220c0c",
       "godSHA256": null,
       "sourceNote": "Original Namco 1985 Famicom iNES ROM (Mapper 0 NROM, 16KB PRG / 8KB CHR, CRC32 f599a07e)",
-      "godModeDescription": "P1/P2 无限生命（锁定 9 命，单人模式不误刷 P2）+ 永久头盔无敌护盾 + 满级三星穿钢炮 + 吃铁锹老家永久钢板加固",
+      "godModeDescription": "独立控制双人生命、护盾、钢墙和穿钢弹，另可冻结敌人 10 秒或直达关卡。",
       "nesCheats": [
         {
           "address": "0x0051",
@@ -34,7 +34,9 @@
           "condition": {
             "address": "0x0068",
             "equals": 128
-          }
+          },
+          "group": "life1",
+          "player": 1
         },
         {
           "address": "0x0052",
@@ -44,7 +46,9 @@
           "condition": {
             "address": "0x0068",
             "equals": 128
-          }
+          },
+          "group": "life2",
+          "player": 2
         },
         {
           "address": "0x0089",
@@ -54,7 +58,9 @@
           "condition": {
             "address": "0x0068",
             "equals": 128
-          }
+          },
+          "group": "shield",
+          "player": 1
         },
         {
           "address": "0x008A",
@@ -64,7 +70,9 @@
           "condition": {
             "address": "0x0052",
             "min": 1
-          }
+          },
+          "group": "shield",
+          "player": 2
         },
         {
           "address": "0x0045",
@@ -74,7 +82,8 @@
           "condition": {
             "address": "0x0068",
             "equals": 128
-          }
+          },
+          "group": "base"
         },
         {
           "address": "0x0101",
@@ -84,7 +93,9 @@
           "condition": {
             "address": "0x0068",
             "equals": 128
-          }
+          },
+          "group": "fire",
+          "player": 1
         },
         {
           "address": "0x0102",
@@ -94,24 +105,53 @@
           "condition": {
             "address": "0x0052",
             "min": 1
-          }
+          },
+          "group": "fire",
+          "player": 2
         }
       ],
       "controls": [
         {
           "player": "1P",
-          "move": "WASD（单人时方向键亦可）",
+          "move": "W A S D",
           "fire": "J / K / 空格",
           "extra": "Enter 开始 / Left Shift 选择"
         },
         {
           "player": "2P",
           "move": "方向键",
-          "fire": "右Shift / / / . / Numpad 1·2",
+          "fire": "右 Shift 或 /（主炮） · 句点（副炮）",
           "extra": "支持双蓝牙手柄即插即用"
         }
       ],
-      "tips": "标题页按 Left Shift 切换 1P / 2P / Construction 自建关卡；按 Enter 进入选关后可用 J/K 键自由跳关（1–35 关）。"
+      "tips": "标题页用左 Shift 选择单双人，Enter 开始。进入战斗后可在秘籍窗直接选第 1–35 关。",
+      "stageLimit": 35,
+      "liveOptions": [
+        {
+          "id": "life1",
+          "title": "1P 无限生命"
+        },
+        {
+          "id": "life2",
+          "title": "2P 无限生命"
+        },
+        {
+          "id": "shield",
+          "title": "坦克护盾"
+        },
+        {
+          "id": "fire",
+          "title": "满级穿钢弹"
+        },
+        {
+          "id": "base",
+          "title": "基地钢墙"
+        },
+        {
+          "id": "clock",
+          "title": "冻结敌人 · 10 秒"
+        }
+      ]
     },
     {
       "id": "tank-1990",
@@ -136,7 +176,7 @@
       "originalSHA256": "ec453e7e3cc1d49d11d5860ced7f9e1235e2c7d33927bd6073b631754dc08dbb",
       "godSHA256": null,
       "sourceNote": "Original Tank 1990 (Ch) iNES ROM (Mapper 0 NROM, 32KB PRG / 8KB CHR, CRC32 86d9aa5d)",
-      "godModeDescription": "P1/P2 无限生命（锁定 9 命，单人模式不误刷 P2）+ 永久头盔无敌护盾 + 满级三星穿钢炮 + 吃铁锹老家永久钢板加固",
+      "godModeDescription": "独立控制双人生命、护盾、钢墙和穿钢弹，另可冻结敌人 10 秒或直达关卡。",
       "nesCheats": [
         {
           "address": "0x0051",
@@ -146,7 +186,9 @@
           "condition": {
             "address": "0x0068",
             "equals": 128
-          }
+          },
+          "group": "life1",
+          "player": 1
         },
         {
           "address": "0x0052",
@@ -156,7 +198,9 @@
           "condition": {
             "address": "0x0068",
             "equals": 128
-          }
+          },
+          "group": "life2",
+          "player": 2
         },
         {
           "address": "0x0089",
@@ -166,7 +210,9 @@
           "condition": {
             "address": "0x0068",
             "equals": 128
-          }
+          },
+          "group": "shield",
+          "player": 1
         },
         {
           "address": "0x008A",
@@ -176,7 +222,9 @@
           "condition": {
             "address": "0x0052",
             "min": 1
-          }
+          },
+          "group": "shield",
+          "player": 2
         },
         {
           "address": "0x0045",
@@ -186,7 +234,8 @@
           "condition": {
             "address": "0x0068",
             "equals": 128
-          }
+          },
+          "group": "base"
         },
         {
           "address": "0x0101",
@@ -196,7 +245,9 @@
           "condition": {
             "address": "0x0068",
             "equals": 128
-          }
+          },
+          "group": "fire",
+          "player": 1
         },
         {
           "address": "0x0102",
@@ -206,24 +257,53 @@
           "condition": {
             "address": "0x0052",
             "min": 1
-          }
+          },
+          "group": "fire",
+          "player": 2
         }
       ],
       "controls": [
         {
           "player": "1P",
-          "move": "WASD（单人时方向键亦可）",
+          "move": "W A S D",
           "fire": "J / K / 空格",
           "extra": "Enter 开始 / Left Shift 选择"
         },
         {
           "player": "2P",
           "move": "方向键",
-          "fire": "右Shift / / / . / Numpad 1·2",
+          "fire": "右 Shift 或 /（主炮） · 句点（副炮）",
           "extra": "支持双蓝牙手柄即插即用"
         }
       ],
-      "tips": "相比 1985 原版新增手枪（一键升满星）与轮船（水上通行+多挡一发炮弹），敌军也会抢吃道具破坏老家，务必优先抢占！"
+      "tips": "相比 1985 原版新增手枪（一键升满星）与轮船（水上通行+多挡一发炮弹），敌军也会抢吃道具破坏老家，务必优先抢占！",
+      "stageLimit": 50,
+      "liveOptions": [
+        {
+          "id": "life1",
+          "title": "1P 无限生命"
+        },
+        {
+          "id": "life2",
+          "title": "2P 无限生命"
+        },
+        {
+          "id": "shield",
+          "title": "坦克护盾"
+        },
+        {
+          "id": "fire",
+          "title": "满级穿钢弹"
+        },
+        {
+          "id": "base",
+          "title": "基地钢墙"
+        },
+        {
+          "id": "clock",
+          "title": "冻结敌人 · 10 秒"
+        }
+      ]
     },
     {
       "id": "fc-extra-missile-tank",
@@ -248,7 +328,7 @@
       "originalSHA256": "97556d5969b859f4229c96f8b5c88f01f5bdfd4306df713f99f81cfc808f06c4",
       "godSHA256": null,
       "sourceNote": "Original Missile Tank (Ch) iNES ROM (Mapper 0 NROM, 32KB PRG / 8KB CHR, CRC32 c0cfa0cc)",
-      "godModeDescription": "P1/P2 无限生命（锁定 9 命，单人模式不误刷 P2）+ 永久头盔无敌护盾 + 满级三星穿钢炮 + 吃铁锹老家永久钢板加固",
+      "godModeDescription": "独立控制双人生命、护盾、钢墙和穿钢弹，另可冻结敌人 10 秒或直达关卡。",
       "nesCheats": [
         {
           "address": "0x0051",
@@ -258,7 +338,9 @@
           "condition": {
             "address": "0x0068",
             "equals": 128
-          }
+          },
+          "group": "life1",
+          "player": 1
         },
         {
           "address": "0x0052",
@@ -268,7 +350,9 @@
           "condition": {
             "address": "0x0068",
             "equals": 128
-          }
+          },
+          "group": "life2",
+          "player": 2
         },
         {
           "address": "0x0089",
@@ -278,7 +362,9 @@
           "condition": {
             "address": "0x0068",
             "equals": 128
-          }
+          },
+          "group": "shield",
+          "player": 1
         },
         {
           "address": "0x008A",
@@ -288,7 +374,9 @@
           "condition": {
             "address": "0x0052",
             "min": 1
-          }
+          },
+          "group": "shield",
+          "player": 2
         },
         {
           "address": "0x0045",
@@ -298,7 +386,8 @@
           "condition": {
             "address": "0x0068",
             "equals": 128
-          }
+          },
+          "group": "base"
         },
         {
           "address": "0x0101",
@@ -308,7 +397,9 @@
           "condition": {
             "address": "0x0068",
             "equals": 128
-          }
+          },
+          "group": "fire",
+          "player": 1
         },
         {
           "address": "0x0102",
@@ -318,24 +409,53 @@
           "condition": {
             "address": "0x0052",
             "min": 1
-          }
+          },
+          "group": "fire",
+          "player": 2
         }
       ],
       "controls": [
         {
           "player": "1P",
-          "move": "WASD（单人时方向键亦可）",
+          "move": "W A S D",
           "fire": "J / K / 空格",
           "extra": "Enter 开始 / Left Shift 选择"
         },
         {
           "player": "2P",
           "move": "方向键",
-          "fire": "右Shift / / / . / Numpad 1·2",
+          "fire": "右 Shift 或 /（主炮） · 句点（副炮）",
           "extra": "支持双蓝牙手柄即插即用"
         }
       ],
-      "tips": "继承 90 坦克全部强化道具并大幅提升炮弹初速，双人配合左右包抄防守老鹰体验极佳。"
+      "tips": "继承 90 坦克全部强化道具并大幅提升炮弹初速，双人配合左右包抄防守老鹰体验极佳。",
+      "stageLimit": 50,
+      "liveOptions": [
+        {
+          "id": "life1",
+          "title": "1P 无限生命"
+        },
+        {
+          "id": "life2",
+          "title": "2P 无限生命"
+        },
+        {
+          "id": "shield",
+          "title": "坦克护盾"
+        },
+        {
+          "id": "fire",
+          "title": "满级穿钢弹"
+        },
+        {
+          "id": "base",
+          "title": "基地钢墙"
+        },
+        {
+          "id": "clock",
+          "title": "冻结敌人 · 10 秒"
+        }
+      ]
     },
     {
       "id": "fc-extra-iron-tank",
@@ -366,48 +486,69 @@
           "address": "0x01D1",
           "value": 9,
           "label": "P1 无限生命",
-          "mode": "min"
+          "mode": "min",
+          "group": "life1"
         },
         {
           "address": "0x0306",
           "value": 32,
           "label": "P1 满装甲无敌血量",
-          "mode": "min"
+          "mode": "min",
+          "group": "shield"
         },
         {
           "address": "0x0039",
           "value": 37,
           "label": "无限 V 型特种炮弹",
-          "mode": "min"
+          "mode": "min",
+          "group": "fire"
         },
         {
           "address": "0x003A",
           "value": 37,
           "label": "无限 F 型特种炮弹",
-          "mode": "min"
+          "mode": "min",
+          "group": "fire"
         },
         {
           "address": "0x003B",
           "value": 37,
           "label": "无限 B 型特种炮弹",
-          "mode": "min"
+          "mode": "min",
+          "group": "fire"
         },
         {
           "address": "0x003C",
           "value": 37,
           "label": "无限 L 型特种炮弹",
-          "mode": "min"
+          "mode": "min",
+          "group": "fire"
         }
       ],
       "controls": [
         {
           "player": "1P",
-          "move": "WASD / 方向键",
+          "move": "W A S D / 方向键",
           "fire": "J (机枪) / K (主炮)",
           "extra": "Enter 暂停与切换特种炮弹 / Left Shift 地图"
         }
       ],
-      "tips": "游戏中按 Enter 打开装备界面，可自由切换标准弹与 V/F/B/L 四种特种重炮，并选择诺曼底多条进攻路线。"
+      "tips": "游戏中按 Enter 打开装备界面，可自由切换标准弹与 V/F/B/L 四种特种重炮，并选择诺曼底多条进攻路线。",
+      "stageLimit": 0,
+      "liveOptions": [
+        {
+          "id": "life1",
+          "title": "无限生命"
+        },
+        {
+          "id": "shield",
+          "title": "满装甲"
+        },
+        {
+          "id": "fire",
+          "title": "四种特种弹药"
+        }
+      ]
     },
     {
       "id": "tank-2010",
@@ -417,7 +558,7 @@
       "runtime": "swf",
       "year": 2010,
       "developer": "4399 / Classic Flash Studio",
-      "playersBadge": "1–2P 合作",
+      "playersBadge": "1P 战役",
       "summary": "4399 时代人气最高的经典红白机高清重制坦克闯关大作，保留守卫老鹰与双人同屏协作，加入护甲耐久、蓄力巨炮与丰富道具升级。",
       "aspectRatio": [
         67,
@@ -428,27 +569,38 @@
         450
       ],
       "originalFile": "editions/tank-2010/original.swf",
-      "godFile": "editions/tank-2010/god.swf",
+      "godFile": "editions/tank-2010/live.swf",
       "originalSHA256": "228c0034f7fa8d0c213f07026113a9dca1e5d66b751f3cdba98e04784be59bde",
-      "godSHA256": "f64cf9e484bedad7a1e0dcef3867ff5301e5c463ee9e5f0f382b27732424f390",
-      "sourceNote": "Original Flash 8 AVM1 SWF (670x450 @ 30fps, 376 KB); god.swf patches 4 exact AVM1 bytes in Sprite(339) tag 253 (zeroes tank0.armor -= p_damage[i], tank0.armor--, and reg1/reg2 lives--).",
-      "godModeDescription": "无限护甲 + 无限生命（精准修补玩家坦克护甲与生命扣减字节码，敌方坦克与砖墙受击判定 100% 保持原版）",
+      "godSHA256": "76c69a59a5a24a2408e38c74d25d42ca3657e6cd707750d494c62a2a49927e48",
+      "sourceNote": "Original Flash 8 AVM1 SWF (670x450 @ 30fps, 376 KB).",
+      "godModeDescription": "无限生命 / 护甲 · 无限炮弹 / 地雷 · 一击必杀",
       "nesCheats": [],
       "controls": [
         {
           "player": "1P",
-          "move": "WASD 或 方向键",
-          "fire": "空格 / J",
-          "extra": "按住开火键可触发蓄力炮"
-        },
-        {
-          "player": "2P",
-          "move": "方向键 (双人模式)",
-          "fire": "Enter / 小键盘 0",
-          "extra": "支持双蓝牙手柄映射"
+          "move": "方向键 / W A S D",
+          "fire": "空格射击",
+          "extra": "Enter 暂停 · Esc 打开暂停菜单"
         }
       ],
-      "tips": "优先守住底部老鹰基地，拾取战场掉落的护盾、生命与火力升级道具可快速清场。"
+      "tips": "优先守住底部老鹰基地，拾取战场掉落的护盾、生命与火力升级道具可快速清场。",
+      "liveOptions": [
+        {
+          "id": "life",
+          "title": "无限生命 / 护甲",
+          "bit": 1
+        },
+        {
+          "id": "funds",
+          "title": "无限炮弹 / 地雷",
+          "bit": 2
+        },
+        {
+          "id": "hit",
+          "title": "一击必杀",
+          "bit": 4
+        }
+      ]
     },
     {
       "id": "awesome-tanks-2",
@@ -469,11 +621,11 @@
         600
       ],
       "originalFile": "editions/awesome-tanks-2/original.swf",
-      "godFile": "editions/awesome-tanks-2/god.swf",
+      "godFile": "editions/awesome-tanks-2/live.swf",
       "originalSHA256": "1b14a3c0f7b5f4879cde78df09dd33ed49c7d907640af46c6273720f3c736de5",
-      "godSHA256": "463ddeb72a9c6058637c6bb8873df5b3c593e5056bc410a31bc15bf2170f72c1",
-      "sourceNote": "Original Flash 12 AVM2 SWF (Kongregate unlocked release, 600x600 @ 59fps, 7.0 MB); god.swf patches 8 exact AVM2 bytes in playerJeepController.BulletHit and playerJeepController.processOnFire.",
-      "godModeDescription": "全免疫无敌装甲（同时将炮弹受击 BulletHit 与喷火灼烧 processOnFire 伤害归零，完整保留特效音效与敌方受击判定）",
+      "godSHA256": "e03116556d99aee5ad94c9f866ca04b7b4fcc5a9e5bfae21d2d9aa366738632f",
+      "sourceNote": "Original Flash 12 AVM2 SWF (Kongregate unlocked release, 600x600 @ 59fps, 7.0 MB).",
+      "godModeDescription": "无限生命 / 护甲 · 无限升级资源 · 一击必杀",
       "nesCheats": [],
       "controls": [
         {
@@ -483,7 +635,24 @@
           "extra": "数字键 1–9 / 滚轮切武器，空格布雷，P 暂停"
         }
       ],
-      "tips": "2 代敌方新增喷火坦克与追踪导弹炮塔，无敌版已同步免疫火焰持续灼烧；原版建议尽早解锁火焰喷射器或激光炮穿墙清敌。"
+      "tips": "2 代敌方新增喷火坦克与追踪导弹炮塔，无敌版已同步免疫火焰持续灼烧；原版建议尽早解锁火焰喷射器或激光炮穿墙清敌。",
+      "liveOptions": [
+        {
+          "id": "life",
+          "title": "无限生命 / 护甲",
+          "bit": 1
+        },
+        {
+          "id": "funds",
+          "title": "无限升级资源",
+          "bit": 2
+        },
+        {
+          "id": "hit",
+          "title": "一击必杀",
+          "bit": 4
+        }
+      ]
     },
     {
       "id": "bubble-tanks-1",
@@ -504,21 +673,38 @@
         400
       ],
       "originalFile": "editions/bubble-tanks-1/original.swf",
-      "godFile": "editions/bubble-tanks-1/god.swf",
+      "godFile": "editions/bubble-tanks-1/live.swf",
       "originalSHA256": "533db191718656a05ccb63853e507e4614d0cfd574f21974378ca4b99009c3ee",
-      "godSHA256": "88a0ebc8f0617ecbb5e57a5116994c15afe82c933f7bef639538232773eb93b8",
-      "sourceNote": "Original Flash 8 AVM1 SWF (500x400 @ 60fps, Hero Interactive / Newgrounds release)",
-      "godModeDescription": "绝对无敌装甲（AVM1 字节码补丁：AvatarHit 撞击扣血倍率 3→0，CheckBulletCollision 子弹扣血 Subtract→Pop，完整保留吞噬进化与敌人伤害）",
+      "godSHA256": "f4ad522b56301edc345daed1d017ae9ea1a47e6ff5f0ccdcd5866e2a1f420af4",
+      "sourceNote": "Original Flash 8 AVM1 SWF (500x400 @ 60fps, Hero Interactive / Newgrounds release).",
+      "godModeDescription": "无限生命 / 护甲 · 无限进化泡泡 · 一击必杀",
       "nesCheats": [],
       "controls": [
         {
           "player": "1P",
-          "move": "WASD 或 方向键",
-          "fire": "鼠标瞄准 + 左键射击",
-          "extra": "空格键 暂停 / 查看进化状态"
+          "move": "W A S D",
+          "fire": "鼠标瞄准 · 左键射击",
+          "extra": "吸收泡泡升级战车"
         }
       ],
-      "tips": "击败敌人后迅速吞噬散落的能量泡泡可升级进化形态；越往气泡世界外围敌人越强，善用环形走位风筝敌群。"
+      "tips": "击败敌人后迅速吞噬散落的能量泡泡可升级进化形态；越往气泡世界外围敌人越强，善用环形走位风筝敌群。",
+      "liveOptions": [
+        {
+          "id": "life",
+          "title": "无限生命 / 护甲",
+          "bit": 1
+        },
+        {
+          "id": "funds",
+          "title": "无限进化泡泡",
+          "bit": 2
+        },
+        {
+          "id": "hit",
+          "title": "一击必杀",
+          "bit": 4
+        }
+      ]
     },
     {
       "id": "bubble-tanks-2",
@@ -539,21 +725,38 @@
         400
       ],
       "originalFile": "editions/bubble-tanks-2/original.swf",
-      "godFile": "editions/bubble-tanks-2/god.swf",
+      "godFile": "editions/bubble-tanks-2/live.swf",
       "originalSHA256": "927f6cb37d92c3b5e528e06a39ae5956bb815faf57ec6ccbec180078ee32919a",
-      "godSHA256": "f1008c9fb03e36f95f1ac39944e52d0f9cf768ae21a088f0dfccdca1d6448e6f",
-      "sourceNote": "Original Flash 8 AVM1 SWF (500x400 @ 55fps, Hero Interactive / Armor Games release)",
-      "godModeDescription": "绝对无敌装甲（AVM1 字节码补丁：AvatarHit 扣血倍率 3→0，CheckBulletCollision 子弹扣血 Subtract→Pop，完整保留全部分支进化路线）",
+      "godSHA256": "060fab982eb042802e7649e6a5d225fe7ef2adb547a5f8a1a6394f8de9e00753",
+      "sourceNote": "Original Flash 8 AVM1 SWF (500x400 @ 55fps, Hero Interactive / Armor Games release).",
+      "godModeDescription": "无限生命 / 护甲 · 无限进化泡泡 · 一击必杀",
       "nesCheats": [],
       "controls": [
         {
           "player": "1P",
-          "move": "WASD 或 方向键",
-          "fire": "鼠标左键 主武器 / 右键或空格 副武器技能",
-          "extra": "P 暂停 / E 进化菜单"
+          "move": "W A S D",
+          "fire": "鼠标左键主武器 · 空格副武器",
+          "extra": "P 暂停 · 可在游戏内设置键位"
         }
       ],
-      "tips": "每次集满泡泡可从两条以上分支中自由选择进化方向（重炮、速射、无人机、护盾或吸血系），随时可回退重组流派。"
+      "tips": "每次集满泡泡可从两条以上分支中自由选择进化方向（重炮、速射、无人机、护盾或吸血系），随时可回退重组流派。",
+      "liveOptions": [
+        {
+          "id": "life",
+          "title": "无限生命 / 护甲",
+          "bit": 1
+        },
+        {
+          "id": "funds",
+          "title": "无限进化泡泡",
+          "bit": 2
+        },
+        {
+          "id": "hit",
+          "title": "一击必杀",
+          "bit": 4
+        }
+      ]
     },
     {
       "id": "bubble-tanks-arenas",
@@ -574,11 +777,11 @@
         450
       ],
       "originalFile": "editions/bubble-tanks-arenas/original.swf",
-      "godFile": "editions/bubble-tanks-arenas/god.swf",
+      "godFile": "editions/bubble-tanks-arenas/live.swf",
       "originalSHA256": "31429e44a3d47ef74cd2fd55cfe0a311e0280504c1f349761d12d529a82a70f0",
-      "godSHA256": "1e25170fae577fb049a836ba8db55fa0ccb0f81e17ce64f38b57e79961e0acb8",
-      "sourceNote": "Original Flash 10 AVM2/AS3 SWF (550x450 @ 50fps, Hero Interactive / Armor Games release)",
-      "godModeDescription": "绝对无敌装甲（AVM2 ABC 尾部跳板补丁：_-Qo.Damage 检测 objData.intType == 1 时直接 returnvoid，玩家零伤而敌军正常受击）",
+      "godSHA256": "e0211ce929af3c1d052736552bc2ad56d2de468d496625abdadf7d3fd779e910",
+      "sourceNote": "Original Flash 10 AVM2/AS3 SWF (550x450 @ 50fps, Hero Interactive / Armor Games release).",
+      "godModeDescription": "无限生命 / 护甲 · 无限组装点数 · 一击必杀",
       "nesCheats": [],
       "controls": [
         {
@@ -588,7 +791,24 @@
           "extra": "P 暂停 / 战车编辑器支持鼠标拖拽拼装"
         }
       ],
-      "tips": "在 Arena 模式下完成每波挑战可解锁高阶武器部件；利用自定义战车编辑器打造专属泡泡战舰。"
+      "tips": "在 Arena 模式下完成每波挑战可解锁高阶武器部件；利用自定义战车编辑器打造专属泡泡战舰。",
+      "liveOptions": [
+        {
+          "id": "life",
+          "title": "无限生命 / 护甲",
+          "bit": 1
+        },
+        {
+          "id": "funds",
+          "title": "无限组装点数",
+          "bit": 2
+        },
+        {
+          "id": "hit",
+          "title": "一击必杀",
+          "bit": 4
+        }
+      ]
     },
     {
       "id": "tank-trouble",
@@ -609,33 +829,40 @@
         490
       ],
       "originalFile": "editions/tank-trouble/original.swf",
-      "godFile": "editions/tank-trouble/god.swf",
+      "godFile": "editions/tank-trouble/live.swf",
       "originalSHA256": "8f30b15e2bbcb0aaea78dd7c74b1c9527ffc37bdff5c91dd3fab75c47b1a135e",
-      "godSHA256": "59bbb1b75588fe61eb89b64d66bc7e2209cc8701d1831bf7c2621d087a97c0d4",
-      "sourceNote": "Original Flash 8 AVM1 SWF (zero external URLs, offline self-contained)",
-      "godModeDescription": "1P 无敌护盾（拦截 destroyTank 对 tank0 的销毁判定，免疫反弹子弹、激光、导弹与自伤）",
+      "godSHA256": "184bc438b134e9fd99c6bc16ff49ada6d879ce5d6d2c6e90350352cedc956939",
+      "sourceNote": "Original Flash 8 AVM1 SWF (zero external URLs, offline self-contained).",
+      "godModeDescription": "1P 免疫摧毁",
       "nesCheats": [],
       "controls": [
         {
           "player": "1P",
-          "move": "方向键 (↑↓←→)",
-          "fire": "M",
-          "extra": "支持蓝牙手柄左摇杆/十字键"
+          "move": "E S D F",
+          "fire": "Q",
+          "extra": "E 前进 · D 后退 · S / F 转向"
         },
         {
           "player": "2P",
-          "move": "E / S / D / F",
-          "fire": "Q",
-          "extra": "支持 2P 蓝牙手柄"
+          "move": "↑ ↓ ← →",
+          "fire": "M",
+          "extra": "↑ 前进 · ↓ 后退 · ← / → 转向"
         },
         {
           "player": "3P",
           "move": "鼠标移动",
           "fire": "鼠标左键",
-          "extra": "三人大乱斗模式"
+          "extra": "三人对战"
         }
       ],
-      "tips": "子弹在迷宫墙壁上可多次反弹且会误伤自己；拾取问号箱可获得激光瞄准、加特林、追踪导弹、破片炸弹与穿墙死亡射线。"
+      "tips": "子弹在迷宫墙壁上可多次反弹且会误伤自己；拾取问号箱可获得激光瞄准、加特林、追踪导弹、破片炸弹与穿墙死亡射线。",
+      "liveOptions": [
+        {
+          "id": "life",
+          "title": "1P 免疫摧毁",
+          "bit": 1
+        }
+      ]
     },
     {
       "id": "maze-wii-tanks",
@@ -656,11 +883,11 @@
         448
       ],
       "originalFile": "editions/maze-wii-tanks/original.swf",
-      "godFile": "editions/maze-wii-tanks/god.swf",
+      "godFile": "editions/maze-wii-tanks/live.swf",
       "originalSHA256": "3e668532298c44a051590b1f5292ec8857cd9575f4a036bc3cd853a5f4a98b18",
-      "godSHA256": "7fbe7b096b6b00b6c96c312f199bf855f49a7c7b6b408ca3c3bfbc915c5cbedf",
-      "sourceNote": "Original Flash 9 AVM1 SWF (FWS uncompressed, offline self-contained)",
-      "godModeDescription": "玩家坦克绝对无敌（修改 player_CheckDeath 销毁阈值，免疫一切敌军炮弹与地雷爆炸）",
+      "godSHA256": "bf7d077bccd4faa52da424630fd3e47f2ad337e0bfb1cacb0d6e81f72a563908",
+      "sourceNote": "Original Flash 9 AVM1 SWF (FWS uncompressed, offline self-contained).",
+      "godModeDescription": "无限生命 / 护甲",
       "nesCheats": [],
       "controls": [
         {
@@ -670,7 +897,14 @@
           "extra": "空格键埋设地雷"
         }
       ],
-      "tips": "炮弹经墙壁反弹一次后可绕过掩体精准击杀隐蔽敌军；用空格在拐角埋设地雷可炸毁巡逻坦克与脆弱木箱。"
+      "tips": "炮弹经墙壁反弹一次后可绕过掩体精准击杀隐蔽敌军；用空格在拐角埋设地雷可炸毁巡逻坦克与脆弱木箱。",
+      "liveOptions": [
+        {
+          "id": "life",
+          "title": "无限生命 / 护甲",
+          "bit": 1
+        }
+      ]
     },
     {
       "id": "maze-super-tank",
@@ -691,21 +925,33 @@
         300
       ],
       "originalFile": "editions/maze-super-tank/original.swf",
-      "godFile": "editions/maze-super-tank/god.swf",
+      "godFile": "editions/maze-super-tank/live.swf",
       "originalSHA256": "638a9733b0e22ed8993d37bd4c1eab7836075bf013b4a6809a5afb19dcf9c2cc",
-      "godSHA256": "6bc7ad60e3b897abb333e28a448c30ca1e37f162466bf82f0ff34e5c8a4c6462",
-      "sourceNote": "Original Flash 8 AVM1 SWF (offline self-contained)",
-      "godModeDescription": "无限装甲无敌版（跳过 hurt() 扣血与 die() 失败函数体，血量恒定 100%）",
+      "godSHA256": "cafa01c1cab6c11cac3a2eee35360f95233d36e6f7a8858cabc0a05ad4b5db72",
+      "sourceNote": "Original Flash 8 AVM1 SWF (offline self-contained).",
+      "godModeDescription": "无限生命 / 护甲 · 一击必杀",
       "nesCheats": [],
       "controls": [
         {
           "player": "1P",
-          "move": "WASD 或 方向键",
-          "fire": "鼠标瞄准 + 左键射击",
-          "extra": "支持手柄移动"
+          "move": "← → 移动 · ↑ 跳跃",
+          "fire": "A / S 射击",
+          "extra": "可使用手柄方向键及双动作键"
         }
       ],
-      "tips": "保持高速机动躲避密集弹幕，优先清除两侧炮台后再集中火力击破巨型 Boss 装甲。"
+      "tips": "保持高速机动躲避密集弹幕，优先清除两侧炮台后再集中火力击破巨型 Boss 装甲。",
+      "liveOptions": [
+        {
+          "id": "life",
+          "title": "无限生命 / 护甲",
+          "bit": 1
+        },
+        {
+          "id": "hit",
+          "title": "一击必杀",
+          "bit": 4
+        }
+      ]
     },
     {
       "id": "indestructotank-1",
@@ -726,11 +972,11 @@
         500
       ],
       "originalFile": "editions/indestructotank-1/original.swf",
-      "godFile": "editions/indestructotank-1/god.swf",
+      "godFile": "editions/indestructotank-1/live.swf",
       "originalSHA256": "0423c352152a5bdf639cf5ba9171ceb8df12b310d50a9a9914f20fdd04aa0bbc",
-      "godSHA256": "e88f42fd749203dfea342b6b4f2fc3743b55b5a721f18f8b4bd0e27dace9e3f2",
-      "sourceNote": "Original Armor Games SWF",
-      "godModeDescription": "无限燃料（AVM1 字节码将每帧燃料扣减 Push f64:0.25 原位归零，永不耗油）",
+      "godSHA256": "783d0bf968fa257bed1de1b58d25dbf2f6f569f29987783d90a2a8aeb4834dc0",
+      "sourceNote": "Original Armor Games SWF.",
+      "godModeDescription": "无限燃料 · 无限升级经验 · 一击必杀",
       "nesCheats": [],
       "controls": [
         {
@@ -740,7 +986,24 @@
           "extra": "空格/回车开始"
         }
       ],
-      "tips": "尽量让炸弹落到车底正下方，垂直弹射后左右调整落点连续踩爆敌机。"
+      "tips": "尽量让炸弹落到车底正下方，垂直弹射后左右调整落点连续踩爆敌机。",
+      "liveOptions": [
+        {
+          "id": "life",
+          "title": "无限燃料",
+          "bit": 1
+        },
+        {
+          "id": "funds",
+          "title": "无限升级经验",
+          "bit": 2
+        },
+        {
+          "id": "hit",
+          "title": "一击必杀",
+          "bit": 4
+        }
+      ]
     },
     {
       "id": "indestructotank-2",
@@ -761,11 +1024,11 @@
         500
       ],
       "originalFile": "editions/indestructotank-2/original.swf",
-      "godFile": "editions/indestructotank-2/god.swf",
+      "godFile": "editions/indestructotank-2/live.swf",
       "originalSHA256": "a8de8f6341ec3116632fe48885adcea559d7e87ac9c5baa3df3ede04b0d6dc91",
-      "godSHA256": "72cc4e056b99859f937ac3f4b8e56b8969e68f9a7186bae07108557ba32c76bf",
-      "sourceNote": "Original Armor Games SWF",
-      "godModeDescription": "无限燃料（AVM1 字节码将每帧燃料扣减 Push f64:0.8 原位归零，畅玩冲天连击）",
+      "godSHA256": "f502dde2763aa911f5bcae471076c909b02e4f4bbb80ea50ea7efa0e3f0c31eb",
+      "sourceNote": "Original Armor Games SWF.",
+      "godModeDescription": "无限燃料 · 无限升级经验 · 一击必杀",
       "nesCheats": [],
       "controls": [
         {
@@ -775,7 +1038,24 @@
           "extra": "鼠标点击升级"
         }
       ],
-      "tips": "先升级燃料与引擎解锁高速推进，无敌模式下可无限续航刷新全连击成就。"
+      "tips": "先升级燃料与引擎解锁高速推进，无敌模式下可无限续航刷新全连击成就。",
+      "liveOptions": [
+        {
+          "id": "life",
+          "title": "无限燃料",
+          "bit": 1
+        },
+        {
+          "id": "funds",
+          "title": "无限升级经验",
+          "bit": 2
+        },
+        {
+          "id": "hit",
+          "title": "一击必杀",
+          "bit": 4
+        }
+      ]
     },
     {
       "id": "indestructotank-ae",
@@ -796,11 +1076,11 @@
         335
       ],
       "originalFile": "editions/indestructotank-ae/original.swf",
-      "godFile": "editions/indestructotank-ae/god.swf",
+      "godFile": "editions/indestructotank-ae/live.swf",
       "originalSHA256": "0650d1f287f1fcd007c1135aa3bb624ba2fb4bbec5bf1cc681c066131a07f126",
-      "godSHA256": "c52d53822a9f023223ddefcb7da497c29421b8ac68851f3e94f7f1daadf4d60d",
-      "sourceNote": "Original Armor Games SWF",
-      "godModeDescription": "无限燃料（AVM2 DoABC 将 fuel 的 decrement 0x93 原位替换为 nop 0x02）",
+      "godSHA256": "75dc6f67b46926c5a89f0cff6d26eaadf30b0272075c96b438b1c0c37a77ec52",
+      "sourceNote": "Original Armor Games SWF.",
+      "godModeDescription": "无限燃料 · 无限升级经验",
       "nesCheats": [],
       "controls": [
         {
@@ -810,7 +1090,19 @@
           "extra": "鼠标点击菜单"
         }
       ],
-      "tips": "周年版物理弹性更强，利用连续斜向踩机可一路跃升至外太空高度。"
+      "tips": "周年版物理弹性更强，利用连续斜向踩机可一路跃升至外太空高度。",
+      "liveOptions": [
+        {
+          "id": "life",
+          "title": "无限燃料",
+          "bit": 1
+        },
+        {
+          "id": "funds",
+          "title": "无限升级经验",
+          "bit": 2
+        }
+      ]
     },
     {
       "id": "ballistics-power-tank",
@@ -831,21 +1123,38 @@
         500
       ],
       "originalFile": "editions/ballistics-power-tank/original.swf",
-      "godFile": "editions/ballistics-power-tank/god.swf",
+      "godFile": "editions/ballistics-power-tank/live.swf",
       "originalSHA256": "2cef3ed6ce0a33b4e0a1d63a702bb1549f1a31940c52b9be58fe51b2b39ca9eb",
-      "godSHA256": "416bb1595766a6cf1558ba8cddcda3f3b7fd7cb62d60eddad2ab7581d4c65d19",
-      "sourceNote": "Original Armor Games SWF",
-      "godModeDescription": "无限生命（AVM1 将 _root.lives-- 递减指令 0x51 原位替换为无副作用保栈 0x4A）",
+      "godSHA256": "7dad56461be6190ec29112fe2efaa64068391671a459e2dac7239eeda9808dcc",
+      "sourceNote": "Original Armor Games SWF.",
+      "godModeDescription": "无限生命 / 护甲 · 无限升级资源 · 一击必杀",
       "nesCheats": [],
       "controls": [
         {
           "player": "1P",
-          "move": "A / D 或 左右方向键",
-          "fire": "鼠标瞄准 + 左键开火",
-          "extra": "1-4 切换弹药"
+          "move": "W A S D",
+          "fire": "鼠标瞄准 · 左键射击",
+          "extra": "空格进入升级菜单"
         }
       ],
-      "tips": "利用地形高差与抛物线弹道打击掩体后方的敌方炮台。"
+      "tips": "利用地形高差与抛物线弹道打击掩体后方的敌方炮台。",
+      "liveOptions": [
+        {
+          "id": "life",
+          "title": "无限生命 / 护甲",
+          "bit": 1
+        },
+        {
+          "id": "funds",
+          "title": "无限升级资源",
+          "bit": 2
+        },
+        {
+          "id": "hit",
+          "title": "一击必杀",
+          "bit": 4
+        }
+      ]
     },
     {
       "id": "ballistics-big-battle-tanks",
@@ -866,21 +1175,38 @@
         480
       ],
       "originalFile": "editions/ballistics-big-battle-tanks/original.swf",
-      "godFile": "editions/ballistics-big-battle-tanks/god.swf",
+      "godFile": "editions/ballistics-big-battle-tanks/live.swf",
       "originalSHA256": "882cf3d2f6129cd92190b63b75afe59210c37dad26e01909a2652ef158d62f8d",
-      "godSHA256": "1947b0b5c693b20d79a4e7cdd23b9d0125802a0aaf681be2c8f4e81bdca065e5",
-      "sourceNote": "Original Armor Games SWF",
-      "godModeDescription": "玩家坦克无敌（AVM2 DoABC 将 _playerInfo.health -= damage 的 getlocal_1 + subtract 原位替换为 nop; nop，敌方照常受击）",
+      "godSHA256": "7b37c813d154c709302d35bd4b59fcdf6190a012349a97bb09ec7317261e59ff",
+      "sourceNote": "Original Armor Games SWF.",
+      "godModeDescription": "人类玩家免伤 · 无限升级资源 · 一击必杀",
       "nesCheats": [],
       "controls": [
         {
           "player": "1P / 2P",
-          "move": "A / D 或 鼠标调节仰角与力度",
-          "fire": "空格 / 鼠标点击 Fire",
-          "extra": "战间商店选购重型弹药"
+          "move": "← → 移动 · ↑ ↓ 调炮口",
+          "fire": "空格射击 · Page Up / Page Down 调力度",
+          "extra": "Q / W 切武器 · 同机轮流操作"
         }
       ],
-      "tips": "先观察顶部风速标尺再设定仰角与蓄力，无敌模式下可放心近距试射高爆弹与核弹。"
+      "tips": "先观察顶部风速标尺再设定仰角与蓄力，无敌模式下可放心近距试射高爆弹与核弹。",
+      "liveOptions": [
+        {
+          "id": "life",
+          "title": "人类玩家免伤",
+          "bit": 1
+        },
+        {
+          "id": "funds",
+          "title": "无限升级资源",
+          "bit": 2
+        },
+        {
+          "id": "hit",
+          "title": "一击必杀",
+          "bit": 4
+        }
+      ]
     },
     {
       "id": "bonus-m10-bubble-tanks-td",
@@ -901,11 +1227,11 @@
         550
       ],
       "originalFile": "editions/bonus-m10-bubble-tanks-td/original.swf",
-      "godFile": "editions/bonus-m10-bubble-tanks-td/god.swf",
+      "godFile": "editions/bonus-m10-bubble-tanks-td/live.swf",
       "originalSHA256": "0951a32408f09eba92c576bb58f6880f60b5568f9fcd2d3f573aec405edd7a69",
-      "godSHA256": "4a3141efdf9962e756c3fbfa5bd0500e5b0773f9aa5ecc0acb2d86a62ac19c6c",
-      "sourceNote": "Original Flash 10 AVM2 SWF (Armor Games / Hero Interactive, 650x550 @ 50fps)",
-      "godModeDescription": "无限生命无敌版（AVM2 单字节修补 Main.EnemyFinished 中的 LIVES decrement 为 nop，漏怪不扣命）",
+      "godSHA256": "b178f4965ce3fd7b50aa8fa40304ddf5ce5b223856e87a3ed36f6c945a51aa73",
+      "sourceNote": "Original Flash 10 AVM2 SWF (Armor Games / Hero Interactive, 650x550 @ 50fps).",
+      "godModeDescription": "无限生命 / 护甲 · 无限升级资源 · 一击必杀",
       "nesCheats": [],
       "controls": [
         {
@@ -915,7 +1241,24 @@
           "extra": "点击已有炮塔可升级、合并或切换目标优先级"
         }
       ],
-      "tips": "善用炮塔合并与进化树提升火力密度；在拐角处布置减速与范围炮塔可大幅提升清怪效率。"
+      "tips": "善用炮塔合并与进化树提升火力密度；在拐角处布置减速与范围炮塔可大幅提升清怪效率。",
+      "liveOptions": [
+        {
+          "id": "life",
+          "title": "无限生命 / 护甲",
+          "bit": 1
+        },
+        {
+          "id": "funds",
+          "title": "无限升级资源",
+          "bit": 2
+        },
+        {
+          "id": "hit",
+          "title": "一击必杀",
+          "bit": 4
+        }
+      ]
     }
   ]
 }

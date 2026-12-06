@@ -7,9 +7,15 @@ window.RufflePlayer.config = {
     unmuteOverlay: "hidden",
     splashScreen: false,
     polyfills: false,
-    allowScriptAccess: false,
-    allowNetworking: "internal",
+    allowScriptAccess: true,
+    allowNetworking: "all",
     openUrlMode: "deny",
+    urlRewriteRules: [
+        [/^https?:\/\/(?:[\w.-]+\.)?(?:mochibot\.com|cpmstar\.com|armorgames\.com)\/[^?#]*\.swf(?:[?#].*)?$/i,
+            new URL("./offline-empty.swf", location.href).href],
+        [/^https?:\/\/(?:[\w.-]+\.)?swfstats\.com\/.*$/i,
+            new URL("./offline-response.txt", location.href).href]
+    ],
     contextMenu: "off",
     letterbox: "on",
     quality: "high",
@@ -133,7 +139,7 @@ window.addEventListener("DOMContentLoaded", async () => {
             getDebugState() {
                 return {
                     game: entry.id,
-                    mode,
+                    mode: host.mode,
                     runtime: "swf",
                     source,
                     ready: host.ready,
@@ -157,17 +163,40 @@ window.addEventListener("DOMContentLoaded", async () => {
             }
         });
 
-        // Use dual-player WASD + Arrows profile for maze/multiplayer SWF games.
-        if (entry.category === "maze") {
-            window.tankInput?.setKeyProfile?.("wasd_arrows");
-        } else {
-            window.tankInput?.setKeyProfile?.("default");
-        }
+        const profile = entry.id === "tank-trouble" ? "tank_trouble"
+            : entry.id === "ballistics-big-battle-tanks" ? "hotseat"
+            : entry.id === "maze-super-tank" ? "super_tank"
+            : ["bubble-tanks-1","bubble-tanks-2","awesome-tanks-2","bubble-tanks-arenas",
+               "maze-wii-tanks","ballistics-power-tank"].includes(entry.id) ? "wasd" : "arrows";
+        window.tankInput?.setKeyProfile(profile);
 
         player.addEventListener("loadedmetadata", () => setMuted(muted), { once: true });
         setMuted(muted);
-        await api.load({ url: source });
+        await api.load({ url: source, preferredRenderer: entry.id === "tank-2010" ? "wgpu-webgl" : "canvas" });
         setMuted(muted);
+        const allBits = entry.liveOptions.reduce((bits, item) => bits | item.bit, 0);
+        const configure = bits => api.callExternalInterface("tankConfigure", bits);
+        function write(bits) {
+            if (configure(bits) !== bits || configure(-1) !== bits) return false;
+            host.mode = bits ? "god" : "original";
+            return true;
+        }
+        host.setGod = on => write(on ? allBits : 0);
+        host.setCheat = (id, on) => {
+            const bit = entry.liveOptions.find(item => item.id === id)?.bit;
+            const current = configure(-1);
+            return bit && Number.isInteger(current) && write(on ? current | bit : current & ~bit);
+        };
+        host.getCheatState = () => {
+            const bits = configure(-1);
+            return { bits, active: Boolean(bits), enabled: entry.liveOptions.filter(o => o.bit & bits).map(o => o.id) };
+        };
+        api.resume();
+        for (let attempt = 0; ; attempt++) {
+            if (typeof player.tankConfigure === "function" && host.setGod(mode === "god")) break;
+            if (attempt >= 280) throw new Error("游戏内实时开关未响应：" + entry.title);
+            await new Promise(resolve => setTimeout(resolve, 50));
+        }
         player.focus({ preventScroll: true });
         host.ready = true;
     }
@@ -214,7 +243,7 @@ window.addEventListener("DOMContentLoaded", async () => {
         }
         window.tankAudioBridge?.setMuted?.(Boolean(initialMuted || window.tankSilent));
         current.game = current.game || entry.id;
-        current.mode = current.mode || mode;
+        if (!current.mode) current.mode = mode;
         current.runtime = "nes";
         current.source = current.source || source;
         current.entry = current.entry || entry;
@@ -269,7 +298,7 @@ window.addEventListener("DOMContentLoaded", async () => {
             host.source = source;
             await mountNes(entry, source, initialMuted);
         } else {
-            const rawFile = mode === "god" ? (entry.godFile || entry.originalFile) : entry.originalFile;
+            const rawFile = entry.godFile;
             const source = normalizeRelativePath(rawFile);
             if (!source) throw new Error(`游戏 ${entry.id} 缺少 SWF 路径`);
             host.source = source;

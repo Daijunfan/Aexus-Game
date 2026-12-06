@@ -36,8 +36,16 @@ struct TankCLIMain {
             return try handleRenderAssets(rest)
         case "verify-catalog":
             return try handleVerifyCatalog(rest)
+        case "--self-test":
+            guard let exe = resolveAppExecutable() else { throw TankCoreError.invalidArgument("找不到 Tank Classics.app") }
+            let process = Process()
+            process.executableURL = exe
+            process.arguments = ["--self-test", "--mute"] + rest
+            try process.run()
+            process.waitUntilExit()
+            return process.terminationStatus
         case "--version", "-v", "version":
-            print("tank-classics 1.0.0")
+            print("tank-classics 2.0.0")
             return 0
         case "--help", "-h", "help":
             printUsage()
@@ -319,6 +327,7 @@ struct TankCLIMain {
           render-icon --out <path.png> [--size <16..2048>]
           render-assets --out <dir>
           verify-catalog [--json]
+          --self-test [--game <id>] [--original | --god-mode]
         """)
     }
 }

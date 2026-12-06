@@ -14,7 +14,10 @@ final class TankWindowController: NSWindowController, NSWindowDelegate {
     private var selectedGame: TankGame?
     private var god = false
     private var muted = false
-    private var helpOpen = false
+    private var panels: [AssistPage: TankAssistPanel] = [:]
+    private var assist = AssistState()
+    private var readingState = false
+    private var lastStateRead = 0.0
     private var stripFocus: Int?
     private var padTimer: Timer?
     private var previousPad: UInt16 = 0
@@ -107,7 +110,7 @@ final class TankWindowController: NSWindowController, NSWindowDelegate {
     func windowDidBecomeKey(_ notification: Notification) {
         if let lobby {
             window?.makeFirstResponder(lobby)
-        } else if !helpOpen && stripFocus == nil {
+        } else if stripFocus == nil {
             window?.makeFirstResponder(gameView)
         }
     }
@@ -117,7 +120,10 @@ final class TankWindowController: NSWindowController, NSWindowDelegate {
         gameView?.removeFromSuperview()
         gameView = nil
         stage = nil
-        helpOpen = false
+        for panel in panels.values { panel.close() }
+        panels.removeAll()
+        assist = AssistState()
+        readingState = false
         stripFocus = nil
     }
 
@@ -146,6 +152,12 @@ final class TankWindowController: NSWindowController, NSWindowDelegate {
         content.activate = { [weak self] in self?.performControl($0) }
         gameView = player
         stage = content
+        assist.toggle = { [weak self] id, on in
+            self?.liveCommand("setCheat", args: ["id": id, "on": on], call: "id, on")
+        }
+        assist.jump = { [weak self] number in
+            self?.liveCommand("selectStage", args: ["number": number], call: "number")
+        }
         window?.contentView = content
         window?.title = "\(game.title) · \(god ? "无敌模式" : "原版模式")"
 
@@ -185,6 +197,7 @@ final class TankWindowController: NSWindowController, NSWindowDelegate {
         case 2: handleReturnToTitle(nil)
         case 3: handleToggleMute(nil)
         case 4: handleHelp(nil)
+        case 5: togglePanel(.cheats)
         default: break
         }
     }
@@ -194,21 +207,66 @@ final class TankWindowController: NSWindowController, NSWindowDelegate {
     }
 
     @objc func handleToggleMode(_ sender: Any?) {
-        god.toggle()
-        defaults.set(god, forKey: "lobbyGodMode")
         if let lobby {
+            god.toggle()
+            defaults.set(god, forKey: "lobbyGodMode")
             lobby.setMode(god)
-        } else if let selectedGame, gameView != nil {
-            play(selectedGame, record: false)
-            window?.title = "\(selectedGame.title) · \(god ? "已重载为无敌模式" : "已重载为原版模式")"
+        } else {
+            liveCommand("setGod", args: ["on": !god], call: "on")
         }
     }
 
-    @objc func handleHelp(_ sender: Any?) {
-        guard let selectedGame, gameView != nil else { return }
-        helpOpen.toggle()
-        stage?.showHelp(helpOpen, game: selectedGame, god: god)
-        setStripFocus(nil)
+    private func liveCommand(_ name: String, args: [String: Any], call: String) {
+        guard let view = gameView else { return }
+        view.callAsyncJavaScript("const h = window.tankHost; if (!h?.ready || !h.\(name)(\(call))) return null; return h.getCheatState();",
+                                 arguments: args, in: nil, in: .page) { [weak self, weak view] result in
+            guard let self, let view, self.gameView === view else { return }
+            if case let .success(value) = result, let state = value as? [String:Any] {
+                self.assist.message = ""
+                self.updateLiveState(state)
+                if name == "setGod" { self.defaults.set(self.god, forKey: "lobbyGodMode") }
+            } else { self.assist.message = "游戏正在准备，请稍后再试。" }
+        }
+    }
+
+    private func updateLiveState(_ state: [String:Any]) {
+        assist.enabled = Set(state["enabled"] as? [String] ?? [])
+        assist.currentStage = state["stage"] as? Int ?? 0
+        assist.pendingStage = state["pendingStage"] as? Int ?? 0
+        god = !assist.enabled.isEmpty
+        stage?.updateMode(god, muted: muted)
+        if let selectedGame { window?.title = "\(selectedGame.title) · \(god ? "秘籍已开启" : "原版模式")" }
+    }
+
+    private func refreshState() {
+        guard !readingState, let view = gameView else { return }
+        readingState = true
+        view.evaluateJavaScript("window.tankHost?.getCheatState?.()") { [weak self, weak view] value, _ in
+            guard let self, let view, self.gameView === view else { return }
+            self.readingState = false
+            if let state = value as? [String:Any] { self.updateLiveState(state) }
+        }
+    }
+
+    @objc func handleHelp(_ sender: Any?) { togglePanel(.keys) }
+
+    private func togglePanel(_ page: AssistPage) {
+        guard let game = selectedGame, let window, gameView != nil else { return }
+        if let panel = panels[page], panel.isVisible {
+            panel.orderOut(nil)
+            return
+        }
+        let panel = panels[page] ?? TankAssistPanel(game: game, page: page, state: assist)
+        panels[page] = panel
+        if window.isVisible {
+            let screen = window.screen?.visibleFrame ?? window.frame
+            let x = page == .keys ? window.frame.minX - panel.frame.width : window.frame.maxX
+            panel.setFrameTopLeftPoint(NSPoint(x: min(max(screen.minX, x), screen.maxX-panel.frame.width),
+                                               y: min(screen.maxY, window.frame.maxY)))
+            window.addChildWindow(panel, ordered: .above)
+            panel.orderFront(nil)
+        }
+        refreshState()
     }
 
     @objc func handleReturnToTitle(_ sender: Any?) {
@@ -218,7 +276,6 @@ final class TankWindowController: NSWindowController, NSWindowDelegate {
     }
 
     @objc func handleTogglePause(_ sender: Any?) {
-        if helpOpen { handleHelp(nil) }
         gameView?.sendKey("p")
     }
 
@@ -232,13 +289,18 @@ final class TankWindowController: NSWindowController, NSWindowDelegate {
     private func setStripFocus(_ index: Int?) {
         stripFocus = index
         stage?.setFocus(index)
-        gameView?.setNativeInputSuppressed(index != nil || helpOpen)
-        if index == nil && !helpOpen {
+        gameView?.setNativeInputSuppressed(index != nil)
+        if index == nil {
             window?.makeFirstResponder(gameView)
         }
     }
 
     @objc private func pollPad(_ timer: Timer) {
+        let now = ProcessInfo.processInfo.systemUptime
+        if (panels[.cheats]?.isVisible == true || assist.enabled.contains("clock")), now - lastStateRead > 0.35 {
+            lastStateRead = now
+            refreshState()
+        }
         guard window?.isKeyWindow == true else {
             previousPad = 0
             return
@@ -256,8 +318,7 @@ final class TankWindowController: NSWindowController, NSWindowDelegate {
                 pad.buttonA.isPressed,
                 pad.buttonB.isPressed,
                 pad.buttonY.isPressed,
-                pad.buttonOptions?.isPressed == true
-                    || (pad.leftThumbstickButton?.isPressed == true && pad.rightThumbstickButton?.isPressed == true),
+                pad.leftThumbstickButton?.isPressed == true && pad.rightThumbstickButton?.isPressed == true,
                 pad.rightShoulder.isPressed
             ]
             for (i, value) in items.enumerated() where value {
@@ -274,15 +335,11 @@ final class TankWindowController: NSWindowController, NSWindowDelegate {
             if pressed(6) { handleToggleMode(nil) }
             if pressed(8) { lobby.cycleCategory() }
             if pressed(4) { lobby.confirm() }
-        } else if helpOpen {
-            if pressed(2) { stage?.scrollHelp(by: 130) }
-            if pressed(3) { stage?.scrollHelp(by: -130) }
-            if pressed(4) || pressed(5) || pressed(7) { handleHelp(nil) }
         } else if pressed(7) {
             setStripFocus(stripFocus == nil ? 0 : nil)
         } else if let focus = stripFocus {
-            if pressed(0) { setStripFocus((focus + 4) % 5) }
-            if pressed(1) { setStripFocus((focus + 1) % 5) }
+            if pressed(0) { setStripFocus((focus + 5) % 6) }
+            if pressed(1) { setStripFocus((focus + 1) % 6) }
             if pressed(5) { setStripFocus(nil) }
             if pressed(4) {
                 setStripFocus(nil)
@@ -393,18 +450,57 @@ extension TankWindowController {
             throw failure("mute action failed")
         }
 
+        let livePlayer = controller.gameView
         try click(4)
-        guard controller.helpOpen, let guide = controller.stage?.visibleGuide, guide.contains(targetGame.title) else {
-            throw failure("controls guide did not open")
+        try click(5)
+        for page in [AssistPage.keys, .cheats] {
+            guard let panel = controller.panels[page], !panel.canBecomeKey, !panel.isVisible else {
+                throw failure("offscreen auxiliary panel activation")
+            }
         }
-
-        try click(4)
-        guard !controller.helpOpen else {
-            throw failure("controls guide did not close")
+        if let player = livePlayer, targetGame.runtime == .nes {
+            func readFrame() throws -> Int {
+                var frame: Int?
+                player.evaluateJavaScript("window.tankHost.frameCount") { value, _ in
+                    frame = value as? Int ?? -1
+                }
+                let deadline = Date(timeIntervalSinceNow: 3)
+                while frame == nil && Date() < deadline {
+                    _ = RunLoop.main.run(mode: .default, before: Date(timeIntervalSinceNow: 0.015))
+                }
+                guard let frame, frame >= 0 else { throw failure("missing NES frame counter") }
+                return frame
+            }
+            func scrollView(in view: NSView) -> NSScrollView? {
+                if let scroll = view as? NSScrollView { return scroll }
+                return view.subviews.lazy.compactMap { scrollView(in: $0) }.first
+            }
+            let first = try readFrame()
+            var scrolled = 0
+            for page in [AssistPage.keys, .cheats] {
+                guard let panel = controller.panels[page], let content = panel.contentView else { continue }
+                panel.setContentSize(NSSize(width: 422, height: 330))
+                content.layoutSubtreeIfNeeded()
+                if let scroll = scrollView(in: content), let document = scroll.documentView {
+                    let y = min(70, document.bounds.height - scroll.contentView.bounds.height)
+                    if y > 0 {
+                        scroll.contentView.scroll(to: NSPoint(x: 0, y: y))
+                        scroll.reflectScrolledClipView(scroll.contentView)
+                        if scroll.contentView.bounds.minY > 0 { scrolled += 1 }
+                    }
+                }
+            }
+            let deadline = Date(timeIntervalSinceNow: 3)
+            var last = try readFrame()
+            while last <= first && Date() < deadline { last = try readFrame() }
+            guard last > first, scrolled == 2 else {
+                throw failure("auxiliary windows: frames \(first)–\(last), scrolled \(scrolled)/2")
+            }
+            print("PANEL_SCROLL_OK panels=\(scrolled) nesFrames=\(first)–\(last)")
         }
-
         try click(1)
         try checkRoute(expectedGame: targetGame, expectedMode: "original")
+        guard livePlayer === controller.gameView else { throw failure("cheat switch replaced the game") }
 
         let oldPlayer = controller.gameView
         try click(2)

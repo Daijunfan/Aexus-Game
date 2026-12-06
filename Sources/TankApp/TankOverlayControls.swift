@@ -144,14 +144,12 @@ final class PlayerStage: NSView {
     private let bar = StageBar()
     private let surface: NSView
     var activate: ((Int) -> Void)?
-    private var help: NSScrollView?
-    private var helpBody: NSTextView?
 
     init(frame: NSRect, game: TankGame, god: Bool, muted: Bool, surface: NSView) {
         heading = NSTextField(labelWithString: "\(game.title)  ·  \(game.englishTitle)")
         badge = NSTextField(labelWithString: "\(game.runtime.badgeText) · \(game.playersBadge)")
         self.surface = surface
-        controls = ["合集大厅", "原版模式", "重新开始", "声音", "键位 / 金手指"].map { title in
+        controls = ["合集大厅", "原版模式", "重新开始", "声音", "键位", "秘籍"].map { title in
             let button = StageButton()
             button.title = title
             button.isBordered = false
@@ -178,10 +176,12 @@ final class PlayerStage: NSView {
             bar.addSubview(button)
         }
         controls[0].toolTip = "返回经典坦克合集大厅（⌘L）"
-        controls[1].toolTip = "切换原版 / 无敌模式并重载本作（⌘G）"
+        controls[1].toolTip = "实时切换本局秘籍（⌘G）"
         controls[2].toolTip = "重新开始本作（⌘R）"
         controls[3].toolTip = "静音 / 恢复声音（⌘⌥M）"
-        controls[4].toolTip = "查看单双人键位、无敌版说明与秘籍（⌘/）"
+        controls[4].toolTip = "查看独立键位指南（⌘/）"
+
+        controls[5].toolTip = "打开实时秘籍与选关面板"
 
         addSubview(surface)
         addSubview(bar)
@@ -209,7 +209,7 @@ final class PlayerStage: NSView {
         surface.frame = NSRect(x: 0, y: 0, width: bounds.width, height: stageHeight)
         bar.frame = NSRect(x: 0, y: surface.frame.maxY, width: bounds.width, height: Self.barHeight)
 
-        let widths: [CGFloat] = [76, 94, 74, 64, 106]
+        let widths: [CGFloat] = [76, 94, 74, 64, 52, 52]
         let gap: CGFloat = 7
         let totalButtons = widths.reduce(0, +) + gap * CGFloat(widths.count - 1)
         let left = max(200, bar.bounds.width - 16 - totalButtons)
@@ -223,12 +223,6 @@ final class PlayerStage: NSView {
         heading.frame = NSRect(x: 16, y: 18, width: titleMaxWidth, height: 21)
         badge.frame = NSRect(x: 16, y: 4, width: titleMaxWidth, height: 14)
 
-        help?.frame = surface.frame
-        if let help, let text = helpBody {
-            let width = help.contentSize.width
-            text.frame.size.width = width
-            text.textContainer?.containerSize.width = max(120, width - 56)
-        }
     }
 
     func setFocus(_ index: Int?) {
@@ -237,91 +231,4 @@ final class PlayerStage: NSView {
         }
     }
 
-    func showHelp(_ visible: Bool, game: TankGame, god: Bool) {
-        help?.removeFromSuperview()
-        help = nil
-        helpBody = nil
-        guard visible else {
-            controls[4].title = "键位 / 金手指"
-            return
-        }
-
-        let scroll = NSScrollView(frame: surface.frame)
-        scroll.hasVerticalScroller = true
-        scroll.autohidesScrollers = true
-        scroll.drawsBackground = true
-        scroll.backgroundColor = TankPalette.paper
-
-        let text = NSTextView(frame: NSRect(
-            x: 0,
-            y: 0,
-            width: max(320, bounds.width),
-            height: max(260, surface.frame.height)
-        ))
-        text.isEditable = false
-        text.isSelectable = true
-        text.isVerticallyResizable = true
-        text.drawsBackground = false
-        text.autoresizingMask = [.width]
-        text.textContainerInset = NSSize(width: 28, height: 24)
-        text.textContainer?.widthTracksTextView = true
-
-        let doc = NSMutableAttributedString()
-        doc.append(NSAttributedString(
-            string: "\(game.title)  ·  \(game.englishTitle)\n",
-            attributes: [
-                .font: NSFont.systemFont(ofSize: 22, weight: .bold),
-                .foregroundColor: TankPalette.ink
-            ]
-        ))
-        let metaLine = "\(game.category.displayName)  ·  \(game.year)  ·  \(game.developer)  ·  \(game.playersBadge)  ·  当前：\(god ? "无敌模式" : "原版模式")\n\n"
-        doc.append(NSAttributedString(
-            string: metaLine,
-            attributes: [
-                .font: NSFont.systemFont(ofSize: 12.5, weight: .medium),
-                .foregroundColor: TankPalette.muted
-            ]
-        ))
-
-        let bodyStyle = NSMutableParagraphStyle()
-        bodyStyle.lineSpacing = 5
-        if !game.summary.isEmpty {
-            doc.append(NSAttributedString(
-                string: game.summary + "\n\n",
-                attributes: [
-                    .font: NSFont.systemFont(ofSize: 14.5, weight: .regular),
-                    .foregroundColor: TankPalette.ink,
-                    .paragraphStyle: bodyStyle
-                ]
-            ))
-        }
-        doc.append(NSAttributedString(
-            string: game.formattedControls,
-            attributes: [
-                .font: NSFont.systemFont(ofSize: 14, weight: .regular),
-                .foregroundColor: TankPalette.ink,
-                .paragraphStyle: bodyStyle
-            ]
-        ))
-
-        text.textStorage?.setAttributedString(doc)
-        scroll.documentView = text
-        addSubview(scroll, positioned: .above, relativeTo: surface)
-        help = scroll
-        helpBody = text
-        controls[4].title = "收起"
-        needsLayout = true
-    }
-
-    var visibleGuide: String? {
-        help?.superview == nil ? nil : helpBody?.string
-    }
-
-    func scrollHelp(by delta: CGFloat) {
-        guard let scroll = help, let document = scroll.documentView else { return }
-        let maxY = max(0, document.frame.height - scroll.contentSize.height)
-        let nextY = min(max(0, scroll.contentView.bounds.minY + delta), maxY)
-        scroll.contentView.scroll(to: NSPoint(x: 0, y: nextY))
-        scroll.reflectScrolledClipView(scroll.contentView)
-    }
 }

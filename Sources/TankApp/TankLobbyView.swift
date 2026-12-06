@@ -142,7 +142,7 @@ private final class TankGameCard: NSButton {
             color: TankPalette.muted
         )
 
-        let statusText = starts == 0 ? "未游玩 · 支持原版 / 无敌版" : "已启动 \(starts) 次 · 支持原版 / 无敌版"
+        let statusText = starts == 0 ? "未游玩 · 支持实时秘籍" : "已启动 \(starts) 次 · 支持实时秘籍"
         drawTextLine(
             statusText,
             in: NSRect(x: textX, y: art.maxY + 71, width: textW, height: 15),
@@ -381,7 +381,7 @@ final class TankLobbyView: NSView {
         NSRect(x: margin, y: 76, width: bounds.width - 2 * margin, height: 1).fill()
         NSRect(x: margin, y: bounds.height - 34, width: bounds.width - 2 * margin, height: 1).fill()
 
-        let modeHint = godMode ? "当前：无敌模式 (无限生命 / 钢板护盾)" : "当前：原版模式 (100% 原汁原味)"
+        let modeHint = godMode ? "当前：本局秘籍开启" : "当前：原版模式 (100% 原汁原味)"
         drawTextLine(
             "← ↑ ↓ → 选卡    ↩ 开始    G 切换原版/无敌    Tab 切换分类    ·    \(modeHint)",
             in: NSRect(x: margin, y: bounds.height - 24, width: bounds.width - 2 * margin - 100, height: 16),

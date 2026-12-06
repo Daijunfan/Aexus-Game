@@ -13,13 +13,10 @@ Offline Dual-Engine Runtime & Third-Party Notices
    License: MIT License.
    See nes/LICENSE for full license text.
 
-3. Original Game Binaries & Reproducible God-Mode Patches
-   All bundled classic NES ROMs (.nes) and Flash movies (.swf) remain the
-   intellectual property of their respective original creators and publishers.
-   - Original mode runs unmodified original ROM/SWF binaries completely offline.
-   - SWF God Mode loads a separate local derivative (god.swf) produced by
-     reproducible bytecode patch scripts in scripts/swf/ with SHA-256 verification.
-   - NES God Mode runs the unmodified original ROM with runtime RAM cheat locks
-     defined in catalog.json (nesCheats).
-   - No external network requests are made at runtime; all assets are served
-     exclusively from the local app bundle via the tank-local:// URL scheme.
+3. Original game media and live trainers
+   Original ROMs and archived SWFs are the intellectual property of their
+   creators and publishers. Their SHA-256 hashes are recorded in catalog.json.
+   Both Flash modes use the same live.swf, built from the archived original by
+   scripts/swf/live. Its switches control AVM1 or AVM2 game logic at runtime.
+   NES modes share the original ROM and the running JSNES machine.
+   The player and all required media are bundled for offline play.
