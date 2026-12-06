@@ -16,19 +16,30 @@ final class GameWindow: NSWindow {
 final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDelegate {
     private enum PauseMenuActionIndex: Int, CaseIterable {
         case resumeGame = 0
-        case stageSelect = 1
-        case cameraLock = 2
-        case crtScanlines = 3
-        case ghostShadow = 4
-        case audio = 5
-        case quickSave = 6
-        case quickLoad = 7
-        case restartLevel = 8
-        case titleScreen = 9
+        case trainerPanel = 1
+        case stageSelect = 2
+        case cameraLock = 3
+        case crtScanlines = 4
+        case ghostShadow = 5
+        case audio = 6
+        case quickSave = 7
+        case quickLoad = 8
+        case restartLevel = 9
+        case titleScreen = 10
+    }
+
+    private enum TrainerPanelActionIndex: Int, CaseIterable {
+        case infiniteLives = 0
+        case keepBestPowerUp = 1
+        case starmanInvincible = 2
+        case continuousJump = 3
+        case freezeTimer = 4
+        case disableAll = 5
     }
 
     private let levelMap: [LevelID: LevelDefinition]
     private let allLevelIDs: [LevelID]
+    private let stageCatalog: [StageCatalogEntry]
     private let database: MarioDatabase?
     private let simulation: GameSimulation
     private let renderer: NESFrameRenderer
@@ -44,16 +55,24 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
     private var accumulator: Double = 0
     private var needsRedraw: Bool = true
 
-    // Settings (Authentic 1985 defaults: smooth bidirectional camera ON -> one-way lock OFF; ghost OFF; CRT OFF)
+    // Settings (Authentic 1985 defaults: all cheats OFF; smooth bidirectional camera ON -> one-way lock OFF; ghost OFF; CRT OFF)
     private var stageSelectIndex: Int = 0
+    private var stageSelectSelectedLevel: LevelID = .w1_1
+    private var trainerSelectedIndex: Int = 0
+    private var activeOverlayMode: GameOverlayMode = .none
+    private var pausedByOverlay: Bool = false
+    private var openedOverlayFromPauseMenu: Bool = false
     private var classicOneWayCameraEnabled: Bool = false
     private var crtScanlinesEnabled: Bool = false
     private var ghostShadowEnabled: Bool = false
     private var isMuted: Bool = false
-    private var pauseMenuOpen: Bool = false
     private var quickSaveNotice: String = ""
     private var quickLoadNotice: String = ""
     private var noticeClearCounter: Int = 0
+
+    private var pauseMenuOpen: Bool {
+        activeOverlayMode == .pauseMenu
+    }
 
     // Native Menu Item references for live checkmark & enablement state sync
     private var pauseMenuItem: NSMenuItem?
@@ -63,7 +82,19 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
     private var ghostMenuItem: NSMenuItem?
     private var muteMenuItem: NSMenuItem?
     private var scaleMenuItems: [Int: NSMenuItem] = [:]
-    private var stageMenuItems: [LevelID: NSMenuItem] = [:]
+    private var stageMenuItems: [LevelID: [NSMenuItem]] = [:]
+
+    // Trainer & Stage Select native menu item references
+    private var trainerPanelMenuItem: NSMenuItem?
+    private var trainerInfiniteLivesMenuItem: NSMenuItem?
+    private var trainerKeepBestMenuItem: NSMenuItem?
+    private var trainerStarmanMenuItem: NSMenuItem?
+    private var trainerContinuousJumpMenuItem: NSMenuItem?
+    private var trainerFreezeTimerMenuItem: NSMenuItem?
+    private var trainerDisableAllMenuItem: NSMenuItem?
+    private var stageSelectPanelMenuItem: NSMenuItem?
+    private var previousStageMenuItem: NSMenuItem?
+    private var nextStageMenuItem: NSMenuItem?
 
     // Telemetry & leaderboard persistence
     private var currentTopScore: Int = 0
@@ -82,8 +113,10 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
 
     override init() {
         let map = MarioLevelRegistry.levelMap()
+        let catalog = MarioLevelRegistry.stageCatalogEntries
         self.levelMap = map
         self.allLevelIDs = LevelID.all32
+        self.stageCatalog = catalog
         let db = try? MarioDatabase()
         self.database = db
         let initialTop = db?.topScore() ?? 0
@@ -96,8 +129,24 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
 
         recordedInputs.reserveCapacity(4096)
         recordedGhostSamples.reserveCapacity(4096)
+
+        // Cold launch strictly defaults to authentic 1985 play (all cheats OFF),
+        // while restoring only the last browsed stage cursor for convenience.
+        if let prefs = db?.loadTrainerPreferences() {
+            let savedLevel = prefs.lastSelectedLevelID
+            stageSelectSelectedLevel = savedLevel
+            if let idx = allLevelIDs.firstIndex(of: savedLevel) {
+                stageSelectIndex = idx
+            }
+        }
+
         simulation.setClassicOneWayCamera(false)
         simulation.setGhostSamples([])
+        simulation.setStageSelectEntries(catalog)
+        simulation.setStageSelectSelectedLevel(stageSelectSelectedLevel)
+        simulation.setTrainerSelectedIndex(0)
+        simulation.setOverlayMode(.none)
+        inputManager.activeOverlayMode = .none
         refreshPauseMenuModel()
     }
 
@@ -258,7 +307,7 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         view.inputManager = inputManager
         view.sceneStateProvider = { [weak self] in
             guard let self else { return (.titleScreen, false) }
-            return (self.simulation.currentSnapshot.sceneMode, self.pauseMenuOpen)
+            return (self.simulation.currentSnapshot.sceneMode, self.activeOverlayMode != .none)
         }
 
         win.contentView = view
@@ -330,28 +379,7 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
 
         // World 1..8 -> Stage 1-1..8-4 Hierarchical Submenu
         let selectStageRoot = NSMenuItem(title: "Select Stage", action: nil, keyEquivalent: "")
-        let worldsMenu = NSMenu(title: "Select Stage")
-        worldsMenu.delegate = self
-        for world in 1...8 {
-            let worldItem = NSMenuItem(title: "World \(world)", action: nil, keyEquivalent: "")
-            let stageSubmenu = NSMenu(title: "World \(world)")
-            stageSubmenu.delegate = self
-            for stage in 1...4 {
-                let lid = LevelID(world: world, stage: stage)
-                let sItem = NSMenuItem(
-                    title: "World \(lid.code)",
-                    action: #selector(menuSelectStage(_:)),
-                    keyEquivalent: ""
-                )
-                sItem.target = self
-                sItem.representedObject = lid.code
-                stageSubmenu.addItem(sItem)
-                stageMenuItems[lid] = sItem
-            }
-            worldItem.submenu = stageSubmenu
-            worldsMenu.addItem(worldItem)
-        }
-        selectStageRoot.submenu = worldsMenu
+        selectStageRoot.submenu = buildStageWorldsSubmenu(title: "Select Stage")
         gameMenu.addItem(selectStageRoot)
 
         gameMenu.addItem(.separator())
@@ -371,6 +399,7 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
             action: #selector(menuToggleClassicCamera(_:)),
             keyEquivalent: "k"
         )
+        camLockItem.keyEquivalentModifierMask = [.command, .shift]
         camLockItem.target = self
         gameMenu.addItem(camLockItem)
         self.oneWayCameraMenuItem = camLockItem
@@ -386,7 +415,123 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         titleItem.target = self
         gameMenu.addItem(titleItem)
 
-        // 3. View Menu
+        // 3. Trainer (Live Cheats) Menu
+        let trainerMenuItem = NSMenuItem()
+        mainMenu.addItem(trainerMenuItem)
+        let trainerMenu = NSMenu(title: "Trainer")
+        trainerMenu.delegate = self
+        trainerMenuItem.submenu = trainerMenu
+
+        let openTrainerItem = NSMenuItem(
+            title: "Open Trainer Panel… (F6)",
+            action: #selector(menuToggleTrainerPanel(_:)),
+            keyEquivalent: "k"
+        )
+        openTrainerItem.target = self
+        trainerMenu.addItem(openTrainerItem)
+        self.trainerPanelMenuItem = openTrainerItem
+
+        trainerMenu.addItem(.separator())
+
+        let infLivesItem = NSMenuItem(
+            title: "Infinite Lives (99)  [F1]",
+            action: #selector(menuToggleInfiniteLives(_:)),
+            keyEquivalent: "1"
+        )
+        infLivesItem.keyEquivalentModifierMask = [.option]
+        infLivesItem.target = self
+        trainerMenu.addItem(infLivesItem)
+        self.trainerInfiniteLivesMenuItem = infLivesItem
+
+        let keepBestItem = NSMenuItem(
+            title: "Keep Best Power-Up (Fire)  [F2]",
+            action: #selector(menuToggleKeepBestPowerUp(_:)),
+            keyEquivalent: "2"
+        )
+        keepBestItem.keyEquivalentModifierMask = [.option]
+        keepBestItem.target = self
+        trainerMenu.addItem(keepBestItem)
+        self.trainerKeepBestMenuItem = keepBestItem
+
+        let starmanItem = NSMenuItem(
+            title: "Starman Invincible (Flash)  [F3]",
+            action: #selector(menuToggleStarmanInvincible(_:)),
+            keyEquivalent: "3"
+        )
+        starmanItem.keyEquivalentModifierMask = [.option]
+        starmanItem.target = self
+        trainerMenu.addItem(starmanItem)
+        self.trainerStarmanMenuItem = starmanItem
+
+        let multiJumpItem = NSMenuItem(
+            title: "Continuous Jump (Multi-Jump)  [F4]",
+            action: #selector(menuToggleContinuousJump(_:)),
+            keyEquivalent: "4"
+        )
+        multiJumpItem.keyEquivalentModifierMask = [.option]
+        multiJumpItem.target = self
+        trainerMenu.addItem(multiJumpItem)
+        self.trainerContinuousJumpMenuItem = multiJumpItem
+
+        let freezeTimerItem = NSMenuItem(
+            title: "Freeze Level Timer  [F5]",
+            action: #selector(menuToggleFreezeTimer(_:)),
+            keyEquivalent: "5"
+        )
+        freezeTimerItem.keyEquivalentModifierMask = [.option]
+        freezeTimerItem.target = self
+        trainerMenu.addItem(freezeTimerItem)
+        self.trainerFreezeTimerMenuItem = freezeTimerItem
+
+        trainerMenu.addItem(.separator())
+
+        let disableAllItem = NSMenuItem(
+            title: "Disable All Cheats (1985 Classic)",
+            action: #selector(menuDisableAllCheats(_:)),
+            keyEquivalent: "0"
+        )
+        disableAllItem.target = self
+        trainerMenu.addItem(disableAllItem)
+        self.trainerDisableAllMenuItem = disableAllItem
+
+        // 4. Stage Select (All 32 Stages) Menu
+        let stageSelectMenuItem = NSMenuItem()
+        mainMenu.addItem(stageSelectMenuItem)
+        let stageSelectMenu = NSMenu(title: "Stage Select")
+        stageSelectMenu.delegate = self
+        stageSelectMenuItem.submenu = stageSelectMenu
+
+        let openStagePanelItem = NSMenuItem(
+            title: "Open 32-Stage Selector… (F7)",
+            action: #selector(menuToggleStageSelectPanel(_:)),
+            keyEquivalent: "g"
+        )
+        openStagePanelItem.target = self
+        stageSelectMenu.addItem(openStagePanelItem)
+        self.stageSelectPanelMenuItem = openStagePanelItem
+
+        let prevStageItem = NSMenuItem(
+            title: "Previous Stage",
+            action: #selector(menuPreviousStage(_:)),
+            keyEquivalent: "["
+        )
+        prevStageItem.target = self
+        stageSelectMenu.addItem(prevStageItem)
+        self.previousStageMenuItem = prevStageItem
+
+        let nextStageItem = NSMenuItem(
+            title: "Next Stage",
+            action: #selector(menuNextStage(_:)),
+            keyEquivalent: "]"
+        )
+        nextStageItem.target = self
+        stageSelectMenu.addItem(nextStageItem)
+        self.nextStageMenuItem = nextStageItem
+
+        stageSelectMenu.addItem(.separator())
+        populateWorldSubmenus(into: stageSelectMenu)
+
+        // 5. View Menu
         let viewMenuItem = NSMenuItem()
         mainMenu.addItem(viewMenuItem)
         let viewMenu = NSMenu(title: "View")
@@ -418,6 +563,7 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
             action: #selector(menuResetDefaultScale(_:)),
             keyEquivalent: "0"
         )
+        resetScaleItem.keyEquivalentModifierMask = [.command, .shift]
         resetScaleItem.target = self
         viewMenu.addItem(resetScaleItem)
 
@@ -429,6 +575,7 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         self.crtMenuItem = crtItem
 
         let ghostItem = NSMenuItem(title: "Speedrun Ghost Shadow", action: #selector(menuToggleGhost(_:)), keyEquivalent: "g")
+        ghostItem.keyEquivalentModifierMask = [.command, .shift]
         ghostItem.target = self
         viewMenu.addItem(ghostItem)
         self.ghostMenuItem = ghostItem
@@ -475,6 +622,36 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         NSApp.mainMenu = mainMenu
     }
 
+    private func buildStageWorldsSubmenu(title: String) -> NSMenu {
+        let worldsMenu = NSMenu(title: title)
+        worldsMenu.delegate = self
+        populateWorldSubmenus(into: worldsMenu)
+        return worldsMenu
+    }
+
+    private func populateWorldSubmenus(into parentMenu: NSMenu) {
+        for world in 1...8 {
+            let worldItem = NSMenuItem(title: "World \(world)", action: nil, keyEquivalent: "")
+            let stageSubmenu = NSMenu(title: "World \(world)")
+            stageSubmenu.delegate = self
+            for stage in 1...4 {
+                let lid = LevelID(world: world, stage: stage)
+                let entry = MarioLevelRegistry.stageEntry(for: lid)
+                let sItem = NSMenuItem(
+                    title: "\(entry.code)  \(entry.title) [\(entry.themeLabelZH) · \(entry.themeLabelEN)]",
+                    action: #selector(menuSelectStage(_:)),
+                    keyEquivalent: ""
+                )
+                sItem.target = self
+                sItem.representedObject = lid.code
+                stageSubmenu.addItem(sItem)
+                stageMenuItems[lid, default: []].append(sItem)
+            }
+            worldItem.submenu = stageSubmenu
+            parentMenu.addItem(worldItem)
+        }
+    }
+
     private func syncNativeMenuStates() {
         let snap = simulation.currentSnapshot
         let canPause = (snap.sceneMode == .playing || snap.sceneMode == .vineClimbing || snap.sceneMode == .paused)
@@ -482,15 +659,32 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         pauseMenuItem?.title = (snap.sceneMode == .paused) ? "Resume Game" : "Pause Game"
         pauseMenuItem?.isEnabled = canPause
         retroOptionsMenuItem?.isEnabled = canPause
-        retroOptionsMenuItem?.state = (snap.sceneMode == .paused && pauseMenuOpen) ? .on : .off
+        retroOptionsMenuItem?.state = (snap.sceneMode == .paused && activeOverlayMode == .pauseMenu) ? .on : .off
 
         oneWayCameraMenuItem?.state = classicOneWayCameraEnabled ? .on : .off
         crtMenuItem?.state = crtScanlinesEnabled ? .on : .off
         ghostMenuItem?.state = ghostShadowEnabled ? .on : .off
         muteMenuItem?.state = isMuted ? .on : .off
 
-        for (lid, item) in stageMenuItems {
-            item.state = (lid == snap.levelID && snap.sceneMode != .titleScreen) ? .on : .off
+        let trainer = snap.trainerConfig
+        trainerPanelMenuItem?.state = (activeOverlayMode == .trainerPanel) ? .on : .off
+        trainerInfiniteLivesMenuItem?.state = trainer.infiniteLives ? .on : .off
+        trainerKeepBestMenuItem?.state = trainer.keepBestPowerUp ? .on : .off
+        trainerStarmanMenuItem?.state = trainer.starmanInvincible ? .on : .off
+        trainerContinuousJumpMenuItem?.state = trainer.continuousJump ? .on : .off
+        trainerFreezeTimerMenuItem?.state = trainer.freezeTimer ? .on : .off
+        trainerDisableAllMenuItem?.isEnabled = trainer.hasAnyActive
+
+        stageSelectPanelMenuItem?.state = (activeOverlayMode == .stageSelectPanel) ? .on : .off
+        let currentRefLevel = (snap.sceneMode == .titleScreen) ? stageSelectSelectedLevel : snap.levelID
+        previousStageMenuItem?.isEnabled = (MarioLevelRegistry.previousLevel(before: currentRefLevel) != nil)
+        nextStageMenuItem?.isEnabled = (MarioLevelRegistry.nextLevel(after: currentRefLevel) != nil)
+
+        for (lid, items) in stageMenuItems {
+            let isCurrent = (lid == snap.levelID && snap.sceneMode != .titleScreen)
+            for item in items {
+                item.state = isCurrent ? .on : .off
+            }
         }
 
         let isFS = window?.styleMask.contains(.fullScreen) ?? false
@@ -512,10 +706,50 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         inputManager.enqueueCommand(.togglePauseMenu)
     }
 
+    @objc private func menuToggleTrainerPanel(_ sender: Any?) {
+        inputManager.enqueueCommand(.toggleTrainerPanel)
+    }
+
+    @objc private func menuToggleStageSelectPanel(_ sender: Any?) {
+        inputManager.enqueueCommand(.toggleStageSelectPanel)
+    }
+
+    @objc private func menuToggleInfiniteLives(_ sender: Any?) {
+        inputManager.enqueueCommand(.toggleInfiniteLives)
+    }
+
+    @objc private func menuToggleKeepBestPowerUp(_ sender: Any?) {
+        inputManager.enqueueCommand(.toggleKeepBestPowerUp)
+    }
+
+    @objc private func menuToggleStarmanInvincible(_ sender: Any?) {
+        inputManager.enqueueCommand(.toggleStarmanInvincible)
+    }
+
+    @objc private func menuToggleContinuousJump(_ sender: Any?) {
+        inputManager.enqueueCommand(.toggleContinuousJump)
+    }
+
+    @objc private func menuToggleFreezeTimer(_ sender: Any?) {
+        inputManager.enqueueCommand(.toggleFreezeTimer)
+    }
+
+    @objc private func menuDisableAllCheats(_ sender: Any?) {
+        inputManager.enqueueCommand(.disableAllCheats)
+    }
+
+    @objc private func menuPreviousStage(_ sender: Any?) {
+        inputManager.enqueueCommand(.previousStage)
+    }
+
+    @objc private func menuNextStage(_ sender: Any?) {
+        inputManager.enqueueCommand(.nextStage)
+    }
+
     @objc private func menuSelectStage(_ sender: NSMenuItem) {
         guard let code = sender.representedObject as? String,
               let target = LevelID(code: code) else { return }
-        warpAndResetRecording(to: target)
+        jumpToStageAndResetRecording(to: target, source: "menu")
     }
 
     @objc private func menuQuickSave(_ sender: Any?) {
@@ -648,7 +882,11 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         }
 
         let currentMode = simulation.currentSnapshot.sceneMode
-        let polled = inputManager.pollFrameInput(sceneMode: currentMode, pauseMenuOpen: pauseMenuOpen)
+        let polled = inputManager.pollFrameInput(
+            sceneMode: currentMode,
+            pauseMenuOpen: activeOverlayMode != .none,
+            overlayMode: activeOverlayMode
+        )
 
         for command in polled.commands {
             handleShortcutCommand(command)
@@ -657,6 +895,13 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         let postCommandScene = simulation.currentSnapshot.sceneMode
         if postCommandScene == .paused {
             syncPausedSnapshotIfNeeded()
+            needsRedraw = true
+            return
+        }
+
+        // When an overlay (Trainer / Stage Select) is open over title/interstitial screens,
+        // keep gameplay simulation frozen so panel navigation never triggers title Start.
+        if activeOverlayMode != .none {
             needsRedraw = true
             return
         }
@@ -695,17 +940,27 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         previousSceneMode = postStepSnapshot.sceneMode
     }
 
-    // MARK: - Clean 1985 Pause, Retro Pixel Options Menu & Shortcuts
+    // MARK: - Clean 1985 Pause, Retro Options, Live Trainer & 32-Stage Selector Overlays
 
-    private func enterPausedState(showMenu: Bool) {
+    private func setActiveOverlayMode(_ mode: GameOverlayMode) {
+        activeOverlayMode = mode
+        simulation.setOverlayMode(mode)
+        inputManager.activeOverlayMode = mode
+    }
+
+    private func enterPausedState(overlay: GameOverlayMode) {
         if let idx = allLevelIDs.firstIndex(of: simulation.currentSnapshot.levelID) {
             stageSelectIndex = idx
         }
+        stageSelectSelectedLevel = simulation.currentSnapshot.levelID
+        simulation.setStageSelectSelectedLevel(stageSelectSelectedLevel)
         quickSaveNotice = ""
         quickLoadNotice = ""
-        pauseMenuOpen = showMenu
+        pausedByOverlay = false
+        openedOverlayFromPauseMenu = false
         simulation.pauseSelectedIndex = 0
         simulation.togglePause()
+        setActiveOverlayMode(overlay)
         refreshPauseMenuModel()
         // Sync paused snapshot & drain queuedSoundEffects so .pause chime plays once immediately
         _ = simulation.step(input: [])
@@ -717,9 +972,93 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
 
     private func resumeFromPause() {
         guard simulation.currentSnapshot.sceneMode == .paused else { return }
-        pauseMenuOpen = false
+        pausedByOverlay = false
+        openedOverlayFromPauseMenu = false
+        setActiveOverlayMode(.none)
+        refreshPauseMenuModel()
         // togglePause() queues .pause SFX which the upcoming simulation.step() emits alongside track resume
         simulation.togglePause()
+        syncAudioTrackWithSimulation()
+        syncNativeMenuStates()
+        needsRedraw = true
+    }
+
+    private func toggleOverlayPanel(_ target: GameOverlayMode, fromPauseMenu: Bool = false) {
+        let mode = simulation.currentSnapshot.sceneMode
+
+        if activeOverlayMode == target {
+            closeActiveOverlay(returnToPauseMenu: false)
+            return
+        }
+
+        if target == .stageSelectPanel {
+            let focusLevel = (mode == .titleScreen || fromPauseMenu) ? stageSelectSelectedLevel : simulation.currentSnapshot.levelID
+            stageSelectSelectedLevel = focusLevel
+            if let idx = allLevelIDs.firstIndex(of: focusLevel) {
+                stageSelectIndex = idx
+            }
+            simulation.setStageSelectEntries(stageCatalog)
+            simulation.setStageSelectSelectedLevel(stageSelectSelectedLevel)
+        } else if target == .trainerPanel {
+            trainerSelectedIndex = max(0, min(TrainerPanelActionIndex.allCases.count - 1, trainerSelectedIndex))
+            simulation.setTrainerSelectedIndex(trainerSelectedIndex)
+        }
+
+        if mode == .playing || mode == .vineClimbing {
+            pausedByOverlay = true
+            openedOverlayFromPauseMenu = false
+            simulation.togglePause()
+            setActiveOverlayMode(target)
+            refreshPauseMenuModel()
+            _ = simulation.step(input: [])
+            audioEngine.setTrack(.none, hurryUp: false)
+            audioEngine.triggerSFX(.timerTick)
+        } else if mode == .paused {
+            openedOverlayFromPauseMenu = fromPauseMenu || (activeOverlayMode == .pauseMenu)
+            setActiveOverlayMode(target)
+            refreshPauseMenuModel()
+            syncPausedSnapshotIfNeeded()
+            audioEngine.triggerSFX(.timerTick)
+        } else {
+            // Title screen or interstitial: open overlay cleanly without altering pause state
+            pausedByOverlay = false
+            openedOverlayFromPauseMenu = false
+            setActiveOverlayMode(target)
+            audioEngine.triggerSFX(.timerTick)
+        }
+
+        syncNativeMenuStates()
+        needsRedraw = true
+    }
+
+    private func closeActiveOverlay(returnToPauseMenu: Bool) {
+        let mode = simulation.currentSnapshot.sceneMode
+
+        if returnToPauseMenu && openedOverlayFromPauseMenu && mode == .paused && !pausedByOverlay {
+            openedOverlayFromPauseMenu = false
+            setActiveOverlayMode(.pauseMenu)
+            refreshPauseMenuModel()
+            syncPausedSnapshotIfNeeded()
+            audioEngine.triggerSFX(.timerTick)
+            syncNativeMenuStates()
+            needsRedraw = true
+            return
+        }
+
+        let shouldResume = pausedByOverlay && (mode == .paused)
+        pausedByOverlay = false
+        openedOverlayFromPauseMenu = false
+        setActiveOverlayMode(.none)
+        refreshPauseMenuModel()
+
+        if shouldResume {
+            simulation.togglePause()
+            syncAudioTrackWithSimulation()
+        } else if mode == .paused {
+            syncPausedSnapshotIfNeeded()
+        }
+
+        audioEngine.triggerSFX(.timerTick)
         syncNativeMenuStates()
         needsRedraw = true
     }
@@ -733,16 +1072,18 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
             if mode == .paused {
                 resumeFromPause()
             } else {
-                enterPausedState(showMenu: false)
+                enterPausedState(overlay: .none)
             }
 
         case .togglePauseMenu:
             guard mode == .playing || mode == .vineClimbing || mode == .paused else { return }
             if mode == .paused {
-                if pauseMenuOpen {
+                if activeOverlayMode == .pauseMenu {
                     resumeFromPause()
                 } else {
-                    pauseMenuOpen = true
+                    pausedByOverlay = false
+                    openedOverlayFromPauseMenu = false
+                    setActiveOverlayMode(.pauseMenu)
                     simulation.pauseSelectedIndex = 0
                     refreshPauseMenuModel()
                     syncPausedSnapshotIfNeeded()
@@ -751,13 +1092,57 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
                     needsRedraw = true
                 }
             } else {
-                enterPausedState(showMenu: true)
+                enterPausedState(overlay: .pauseMenu)
             }
 
+        case .toggleTrainerPanel:
+            toggleOverlayPanel(.trainerPanel, fromPauseMenu: false)
+
+        case .toggleStageSelectPanel:
+            toggleOverlayPanel(.stageSelectPanel, fromPauseMenu: false)
+
+        case .toggleInfiniteLives:
+            let enabled = simulation.toggleInfiniteLives()
+            finishLiveCheatToggle(enabled: enabled)
+
+        case .toggleKeepBestPowerUp:
+            let enabled = simulation.toggleKeepBestPowerUp()
+            finishLiveCheatToggle(enabled: enabled)
+
+        case .toggleStarmanInvincible:
+            let enabled = simulation.toggleStarmanInvincible()
+            finishLiveCheatToggle(enabled: enabled)
+
+        case .toggleContinuousJump:
+            let enabled = simulation.toggleContinuousJump()
+            finishLiveCheatToggle(enabled: enabled)
+
+        case .toggleFreezeTimer:
+            let enabled = simulation.toggleFreezeTimer()
+            finishLiveCheatToggle(enabled: enabled)
+
+        case .disableAllCheats:
+            simulation.disableAllCheats()
+            finishLiveCheatToggle(enabled: false)
+
+        case .previousStage:
+            stepRelativeStage(delta: -1)
+
+        case .nextStage:
+            stepRelativeStage(delta: 1)
+
         case .menuBack:
-            guard mode == .paused else { return }
-            if pauseMenuOpen {
-                resumeFromPause()
+            switch activeOverlayMode {
+            case .pauseMenu:
+                if mode == .paused {
+                    resumeFromPause()
+                } else {
+                    closeActiveOverlay(returnToPauseMenu: false)
+                }
+            case .trainerPanel, .stageSelectPanel:
+                closeActiveOverlay(returnToPauseMenu: true)
+            case .none:
+                break
             }
 
         case .quickSave:
@@ -781,46 +1166,178 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         case .restartLevel:
             guard mode != .titleScreen else { return }
             let target = simulation.currentSnapshot.levelID
-            warpAndResetRecording(to: target)
+            jumpToStageAndResetRecording(to: target, source: "restart")
 
         case .returnToTitle:
-            pauseMenuOpen = false
+            pausedByOverlay = false
+            openedOverlayFromPauseMenu = false
+            setActiveOverlayMode(.none)
             simulation.resetToTitle(topScore: currentTopScore)
+            simulation.setStageSelectEntries(stageCatalog)
+            simulation.setStageSelectSelectedLevel(stageSelectSelectedLevel)
             activeRecordingLevel = nil
             audioEngine.setTrack(.none, hurryUp: false)
+            refreshPauseMenuModel()
             syncNativeMenuStates()
             needsRedraw = true
 
         case .menuUp:
-            guard mode == .paused && pauseMenuOpen else { return }
-            let count = PauseMenuActionIndex.allCases.count
-            simulation.pauseSelectedIndex = (simulation.pauseSelectedIndex - 1 + count) % count
-            refreshPauseMenuModel()
-            syncPausedSnapshotIfNeeded()
-            audioEngine.triggerSFX(.timerTick)
-            needsRedraw = true
+            handleOverlayNavigation(dx: 0, dy: -1)
 
         case .menuDown:
-            guard mode == .paused && pauseMenuOpen else { return }
-            let count = PauseMenuActionIndex.allCases.count
-            simulation.pauseSelectedIndex = (simulation.pauseSelectedIndex + 1) % count
-            refreshPauseMenuModel()
+            handleOverlayNavigation(dx: 0, dy: 1)
+
+        case .menuLeft:
+            handleOverlayNavigation(dx: -1, dy: 0)
+
+        case .menuRight:
+            handleOverlayNavigation(dx: 1, dy: 0)
+
+        case .menuConfirm:
+            activateActiveOverlaySelection()
+        }
+    }
+
+    private func handleOverlayNavigation(dx: Int, dy: Int) {
+        switch activeOverlayMode {
+        case .none:
+            return
+
+        case .pauseMenu:
+            guard simulation.currentSnapshot.sceneMode == .paused else { return }
+            if dy != 0 {
+                let count = PauseMenuActionIndex.allCases.count
+                simulation.pauseSelectedIndex = (simulation.pauseSelectedIndex + dy + count) % count
+                refreshPauseMenuModel()
+                syncPausedSnapshotIfNeeded()
+                audioEngine.triggerSFX(.timerTick)
+                needsRedraw = true
+            } else if dx != 0 {
+                adjustSelectedPauseItem(delta: dx)
+            }
+
+        case .trainerPanel:
+            if dy != 0 {
+                let count = TrainerPanelActionIndex.allCases.count
+                trainerSelectedIndex = (trainerSelectedIndex + dy + count) % count
+                simulation.setTrainerSelectedIndex(trainerSelectedIndex)
+                syncPausedSnapshotIfNeeded()
+                audioEngine.triggerSFX(.timerTick)
+                needsRedraw = true
+            } else if dx != 0 {
+                activateTrainerPanelItem(at: trainerSelectedIndex)
+            }
+
+        case .stageSelectPanel:
+            let curWorld = stageSelectSelectedLevel.world
+            let curStage = stageSelectSelectedLevel.stage
+            var newWorld = curWorld
+            var newStage = curStage
+            if dy != 0 {
+                newWorld = ((curWorld - 1 + dy + 8) % 8) + 1
+            }
+            if dx != 0 {
+                let linear = stageSelectSelectedLevel.linearIndex
+                let nextLinear = (linear + dx + 32) % 32
+                newWorld = (nextLinear / 4) + 1
+                newStage = (nextLinear % 4) + 1
+            }
+            let nextLevel = LevelID(world: newWorld, stage: newStage)
+            stageSelectSelectedLevel = nextLevel
+            if let idx = allLevelIDs.firstIndex(of: nextLevel) {
+                stageSelectIndex = idx
+            }
+            simulation.setStageSelectSelectedLevel(nextLevel)
             syncPausedSnapshotIfNeeded()
             audioEngine.triggerSFX(.timerTick)
             needsRedraw = true
-
-        case .menuLeft:
-            guard mode == .paused && pauseMenuOpen else { return }
-            adjustSelectedPauseItem(delta: -1)
-
-        case .menuRight:
-            guard mode == .paused && pauseMenuOpen else { return }
-            adjustSelectedPauseItem(delta: 1)
-
-        case .menuConfirm:
-            guard mode == .paused && pauseMenuOpen else { return }
-            activateSelectedPauseItem()
         }
+    }
+
+    private func activateActiveOverlaySelection() {
+        switch activeOverlayMode {
+        case .none:
+            return
+        case .pauseMenu:
+            guard simulation.currentSnapshot.sceneMode == .paused else { return }
+            activateSelectedPauseItem()
+        case .trainerPanel:
+            activateTrainerPanelItem(at: trainerSelectedIndex)
+        case .stageSelectPanel:
+            jumpToStageAndResetRecording(to: stageSelectSelectedLevel, source: "panel")
+        }
+    }
+
+    private func activateTrainerPanelItem(at index: Int) {
+        guard let action = TrainerPanelActionIndex(rawValue: index) else { return }
+        switch action {
+        case .infiniteLives:
+            let enabled = simulation.toggleInfiniteLives()
+            finishLiveCheatToggle(enabled: enabled)
+        case .keepBestPowerUp:
+            let enabled = simulation.toggleKeepBestPowerUp()
+            finishLiveCheatToggle(enabled: enabled)
+        case .starmanInvincible:
+            let enabled = simulation.toggleStarmanInvincible()
+            finishLiveCheatToggle(enabled: enabled)
+        case .continuousJump:
+            let enabled = simulation.toggleContinuousJump()
+            finishLiveCheatToggle(enabled: enabled)
+        case .freezeTimer:
+            let enabled = simulation.toggleFreezeTimer()
+            finishLiveCheatToggle(enabled: enabled)
+        case .disableAll:
+            simulation.disableAllCheats()
+            finishLiveCheatToggle(enabled: false)
+        }
+    }
+
+    private func finishLiveCheatToggle(enabled: Bool) {
+        syncAudioTrackWithSimulation()
+        persistTrainerPreferences()
+        refreshPauseMenuModel()
+        syncPausedSnapshotIfNeeded()
+        syncNativeMenuStates()
+        audioEngine.triggerSFX(enabled ? .coin : .timerTick)
+        needsRedraw = true
+    }
+
+    private func syncAudioTrackWithSimulation() {
+        let snap = simulation.currentSnapshot
+        if snap.sceneMode == .paused || snap.sceneMode == .titleScreen {
+            audioEngine.setTrack(.none, hurryUp: false)
+            return
+        }
+        if hurryFanfareMuteFrames > 0 {
+            audioEngine.setTrack(.none, hurryUp: false)
+            return
+        }
+        let resolvedTrack = simulation.currentActiveAudioTrack()
+        audioEngine.setTrack(resolvedTrack, hurryUp: snap.hurryUp)
+    }
+
+    private func stepRelativeStage(delta: Int) {
+        let snap = simulation.currentSnapshot
+        let baseLevel = (snap.sceneMode == .titleScreen) ? stageSelectSelectedLevel : snap.levelID
+        let target: LevelID? = (delta < 0)
+            ? MarioLevelRegistry.previousLevel(before: baseLevel)
+            : MarioLevelRegistry.nextLevel(after: baseLevel)
+        guard let destination = target else {
+            simulation.showTrainerToast(delta < 0 ? "AT FIRST STAGE (1-1)" : "AT FINAL STAGE (8-4)")
+            audioEngine.triggerSFX(.bump)
+            needsRedraw = true
+            return
+        }
+        jumpToStageAndResetRecording(to: destination, source: "hotkey")
+    }
+
+    private func persistTrainerPreferences() {
+        let record = TrainerPreferencesRecord(
+            lastSelectedStageCode: stageSelectSelectedLevel.code,
+            lastTrainerConfig: simulation.trainerConfig,
+            showHUDIndicator: true
+        )
+        try? database?.saveTrainerPreferences(record)
     }
 
     private func adjustSelectedPauseItem(delta: Int) {
@@ -829,6 +1346,8 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         case .stageSelect:
             let total = allLevelIDs.count
             stageSelectIndex = (stageSelectIndex + delta + total) % total
+            stageSelectSelectedLevel = allLevelIDs[stageSelectIndex]
+            simulation.setStageSelectSelectedLevel(stageSelectSelectedLevel)
             refreshPauseMenuModel()
             syncPausedSnapshotIfNeeded()
             audioEngine.triggerSFX(.timerTick)
@@ -852,9 +1371,11 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         case .resumeGame:
             resumeFromPause()
 
+        case .trainerPanel:
+            toggleOverlayPanel(.trainerPanel, fromPauseMenu: true)
+
         case .stageSelect:
-            let targetLevel = allLevelIDs[stageSelectIndex]
-            warpAndResetRecording(to: targetLevel)
+            toggleOverlayPanel(.stageSelectPanel, fromPauseMenu: true)
 
         case .cameraLock:
             toggleClassicOneWayCamera()
@@ -875,13 +1396,18 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
             performQuickLoad(resumeIfPaused: true)
 
         case .restartLevel:
-            warpAndResetRecording(to: simulation.currentSnapshot.levelID)
+            jumpToStageAndResetRecording(to: simulation.currentSnapshot.levelID, source: "restart")
 
         case .titleScreen:
-            pauseMenuOpen = false
+            pausedByOverlay = false
+            openedOverlayFromPauseMenu = false
+            setActiveOverlayMode(.none)
             simulation.resetToTitle(topScore: currentTopScore)
+            simulation.setStageSelectEntries(stageCatalog)
+            simulation.setStageSelectSelectedLevel(stageSelectSelectedLevel)
             activeRecordingLevel = nil
             audioEngine.setTrack(.none, hurryUp: false)
+            refreshPauseMenuModel()
             syncNativeMenuStates()
             needsRedraw = true
         }
@@ -911,11 +1437,17 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
             if let saved = try database?.loadQuickSlot(slot: 1) {
                 simulation.restoreState(saved)
                 simulation.setClassicOneWayCamera(classicOneWayCameraEnabled)
-                if resumeIfPaused {
-                    pauseMenuOpen = false
-                    if simulation.currentSnapshot.sceneMode == .paused {
-                        simulation.togglePause()
-                    }
+                simulation.setStageSelectEntries(stageCatalog)
+                stageSelectSelectedLevel = saved.levelID
+                simulation.setStageSelectSelectedLevel(saved.levelID)
+                if let idx = allLevelIDs.firstIndex(of: saved.levelID) {
+                    stageSelectIndex = idx
+                }
+                pausedByOverlay = false
+                openedOverlayFromPauseMenu = false
+                setActiveOverlayMode(.none)
+                if resumeIfPaused && simulation.currentSnapshot.sceneMode == .paused {
+                    simulation.togglePause()
                 }
                 activeRecordingLevel = saved.levelID
                 recordedInputs.removeAll(keepingCapacity: true)
@@ -923,6 +1455,7 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
                 applyGhostSamples(for: saved.levelID)
                 quickLoadNotice = "LOADED"
                 noticeClearCounter = 90
+                syncAudioTrackWithSimulation()
                 audioEngine.triggerSFX(.powerUpCollect)
             } else {
                 quickLoadNotice = "EMPTY"
@@ -980,35 +1513,53 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         needsRedraw = true
     }
 
-    private func warpAndResetRecording(to level: LevelID) {
-        pauseMenuOpen = false
-        simulation.warpToLevel(level, preserveForm: false)
+    private func jumpToStageAndResetRecording(to level: LevelID, source: String) {
+        pausedByOverlay = false
+        openedOverlayFromPauseMenu = false
+        setActiveOverlayMode(.none)
+        hurryFanfareMuteFrames = 0
+
+        simulation.jumpToStage(level, preserveTrainer: true, skipIntro: true)
         simulation.setClassicOneWayCamera(classicOneWayCameraEnabled)
-        if simulation.currentSnapshot.sceneMode == .paused {
-            simulation.togglePause()
+        simulation.setStageSelectEntries(stageCatalog)
+        simulation.setStageSelectSelectedLevel(level)
+
+        stageSelectSelectedLevel = level
+        if let idx = allLevelIDs.firstIndex(of: level) {
+            stageSelectIndex = idx
         }
+
+        let entry = MarioLevelRegistry.stageEntry(for: level)
+        simulation.showTrainerToast("WORLD \(entry.code) \(entry.themeLabelEN)")
+
         activeRecordingLevel = level
         recordedInputs.removeAll(keepingCapacity: true)
         recordedGhostSamples.removeAll(keepingCapacity: true)
         applyGhostSamples(for: level)
-        if let idx = allLevelIDs.firstIndex(of: level) {
-            stageSelectIndex = idx
-        }
+
+        try? database?.recordStageJump(levelID: level, source: source)
+        persistTrainerPreferences()
+
         refreshPauseMenuModel()
+        syncAudioTrackWithSimulation()
         syncNativeMenuStates()
+        audioEngine.triggerSFX(.powerUpCollect)
         needsRedraw = true
     }
 
     private func refreshPauseMenuModel() {
-        guard pauseMenuOpen else {
+        guard activeOverlayMode == .pauseMenu else {
             // Empty list signals pure classic 1985 unobstructed freeze pause to NESFrameRenderer
             simulation.pauseMenuItems = []
             return
         }
         let stageCode = allLevelIDs[max(0, min(allLevelIDs.count - 1, stageSelectIndex))].code
+        let trainerCount = simulation.trainerConfig.activeCount
+        let trainerBadge = trainerCount > 0 ? "ON(\(trainerCount))" : "OFF"
         simulation.pauseMenuItems = [
             PauseMenuItem(label: "RESUME GAME", valueText: ""),
-            PauseMenuItem(label: "STAGE SELECT", valueText: "<\(stageCode)>"),
+            PauseMenuItem(label: "TRAINER / CHEATS", valueText: trainerBadge),
+            PauseMenuItem(label: "STAGE SELECT (32)", valueText: "<\(stageCode)>"),
             PauseMenuItem(label: "CAMERA LOCK", valueText: classicOneWayCameraEnabled ? "1985" : "OFF"),
             PauseMenuItem(label: "CRT SCANLINES", valueText: crtScanlinesEnabled ? "ON" : "OFF"),
             PauseMenuItem(label: "GHOST SHADOW", valueText: ghostShadowEnabled ? "ON" : "OFF"),
@@ -1023,7 +1574,11 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
     private func syncPausedSnapshotIfNeeded() {
         let snap = simulation.currentSnapshot
         guard snap.sceneMode == .paused else { return }
-        if snap.pauseMenuItems != simulation.pauseMenuItems || snap.pauseSelectedIndex != simulation.pauseSelectedIndex {
+        if snap.pauseMenuItems != simulation.pauseMenuItems
+            || snap.pauseSelectedIndex != simulation.pauseSelectedIndex
+            || snap.overlayMode != activeOverlayMode
+            || snap.trainerSelectedIndex != trainerSelectedIndex
+            || snap.stageSelectSelectedLevel != stageSelectSelectedLevel {
             _ = simulation.step(input: [])
         }
     }
@@ -1235,6 +1790,53 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         if let loaded = try? db?.loadQuickSlot(slot: 1) {
             sim.restoreState(loaded)
         }
+
+        // 4. Verify Live Trainer hot-toggles (zero-restart), 32-stage jump, overlays & SQLite trainer storage
+        guard !sim.trainerConfig.hasAnyActive else { return false }
+        let preToggleX = sim.currentSnapshot.mario.x
+        let preToggleLevel = sim.currentSnapshot.levelID
+        guard sim.toggleInfiniteLives(),
+              sim.toggleKeepBestPowerUp(),
+              sim.toggleStarmanInvincible(),
+              sim.toggleContinuousJump(),
+              sim.toggleFreezeTimer() else { return false }
+        guard sim.currentSnapshot.levelID == preToggleLevel,
+              abs(sim.currentSnapshot.mario.x - preToggleX) < 1.0,
+              sim.currentSnapshot.lives >= 99,
+              sim.currentSnapshot.mario.form == .fire,
+              sim.currentSnapshot.mario.starTimer > 0 else { return false }
+
+        sim.setStageSelectEntries(MarioLevelRegistry.stageCatalogEntries)
+        sim.setOverlayMode(.trainerPanel)
+        let trainerBuf = renderer.render(snapshot: sim.currentSnapshot)
+        guard trainerBuf.pixels.count == NESConstants.screenWidth * NESConstants.screenHeight else {
+            return false
+        }
+        sim.setOverlayMode(.stageSelectPanel)
+        let stageSelBuf = renderer.render(snapshot: sim.currentSnapshot)
+        guard stageSelBuf.pixels.count == NESConstants.screenWidth * NESConstants.screenHeight else {
+            return false
+        }
+        sim.setOverlayMode(.none)
+
+        sim.jumpToStage(.w8_4, preserveTrainer: true, skipIntro: true)
+        guard sim.currentSnapshot.levelID == .w8_4,
+              sim.currentSnapshot.sceneMode == .playing,
+              sim.trainerConfig.hasAnyActive else { return false }
+
+        try? db?.recordStageJump(levelID: .w8_4, source: "self-test")
+        try? db?.saveTrainerPreferences(
+            TrainerPreferencesRecord(
+                lastSelectedStageCode: LevelID.w8_4.code,
+                lastTrainerConfig: sim.trainerConfig,
+                showHUDIndicator: true
+            )
+        )
+        guard db?.loadTrainerPreferences()?.lastSelectedLevelID == .w8_4 else { return false }
+
+        sim.disableAllCheats()
+        guard !sim.trainerConfig.hasAnyActive,
+              sim.currentSnapshot.mario.starTimer == 0 else { return false }
 
         inputMgr.shutdown()
         return true

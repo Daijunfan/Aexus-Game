@@ -167,12 +167,18 @@ struct ExactSimulationSnapshot: Sendable {
     fileprivate let activePipeTransition: ActivePipeTransition?
     fileprivate let flagpoleState: FlagpoleSequenceState?
     fileprivate let bowserState: BowserSequenceState?
+    let trainerToastFramesRemaining: Int
 }
 
 // MARK: - Lane 1: GameSimulation Engine
 
 public final class GameSimulation: @unchecked Sendable {
     public var currentSnapshot: GameWorldSnapshot
+    /// Live real-time trainer (cheats) configuration, mirrored directly in `currentSnapshot.trainerConfig`.
+    public var trainerConfig: TrainerConfig {
+        get { currentSnapshot.trainerConfig }
+        set { setTrainerConfig(newValue) }
+    }
     /// Optional 1985 hardware one-way camera lock. Defaults to `false` so bidirectional scrolling is active out of the box.
     public var classicOneWayCamera: Bool
     public var pauseMenuItems: [PauseMenuItem] {
@@ -237,6 +243,9 @@ public final class GameSimulation: @unchecked Sendable {
 
     // Ghost replay samples
     private var ghostSamplesByFrame: [Int: GhostSample] = [:]
+
+    // Trainer toast auto-dismiss counter
+    private var trainerToastFramesRemaining: Int = 0
 
     public init(
         levels: [LevelID: LevelDefinition],
@@ -321,6 +330,197 @@ public final class GameSimulation: @unchecked Sendable {
         defeatedSpawnIndices.removeAll()
     }
 
+    // MARK: - Live Trainer (Cheats) & 32-Stage Direct Jump API
+
+    public func setTrainerConfig(_ config: TrainerConfig) {
+        let previous = currentSnapshot.trainerConfig
+        currentSnapshot.trainerConfig = config
+
+        // 1. Infinite lives: immediately raise to >= 99 while active
+        if config.infiniteLives && currentSnapshot.lives < 99 {
+            currentSnapshot.lives = 99
+        }
+
+        // 2. Keep best power-up: smoothly upgrade to Fire Mario in-place without level restart or ceiling clipping
+        if config.keepBestPowerUp {
+            upgradeMarioToFireSafely()
+        }
+
+        // 3. Starman invincibility: activate immediately on enable; clear cleanly on disable so BGM & collision revert at once
+        if config.starmanInvincible {
+            if currentSnapshot.mario.starTimer < SMBPhysics.starmanDurationFrames {
+                currentSnapshot.mario.starTimer = SMBPhysics.starmanDurationFrames
+            }
+        } else if previous.starmanInvincible {
+            currentSnapshot.mario.starTimer = 0
+        }
+
+        // 4. Freeze timer: suppress hurry-up warning if timer is still above 100
+        if config.freezeTimer && currentSnapshot.timeRemaining > 100 {
+            currentSnapshot.hurryUp = false
+        }
+    }
+
+    @discardableResult
+    public func toggleInfiniteLives() -> Bool {
+        var config = currentSnapshot.trainerConfig
+        config.infiniteLives.toggle()
+        setTrainerConfig(config)
+        showTrainerToast(config.infiniteLives ? "INFINITE LIVES ON" : "INFINITE LIVES OFF")
+        return config.infiniteLives
+    }
+
+    @discardableResult
+    public func toggleKeepBestPowerUp() -> Bool {
+        var config = currentSnapshot.trainerConfig
+        config.keepBestPowerUp.toggle()
+        setTrainerConfig(config)
+        showTrainerToast(config.keepBestPowerUp ? "FIRE POWER LOCK ON" : "FIRE POWER LOCK OFF")
+        return config.keepBestPowerUp
+    }
+
+    @discardableResult
+    public func toggleStarmanInvincible() -> Bool {
+        var config = currentSnapshot.trainerConfig
+        config.starmanInvincible.toggle()
+        setTrainerConfig(config)
+        showTrainerToast(config.starmanInvincible ? "STARMAN INVINCIBLE ON" : "STARMAN INVINCIBLE OFF")
+        return config.starmanInvincible
+    }
+
+    @discardableResult
+    public func toggleContinuousJump() -> Bool {
+        var config = currentSnapshot.trainerConfig
+        config.continuousJump.toggle()
+        setTrainerConfig(config)
+        showTrainerToast(config.continuousJump ? "CONTINUOUS JUMP ON" : "CONTINUOUS JUMP OFF")
+        return config.continuousJump
+    }
+
+    @discardableResult
+    public func toggleFreezeTimer() -> Bool {
+        var config = currentSnapshot.trainerConfig
+        config.freezeTimer.toggle()
+        setTrainerConfig(config)
+        showTrainerToast(config.freezeTimer ? "FREEZE TIMER ON" : "FREEZE TIMER OFF")
+        return config.freezeTimer
+    }
+
+    public func disableAllCheats() {
+        var config = currentSnapshot.trainerConfig
+        config.disableAll()
+        setTrainerConfig(config)
+        showTrainerToast("ALL CHEATS OFF")
+    }
+
+    public func setOverlayMode(_ mode: GameOverlayMode) {
+        currentSnapshot.overlayMode = mode
+    }
+
+    public func setTrainerSelectedIndex(_ index: Int) {
+        currentSnapshot.trainerSelectedIndex = max(0, index)
+    }
+
+    public func setStageSelectSelectedLevel(_ level: LevelID) {
+        currentSnapshot.stageSelectSelectedLevel = level
+    }
+
+    public func setStageSelectEntries(_ entries: [StageCatalogEntry]) {
+        currentSnapshot.stageSelectEntries = entries
+    }
+
+    public func showTrainerToast(_ text: String, durationFrames: Int = 120) {
+        currentSnapshot.trainerToastText = text
+        trainerToastFramesRemaining = text.isEmpty ? 0 : max(1, durationFrames)
+    }
+
+    public func currentActiveAudioTrack() -> AudioTrack {
+        resolveActiveAudioTrack()
+    }
+
+    public func jumpToStage(_ level: LevelID, preserveTrainer: Bool = true, skipIntro: Bool = true) {
+        if !preserveTrainer {
+            var cleared = currentSnapshot.trainerConfig
+            cleared.disableAll()
+            setTrainerConfig(cleared)
+        }
+
+        let activeTrainer = currentSnapshot.trainerConfig
+        let keepForm = activeTrainer.keepBestPowerUp || currentSnapshot.mario.form != .small
+
+        reachedCheckpoint = false
+        savedMainAreaTiles = nil
+        savedMainDefeatedSpawns = nil
+        activePipeTransition = nil
+        flagpoleState = nil
+        bowserState = nil
+        activeVineX = nil
+        diedFromTimeUp = false
+        previousInput = []
+        currentSnapshot.overlayMode = .none
+
+        activeLevel = Self.resolveLevel(level, in: levels)
+        currentSnapshot.stageSelectSelectedLevel = activeLevel.id
+
+        loadAreaFromCurrentLevel(
+            subAreaID: nil,
+            preserveForm: keepForm,
+            useCheckpoint: false,
+            overrideCol: nil,
+            overrideRow: nil
+        )
+
+        if activeTrainer.infiniteLives {
+            currentSnapshot.lives = max(currentSnapshot.lives, 99)
+        } else if currentSnapshot.lives <= 0 {
+            currentSnapshot.lives = 3
+        }
+        if activeTrainer.keepBestPowerUp {
+            upgradeMarioToFireSafely()
+        }
+        if activeTrainer.starmanInvincible {
+            currentSnapshot.mario.starTimer = SMBPhysics.starmanDurationFrames
+        }
+
+        if skipIntro {
+            currentSnapshot.sceneMode = .playing
+            currentSnapshot.dialogLines = []
+            syncDefaultStageInPauseMenu()
+        } else {
+            enterLevelIntro()
+        }
+    }
+
+    private func upgradeMarioToFireSafely() {
+        // Cancel any in-progress shrink animation if Keep Best Power-Up is enabled mid-shrink
+        if currentSnapshot.sceneMode == .transformFreeze && transformTargetForm == .small {
+            currentSnapshot.sceneMode = .playing
+            modeTimer = 0
+            currentSnapshot.mario.pose = .idle
+        }
+
+        var mario = currentSnapshot.mario
+        guard mario.form != .fire else { return }
+
+        if mario.form == .small {
+            let feetY = mario.y + 16.0
+            let canStand = canUncrouchAt(x: mario.x, crouchedTopY: mario.y)
+            mario.form = .fire
+            if canStand {
+                mario.isCrouching = false
+                mario.y = max(0.0, feetY - 32.0)
+            } else {
+                // Keep crouched (16px hitbox) when headroom is blocked so Mario never clips into solid ceiling tiles
+                mario.isCrouching = true
+                mario.y = max(0.0, feetY - 16.0)
+            }
+        } else {
+            mario.form = .fire
+        }
+
+        currentSnapshot.mario = mario
+    }
+
     // MARK: - Public Lifecycle & Control API
 
     public func setClassicOneWayCamera(_ enabled: Bool) {
@@ -374,16 +574,21 @@ public final class GameSimulation: @unchecked Sendable {
         activeLevel = Self.resolveLevel(level, in: levels)
         currentSnapshot.score = 0
         currentSnapshot.coins = 0
-        currentSnapshot.lives = 3
-        currentSnapshot.mario.form = .small
+        currentSnapshot.lives = currentSnapshot.trainerConfig.infiniteLives ? 99 : 3
+        currentSnapshot.mario.form = currentSnapshot.trainerConfig.keepBestPowerUp ? .fire : .small
+        currentSnapshot.overlayMode = .none
+        currentSnapshot.stageSelectSelectedLevel = activeLevel.id
 
         loadAreaFromCurrentLevel(
             subAreaID: nil,
-            preserveForm: false,
+            preserveForm: currentSnapshot.trainerConfig.keepBestPowerUp,
             useCheckpoint: false,
             overrideCol: nil,
             overrideRow: nil
         )
+        if currentSnapshot.trainerConfig.starmanInvincible {
+            currentSnapshot.mario.starTimer = SMBPhysics.starmanDurationFrames
+        }
         enterLevelIntro()
     }
 
@@ -535,6 +740,13 @@ public final class GameSimulation: @unchecked Sendable {
         currentSnapshot.castleCol = castleCol
         currentSnapshot.castleFlagY = 128.0
         currentSnapshot.dialogLines = []
+        currentSnapshot.overlayMode = .none
+        currentSnapshot.stageSelectSelectedLevel = savedState.levelID
+        if let savedTrainer = savedState.trainerConfig {
+            setTrainerConfig(savedTrainer)
+        } else {
+            setTrainerConfig(currentSnapshot.trainerConfig)
+        }
         alignCastleNPCsToFloor()
         syncDefaultStageInPauseMenu()
     }
@@ -555,7 +767,8 @@ public final class GameSimulation: @unchecked Sendable {
             enemies: currentSnapshot.enemies,
             items: currentSnapshot.items,
             projectiles: currentSnapshot.projectiles,
-            platforms: currentSnapshot.platforms
+            platforms: currentSnapshot.platforms,
+            trainerConfig: currentSnapshot.trainerConfig
         )
     }
 
@@ -596,7 +809,8 @@ public final class GameSimulation: @unchecked Sendable {
             transformTargetForm: transformTargetForm,
             activePipeTransition: activePipeTransition,
             flagpoleState: flagpoleState,
-            bowserState: bowserState
+            bowserState: bowserState,
+            trainerToastFramesRemaining: trainerToastFramesRemaining
         )
     }
 
@@ -638,6 +852,7 @@ public final class GameSimulation: @unchecked Sendable {
         activePipeTransition = exact.activePipeTransition
         flagpoleState = exact.flagpoleState
         bowserState = exact.bowserState
+        trainerToastFramesRemaining = exact.trainerToastFramesRemaining
     }
 
     public func setGhostSamples(_ samples: [GhostSample]) {
@@ -662,10 +877,12 @@ public final class GameSimulation: @unchecked Sendable {
         switch currentSnapshot.sceneMode {
         case .paused:
             currentSnapshot.sceneMode = resumeModeBeforePause
+            currentSnapshot.overlayMode = .none
             queuedSoundEffects.append(.pause)
         case .playing, .vineClimbing:
             resumeModeBeforePause = currentSnapshot.sceneMode
             currentSnapshot.sceneMode = .paused
+            currentSnapshot.overlayMode = .pauseMenu
             syncDefaultStageInPauseMenu()
             queuedSoundEffects.append(.pause)
         default:
@@ -678,6 +895,12 @@ public final class GameSimulation: @unchecked Sendable {
     @discardableResult
     public func step(input: InputButtons) -> SimulationStepOutput {
         currentSnapshot.frameIndex += 1
+        if trainerToastFramesRemaining > 0 {
+            trainerToastFramesRemaining -= 1
+            if trainerToastFramesRemaining == 0 {
+                currentSnapshot.trainerToastText = ""
+            }
+        }
         let justPressed = input.subtracting(previousInput)
         defer { previousInput = input }
 
@@ -690,10 +913,12 @@ public final class GameSimulation: @unchecked Sendable {
         if justPressed.contains(.pause) {
             if currentSnapshot.sceneMode == .paused {
                 currentSnapshot.sceneMode = resumeModeBeforePause
+                currentSnapshot.overlayMode = .none
                 soundEffects.append(.pause)
             } else if currentSnapshot.sceneMode == .playing || currentSnapshot.sceneMode == .vineClimbing {
                 resumeModeBeforePause = currentSnapshot.sceneMode
                 currentSnapshot.sceneMode = .paused
+                currentSnapshot.overlayMode = .pauseMenu
                 syncDefaultStageInPauseMenu()
                 soundEffects.append(.pause)
                 return SimulationStepOutput(
@@ -817,13 +1042,20 @@ public final class GameSimulation: @unchecked Sendable {
     private func stepTimeUp() {
         modeTimer -= 1
         if modeTimer <= 0 {
+            let preserveFire = currentSnapshot.trainerConfig.keepBestPowerUp
+            if preserveFire {
+                currentSnapshot.mario.form = .fire
+            }
             loadAreaFromCurrentLevel(
                 subAreaID: nil,
-                preserveForm: false,
+                preserveForm: preserveFire,
                 useCheckpoint: reachedCheckpoint,
                 overrideCol: nil,
                 overrideRow: nil
             )
+            if currentSnapshot.trainerConfig.starmanInvincible {
+                currentSnapshot.mario.starTimer = SMBPhysics.starmanDurationFrames
+            }
             enterLevelIntro()
         }
     }
@@ -863,9 +1095,16 @@ public final class GameSimulation: @unchecked Sendable {
         }
 
         if modeTimer >= SMBPhysics.deathTotalFrames {
-            currentSnapshot.lives -= 1
-            currentSnapshot.mario.form = .small
-            if currentSnapshot.lives <= 0 {
+            if currentSnapshot.trainerConfig.infiniteLives {
+                currentSnapshot.lives = max(currentSnapshot.lives, 99)
+            } else {
+                currentSnapshot.lives -= 1
+            }
+
+            let preserveFire = currentSnapshot.trainerConfig.keepBestPowerUp
+            currentSnapshot.mario.form = preserveFire ? .fire : .small
+
+            if !currentSnapshot.trainerConfig.infiniteLives && currentSnapshot.lives <= 0 {
                 currentSnapshot.lives = 0
                 currentSnapshot.sceneMode = .gameOver
                 modeTimer = SMBPhysics.gameOverScreenFrames
@@ -876,11 +1115,14 @@ public final class GameSimulation: @unchecked Sendable {
             } else {
                 loadAreaFromCurrentLevel(
                     subAreaID: nil,
-                    preserveForm: false,
+                    preserveForm: preserveFire,
                     useCheckpoint: reachedCheckpoint,
                     overrideCol: nil,
                     overrideRow: nil
                 )
+                if currentSnapshot.trainerConfig.starmanInvincible {
+                    currentSnapshot.mario.starTimer = SMBPhysics.starmanDurationFrames
+                }
                 enterLevelIntro()
             }
         }
@@ -1166,11 +1408,20 @@ public final class GameSimulation: @unchecked Sendable {
             }
         }
 
+        if currentSnapshot.trainerConfig.infiniteLives && currentSnapshot.lives < 99 {
+            currentSnapshot.lives = 99
+        }
+        if currentSnapshot.trainerConfig.keepBestPowerUp && currentSnapshot.mario.form != .fire {
+            upgradeMarioToFireSafely()
+        }
+
         var mario = currentSnapshot.mario
         let wasGroundedAtTickStart = mario.onGround
 
         // 2. Tick Mario transient timers (starman, post-damage flicker, fire throw pose, skid audio)
-        if mario.starTimer > 0 {
+        if currentSnapshot.trainerConfig.starmanInvincible {
+            mario.starTimer = max(mario.starTimer, 240)
+        } else if mario.starTimer > 0 {
             mario.starTimer -= 1
         }
         if mario.invincibleTimer > 0 {
@@ -1388,7 +1639,8 @@ public final class GameSimulation: @unchecked Sendable {
             projectiles: currentSnapshot.projectiles,
             effects: currentSnapshot.effects,
             nextEntityID: nextEntityID,
-            bumpedCellsThisTick: bumpedCellsThisTick
+            bumpedCellsThisTick: bumpedCellsThisTick,
+            trainerConfig: currentSnapshot.trainerConfig
         )
 
         for spawn in deferredPowerUps {
@@ -1457,8 +1709,17 @@ public final class GameSimulation: @unchecked Sendable {
 
         // Handle entity-triggered death, axe, or form transformation
         if entityCtx.triggeredMarioDeath {
-            triggerMarioDeath(pitFall: false)
-            return
+            if currentSnapshot.trainerConfig.starmanInvincible {
+                // Starman invincibility blocks all enemy/projectile deaths
+                currentSnapshot.mario.starTimer = max(currentSnapshot.mario.starTimer, 240)
+            } else if currentSnapshot.trainerConfig.keepBestPowerUp {
+                // Keep best power-up blocks enemy/projectile death and grants brief i-frames
+                upgradeMarioToFireSafely()
+                currentSnapshot.mario.invincibleTimer = max(currentSnapshot.mario.invincibleTimer, 60)
+            } else {
+                triggerMarioDeath(pitFall: false)
+                return
+            }
         }
 
         if let axeC = entityCtx.triggeredAxeCol {
@@ -1467,13 +1728,19 @@ public final class GameSimulation: @unchecked Sendable {
         }
 
         if let targetForm = entityCtx.triggeredTransform {
-            applyMarioTransformation(
-                from: prevForm,
-                to: targetForm,
-                anchorFeetY: prevFeetBeforeEntity,
-                soundEffects: &soundEffects
-            )
-            return
+            if currentSnapshot.trainerConfig.keepBestPowerUp && targetForm != .fire {
+                // Never downgrade from Fire while keepBestPowerUp is active
+                upgradeMarioToFireSafely()
+                currentSnapshot.mario.invincibleTimer = max(currentSnapshot.mario.invincibleTimer, 60)
+            } else {
+                applyMarioTransformation(
+                    from: prevForm,
+                    to: targetForm,
+                    anchorFeetY: prevFeetBeforeEntity,
+                    soundEffects: &soundEffects
+                )
+                return
+            }
         }
 
         // Check if Mario wants to latch onto an active vine item
@@ -1678,6 +1945,20 @@ public final class GameSimulation: @unchecked Sendable {
                     mario.vx = max(-airCap, mario.vx - revDecel)
                 }
             }
+
+            // Trainer: Continuous mid-air multi-jump (strict rising-edge trigger, crisp upward impulse)
+            if currentSnapshot.trainerConfig.continuousJump && justPressed.contains(.jump) {
+                let speed = abs(mario.vx)
+                takeoffSpeed = max(takeoffSpeed, speed)
+                mario.vy = -4.85
+                activeHoldGravity = SMBPhysics.holdGravityMid
+                activeFallGravity = SMBPhysics.fallGravityMid
+                mario.onGround = false
+                mario.isSkidding = false
+                didJumpAirborne = true
+                mario.pose = .jump
+                soundEffects.append(mario.form == .small ? .jumpSmall : .jumpSuper)
+            }
         }
     }
 
@@ -1708,7 +1989,11 @@ public final class GameSimulation: @unchecked Sendable {
 
         if justPressed.contains(.jump) {
             let nearSurface = mario.y <= SMBPhysics.underwaterSurfaceCeilingY + 12.0
-            mario.vy = nearSurface ? SMBPhysics.underwaterSurfaceImpulse : SMBPhysics.underwaterSwimImpulse
+            if currentSnapshot.trainerConfig.continuousJump {
+                mario.vy = nearSurface ? -1.1 : -2.6
+            } else {
+                mario.vy = nearSurface ? SMBPhysics.underwaterSurfaceImpulse : SMBPhysics.underwaterSwimImpulse
+            }
             mario.onGround = false
             didJumpAirborne = false
             swimStrokeTimer = 14
@@ -3136,6 +3421,15 @@ public final class GameSimulation: @unchecked Sendable {
         anchorFeetY: Double,
         soundEffects: inout [SoundEffect]
     ) {
+        if currentSnapshot.trainerConfig.keepBestPowerUp && newForm != .fire {
+            upgradeMarioToFireSafely()
+            currentSnapshot.mario.invincibleTimer = max(
+                currentSnapshot.mario.invincibleTimer,
+                60
+            )
+            return
+        }
+
         transformOriginForm = oldForm
         transformTargetForm = newForm
         currentSnapshot.mario.form = newForm
@@ -3175,6 +3469,13 @@ public final class GameSimulation: @unchecked Sendable {
     }
 
     private func tickGameTimer(soundEffects: inout [SoundEffect]) {
+        if currentSnapshot.trainerConfig.freezeTimer {
+            if currentSnapshot.timeRemaining > 100 {
+                currentSnapshot.hurryUp = false
+            }
+            return
+        }
+
         timerSubFrameCount += 1
         guard timerSubFrameCount >= NESConstants.framesPerTimerTick else { return }
         timerSubFrameCount = 0
@@ -3437,7 +3738,7 @@ public final class GameSimulation: @unchecked Sendable {
         case .princessEnding:
             return (currentSnapshot.levelID == .w8_4) ? .worldClearEnding : .castleClear
         case .playing, .transformFreeze, .pipeTransition, .vineClimbing:
-            if currentSnapshot.mario.starTimer > 0 {
+            if currentSnapshot.trainerConfig.starmanInvincible || currentSnapshot.mario.starTimer > 0 {
                 return .starman
             }
             switch currentSnapshot.theme {
@@ -3479,7 +3780,12 @@ public final class GameSimulation: @unchecked Sendable {
         restoringMainTiles: [TileKind]? = nil,
         restoringDefeatedSpawns: Set<Int>? = nil
     ) {
-        let keptForm: MarioForm = preserveForm ? currentSnapshot.mario.form : .small
+        let keptForm: MarioForm = currentSnapshot.trainerConfig.keepBestPowerUp
+            ? .fire
+            : (preserveForm ? currentSnapshot.mario.form : .small)
+        let keptStarTimer: Int = currentSnapshot.trainerConfig.starmanInvincible
+            ? SMBPhysics.starmanDurationFrames
+            : (preserveForm ? currentSnapshot.mario.starTimer : 0)
         activeBumpFrames.removeAll()
         multiCoinStates.removeAll()
         activePipeTransition = nil
@@ -3536,7 +3842,7 @@ public final class GameSimulation: @unchecked Sendable {
                 pose: .idle,
                 facing: .right,
                 onGround: isStandingSolid(x: spawnX, feetY: max(0.0, spawnY) + hitboxH, tiles: sub.tiles, widthCols: sub.widthCols, heightRows: sub.heightRows),
-                starTimer: currentSnapshot.mario.starTimer
+                starTimer: currentSnapshot.trainerConfig.starmanInvincible ? SMBPhysics.starmanDurationFrames : currentSnapshot.mario.starTimer
             )
 
             currentSnapshot.enemies = instantiateEnemies(from: sub.enemies, skippingDefeated: defeatedSpawnIndices)
@@ -3592,7 +3898,7 @@ public final class GameSimulation: @unchecked Sendable {
                 pose: .idle,
                 facing: .right,
                 onGround: isStandingSolid(x: spawnX, feetY: max(0.0, spawnY) + hitboxH, tiles: mainTiles, widthCols: activeLevel.widthCols, heightRows: activeLevel.heightRows),
-                starTimer: preserveForm ? currentSnapshot.mario.starTimer : 0
+                starTimer: keptStarTimer
             )
 
             currentSnapshot.enemies = instantiateEnemies(from: activeLevel.enemies, skippingDefeated: defeatedSpawnIndices)

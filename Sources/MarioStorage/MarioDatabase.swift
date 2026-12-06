@@ -60,6 +60,52 @@ public struct ReplayRecord: Sendable, Codable, Equatable {
     }
 }
 
+public struct TrainerPreferencesRecord: Sendable, Codable, Equatable {
+    public var lastSelectedStageCode: String
+    public var lastTrainerConfig: TrainerConfig
+    public var showHUDIndicator: Bool
+    public var updatedAt: String
+
+    public init(
+        lastSelectedStageCode: String = "1-1",
+        lastTrainerConfig: TrainerConfig = TrainerConfig(),
+        showHUDIndicator: Bool = true,
+        updatedAt: String = ""
+    ) {
+        self.lastSelectedStageCode = lastSelectedStageCode
+        self.lastTrainerConfig = lastTrainerConfig
+        self.showHUDIndicator = showHUDIndicator
+        self.updatedAt = updatedAt
+    }
+
+    public var lastSelectedLevelID: LevelID {
+        LevelID(code: lastSelectedStageCode) ?? .w1_1
+    }
+}
+
+public struct StageJumpHistoryEntry: Sendable, Codable, Equatable {
+    public let id: Int64
+    public let levelCode: String
+    public let source: String
+    public let createdAt: String
+
+    public init(
+        id: Int64,
+        levelCode: String,
+        source: String = "app",
+        createdAt: String
+    ) {
+        self.id = id
+        self.levelCode = levelCode
+        self.source = source
+        self.createdAt = createdAt
+    }
+
+    public var levelID: LevelID {
+        LevelID(code: levelCode) ?? .w1_1
+    }
+}
+
 public enum MarioDatabaseError: Error, LocalizedError, Sendable {
     case openFailed(path: String, code: Int32, message: String)
     case sqlFailed(context: String, code: Int32, message: String)
@@ -430,6 +476,167 @@ public final class MarioDatabase: @unchecked Sendable {
         return ""
     }
 
+    // MARK: - Trainer Preferences & Stage Jump History API
+
+    public func saveTrainerPreferences(_ record: TrainerPreferencesRecord) throws {
+        let normalizedStage = LevelID(code: record.lastSelectedStageCode)?.code ?? LevelID.w1_1.code
+        let encodedTrainer: Data
+        do {
+            encodedTrainer = try JSONEncoder().encode(record.lastTrainerConfig)
+        } catch {
+            throw MarioDatabaseError.encodingFailed(
+                context: "saveTrainerPreferences: \(error.localizedDescription)"
+            )
+        }
+
+        let trimmedUpdatedAt = record.updatedAt.trimmingCharacters(in: .whitespacesAndNewlines)
+        let timestamp = trimmedUpdatedAt.isEmpty ? Self.isoTimestampNow() : trimmedUpdatedAt
+
+        lock.lock()
+        defer { lock.unlock() }
+
+        let sql = """
+        INSERT INTO trainer_preferences (
+            singleton_id,
+            last_selected_stage,
+            last_trainer_json,
+            show_hud_indicator,
+            updated_at
+        )
+        VALUES (1, ?1, ?2, ?3, ?4)
+        ON CONFLICT(singleton_id) DO UPDATE SET
+            last_selected_stage = excluded.last_selected_stage,
+            last_trainer_json = excluded.last_trainer_json,
+            show_hud_indicator = excluded.show_hud_indicator,
+            updated_at = excluded.updated_at;
+        """
+        var stmt: OpaquePointer?
+        try prepare(sql, into: &stmt, context: "saveTrainerPreferences.prepare")
+        defer { sqlite3_finalize(stmt) }
+
+        try bindText(stmt, index: 1, value: normalizedStage)
+        try bindBlob(stmt, index: 2, data: encodedTrainer)
+        try bindInt64(stmt, index: 3, value: record.showHUDIndicator ? 1 : 0)
+        try bindText(stmt, index: 4, value: timestamp)
+
+        let stepRC = sqlite3_step(stmt)
+        guard stepRC == SQLITE_DONE else {
+            throw makeError(code: stepRC, context: "saveTrainerPreferences.step")
+        }
+    }
+
+    public func loadTrainerPreferences() -> TrainerPreferencesRecord? {
+        let rawRow: (stageCode: String, trainerBlob: Data, showHUD: Bool, updatedAt: String)? = {
+            lock.lock()
+            defer { lock.unlock() }
+
+            let sql = """
+            SELECT last_selected_stage, last_trainer_json, show_hud_indicator, updated_at
+            FROM trainer_preferences
+            WHERE singleton_id = 1
+            LIMIT 1;
+            """
+            var stmt: OpaquePointer?
+            guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else {
+                return nil
+            }
+            defer { sqlite3_finalize(stmt) }
+
+            guard sqlite3_step(stmt) == SQLITE_ROW else {
+                return nil
+            }
+            return (
+                stageCode: columnText(stmt, index: 0),
+                trainerBlob: columnBlob(stmt, index: 1),
+                showHUD: sqlite3_column_int64(stmt, 2) != 0,
+                updatedAt: columnText(stmt, index: 3)
+            )
+        }()
+
+        guard let row = rawRow else {
+            return nil
+        }
+
+        let decodedTrainer: TrainerConfig
+        if !row.trainerBlob.isEmpty,
+           let parsed = try? JSONDecoder().decode(TrainerConfig.self, from: row.trainerBlob) {
+            decodedTrainer = parsed
+        } else {
+            decodedTrainer = TrainerConfig()
+        }
+
+        let normalizedStage = LevelID(code: row.stageCode)?.code ?? LevelID.w1_1.code
+        return TrainerPreferencesRecord(
+            lastSelectedStageCode: normalizedStage,
+            lastTrainerConfig: decodedTrainer,
+            showHUDIndicator: row.showHUD,
+            updatedAt: row.updatedAt
+        )
+    }
+
+    public func recordStageJump(levelCode: String, source: String = "app") throws {
+        let trimmedCode = levelCode.trimmingCharacters(in: .whitespacesAndNewlines)
+        let normalizedCode = LevelID(code: trimmedCode)?.code ?? (trimmedCode.isEmpty ? LevelID.w1_1.code : trimmedCode)
+        let trimmedSource = source.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanSource = trimmedSource.isEmpty ? "app" : trimmedSource
+        let timestamp = Self.isoTimestampNow()
+
+        lock.lock()
+        defer { lock.unlock() }
+
+        let sql = """
+        INSERT INTO stage_jump_history (level_code, source, created_at)
+        VALUES (?1, ?2, ?3);
+        """
+        var stmt: OpaquePointer?
+        try prepare(sql, into: &stmt, context: "recordStageJump.prepare")
+        defer { sqlite3_finalize(stmt) }
+
+        try bindText(stmt, index: 1, value: normalizedCode)
+        try bindText(stmt, index: 2, value: cleanSource)
+        try bindText(stmt, index: 3, value: timestamp)
+
+        let stepRC = sqlite3_step(stmt)
+        guard stepRC == SQLITE_DONE else {
+            throw makeError(code: stepRC, context: "recordStageJump.step")
+        }
+    }
+
+    public func recordStageJump(levelID: LevelID, source: String = "app") throws {
+        try recordStageJump(levelCode: levelID.code, source: source)
+    }
+
+    public func recentStageJumps(limit: Int = 20) -> [StageJumpHistoryEntry] {
+        lock.lock()
+        defer { lock.unlock() }
+
+        let clampedLimit = max(1, min(500, limit))
+        let sql = """
+        SELECT id, level_code, source, created_at
+        FROM stage_jump_history
+        ORDER BY id DESC
+        LIMIT ?1;
+        """
+        var stmt: OpaquePointer?
+        guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else {
+            return []
+        }
+        defer { sqlite3_finalize(stmt) }
+        sqlite3_bind_int64(stmt, 1, Int64(clampedLimit))
+
+        var entries: [StageJumpHistoryEntry] = []
+        while sqlite3_step(stmt) == SQLITE_ROW {
+            let entry = StageJumpHistoryEntry(
+                id: sqlite3_column_int64(stmt, 0),
+                levelCode: columnText(stmt, index: 1),
+                source: columnText(stmt, index: 2),
+                createdAt: columnText(stmt, index: 3)
+            )
+            entries.append(entry)
+        }
+        return entries
+    }
+
     // MARK: - Internal SQLite Helpers
 
     private func configurePragmasAndSchema() throws {
@@ -473,6 +680,24 @@ public final class MarioDatabase: @unchecked Sendable {
 
         CREATE INDEX IF NOT EXISTS idx_replays_level_best
         ON replays(level_code, cleared DESC, frames_count ASC, final_score DESC);
+
+        CREATE TABLE IF NOT EXISTS trainer_preferences (
+            singleton_id INTEGER PRIMARY KEY CHECK (singleton_id = 1),
+            last_selected_stage TEXT NOT NULL DEFAULT '1-1',
+            last_trainer_json BLOB NOT NULL,
+            show_hud_indicator INTEGER NOT NULL DEFAULT 1,
+            updated_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS stage_jump_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            level_code TEXT NOT NULL,
+            source TEXT NOT NULL DEFAULT 'app',
+            created_at TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_stage_jump_history_recent
+        ON stage_jump_history(id DESC);
         """
         try exec(ddl, context: "schema.migration")
     }

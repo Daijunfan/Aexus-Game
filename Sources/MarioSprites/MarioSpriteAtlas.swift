@@ -51,14 +51,64 @@ public enum MarioSpriteAtlas {
         "B": NESPalette.marioRed
     ]
 
-    // Authentic 1985 CyclePlayerPalette ($B288) 4-phase Starman / Fire-Flower OAM attribute cycle
-    // Derived from GroundPaletteData ($8CDB..$8CEA) & FieryPaletteData ($85DF):
-    private static let starPalettes: [[Character: UInt32]] = [
-        [".": NESColor.transparent, "R": NESPalette.fireCream, "S": NESPalette.marioSkin, "B": NESPalette.marioRed],
-        [".": NESColor.transparent, "R": NESPalette.pipeGreen, "S": NESPalette.pureWhite, "B": NESPalette.marioSkin],
-        [".": NESColor.transparent, "R": NESPalette.marioRed,  "S": NESPalette.pureWhite, "B": NESPalette.marioSkin],
-        [".": NESColor.transparent, "R": NESPalette.nightBlack, "S": NESPalette.brickHighlight, "B": NESPalette.brickRed]
+    /// Authentic 2C02 3-color sprite sub-palette for one phase of Starman invincibility cycling.
+    public struct StarmanPaletteColors: Sendable, Equatable {
+        /// Primary channel ('R'): Mario's cap & overalls
+        public let primary: UInt32
+        /// Highlight channel ('S'): face, cap patch & overall buttons
+        public let highlight: UInt32
+        /// Accent channel ('B'): hair, mustache, eyes, tunic & boots
+        public let accent: UInt32
+
+        public init(primary: UInt32, highlight: UInt32, accent: UInt32) {
+            self.primary = primary
+            self.highlight = highlight
+            self.accent = accent
+        }
+
+        fileprivate var characterMap: [Character: UInt32] {
+            [
+                ".": NESColor.transparent,
+                "R": primary,
+                "S": highlight,
+                "B": accent
+            ]
+        }
+    }
+
+    public static let starPalettePhaseCount: Int = 4
+
+    // Upgraded NES 2C02 4-phase Starman high-speed cycling palettes:
+    // Every phase uses 3 distinct luminous 2C02 NTSC entries (zero black-on-black dropout)
+    // for crisp high-contrast visibility across Overworld, Underground, Underwater, and Castle themes.
+    // Phase 0: Red & Gold       ($16 Red, $37 Cream-Gold, $28 Bright Gold)
+    // Phase 1: Green & White    ($29 Lime-Green, $30 Pure White, $1A Pipe Green)
+    // Phase 2: Orange & Yellow  ($28 Bright Gold, $30 Pure White, $26 Warm Orange)
+    // Phase 3: Cyan & White     ($3C Icy Cyan, $30 Pure White, $2C Electric Cyan)
+    public static let starmanPaletteTable: [StarmanPaletteColors] = [
+        StarmanPaletteColors(
+            primary: NESPalette.marioRed,
+            highlight: NESPalette.fireCream,
+            accent: NESPalette.color2C02(0x28)
+        ),
+        StarmanPaletteColors(
+            primary: NESPalette.pipeLightGreen,
+            highlight: NESPalette.pureWhite,
+            accent: NESPalette.pipeGreen
+        ),
+        StarmanPaletteColors(
+            primary: NESPalette.color2C02(0x28),
+            highlight: NESPalette.pureWhite,
+            accent: NESPalette.questionOrange
+        ),
+        StarmanPaletteColors(
+            primary: NESPalette.undergroundCyan,
+            highlight: NESPalette.pureWhite,
+            accent: NESPalette.color2C02(0x2C)
+        )
     ]
+
+    private static let starPalettes: [[Character: UInt32]] = starmanPaletteTable.map(\.characterMap)
 
     private static let smallGrids: [[String]] = [
         // 0: idle
@@ -901,10 +951,35 @@ public enum MarioSpriteAtlas {
     }
 
     @inline(__always)
+    private static func normalizedStarPhase(_ phase: Int) -> Int {
+        let mod = phase % starPalettePhaseCount
+        return mod >= 0 ? mod : mod + starPalettePhaseCount
+    }
+
+    /// Computes the authentic NES 2C02 Starman palette cycle phase (0...3) for a given frame index.
+    /// - Parameters:
+    ///   - frameIndex: Monotonic simulation frame counter.
+    ///   - highSpeed: When `true` (default, active Starman & Trainer Starman), cycles every 2 frames (30Hz).
+    ///                When `false` (winding down), cycles every 4 frames (15Hz).
+    @inline(__always)
+    public static func starmanPhase(forFrame frameIndex: Int, highSpeed: Bool = true) -> Int {
+        let nonNegative = frameIndex & 0x7FFF_FFFF
+        let step = highSpeed ? (nonNegative >> 1) : (nonNegative >> 2)
+        return step & 3
+    }
+
+    /// Returns the 2C02 3-color sub-palette for a given Starman phase (0...3),
+    /// useful for synchronized sparkle particles or HUD accents.
+    @inline(__always)
+    public static func starmanPaletteColors(forPhase phase: Int) -> StarmanPaletteColors {
+        starmanPaletteTable[normalizedStarPhase(phase)]
+    }
+
+    @inline(__always)
     public static func sprite(form: MarioForm, pose: MarioPose, starPhase: Int?) -> PixelSprite {
         let pIdx = poseIndex(pose)
         if let star = starPhase {
-            let phase = (star >= 0 ? star : -star) % 4
+            let phase = normalizedStarPhase(star)
             if form == .small {
                 return smallStarSprites[phase][pIdx]
             } else {
@@ -919,6 +994,12 @@ public enum MarioSpriteAtlas {
         case .fire:
             return superFireSprites[pIdx]
         }
+    }
+
+    /// Convenience overload selecting the pre-baked Starman sprite directly from a simulation frame index.
+    @inline(__always)
+    public static func sprite(form: MarioForm, pose: MarioPose, starFrame frameIndex: Int, highSpeed: Bool = true) -> PixelSprite {
+        sprite(form: form, pose: pose, starPhase: starmanPhase(forFrame: frameIndex, highSpeed: highSpeed))
     }
 
     /// Optional helper returning Small Fiery Mario (classic 1985 glitch/variant state) if ever needed.

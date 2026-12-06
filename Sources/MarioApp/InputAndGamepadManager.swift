@@ -19,6 +19,17 @@ enum AppShortcutCommand: Sendable, Equatable {
     case menuRight
     case menuConfirm
     case menuBack
+    // Real-time Trainer & 32-Stage Select commands
+    case toggleTrainerPanel
+    case toggleStageSelectPanel
+    case toggleInfiniteLives
+    case toggleKeepBestPowerUp
+    case toggleStarmanInvincible
+    case toggleContinuousJump
+    case toggleFreezeTimer
+    case disableAllCheats
+    case previousStage
+    case nextStage
 }
 
 @MainActor
@@ -31,6 +42,10 @@ final class InputAndGamepadManager {
     private var latchedVerticalUp: Bool?
     private var shiftModifierHeld: Bool = false
     private var pendingCommands: [AppShortcutCommand] = []
+
+    /// Optional synchronized overlay state so keyboard/gamepad navigation works seamlessly
+    /// even when MetalPixelView only forwards `(sceneMode, pauseMenuOpen)`.
+    var activeOverlayMode: GameOverlayMode = .none
 
     private var previousGamepadButtons: InputButtons = []
     private var previousGamepadMenuPressed: Bool = false
@@ -106,13 +121,16 @@ final class InputAndGamepadManager {
     func handleKeyDown(
         _ event: NSEvent,
         sceneMode: GameSceneMode,
-        pauseMenuOpen: Bool = false
+        pauseMenuOpen: Bool = false,
+        overlayMode: GameOverlayMode? = nil
     ) -> Bool {
         let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        let keyCode = event.keyCode
 
+        // 1. Command shortcuts (non-repeating edge triggers)
         if modifiers.contains(.command) {
             guard !event.isARepeat else { return true }
-            switch event.keyCode {
+            switch keyCode {
             case 46: // Command + M
                 pendingCommands.append(.toggleMute)
                 return true
@@ -123,11 +141,31 @@ final class InputAndGamepadManager {
                     pendingCommands.append(.toggleCRTScanlines)
                 }
                 return true
-            case 40: // Command + K
-                pendingCommands.append(.toggleClassicCamera)
+            case 40: // Command + K (Trainer Panel) / Shift + Command + K (Classic Camera Lock)
+                if modifiers.contains(.shift) {
+                    pendingCommands.append(.toggleClassicCamera)
+                } else {
+                    pendingCommands.append(.toggleTrainerPanel)
+                }
                 return true
-            case 5: // Command + G
-                pendingCommands.append(.toggleGhostShadow)
+            case 5: // Command + G (32-Stage Select Panel) / Shift + Command + G (Ghost Shadow)
+                if modifiers.contains(.shift) {
+                    pendingCommands.append(.toggleGhostShadow)
+                } else {
+                    pendingCommands.append(.toggleStageSelectPanel)
+                }
+                return true
+            case 29, 82: // Command + 0 (Disable All Cheats); Shift + Command + 0 left to menu Reset Size
+                if modifiers.contains(.shift) {
+                    return false
+                }
+                pendingCommands.append(.disableAllCheats)
+                return true
+            case 33: // Command + [ (Previous Stage)
+                pendingCommands.append(.previousStage)
+                return true
+            case 30: // Command + ] (Next Stage)
+                pendingCommands.append(.nextStage)
                 return true
             case 1: // Command + S
                 pendingCommands.append(.quickSave)
@@ -143,24 +181,155 @@ final class InputAndGamepadManager {
             }
         }
 
-        let keyCode = event.keyCode
-
-        // Function hotkeys (non-repeating edge triggers)
-        switch keyCode {
-        case 96: // F5 Quick Save
-            if !event.isARepeat {
-                pendingCommands.append(.quickSave)
+        // 2. Option + 1..5 real-time cheat toggles (zero-restart hotkeys)
+        if modifiers.contains(.option) && !modifiers.contains(.control) {
+            switch keyCode {
+            case 18, 83: // Option + 1 -> Infinite Lives
+                if !event.isARepeat {
+                    pendingCommands.append(.toggleInfiniteLives)
+                }
+                return true
+            case 19, 84: // Option + 2 -> Keep Best Power-Up (Fire)
+                if !event.isARepeat {
+                    pendingCommands.append(.toggleKeepBestPowerUp)
+                }
+                return true
+            case 20, 85: // Option + 3 -> Starman Invincible
+                if !event.isARepeat {
+                    pendingCommands.append(.toggleStarmanInvincible)
+                }
+                return true
+            case 21, 86: // Option + 4 -> Continuous Multi-Jump
+                if !event.isARepeat {
+                    pendingCommands.append(.toggleContinuousJump)
+                }
+                return true
+            case 23, 87: // Option + 5 -> Freeze Timer
+                if !event.isARepeat {
+                    pendingCommands.append(.toggleFreezeTimer)
+                }
+                return true
+            default:
+                break
             }
-            return true
-        case 100: // F8 Quick Load
-            if !event.isARepeat {
-                pendingCommands.append(.quickLoad)
-            }
-            return true
-        default:
-            break
         }
 
+        // 3. Function hotkeys (F1..F9, non-repeating edge triggers, available in any state)
+        if !modifiers.contains(.control) {
+            switch keyCode {
+            case 122: // F1 -> Infinite Lives
+                if !event.isARepeat {
+                    pendingCommands.append(.toggleInfiniteLives)
+                }
+                return true
+            case 120: // F2 -> Keep Best Power-Up (Fire)
+                if !event.isARepeat {
+                    pendingCommands.append(.toggleKeepBestPowerUp)
+                }
+                return true
+            case 99: // F3 -> Starman Invincible
+                if !event.isARepeat {
+                    pendingCommands.append(.toggleStarmanInvincible)
+                }
+                return true
+            case 118: // F4 -> Continuous Multi-Jump
+                if !event.isARepeat {
+                    pendingCommands.append(.toggleContinuousJump)
+                }
+                return true
+            case 96: // F5 -> Freeze Timer
+                if !event.isARepeat {
+                    pendingCommands.append(.toggleFreezeTimer)
+                }
+                return true
+            case 97: // F6 -> Toggle Real-Time Trainer Panel
+                if !event.isARepeat {
+                    pendingCommands.append(.toggleTrainerPanel)
+                }
+                return true
+            case 98: // F7 -> Toggle 32-Stage Select Panel
+                if !event.isARepeat {
+                    pendingCommands.append(.toggleStageSelectPanel)
+                }
+                return true
+            case 100: // F8 -> Quick Load
+                if !event.isARepeat {
+                    pendingCommands.append(.quickLoad)
+                }
+                return true
+            case 101: // F9 -> Quick Save
+                if !event.isARepeat {
+                    pendingCommands.append(.quickSave)
+                }
+                return true
+            default:
+                break
+            }
+        }
+
+        let effectiveOverlay = resolveOverlayMode(pauseMenuOpen: pauseMenuOpen, explicitOverlay: overlayMode)
+        let anyOverlayOpen = (effectiveOverlay != .none) || pauseMenuOpen
+
+        // 4. Overlay navigation (Pause Menu / Trainer Panel / 32-Stage Select Panel)
+        // Works seamlessly whether invoked from Title Screen, Active Gameplay, or Paused state.
+        if anyOverlayOpen {
+            switch keyCode {
+            case 53: // Esc -> close current overlay / return
+                if !event.isARepeat {
+                    pendingCommands.append(.menuBack)
+                }
+                return true
+
+            case 126, 13: // Up / W
+                pendingCommands.append(.menuUp)
+                return true
+
+            case 125, 1: // Down / S
+                pendingCommands.append(.menuDown)
+                return true
+
+            case 123, 0: // Left / A
+                pendingCommands.append(.menuLeft)
+                return true
+
+            case 124, 2: // Right / D
+                pendingCommands.append(.menuRight)
+                return true
+
+            case 36, 76, 49, 6, 40, 8: // Return / Enter / Space / Z / K / C -> toggle / confirm
+                if !event.isARepeat {
+                    pendingCommands.append(.menuConfirm)
+                }
+                return true
+
+            case 51, 7, 38: // Backspace / X / J -> back / close overlay
+                if !event.isARepeat {
+                    pendingCommands.append(.menuBack)
+                }
+                return true
+
+            case 48: // Tab -> dismiss pause overlay when in pauseMenu; otherwise back
+                if !event.isARepeat {
+                    if effectiveOverlay == .pauseMenu && sceneMode == .paused {
+                        pendingCommands.append(.togglePauseMenu)
+                    } else {
+                        pendingCommands.append(.menuBack)
+                    }
+                }
+                return true
+
+            case 35: // P -> resume if in pauseMenu during paused gameplay; ignored inside trainer/stage overlays
+                if !event.isARepeat && effectiveOverlay == .pauseMenu && sceneMode == .paused {
+                    pendingCommands.append(.toggleCleanPause)
+                }
+                return true
+
+            default:
+                return true
+            }
+        }
+
+        // 5. Clean Paused state (no overlay panel open)
         if sceneMode == .paused {
             switch keyCode {
             case 53, 35: // Esc or P -> resume gameplay directly
@@ -169,43 +338,18 @@ final class InputAndGamepadManager {
                 }
                 return true
 
-            case 126, 13: // Up / W
-                if pauseMenuOpen {
-                    pendingCommands.append(.menuUp)
-                } else if !event.isARepeat {
+            case 126, 13, 125, 1: // Up / W / Down / S -> open retro options menu
+                if !event.isARepeat {
                     pendingCommands.append(.togglePauseMenu)
                 }
                 return true
 
-            case 125, 1: // Down / S
-                if pauseMenuOpen {
-                    pendingCommands.append(.menuDown)
-                } else if !event.isARepeat {
-                    pendingCommands.append(.togglePauseMenu)
-                }
+            case 123, 0, 124, 2: // Left / A / Right / D -> swallow while cleanly paused
                 return true
 
-            case 123, 0: // Left / A
-                if pauseMenuOpen {
-                    pendingCommands.append(.menuLeft)
-                }
-                return true
-
-            case 124, 2: // Right / D
-                if pauseMenuOpen {
-                    pendingCommands.append(.menuRight)
-                }
-                return true
-
-            case 36, 76: // Return / Enter (NES Start)
+            case 36, 76, 49, 6, 40, 8, 51, 7, 38: // Start / A / B -> resume gameplay
                 if !event.isARepeat {
-                    pendingCommands.append(pauseMenuOpen ? .menuConfirm : .toggleCleanPause)
-                }
-                return true
-
-            case 49, 6, 40, 8: // Space / Z / K / C
-                if !event.isARepeat {
-                    pendingCommands.append(pauseMenuOpen ? .menuConfirm : .toggleCleanPause)
+                    pendingCommands.append(.toggleCleanPause)
                 }
                 return true
 
@@ -215,18 +359,12 @@ final class InputAndGamepadManager {
                 }
                 return true
 
-            case 51, 7, 38: // Backspace / X / J -> dismiss options overlay or resume
-                if !event.isARepeat {
-                    pendingCommands.append(pauseMenuOpen ? .menuBack : .toggleCleanPause)
-                }
-                return true
-
             default:
                 return true
             }
         }
 
-        // Active gameplay / non-paused states
+        // 6. Active gameplay / non-paused states
         switch keyCode {
         case 53: // Esc -> open retro options pause menu during active play
             if !event.isARepeat && (sceneMode == .playing || sceneMode == .vineClimbing) {
@@ -279,11 +417,19 @@ final class InputAndGamepadManager {
 
     func pollFrameInput(
         sceneMode: GameSceneMode,
-        pauseMenuOpen: Bool = false
+        pauseMenuOpen: Bool = false,
+        overlayMode: GameOverlayMode? = nil
     ) -> (buttons: InputButtons, commands: [AppShortcutCommand]) {
-        let isPaused = (sceneMode == .paused)
+        let effectiveOverlay = resolveOverlayMode(pauseMenuOpen: pauseMenuOpen, explicitOverlay: overlayMode)
+        let anyOverlayOpen = (effectiveOverlay != .none) || pauseMenuOpen
+        let suppressGameplayButtons = (sceneMode == .paused) || anyOverlayOpen
+
         var buttons = keyboardButtons()
-        let gamepadButtons = pollGamepads(sceneMode: sceneMode, pauseMenuOpen: pauseMenuOpen)
+        let gamepadButtons = pollGamepads(
+            sceneMode: sceneMode,
+            pauseMenuOpen: anyOverlayOpen,
+            overlayMode: effectiveOverlay
+        )
         buttons.formUnion(gamepadButtons)
 
         // Final safety SOCD guard if keyboard + gamepad oppose simultaneously
@@ -311,7 +457,20 @@ final class InputAndGamepadManager {
             pendingCommands.removeAll(keepingCapacity: true)
         }
 
-        return (isPaused ? [] : buttons, commands)
+        return (suppressGameplayButtons ? [] : buttons, commands)
+    }
+
+    private func resolveOverlayMode(
+        pauseMenuOpen: Bool,
+        explicitOverlay: GameOverlayMode?
+    ) -> GameOverlayMode {
+        if let explicitOverlay {
+            return explicitOverlay
+        }
+        if activeOverlayMode != .none {
+            return activeOverlayMode
+        }
+        return pauseMenuOpen ? .pauseMenu : .none
     }
 
     private func recordKeyPress(_ keyCode: UInt16, isRepeat: Bool) {
@@ -386,7 +545,11 @@ final class InputAndGamepadManager {
         return out
     }
 
-    private func pollGamepads(sceneMode: GameSceneMode, pauseMenuOpen: Bool) -> InputButtons {
+    private func pollGamepads(
+        sceneMode: GameSceneMode,
+        pauseMenuOpen: Bool,
+        overlayMode: GameOverlayMode
+    ) -> InputButtons {
         guard gamepadMonitoringEnabled else { return [] }
         let controllers = GCController.controllers()
         guard !controllers.isEmpty else {
@@ -397,6 +560,8 @@ final class InputAndGamepadManager {
             previousGamepadCancelPressed = false
             return []
         }
+
+        let anyOverlayOpen = pauseMenuOpen || (overlayMode != .none)
 
         var combined: InputButtons = []
         var menuPressed = false
@@ -437,15 +602,17 @@ final class InputAndGamepadManager {
                 }
                 if pad.buttonOptions?.isPressed == true {
                     startPressed = true
-                    if sceneMode == .titleScreen {
-                        combined.insert(.select)
-                    } else if sceneMode != .playing && sceneMode != .vineClimbing && sceneMode != .paused {
-                        combined.insert(.start)
+                    if !anyOverlayOpen {
+                        if sceneMode == .titleScreen {
+                            combined.insert(.select)
+                        } else if sceneMode != .playing && sceneMode != .vineClimbing && sceneMode != .paused {
+                            combined.insert(.start)
+                        }
                     }
                 }
                 if pad.buttonMenu.isPressed {
                     menuPressed = true
-                    if sceneMode == .titleScreen || sceneMode == .gameOver || sceneMode == .princessEnding {
+                    if !anyOverlayOpen && (sceneMode == .titleScreen || sceneMode == .gameOver || sceneMode == .princessEnding) {
                         combined.insert(.start)
                     }
                 }
@@ -463,7 +630,7 @@ final class InputAndGamepadManager {
                 }
                 if micro.buttonMenu.isPressed {
                     menuPressed = true
-                    if sceneMode == .titleScreen {
+                    if !anyOverlayOpen && sceneMode == .titleScreen {
                         combined.insert(.start)
                     }
                 }
@@ -471,18 +638,12 @@ final class InputAndGamepadManager {
         }
 
         let isPaused = (sceneMode == .paused)
-        if !isPaused && (sceneMode == .playing || sceneMode == .vineClimbing) {
+        if anyOverlayOpen {
             if menuPressed && !previousGamepadMenuPressed {
-                pendingCommands.append(.togglePauseMenu)
+                pendingCommands.append(.menuBack)
             } else if startPressed && !previousGamepadStartPressed {
-                pendingCommands.append(.toggleCleanPause)
-            }
-        } else if isPaused {
-            if menuPressed && !previousGamepadMenuPressed {
-                pendingCommands.append(.toggleCleanPause)
-            } else if startPressed && !previousGamepadStartPressed {
-                pendingCommands.append(pauseMenuOpen ? .menuConfirm : .toggleCleanPause)
-            } else if pauseMenuOpen {
+                pendingCommands.append(.menuConfirm)
+            } else {
                 if combined.contains(.up) && !previousGamepadButtons.contains(.up) {
                     pendingCommands.append(.menuUp)
                 }
@@ -500,6 +661,18 @@ final class InputAndGamepadManager {
                 } else if cancelPressed && !previousGamepadCancelPressed {
                     pendingCommands.append(.menuBack)
                 }
+            }
+        } else if !isPaused && (sceneMode == .playing || sceneMode == .vineClimbing) {
+            if menuPressed && !previousGamepadMenuPressed {
+                pendingCommands.append(.togglePauseMenu)
+            } else if startPressed && !previousGamepadStartPressed {
+                pendingCommands.append(.toggleCleanPause)
+            }
+        } else if isPaused {
+            if menuPressed && !previousGamepadMenuPressed {
+                pendingCommands.append(.toggleCleanPause)
+            } else if startPressed && !previousGamepadStartPressed {
+                pendingCommands.append(.toggleCleanPause)
             } else if (confirmPressed && !previousGamepadConfirmPressed)
                         || (cancelPressed && !previousGamepadCancelPressed) {
                 pendingCommands.append(.toggleCleanPause)

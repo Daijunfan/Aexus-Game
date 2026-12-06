@@ -46,15 +46,16 @@ public final class NESFrameRenderer: @unchecked Sendable {
     // MARK: - Master 256x240 Scene Compositor
 
     public func render(snapshot: GameWorldSnapshot) -> FrameBuffer {
+        var fb: FrameBuffer
         switch snapshot.sceneMode {
         case .titleScreen:
-            return renderTitleScreen(snapshot: snapshot)
+            fb = renderTitleScreen(snapshot: snapshot)
         case .levelIntro:
-            return renderBlackInterstitial(snapshot: snapshot, mode: .levelIntro)
+            fb = renderBlackInterstitial(snapshot: snapshot, mode: .levelIntro)
         case .timeUp:
-            return renderBlackInterstitial(snapshot: snapshot, mode: .timeUp)
+            fb = renderBlackInterstitial(snapshot: snapshot, mode: .timeUp)
         case .gameOver:
-            return renderBlackInterstitial(snapshot: snapshot, mode: .gameOver)
+            fb = renderBlackInterstitial(snapshot: snapshot, mode: .gameOver)
         case .playing,
              .transformFreeze,
              .pipeTransition,
@@ -64,12 +65,29 @@ public final class NESFrameRenderer: @unchecked Sendable {
              .bowserDefeatSequence,
              .princessEnding,
              .paused:
-            var fb = renderWorldGameplay(snapshot: snapshot)
+            fb = renderWorldGameplay(snapshot: snapshot)
+        }
+
+        // Compact retro cheat status badges & toast (zero extra pixels when all cheats are OFF and toast is empty)
+        if snapshot.overlayMode == .none && (snapshot.trainerConfig.hasAnyActive || !snapshot.trainerToastText.isEmpty) {
+            drawTrainerStatusOverlay(into: &fb, snapshot: snapshot)
+        }
+
+        // Modal overlays (Trainer Panel / 32-Stage Select Panel / Pause Menu)
+        switch snapshot.overlayMode {
+        case .trainerPanel:
+            drawTrainerPanelOverlay(into: &fb, snapshot: snapshot)
+        case .stageSelectPanel:
+            drawStageSelectOverlay(into: &fb, snapshot: snapshot)
+        case .pauseMenu:
+            drawPauseOverlay(into: &fb, snapshot: snapshot)
+        case .none:
             if snapshot.sceneMode == .paused {
                 drawPauseOverlay(into: &fb, snapshot: snapshot)
             }
-            return fb
         }
+
+        return fb
     }
 
     // MARK: - Integer Nearest-Neighbor Upscaler & CRT Phosphor Scanlines
@@ -935,16 +953,17 @@ public final class NESFrameRenderer: @unchecked Sendable {
 
     private func drawMario(into fb: inout FrameBuffer, snapshot: GameWorldSnapshot, camX: Int) {
         let mario = snapshot.mario
+        let isStarmanActive = snapshot.trainerConfig.starmanInvincible || mario.starTimer > 0
 
         // Post-hit invulnerability 30Hz blink skip (does not apply to Starman or transformFreeze)
         if mario.invincibleTimer > 0
-            && mario.starTimer == 0
+            && !isStarmanActive
             && snapshot.sceneMode == .playing
             && ((snapshot.frameIndex / 2) & 1) == 1 {
             return
         }
 
-        let starPhase: Int? = (mario.starTimer > 0) ? ((snapshot.frameIndex / 2) & 3) : nil
+        let starPhase: Int? = isStarmanActive ? ((abs(snapshot.frameIndex) / 2) & 3) : nil
         let sx = Int(floor(mario.x)) - camX
         let feetY = Int(floor(mario.y + mario.hitboxHeight))
 
@@ -954,7 +973,7 @@ public final class NESFrameRenderer: @unchecked Sendable {
         if snapshot.sceneMode == .transformFreeze || mario.pose == .transforming {
             let sprite: PixelSprite
             if mario.form == .fire {
-                let flashPhase = (snapshot.frameIndex / 2) & 3
+                let flashPhase = (abs(snapshot.frameIndex) / 2) & 3
                 sprite = MarioSpriteAtlas.sprite(form: .fire, pose: .idle, starPhase: flashPhase)
             } else {
                 let cycle: [Int] = (mario.form == .small)
@@ -972,6 +991,9 @@ public final class NESFrameRenderer: @unchecked Sendable {
             }
             let oriented = (mario.facing == .left) ? sprite.flippedHorizontally() : sprite
             Self.blitSprite(&fb, sprite: oriented, x: sx, y: feetY - oriented.height)
+            if isStarmanActive {
+                drawStarmanSparkles(into: &fb, marioX: sx, feetY: feetY, spriteHeight: oriented.height, frame: snapshot.frameIndex)
+            }
             return
         }
 
@@ -980,6 +1002,10 @@ public final class NESFrameRenderer: @unchecked Sendable {
             ? baseSprite.flippedHorizontally()
             : baseSprite
         Self.blitSprite(&fb, sprite: oriented, x: sx, y: feetY - oriented.height)
+
+        if isStarmanActive && mario.pose != .dead {
+            drawStarmanSparkles(into: &fb, marioX: sx, feetY: feetY, spriteHeight: oriented.height, frame: snapshot.frameIndex)
+        }
     }
 
     private func drawEffects(into fb: inout FrameBuffer, snapshot: GameWorldSnapshot, camX: Int) {
@@ -1102,6 +1128,468 @@ public final class NESFrameRenderer: @unchecked Sendable {
                 let valColor = isSel ? NESPalette.brickHighlight : NESPalette.marioSkin
                 Self.drawText(&fb, valStr, x: valX, y: iy, color: valColor)
             }
+        }
+    }
+
+    // MARK: - 7. Starman 2C02 Sparkle Particles, Compact Trainer HUD Badges, Trainer Panel & 32-Stage Select
+
+    private func drawStarmanSparkles(
+        into fb: inout FrameBuffer,
+        marioX: Int,
+        feetY: Int,
+        spriteHeight: Int,
+        frame: Int
+    ) {
+        let positive = abs(frame)
+        let cx = Double(marioX) + 8.0
+        let cy = Double(feetY) - Double(spriteHeight) * 0.5
+        let rx = 11.5
+        let ry = Double(spriteHeight) * 0.54 + 3.0
+        let palettes = MarioSpriteAtlas.starmanPaletteTable
+
+        for i in 0..<4 {
+            let phaseAngle = Double(positive) * 0.16 + Double(i) * (.pi * 0.5)
+            let radialPulse = 1.0 + 0.12 * sin(Double(positive) * 0.28 + Double(i) * 1.3)
+            let px = Int((cx + cos(phaseAngle) * rx * radialPulse).rounded())
+            let py = Int((cy + sin(phaseAngle) * ry * radialPulse).rounded())
+
+            // Skip off-screen sparkles
+            if px < -3 || px >= NESConstants.screenWidth + 3 || py < -3 || py >= NESConstants.screenHeight + 3 {
+                continue
+            }
+
+            let palIdx = ((positive / 2) + i) % max(1, palettes.count)
+            let coreColor = palettes.isEmpty ? NESPalette.pureWhite : palettes[palIdx].highlight
+            let armColor = palettes.isEmpty ? NESPalette.marioSkin : palettes[palIdx].primary
+            let isLarge = (((positive / 3) + i) & 1) == 0
+
+            if isLarge {
+                // 5x5 retro 2C02 four-point pixel star
+                fb.setPixel(x: px, y: py, color: coreColor)
+                fb.setPixel(x: px - 1, y: py, color: armColor)
+                fb.setPixel(x: px + 1, y: py, color: armColor)
+                fb.setPixel(x: px, y: py - 1, color: armColor)
+                fb.setPixel(x: px, y: py + 1, color: armColor)
+                fb.setPixel(x: px - 2, y: py, color: coreColor)
+                fb.setPixel(x: px + 2, y: py, color: coreColor)
+                fb.setPixel(x: px, y: py - 2, color: coreColor)
+                fb.setPixel(x: px, y: py + 2, color: coreColor)
+            } else {
+                // 3x3 compact twinkling cross
+                fb.setPixel(x: px, y: py, color: coreColor)
+                fb.setPixel(x: px - 1, y: py, color: armColor)
+                fb.setPixel(x: px + 1, y: py, color: armColor)
+                fb.setPixel(x: px, y: py - 1, color: armColor)
+                fb.setPixel(x: px, y: py + 1, color: armColor)
+            }
+        }
+    }
+
+    private func drawTrainerStatusOverlay(into fb: inout FrameBuffer, snapshot: GameWorldSnapshot) {
+        let cfg = snapshot.trainerConfig
+
+        // 1. Compact bottom-left retro pixel badges (ONLY active cheats are shown)
+        if cfg.hasAnyActive {
+            let positive = abs(snapshot.frameIndex)
+            let palettes = MarioSpriteAtlas.starmanPaletteTable
+            let starBorder = palettes.isEmpty
+                ? NESPalette.marioSkin
+                : palettes[(positive / 3) % palettes.count].primary
+
+            var badges: [(label: String, border: UInt32, text: UInt32)] = []
+            if cfg.infiniteLives {
+                badges.append(("INF", NESPalette.pipeLightGreen, NESPalette.pipeLightGreen))
+            }
+            if cfg.keepBestPowerUp {
+                badges.append(("FIRE", NESPalette.marioRed, NESPalette.fireCream))
+            }
+            if cfg.starmanInvincible {
+                badges.append(("STAR", starBorder, NESPalette.pureWhite))
+            }
+            if cfg.continuousJump {
+                badges.append(("JUMP", NESPalette.cloudCyan, NESPalette.pureWhite))
+            }
+            if cfg.freezeTimer {
+                badges.append(("TIME", NESPalette.marioSkin, NESPalette.pureWhite))
+            }
+
+            var bx = 6
+            let by = 227
+            let bh = 10
+            for badge in badges {
+                let bw = badge.label.count * 5 + 5
+                if bx + bw > NESConstants.screenWidth - 4 { break }
+                Self.fillRect(&fb, x: bx + 1, y: by + 1, w: bw, h: bh, color: NESPalette.nightBlack)
+                Self.fillRect(&fb, x: bx, y: by, w: bw, h: bh, color: NESPalette.nightBlack)
+                Self.strokeRect(&fb, x: bx, y: by, w: bw, h: bh, color: badge.border)
+                Self.drawMicroText(&fb, badge.label, x: bx + 3, y: by + 3, color: badge.text)
+                bx += bw + 3
+            }
+        }
+
+        // 2. Lightweight centered retro toast banner right below the top HUD (y = 35)
+        let toast = snapshot.trainerToastText.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !toast.isEmpty {
+            let upper = toast.uppercased()
+            if upper.count <= 26 {
+                let textW = upper.count * 8
+                let boxW = min(240, textW + 12)
+                let boxH = 14
+                let boxX = (NESConstants.screenWidth - boxW) / 2
+                let boxY = 35
+                Self.fillRect(&fb, x: boxX + 1, y: boxY + 1, w: boxW, h: boxH, color: NESPalette.nightBlack)
+                Self.fillRect(&fb, x: boxX, y: boxY, w: boxW, h: boxH, color: NESPalette.nightBlack)
+                Self.strokeRect(&fb, x: boxX, y: boxY, w: boxW, h: boxH, color: NESPalette.brickHighlight)
+                Self.drawText(&fb, upper, x: boxX + (boxW - textW) / 2, y: boxY + 3, color: NESPalette.marioSkin)
+            } else {
+                let clipped = String(upper.prefix(44))
+                let textW = clipped.count * 5
+                let boxW = min(240, textW + 10)
+                let boxH = 11
+                let boxX = (NESConstants.screenWidth - boxW) / 2
+                let boxY = 36
+                Self.fillRect(&fb, x: boxX + 1, y: boxY + 1, w: boxW, h: boxH, color: NESPalette.nightBlack)
+                Self.fillRect(&fb, x: boxX, y: boxY, w: boxW, h: boxH, color: NESPalette.nightBlack)
+                Self.strokeRect(&fb, x: boxX, y: boxY, w: boxW, h: boxH, color: NESPalette.brickHighlight)
+                Self.drawMicroText(&fb, clipped, x: boxX + (boxW - textW) / 2, y: boxY + 3, color: NESPalette.marioSkin)
+            }
+        }
+    }
+
+    private func drawTrainerPanelOverlay(into fb: inout FrameBuffer, snapshot: GameWorldSnapshot) {
+        let cfg = snapshot.trainerConfig
+        let boxX = 12
+        let boxY = 38
+        let boxW = 232
+        let boxH = 166
+
+        Self.drawPlaqueWindow(&fb, x: boxX, y: boxY, w: boxW, h: boxH)
+
+        // Header: "LIVE TRAINER" + active count "X/5"
+        Self.drawText(&fb, "LIVE TRAINER", x: 76, y: boxY + 6, color: NESPalette.marioSkin)
+        let countStr = "\(cfg.activeCount)/5"
+        let countColor = cfg.hasAnyActive ? NESPalette.pipeLightGreen : NESPalette.castleSilver
+        Self.drawMicroText(&fb, countStr, x: boxX + boxW - 24, y: boxY + 8, color: countColor)
+        Self.fillRect(&fb, x: boxX + 8, y: boxY + 17, w: boxW - 16, h: 1, color: NESPalette.brickRed)
+
+        struct TrainerRowSpec {
+            let hotkey: String
+            let title: String
+            let isOn: Bool
+            let isAction: Bool
+            let accent: UInt32
+        }
+
+        let positive = abs(snapshot.frameIndex)
+        let palettes = MarioSpriteAtlas.starmanPaletteTable
+        let starAccent = palettes.isEmpty
+            ? NESPalette.marioSkin
+            : palettes[(positive / 3) % palettes.count].primary
+
+        let rows: [TrainerRowSpec] = [
+            TrainerRowSpec(hotkey: "F1", title: "INF LIVES", isOn: cfg.infiniteLives, isAction: false, accent: NESPalette.pipeLightGreen),
+            TrainerRowSpec(hotkey: "F2", title: "FIRE LOCK", isOn: cfg.keepBestPowerUp, isAction: false, accent: NESPalette.marioRed),
+            TrainerRowSpec(hotkey: "F3", title: "STARMAN", isOn: cfg.starmanInvincible, isAction: false, accent: starAccent),
+            TrainerRowSpec(hotkey: "F4", title: "AIR JUMP", isOn: cfg.continuousJump, isAction: false, accent: NESPalette.cloudCyan),
+            TrainerRowSpec(hotkey: "F5", title: "FREEZE TIME", isOn: cfg.freezeTimer, isAction: false, accent: NESPalette.marioSkin),
+            TrainerRowSpec(hotkey: "C0", title: "DISABLE ALL", isOn: false, isAction: true, accent: NESPalette.brickHighlight)
+        ]
+
+        let selected = min(max(0, snapshot.trainerSelectedIndex), rows.count - 1)
+        let cursor = NESBitmapFont.cursorMushroom()
+        let startY = boxY + 23
+        let rowPitch = 19
+
+        for (idx, row) in rows.enumerated() {
+            let ry = startY + idx * rowPitch
+            let isSel = (idx == selected)
+
+            if isSel {
+                Self.fillRect(&fb, x: boxX + 4, y: ry - 3, w: boxW - 8, h: 15, color: NESPalette.undergroundNavy)
+                Self.fillRect(&fb, x: boxX + 4, y: ry - 3, w: 2, h: 15, color: NESPalette.marioSkin)
+                Self.blitSprite(&fb, sprite: cursor, x: boxX + 8, y: ry)
+            }
+
+            // Compact hotkey pill ("F1".."F5", "C0")
+            let keyX = boxX + 19
+            let keyY = ry
+            let keyW = 15
+            let keyH = 9
+            Self.fillRect(&fb, x: keyX, y: keyY, w: keyW, h: keyH, color: NESPalette.nightBlack)
+            Self.strokeRect(&fb, x: keyX, y: keyY, w: keyW, h: keyH, color: isSel ? NESPalette.marioSkin : NESPalette.castleGrey)
+            Self.drawMicroText(&fb, row.hotkey, x: keyX + 3, y: keyY + 2, color: isSel ? NESPalette.marioSkin : NESPalette.castleSilver)
+
+            // Row label
+            let labelColor: UInt32
+            if row.isAction {
+                labelColor = isSel ? NESPalette.brickHighlight : NESPalette.marioRed
+            } else {
+                labelColor = isSel ? NESPalette.pureWhite : (row.isOn ? NESPalette.fireCream : NESPalette.castleSilver)
+            }
+            Self.drawText(&fb, row.title, x: boxX + 38, y: ry, color: labelColor)
+
+            // Right-side ON/OFF pixel status LED or RESET tag
+            if row.isAction {
+                let tagX = boxX + boxW - 46
+                Self.fillRect(&fb, x: tagX, y: ry - 1, w: 36, h: 10, color: NESPalette.nightBlack)
+                Self.strokeRect(&fb, x: tagX, y: ry - 1, w: 36, h: 10, color: isSel ? NESPalette.brickHighlight : NESPalette.brickRed)
+                Self.drawMicroText(&fb, "RESET", x: tagX + 6, y: ry + 2, color: isSel ? NESPalette.pureWhite : NESPalette.brickHighlight)
+            } else {
+                let ledX = boxX + boxW - 44
+                let ledY = ry + 1
+                let ledOuter = row.isOn ? row.accent : NESPalette.castleGrey
+                let ledInner = row.isOn ? NESPalette.pureWhite : NESPalette.nightBlack
+                Self.fillRect(&fb, x: ledX, y: ledY, w: 5, h: 5, color: ledOuter)
+                Self.fillRect(&fb, x: ledX + 1, y: ledY + 1, w: 3, h: 3, color: ledInner)
+
+                let stateStr = row.isOn ? "ON" : "OFF"
+                let stateColor = row.isOn ? NESPalette.pipeLightGreen : NESPalette.castleGrey
+                Self.drawText(&fb, stateStr, x: ledX + 9, y: ry, color: stateColor)
+            }
+        }
+
+        // Bottom control hints
+        Self.fillRect(&fb, x: boxX + 8, y: boxY + 140, w: boxW - 16, h: 1, color: NESPalette.brickRed)
+        let hint1 = "UP/DN:SELECT  ENTER:TOGGLE"
+        let hint2 = "F1-F5:HOTKEY  CMD+0:OFF  ESC:BACK"
+        Self.drawMicroText(&fb, hint1, x: boxX + (boxW - hint1.count * 5) / 2, y: boxY + 146, color: NESPalette.castleSilver)
+        Self.drawMicroText(&fb, hint2, x: boxX + (boxW - hint2.count * 5) / 2, y: boxY + 154, color: NESPalette.castleSilver)
+    }
+
+    private func drawStageSelectOverlay(into fb: inout FrameBuffer, snapshot: GameWorldSnapshot) {
+        let boxX = 8
+        let boxY = 34
+        let boxW = 240
+        let boxH = 182
+
+        Self.drawPlaqueWindow(&fb, x: boxX, y: boxY, w: boxW, h: boxH)
+
+        let selectedLevel = snapshot.stageSelectSelectedLevel
+
+        // Build O(1) lookup table from snapshot.stageSelectEntries
+        var entryByID: [LevelID: StageCatalogEntry] = [:]
+        entryByID.reserveCapacity(snapshot.stageSelectEntries.count)
+        for entry in snapshot.stageSelectEntries {
+            entryByID[entry.levelID] = entry
+        }
+
+        // Header: "STAGE SELECT 32" + selected code
+        Self.drawText(&fb, "STAGE SELECT 32", x: 52, y: boxY + 6, color: NESPalette.marioSkin)
+        Self.drawText(&fb, selectedLevel.code, x: boxX + boxW - 32, y: boxY + 6, color: NESPalette.pureWhite)
+        Self.fillRect(&fb, x: boxX + 8, y: boxY + 17, w: boxW - 16, h: 1, color: NESPalette.brickRed)
+
+        // 8 Worlds (rows) x 4 Stages (cols) grid
+        let gridStartX = boxX + 24
+        let gridStartY = boxY + 20
+        let cellW = 48
+        let cellH = 12
+        let gapX = 4
+        let rowPitch = 14
+        let pulseWhite = ((abs(snapshot.frameIndex) / 10) & 1) == 0
+
+        for world in 1...8 {
+            let rowY = gridStartY + (world - 1) * rowPitch
+            let isSelectedWorld = (world == selectedLevel.world)
+            Self.drawMicroText(
+                &fb,
+                "W\(world)",
+                x: boxX + 8,
+                y: rowY + 3,
+                color: isSelectedWorld ? NESPalette.marioSkin : NESPalette.castleSilver
+            )
+
+            for stage in 1...4 {
+                let cellID = LevelID(world: world, stage: stage)
+                let cellX = gridStartX + (stage - 1) * (cellW + gapX)
+                let isSel = (cellID == selectedLevel)
+                let isCur = (cellID == snapshot.levelID)
+
+                let themeCategory: String
+                if let entry = entryByID[cellID] {
+                    themeCategory = entry.themeCategory
+                } else {
+                    themeCategory = Self.fallbackStageTheme(for: cellID).category
+                }
+                let swatch = Self.stageThemeSwatchColor(category: themeCategory)
+
+                let bgColor = isSel ? NESPalette.undergroundNavy : NESPalette.nightBlack
+                let borderColor: UInt32
+                if isSel {
+                    borderColor = pulseWhite ? NESPalette.marioSkin : NESPalette.pureWhite
+                } else if isCur {
+                    borderColor = NESPalette.pipeLightGreen
+                } else {
+                    borderColor = NESPalette.castleGrey
+                }
+
+                Self.fillRect(&fb, x: cellX, y: rowY, w: cellW, h: cellH, color: bgColor)
+                Self.strokeRect(&fb, x: cellX, y: rowY, w: cellW, h: cellH, color: borderColor)
+
+                // Left 4px theme color bar
+                Self.fillRect(&fb, x: cellX + 1, y: rowY + 1, w: 4, h: cellH - 2, color: swatch)
+
+                // Stage code "X-Y"
+                let textColor: UInt32 = isSel
+                    ? NESPalette.pureWhite
+                    : (isCur ? NESPalette.fireCream : NESPalette.castleSilver)
+                Self.drawText(&fb, cellID.code, x: cellX + 12, y: rowY + 2, color: textColor)
+
+                // Active-level indicator dot
+                if isCur {
+                    Self.fillRect(&fb, x: cellX + cellW - 5, y: rowY + 2, w: 3, h: 3, color: NESPalette.pipeLightGreen)
+                }
+            }
+        }
+
+        // Bottom info strip: selected stage title + theme pill + control hints
+        Self.fillRect(&fb, x: boxX + 8, y: boxY + 135, w: boxW - 16, h: 1, color: NESPalette.brickRed)
+
+        let selEntry = entryByID[selectedLevel]
+        let fallbackInfo = Self.fallbackStageTheme(for: selectedLevel)
+        let selCategory = selEntry?.themeCategory ?? fallbackInfo.category
+        let selThemeLabel = (selEntry?.themeLabelEN ?? fallbackInfo.labelEN).uppercased()
+        let rawTitle = (selEntry?.title ?? "WORLD \(selectedLevel.code)").uppercased()
+        let fullTitle = rawTitle.hasPrefix(selectedLevel.code) ? rawTitle : "\(selectedLevel.code) \(rawTitle)"
+
+        if fullTitle.count <= 26 {
+            Self.drawText(&fb, fullTitle, x: boxX + 10, y: boxY + 140, color: NESPalette.pureWhite)
+        } else {
+            let clipped = String(fullTitle.prefix(42))
+            Self.drawMicroText(&fb, clipped, x: boxX + 10, y: boxY + 142, color: NESPalette.pureWhite)
+        }
+
+        // Theme color swatch badge
+        let badgeColor = Self.stageThemeSwatchColor(category: selCategory)
+        let pillW = selThemeLabel.count * 5 + 8
+        let pillX = boxX + 10
+        let pillY = boxY + 152
+        Self.fillRect(&fb, x: pillX, y: pillY, w: pillW, h: 10, color: badgeColor)
+        Self.strokeRect(&fb, x: pillX, y: pillY, w: pillW, h: 10, color: NESPalette.pureWhite)
+        Self.drawMicroText(&fb, selThemeLabel, x: pillX + 4, y: pillY + 3, color: NESPalette.pureWhite)
+
+        // World/Stage indicator beside theme pill
+        let wsLabel = "WORLD \(selectedLevel.world) STAGE \(selectedLevel.stage)"
+        Self.drawMicroText(&fb, wsLabel, x: pillX + pillW + 8, y: pillY + 3, color: NESPalette.marioSkin)
+
+        // Controls footer
+        let hint = "ARROWS:MOVE  ENTER:WARP  ESC:CLOSE"
+        Self.drawMicroText(&fb, hint, x: boxX + (boxW - hint.count * 5) / 2, y: boxY + 168, color: NESPalette.castleSilver)
+    }
+
+    private static func drawPlaqueWindow(_ fb: inout FrameBuffer, x: Int, y: Int, w: Int, h: Int) {
+        Self.fillRect(&fb, x: x + 2, y: y + 2, w: w, h: h, color: NESPalette.nightBlack)
+        Self.fillRect(&fb, x: x, y: y, w: w, h: h, color: NESPalette.nightBlack)
+        Self.strokeRect(&fb, x: x, y: y, w: w, h: h, color: NESPalette.brickHighlight)
+        Self.strokeRect(&fb, x: x + 1, y: y + 1, w: w - 2, h: h - 2, color: NESPalette.brickRed)
+        for (rx, ry) in [
+            (x + 3, y + 3),
+            (x + w - 5, y + 3),
+            (x + 3, y + h - 5),
+            (x + w - 5, y + h - 5)
+        ] {
+            Self.fillRect(&fb, x: rx, y: ry, w: 2, h: 2, color: NESPalette.brickHighlight)
+        }
+    }
+
+    private static func stageThemeSwatchColor(category: String) -> UInt32 {
+        switch category.lowercased() {
+        case "underground":
+            return NESPalette.undergroundTeal
+        case "underwater":
+            return NESPalette.underwaterBlue
+        case "castle":
+            return NESPalette.marioRed
+        default:
+            return NESPalette.pipeGreen
+        }
+    }
+
+    private static func fallbackStageTheme(for id: LevelID) -> (category: String, labelEN: String) {
+        if id.stage == 4 {
+            return ("castle", "CASTLE")
+        }
+        if (id.world == 2 && id.stage == 2) || (id.world == 7 && id.stage == 2) {
+            return ("underwater", "UNDERWATER")
+        }
+        if (id.world == 1 && id.stage == 2) || (id.world == 4 && id.stage == 2) {
+            return ("underground", "UNDERGROUND")
+        }
+        return ("overworld", "OVERWORLD")
+    }
+
+    /// Crisp 4x5 uppercase pixel micro-font (5px horizontal pitch) for compact badges, hotkey tags & overlay footers.
+    private static func drawMicroText(_ fb: inout FrameBuffer, _ text: String, x: Int, y: Int, color: UInt32) {
+        var cx = x
+        for ch in text {
+            if cx >= fb.width { break }
+            let rows = uiMicroGlyph(for: ch)
+            for gy in 0..<rows.count {
+                let py = y + gy
+                if py < 0 || py >= fb.height { continue }
+                let bits = rows[gy]
+                if bits == 0 { continue }
+                for gx in 0..<4 {
+                    if (bits & (0x08 >> gx)) != 0 {
+                        let px = cx + gx
+                        if px >= 0 && px < fb.width {
+                            fb.pixels[py * fb.width + px] = color
+                        }
+                    }
+                }
+            }
+            cx += 5
+        }
+    }
+
+    private static func uiMicroGlyph(for ch: Character) -> [UInt8] {
+        switch ch.uppercased().first ?? ch {
+        case "A": return [0x6, 0x9, 0xF, 0x9, 0x9]
+        case "B": return [0xE, 0x9, 0xE, 0x9, 0xE]
+        case "C": return [0x7, 0x8, 0x8, 0x8, 0x7]
+        case "D": return [0xE, 0x9, 0x9, 0x9, 0xE]
+        case "E": return [0xF, 0x8, 0xE, 0x8, 0xF]
+        case "F": return [0xF, 0x8, 0xE, 0x8, 0x8]
+        case "G": return [0x7, 0x8, 0xB, 0x9, 0x7]
+        case "H": return [0x9, 0x9, 0xF, 0x9, 0x9]
+        case "I": return [0xE, 0x4, 0x4, 0x4, 0xE]
+        case "J": return [0x1, 0x1, 0x1, 0x9, 0x6]
+        case "K": return [0x9, 0xA, 0xC, 0xA, 0x9]
+        case "L": return [0x8, 0x8, 0x8, 0x8, 0xF]
+        case "M": return [0x9, 0xF, 0xF, 0x9, 0x9]
+        case "N": return [0x9, 0xD, 0xF, 0xB, 0x9]
+        case "O": return [0x6, 0x9, 0x9, 0x9, 0x6]
+        case "P": return [0xE, 0x9, 0xE, 0x8, 0x8]
+        case "Q": return [0x6, 0x9, 0x9, 0xA, 0x5]
+        case "R": return [0xE, 0x9, 0xE, 0xA, 0x9]
+        case "S": return [0x7, 0x8, 0x6, 0x1, 0xE]
+        case "T": return [0xE, 0x4, 0x4, 0x4, 0x4]
+        case "U": return [0x9, 0x9, 0x9, 0x9, 0x6]
+        case "V": return [0x9, 0x9, 0x9, 0x6, 0x6]
+        case "W": return [0x9, 0x9, 0xF, 0xF, 0x9]
+        case "X": return [0x9, 0x9, 0x6, 0x9, 0x9]
+        case "Y": return [0x9, 0x9, 0x6, 0x4, 0x4]
+        case "Z": return [0xF, 0x2, 0x4, 0x8, 0xF]
+        case "0": return [0x6, 0x9, 0x9, 0x9, 0x6]
+        case "1": return [0x4, 0xC, 0x4, 0x4, 0xE]
+        case "2": return [0xE, 0x1, 0x6, 0x8, 0xF]
+        case "3": return [0xE, 0x1, 0x6, 0x1, 0xE]
+        case "4": return [0x9, 0x9, 0xF, 0x1, 0x1]
+        case "5": return [0xF, 0x8, 0xE, 0x1, 0xE]
+        case "6": return [0x7, 0x8, 0xE, 0x9, 0x6]
+        case "7": return [0xF, 0x1, 0x2, 0x4, 0x4]
+        case "8": return [0x6, 0x9, 0x6, 0x9, 0x6]
+        case "9": return [0x6, 0x9, 0x7, 0x1, 0xE]
+        case "-": return [0x0, 0x0, 0xE, 0x0, 0x0]
+        case "+": return [0x0, 0x4, 0xE, 0x4, 0x0]
+        case ":": return [0x0, 0x4, 0x0, 0x4, 0x0]
+        case "/": return [0x1, 0x2, 0x4, 0x8, 0x0]
+        case "!": return [0x4, 0x4, 0x4, 0x0, 0x4]
+        case ".": return [0x0, 0x0, 0x0, 0x0, 0x4]
+        case "(": return [0x2, 0x4, 0x4, 0x4, 0x2]
+        case ")": return [0x4, 0x2, 0x2, 0x2, 0x4]
+        case "[": return [0x6, 0x4, 0x4, 0x4, 0x6]
+        case "]": return [0x6, 0x2, 0x2, 0x2, 0x6]
+        default:  return [0x0, 0x0, 0x0, 0x0, 0x0]
         }
     }
 

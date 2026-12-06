@@ -111,6 +111,12 @@ public struct LevelID: Sendable, Codable, Hashable, Comparable, CustomStringConv
         return LevelID(world: (idx / 4) + 1, stage: (idx % 4) + 1)
     }
 
+    public var previous: LevelID? {
+        let idx = linearIndex - 1
+        guard idx >= 0 else { return nil }
+        return LevelID(world: (idx / 4) + 1, stage: (idx % 4) + 1)
+    }
+
     public static func < (lhs: LevelID, rhs: LevelID) -> Bool {
         lhs.linearIndex < rhs.linearIndex
     }
@@ -1056,6 +1062,85 @@ public struct GhostSample: Sendable, Codable, Equatable {
     }
 }
 
+// MARK: - Live Trainer (Cheats) & 32-Stage Select Types
+
+public struct TrainerConfig: Sendable, Codable, Equatable {
+    public var infiniteLives: Bool
+    public var keepBestPowerUp: Bool
+    public var starmanInvincible: Bool
+    public var continuousJump: Bool
+    public var freezeTimer: Bool
+
+    public init(
+        infiniteLives: Bool = false,
+        keepBestPowerUp: Bool = false,
+        starmanInvincible: Bool = false,
+        continuousJump: Bool = false,
+        freezeTimer: Bool = false
+    ) {
+        self.infiniteLives = infiniteLives
+        self.keepBestPowerUp = keepBestPowerUp
+        self.starmanInvincible = starmanInvincible
+        self.continuousJump = continuousJump
+        self.freezeTimer = freezeTimer
+    }
+
+    public var hasAnyActive: Bool {
+        infiniteLives || keepBestPowerUp || starmanInvincible || continuousJump || freezeTimer
+    }
+
+    public var activeCount: Int {
+        (infiniteLives ? 1 : 0) +
+        (keepBestPowerUp ? 1 : 0) +
+        (starmanInvincible ? 1 : 0) +
+        (continuousJump ? 1 : 0) +
+        (freezeTimer ? 1 : 0)
+    }
+
+    public mutating func disableAll() {
+        infiniteLives = false
+        keepBestPowerUp = false
+        starmanInvincible = false
+        continuousJump = false
+        freezeTimer = false
+    }
+}
+
+public enum GameOverlayMode: String, Sendable, Codable, Equatable {
+    case none
+    case pauseMenu
+    case trainerPanel
+    case stageSelectPanel
+}
+
+public struct StageCatalogEntry: Sendable, Codable, Equatable {
+    public let levelID: LevelID
+    public let code: String
+    public let title: String
+    public let theme: LevelTheme
+    public let themeCategory: String
+    public let themeLabelEN: String
+    public let themeLabelZH: String
+
+    public init(
+        levelID: LevelID,
+        code: String,
+        title: String,
+        theme: LevelTheme,
+        themeCategory: String,
+        themeLabelEN: String,
+        themeLabelZH: String
+    ) {
+        self.levelID = levelID
+        self.code = code
+        self.title = title
+        self.theme = theme
+        self.themeCategory = themeCategory
+        self.themeLabelEN = themeLabelEN
+        self.themeLabelZH = themeLabelZH
+    }
+}
+
 public struct SavedGameState: Sendable, Codable {
     public var frameIndex: Int
     public var levelID: LevelID
@@ -1072,6 +1157,7 @@ public struct SavedGameState: Sendable, Codable {
     public var items: [ItemEntity]
     public var projectiles: [ProjectileEntity]
     public var platforms: [MovingPlatform]
+    public var trainerConfig: TrainerConfig?
 
     public init(
         frameIndex: Int,
@@ -1088,7 +1174,8 @@ public struct SavedGameState: Sendable, Codable {
         enemies: [EnemyEntity],
         items: [ItemEntity],
         projectiles: [ProjectileEntity],
-        platforms: [MovingPlatform]
+        platforms: [MovingPlatform],
+        trainerConfig: TrainerConfig? = nil
     ) {
         self.frameIndex = frameIndex
         self.levelID = levelID
@@ -1105,6 +1192,7 @@ public struct SavedGameState: Sendable, Codable {
         self.items = items
         self.projectiles = projectiles
         self.platforms = platforms
+        self.trainerConfig = trainerConfig
     }
 }
 
@@ -1177,6 +1265,12 @@ public struct GameWorldSnapshot: Sendable, Codable {
     public var crtScanlinesEnabled: Bool
     public var isMuted: Bool
     public var ghostSample: GhostSample?
+    public var trainerConfig: TrainerConfig
+    public var overlayMode: GameOverlayMode
+    public var trainerSelectedIndex: Int
+    public var stageSelectSelectedLevel: LevelID
+    public var stageSelectEntries: [StageCatalogEntry]
+    public var trainerToastText: String
 
     public init(
         frameIndex: Int,
@@ -1214,7 +1308,13 @@ public struct GameWorldSnapshot: Sendable, Codable {
         pauseSelectedIndex: Int = 0,
         crtScanlinesEnabled: Bool = false,
         isMuted: Bool = false,
-        ghostSample: GhostSample? = nil
+        ghostSample: GhostSample? = nil,
+        trainerConfig: TrainerConfig = TrainerConfig(),
+        overlayMode: GameOverlayMode = .none,
+        trainerSelectedIndex: Int = 0,
+        stageSelectSelectedLevel: LevelID = .w1_1,
+        stageSelectEntries: [StageCatalogEntry] = [],
+        trainerToastText: String = ""
     ) {
         self.frameIndex = frameIndex
         self.sceneMode = sceneMode
@@ -1252,6 +1352,12 @@ public struct GameWorldSnapshot: Sendable, Codable {
         self.crtScanlinesEnabled = crtScanlinesEnabled
         self.isMuted = isMuted
         self.ghostSample = ghostSample
+        self.trainerConfig = trainerConfig
+        self.overlayMode = overlayMode
+        self.trainerSelectedIndex = trainerSelectedIndex
+        self.stageSelectSelectedLevel = stageSelectSelectedLevel
+        self.stageSelectEntries = stageSelectEntries
+        self.trainerToastText = trainerToastText
     }
 }
 
@@ -1279,6 +1385,7 @@ public struct EntityStepContext {
     public var triggeredMarioDeath: Bool
     public var triggeredAxeCol: Int?
     public var bumpedCellsThisTick: [GridPoint]
+    public var trainerConfig: TrainerConfig
 
     public init(
         frameIndex: Int,
@@ -1294,7 +1401,8 @@ public struct EntityStepContext {
         projectiles: [ProjectileEntity],
         effects: [VisualEffect],
         nextEntityID: Int,
-        bumpedCellsThisTick: [GridPoint] = []
+        bumpedCellsThisTick: [GridPoint] = [],
+        trainerConfig: TrainerConfig = TrainerConfig()
     ) {
         self.frameIndex = frameIndex
         self.levelID = levelID
@@ -1317,6 +1425,7 @@ public struct EntityStepContext {
         self.triggeredMarioDeath = false
         self.triggeredAxeCol = nil
         self.bumpedCellsThisTick = bumpedCellsThisTick
+        self.trainerConfig = trainerConfig
     }
 
     @inline(__always)

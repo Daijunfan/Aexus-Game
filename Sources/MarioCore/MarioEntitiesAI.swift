@@ -283,7 +283,7 @@ public enum MarioEntitySystem {
 
     public static func stepAll(context: inout EntityStepContext) {
         // 1. Reset stomp combo when Mario is grounded without Starman
-        if context.mario.onGround && context.mario.starTimer <= 0 {
+        if context.mario.onGround && !isStarmanActive(in: context) {
             context.mario.stompChain = 0
         }
 
@@ -466,7 +466,41 @@ public enum MarioEntitySystem {
             guard context.enemies[i].alive else { continue }
             let kind = context.enemies[i].kind
 
-            // 1. Rotating Fire-Bars advance deterministically every tick across the stage so multi-bar gauntlets never lose phase sync on backtrack
+            // 1. Always finish death animations (.squished / .flippedDead) so killed enemies NEVER resurrect on backtrack
+            if context.enemies[i].phase == .squished {
+                context.enemies[i].timer -= 1
+                if context.enemies[i].timer <= 0 {
+                    context.enemies[i].alive = false
+                }
+                continue
+            }
+
+            if context.enemies[i].phase == .flippedDead {
+                context.enemies[i].x += context.enemies[i].vx
+                context.enemies[i].y += context.enemies[i].vy
+                context.enemies[i].vy = min(5.0, context.enemies[i].vy + 0.24)
+                if kind == .fireBarClockwise || kind == .fireBarCounterClockwise {
+                    context.enemies[i].anchorX = context.enemies[i].x
+                    context.enemies[i].anchorY = context.enemies[i].y
+                }
+                if context.enemies[i].y > pitBottom {
+                    let levelEndGuardX = Double(max(32, context.widthCols - 24) * 16)
+                    if kind == .lakitu && context.mario.x < levelEndGuardX {
+                        // Authentic 1985 Lakitu respawn cooldown (~5.3s) before floating back in from upper right
+                        context.enemies[i].phase = .idle
+                        context.enemies[i].y = -64.0
+                        context.enemies[i].vx = 0
+                        context.enemies[i].vy = 0
+                        context.enemies[i].timer = 320
+                        context.enemies[i].activated = true
+                    } else {
+                        context.enemies[i].alive = false
+                    }
+                }
+                continue
+            }
+
+            // 2. Rotating Fire-Bars advance deterministically every tick across the stage so multi-bar gauntlets never lose phase sync on backtrack
             if kind == .fireBarClockwise {
                 context.enemies[i].activated = true
                 context.enemies[i].angle += 0.045
@@ -482,36 +516,6 @@ public enum MarioEntitySystem {
                     context.enemies[i].angle += .pi * 2.0
                 }
                 context.enemies[i].animFrame = (context.frameIndex / 4) % 4
-                continue
-            }
-
-            // 2. Always finish death animations (.squished / .flippedDead) so killed enemies NEVER resurrect on backtrack
-            if context.enemies[i].phase == .squished {
-                context.enemies[i].timer -= 1
-                if context.enemies[i].timer <= 0 {
-                    context.enemies[i].alive = false
-                }
-                continue
-            }
-
-            if context.enemies[i].phase == .flippedDead {
-                context.enemies[i].x += context.enemies[i].vx
-                context.enemies[i].y += context.enemies[i].vy
-                context.enemies[i].vy = min(5.0, context.enemies[i].vy + 0.24)
-                if context.enemies[i].y > pitBottom {
-                    let levelEndGuardX = Double(max(32, context.widthCols - 24) * 16)
-                    if kind == .lakitu && context.mario.x < levelEndGuardX {
-                        // Authentic 1985 Lakitu respawn cooldown (~5.3s) before floating back in from upper right
-                        context.enemies[i].phase = .idle
-                        context.enemies[i].y = -64.0
-                        context.enemies[i].vx = 0
-                        context.enemies[i].vy = 0
-                        context.enemies[i].timer = 320
-                        context.enemies[i].activated = true
-                    } else {
-                        context.enemies[i].alive = false
-                    }
-                }
                 continue
             }
 
@@ -1820,7 +1824,7 @@ public enum MarioEntitySystem {
             context.addPopupScore(1000, x: item.x, y: item.y)
             appendUniqueSFX(.powerUpCollect, to: &context)
             if context.mario.form == .small {
-                context.triggeredTransform = .superMario
+                context.triggeredTransform = context.trainerConfig.keepBestPowerUp ? .fire : .superMario
             }
 
         case .fireFlower:
@@ -1938,7 +1942,12 @@ public enum MarioEntitySystem {
 
                 let hBox = AABB(x: context.projectiles[i].x + 2.0, y: context.projectiles[i].y + 2.0, width: 8.0, height: 8.0)
                 if mBox.intersects(hBox) {
-                    hurtMarioIfVulnerable(context: &context)
+                    if context.trainerConfig.starmanInvincible {
+                        context.projectiles[i].alive = false
+                        appendUniqueSFX(.kick, to: &context)
+                    } else {
+                        hurtMarioIfVulnerable(context: &context)
+                    }
                 }
 
             case .bowserFlame:
@@ -1963,7 +1972,12 @@ public enum MarioEntitySystem {
                     height: 6.0
                 )
                 if mBox.intersects(flameBox) {
-                    hurtMarioIfVulnerable(context: &context)
+                    if context.trainerConfig.starmanInvincible {
+                        context.projectiles[i].alive = false
+                        appendUniqueSFX(.kick, to: &context)
+                    } else {
+                        hurtMarioIfVulnerable(context: &context)
+                    }
                 }
             }
         }
@@ -2095,6 +2109,7 @@ public enum MarioEntitySystem {
 
             // Rotating Firebar radial collision check (aligned 1:1 with NESFrameRenderer pivot rule)
             if enemy.kind == .fireBarClockwise || enemy.kind == .fireBarCounterClockwise {
+                guard enemy.phase != .flippedDead && enemy.phase != .squished else { continue }
                 let count = enemy.param > 0 ? min(16, enemy.param) : 6
                 let pivotX = (Int(enemy.anchorX.rounded()) % 16 == 0) ? (enemy.anchorX + 8.0) : enemy.anchorX
                 let pivotY = (Int(enemy.anchorY.rounded()) % 16 == 0) ? (enemy.anchorY + 8.0) : enemy.anchorY
@@ -2106,7 +2121,23 @@ public enum MarioEntitySystem {
                     let by = pivotY + sinA * radius - 3.5
                     let ballBox = AABB(x: bx, y: by, width: 7.0, height: 7.0)
                     if mBox.intersects(ballBox) {
-                        hurtMarioIfVulnerable(context: &context)
+                        if context.trainerConfig.starmanInvincible {
+                            context.enemies[i].x = pivotX
+                            context.enemies[i].y = pivotY
+                            context.enemies[i].anchorX = pivotX
+                            context.enemies[i].anchorY = pivotY
+                            killEnemyFlipped(
+                                index: i,
+                                vxDir: (context.mario.facing == .right) ? 1.2 : -1.2,
+                                context: &context
+                            )
+                            let chain = context.mario.stompChain
+                            context.mario.stompChain += 1
+                            awardChainReward(chainIndex: chain, x: pivotX, y: pivotY - 8.0, context: &context)
+                            appendUniqueSFX(.kick, to: &context)
+                        } else {
+                            hurtMarioIfVulnerable(context: &context)
+                        }
                         break
                     }
                 }
@@ -2117,11 +2148,11 @@ public enum MarioEntitySystem {
             let eBox = enemyBodyAABB(enemy)
             guard mBox.intersects(eBox) else { continue }
 
-            // 1. Starman Invincibility Instant Kill
-            if context.mario.starTimer > 0 {
+            // 1. Starman Invincibility Instant Kill (Classic Starman or Live Trainer Starman)
+            if isStarmanActive(in: context) {
                 if enemy.kind == .bowser {
                     defeatBowserWithProjectiles(index: i, context: &context)
-                } else if enemy.kind != .podobo {
+                } else if enemy.kind != .podobo || context.trainerConfig.starmanInvincible {
                     killEnemyFlipped(
                         index: i,
                         vxDir: (context.mario.facing == .right) ? 1.2 : -1.2,
@@ -2295,11 +2326,25 @@ public enum MarioEntitySystem {
 
     // MARK: - Shared Damage, Reward & Hitbox Utilities
 
+    @inline(__always)
+    private static func isStarmanActive(in context: EntityStepContext) -> Bool {
+        context.trainerConfig.starmanInvincible || context.mario.starTimer > 0
+    }
+
     private static func hurtMarioIfVulnerable(context: inout EntityStepContext) {
-        guard context.mario.starTimer <= 0,
+        guard !isStarmanActive(in: context),
               context.mario.invincibleTimer <= 0,
               !context.triggeredMarioDeath,
               context.triggeredTransform != .small else {
+            return
+        }
+
+        if context.trainerConfig.keepBestPowerUp {
+            // Live Trainer Keep Best Power-Up: never downgrade or die; hold Fire form with brief invulnerability frames
+            if context.mario.form != .fire {
+                context.mario.form = .fire
+            }
+            context.mario.invincibleTimer = 60
             return
         }
 

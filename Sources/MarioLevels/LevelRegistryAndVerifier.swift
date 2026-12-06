@@ -67,6 +67,79 @@ public enum MarioLevelRegistry {
         return map
     }()
 
+    private static let stageTitlesByID: [LevelID: String] = [
+        .w1_1: "GREEN HILLS",
+        .w1_2: "WARP CAVERN",
+        .w1_3: "TREETOP HEIGHTS",
+        .w1_4: "BOWSER CASTLE 1",
+        .w2_1: "SPRING MEADOW",
+        .w2_2: "CORAL REEF",
+        .w2_3: "CHEEP BRIDGE",
+        .w2_4: "BOWSER CASTLE 2",
+        .w3_1: "STARLIGHT NIGHT",
+        .w3_2: "KOOPA PARADE",
+        .w3_3: "NIGHT LIFTS",
+        .w3_4: "BOWSER CASTLE 3",
+        .w4_1: "LAKITU PLAINS",
+        .w4_2: "WARP UNDERGROUND",
+        .w4_3: "MUSHROOM SKY",
+        .w4_4: "MAZE CASTLE 4",
+        .w5_1: "SNOWY OUTPOST",
+        .w5_2: "HAMMER PASS",
+        .w5_3: "BULLET RIDGE",
+        .w5_4: "BOWSER CASTLE 5",
+        .w6_1: "MIDNIGHT LAKITU",
+        .w6_2: "PIPE LABYRINTH",
+        .w6_3: "FROST BRIDGES",
+        .w6_4: "BOWSER CASTLE 6",
+        .w7_1: "CANNON VALLEY",
+        .w7_2: "DEEP SEA TRENCH",
+        .w7_3: "CHEEP BRIDGE 2",
+        .w7_4: "MAZE CASTLE 7",
+        .w8_1: "DARK LAND RUN",
+        .w8_2: "CANNON GAUNTLET",
+        .w8_3: "HAMMER FORTRESS",
+        .w8_4: "FINAL CASTLE"
+    ]
+
+    public static func themeMetadata(for theme: LevelTheme) -> (category: String, labelEN: String, labelZH: String) {
+        switch theme {
+        case .underground:
+            return ("underground", "UNDERGROUND", "地下")
+        case .underwater:
+            return ("underwater", "UNDERWATER", "水下")
+        case .castle:
+            return ("castle", "CASTLE", "城堡")
+        case .overworld, .overworldNight, .athletic, .athleticNight, .snow, .snowNight:
+            return ("overworld", "OVERWORLD", "地上")
+        }
+    }
+
+    public static let stageCatalogEntries: [StageCatalogEntry] = LevelID.all32.map { id in
+        let def = cachedMap[id]
+        let theme = def?.theme ?? .overworld
+        let meta = themeMetadata(for: theme)
+        let title = stageTitlesByID[id] ?? def?.title ?? "WORLD \(id.code)"
+        return StageCatalogEntry(
+            levelID: id,
+            code: id.code,
+            title: title,
+            theme: theme,
+            themeCategory: meta.category,
+            themeLabelEN: meta.labelEN,
+            themeLabelZH: meta.labelZH
+        )
+    }
+
+    private static let cachedStageEntriesByID: [LevelID: StageCatalogEntry] = {
+        var map: [LevelID: StageCatalogEntry] = [:]
+        map.reserveCapacity(stageCatalogEntries.count)
+        for entry in stageCatalogEntries {
+            map[entry.levelID] = entry
+        }
+        return map
+    }()
+
     public static func allLevels() -> [LevelDefinition] {
         cachedLevels
     }
@@ -80,6 +153,36 @@ public enum MarioLevelRegistry {
             return found
         }
         return cachedLevels.first ?? LevelBuilder(id: id, theme: .overworld, scenery: .hillsAndClouds).build()
+    }
+
+    public static func stageEntry(for id: LevelID) -> StageCatalogEntry {
+        if let found = cachedStageEntriesByID[id] {
+            return found
+        }
+        let def = level(for: id)
+        let meta = themeMetadata(for: def.theme)
+        return StageCatalogEntry(
+            levelID: id,
+            code: id.code,
+            title: stageTitlesByID[id] ?? def.title,
+            theme: def.theme,
+            themeCategory: meta.category,
+            themeLabelEN: meta.labelEN,
+            themeLabelZH: meta.labelZH
+        )
+    }
+
+    public static func stageEntry(code: String) -> StageCatalogEntry? {
+        guard let id = LevelID(code: code) else { return nil }
+        return stageEntry(for: id)
+    }
+
+    public static func nextLevel(after id: LevelID) -> LevelID? {
+        id.next
+    }
+
+    public static func previousLevel(before id: LevelID) -> LevelID? {
+        id.previous
     }
 }
 

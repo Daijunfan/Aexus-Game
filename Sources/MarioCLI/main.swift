@@ -112,6 +112,20 @@ private struct CLIBenchmarkResponse: Sendable, Codable {
     let passedUnder4Ms: Bool
 }
 
+private struct CLIVerifyTrainerCheck: Sendable, Codable {
+    let name: String
+    let passed: Bool
+    let detail: String
+}
+
+private struct CLIVerifyTrainerResponse: Sendable, Codable {
+    let totalChecks: Int
+    let passedChecks: Int
+    let failedChecks: Int
+    let allPassed: Bool
+    let checks: [CLIVerifyTrainerCheck]
+}
+
 // MARK: - Headless CLI Runner
 
 private enum MarioCLIRunner {
@@ -148,6 +162,8 @@ private enum MarioCLIRunner {
             return handleReplays(args: rest)
         case "bench":
             return handleBenchmark(args: rest)
+        case "verify-trainer", "verify-cheats":
+            return handleVerifyTrainer(args: rest)
         default:
             writeStderr("Unknown subcommand '\(subcommand)'. Run 'super-mario --help' for usage.\n")
             return 2
@@ -241,9 +257,60 @@ private enum MarioCLIRunner {
             return 2
         }
 
+        let selectStage: LevelID?
+        if let stageRaw = parsed.stringValue("select-stage") {
+            guard let lid = LevelID(code: stageRaw) else {
+                writeStderr("Invalid --select-stage '\(stageRaw)'. Expected 1-1 through 8-4.\n")
+                return 2
+            }
+            selectStage = lid
+        } else {
+            selectStage = nil
+        }
+
+        let trainerCheats: TrainerConfig?
+        if let cheatsRaw = parsed.stringValue("cheats") {
+            guard let cfg = parseTrainerCheats(cheatsRaw) else {
+                writeStderr("Invalid --cheats '\(cheatsRaw)'. Supported tokens: infinite-lives, fire, starman, multi-jump, freeze-timer, all, none.\n")
+                return 2
+            }
+            trainerCheats = cfg
+        } else {
+            trainerCheats = nil
+        }
+
+        let overlayMode: GameOverlayMode?
+        if let overlayRaw = parsed.stringValue("overlay") {
+            guard let mode = parseOverlayMode(overlayRaw) else {
+                writeStderr("Invalid --overlay '\(overlayRaw)'. Supported: none, pause, trainer, stage-select.\n")
+                return 2
+            }
+            overlayMode = mode
+        } else {
+            overlayMode = nil
+        }
+
+        let advanceFrames = max(0, parsed.intValue("advance-frames") ?? 0)
+        let hasTrainerOverrides = (trainerCheats != nil) || (selectStage != nil) || (overlayMode != nil) || (parsed.intValue("advance-frames") != nil)
+
         let result: (report: SimulationReport, finalSnapshot: GameWorldSnapshot, inputs: [InputButtons], ghost: [GhostSample])
 
-        if let scriptStr = parsed.stringValue("script") {
+        if hasTrainerOverrides {
+            let startLevel = selectStage ?? explicitLevelStr.flatMap(LevelID.init(code:)) ?? .w1_1
+            let scriptInputs: [InputButtons]? = parsed.stringValue("script").map { ReplayCodec.parseScript($0) }
+            let scenarioName = (parsed.stringValue("scenario") ?? "auto_clear").lowercased()
+            let budget = parsed.intValue("advance-frames").map { max(0, $0) } ?? maxFrames
+            result = runTrainerAwareSimulation(
+                levels: levels,
+                startLevel: startLevel,
+                selectStage: selectStage,
+                trainerCheats: trainerCheats,
+                overlayMode: overlayMode,
+                scriptInputs: scriptInputs,
+                scenarioName: scenarioName,
+                maxFrames: budget
+            )
+        } else if let scriptStr = parsed.stringValue("script") {
             let startLevel = explicitLevelStr.flatMap(LevelID.init(code:)) ?? .w1_1
             let decoded = ReplayCodec.parseScript(scriptStr)
             result = ScenarioSimulationRunner.runScript(
@@ -281,6 +348,7 @@ private enum MarioCLIRunner {
                 )
             }
         }
+        _ = advanceFrames
 
         if parsed.hasFlag("save-replay") {
             let dbPath = parsed.stringValue("db")
@@ -355,27 +423,85 @@ private enum MarioCLIRunner {
             explicitLevel = nil
         }
 
+        let selectStage: LevelID?
+        if let stageRaw = parsed.stringValue("select-stage") {
+            guard let lid = LevelID(code: stageRaw) else {
+                writeStderr("Invalid --select-stage '\(stageRaw)'. Expected 1-1 through 8-4.\n")
+                return 2
+            }
+            selectStage = lid
+        } else {
+            selectStage = nil
+        }
+
+        let trainerCheats: TrainerConfig?
+        if let cheatsRaw = parsed.stringValue("cheats") {
+            guard let cfg = parseTrainerCheats(cheatsRaw) else {
+                writeStderr("Invalid --cheats '\(cheatsRaw)'. Supported tokens: infinite-lives, fire, starman, multi-jump, freeze-timer, all, none.\n")
+                return 2
+            }
+            trainerCheats = cfg
+        } else {
+            trainerCheats = nil
+        }
+
+        let overlayMode: GameOverlayMode?
+        if let overlayRaw = parsed.stringValue("overlay") {
+            guard let mode = parseOverlayMode(overlayRaw) else {
+                writeStderr("Invalid --overlay '\(overlayRaw)'. Supported: none, pause, trainer, stage-select.\n")
+                return 2
+            }
+            overlayMode = mode
+        } else {
+            overlayMode = nil
+        }
+
+        let advanceFrames = max(0, parsed.intValue("advance-frames") ?? 0)
         let requestedCol = parsed.doubleValue("col")
         let scale = max(1, min(8, parsed.intValue("scale") ?? 2))
         let scanlines = parsed.hasFlag("scanlines")
         let cropHUD = parsed.hasFlag("crop-hud") || sceneRaw == "hud_strip"
         let outPath = expandPath(outRaw)
 
+        let effectiveInitialLevel = explicitLevel ?? selectStage ?? .w1_1
         let levelMap = MarioLevelRegistry.levelMap()
         let topScore = (sceneRaw == "title") ? 0 : max(124_800, (try? MarioDatabase().topScore()) ?? 0)
-        let sim = GameSimulation(levels: levelMap, startingLevel: explicitLevel ?? .w1_1, topScore: topScore)
+        let sim = GameSimulation(levels: levelMap, startingLevel: effectiveInitialLevel, topScore: topScore)
         sim.setCRTScanlines(scanlines)
 
         guard configureSceneSnapshot(
             sim: sim,
             levels: levelMap,
             scene: sceneRaw,
-            explicitLevel: explicitLevel,
+            explicitLevel: explicitLevel ?? (overlayMode == .stageSelectPanel ? nil : selectStage),
             requestedCol: requestedCol,
             scanlines: scanlines
         ) else {
             writeStderr("Unknown --scene '\(sceneRaw)'. Supported: \(supportedSceneListText).\n")
             return 2
+        }
+
+        if let cfg = trainerCheats {
+            sim.setTrainerConfig(cfg)
+        }
+        if let stage = selectStage, overlayMode != .stageSelectPanel {
+            if sim.currentSnapshot.levelID != stage {
+                sim.jumpToStage(stage, preserveTrainer: true, skipIntro: true)
+            }
+        }
+        if advanceFrames > 0 {
+            for _ in 0..<advanceFrames {
+                _ = sim.step(input: [])
+            }
+        }
+        if let overlay = overlayMode {
+            if overlay == .stageSelectPanel {
+                sim.setStageSelectEntries(MarioLevelRegistry.stageCatalogEntries)
+                sim.setStageSelectSelectedLevel(selectStage ?? explicitLevel ?? sim.currentSnapshot.levelID)
+            } else if overlay == .trainerPanel {
+                sim.setTrainerSelectedIndex(max(0, parsed.intValue("trainer-index") ?? 0))
+            }
+            sim.setOverlayMode(overlay)
         }
 
         let snap = sim.currentSnapshot
@@ -963,6 +1089,485 @@ private enum MarioCLIRunner {
             print("  Budget (< 4.0000 ms/frame): \(passed ? "PASS" : "WARN")")
         }
         return avgMs < 4.0 ? 0 : 1
+    }
+
+    // MARK: - 9. verify-trainer & Trainer CLI Helpers
+
+    private static func parseTrainerCheats(_ csv: String) -> TrainerConfig? {
+        let trimmed = csv.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty {
+            return TrainerConfig()
+        }
+        var config = TrainerConfig()
+        let tokens = trimmed.split(separator: ",")
+        for rawToken in tokens {
+            let token = rawToken.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            guard !token.isEmpty else { continue }
+            switch token {
+            case "infinite-lives", "infinitelives", "inf-lives", "inf", "lives":
+                config.infiniteLives = true
+            case "fire", "keep-best-powerup", "keepbestpowerup", "keep-best", "best-powerup", "powerup", "fire-lock":
+                config.keepBestPowerUp = true
+            case "starman", "star", "invincible", "starman-invincible":
+                config.starmanInvincible = true
+            case "multi-jump", "multijump", "continuous-jump", "continuousjump", "air-jump", "jump":
+                config.continuousJump = true
+            case "freeze-timer", "freezetimer", "freeze-time", "timer", "time":
+                config.freezeTimer = true
+            case "all":
+                config.infiniteLives = true
+                config.keepBestPowerUp = true
+                config.starmanInvincible = true
+                config.continuousJump = true
+                config.freezeTimer = true
+            case "none", "off":
+                config.disableAll()
+            default:
+                return nil
+            }
+        }
+        return config
+    }
+
+    private static func parseOverlayMode(_ raw: String) -> GameOverlayMode? {
+        switch raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() {
+        case "none":
+            return GameOverlayMode.none
+        case "pause", "pause-menu", "pausemenu":
+            return .pauseMenu
+        case "trainer", "cheats", "trainer-panel", "trainerpanel":
+            return .trainerPanel
+        case "stage-select", "stage_select", "stageselect", "stage-select-panel", "stages":
+            return .stageSelectPanel
+        default:
+            return nil
+        }
+    }
+
+    private static func runTrainerAwareSimulation(
+        levels: [LevelID: LevelDefinition],
+        startLevel: LevelID,
+        selectStage: LevelID?,
+        trainerCheats: TrainerConfig?,
+        overlayMode: GameOverlayMode?,
+        scriptInputs: [InputButtons]?,
+        scenarioName: String,
+        maxFrames: Int
+    ) -> (report: SimulationReport, finalSnapshot: GameWorldSnapshot, inputs: [InputButtons], ghost: [GhostSample]) {
+        let startNs = DispatchTime.now().uptimeNanoseconds
+        let sim = GameSimulation(levels: levels, startingLevel: startLevel, topScore: 0)
+        sim.jumpToStage(startLevel, preserveTrainer: false, skipIntro: true)
+        if let cfg = trainerCheats {
+            sim.setTrainerConfig(cfg)
+        }
+        if let stage = selectStage, sim.currentSnapshot.levelID != stage {
+            sim.jumpToStage(stage, preserveTrainer: true, skipIntro: true)
+        }
+
+        let initialCode = sim.currentSnapshot.levelID.code
+        let budget = max(0, maxFrames)
+        var executedInputs: [InputButtons] = []
+        executedInputs.reserveCapacity(min(budget, 4096))
+        var ghost: [GhostSample] = []
+        ghost.reserveCapacity(min(budget, 4096))
+        var sfxCounts: [String: Int] = [:]
+        var visitedSubArea = false
+        var marioDied = false
+        var levelCompleted = false
+        var gameCleared = false
+        var maxForm = sim.currentSnapshot.mario.form
+        var maxMarioX = sim.currentSnapshot.mario.x
+        var powerUpsCollected = 0
+        var prevForm = sim.currentSnapshot.mario.form
+
+        let autoGoal: AutoPlayGoal = (sim.currentSnapshot.theme == .underwater) ? .underwaterSwim : .clearLevel
+
+        for frame in 0..<budget {
+            let snapBefore = sim.currentSnapshot
+            if snapBefore.sceneMode == .gameOver || snapBefore.sceneMode == .timeUp {
+                break
+            }
+            let input: InputButtons
+            if let script = scriptInputs {
+                input = frame < script.count ? script[frame] : []
+            } else {
+                input = MarioAutoPlayer.decideNextInput(snapshot: snapBefore, goal: autoGoal, frame: frame)
+            }
+            executedInputs.append(input)
+            let out = sim.step(input: input)
+            for sfx in out.soundEffects {
+                sfxCounts[sfx.rawValue, default: 0] += 1
+            }
+            if out.levelCompleted { levelCompleted = true }
+            if out.gameCleared { gameCleared = true }
+
+            let snap = sim.currentSnapshot
+            if snap.subAreaID != nil { visitedSubArea = true }
+            if snap.sceneMode == .dying { marioDied = true }
+            if snap.mario.form.rawValue > maxForm.rawValue { maxForm = snap.mario.form }
+            if snap.mario.form.rawValue > prevForm.rawValue { powerUpsCollected += 1 }
+            prevForm = snap.mario.form
+            maxMarioX = max(maxMarioX, snap.mario.x)
+            ghost.append(
+                GhostSample(
+                    frame: snap.frameIndex,
+                    x: snap.mario.x,
+                    y: snap.mario.y,
+                    form: snap.mario.form,
+                    pose: snap.mario.pose,
+                    facing: snap.mario.facing,
+                    subAreaID: snap.subAreaID
+                )
+            )
+            if scriptInputs == nil && (levelCompleted || gameCleared) {
+                break
+            }
+        }
+
+        if let overlay = overlayMode {
+            if overlay == .stageSelectPanel {
+                sim.setStageSelectEntries(MarioLevelRegistry.stageCatalogEntries)
+                sim.setStageSelectSelectedLevel(selectStage ?? sim.currentSnapshot.levelID)
+            } else if overlay == .trainerPanel {
+                sim.setTrainerSelectedIndex(0)
+            }
+            sim.setOverlayMode(overlay)
+        }
+
+        let elapsedMs = Double(DispatchTime.now().uptimeNanoseconds - startNs) / 1_000_000.0
+        let framesExecuted = executedInputs.count
+        let avgFrameUs = framesExecuted > 0 ? (elapsedMs * 1000.0 / Double(framesExecuted)) : 0.0
+        let finalSnap = sim.currentSnapshot
+
+        func formName(_ f: MarioForm) -> String {
+            switch f {
+            case .small: return "small"
+            case .superMario: return "super"
+            case .fire: return "fire"
+            }
+        }
+
+        let modeLabel = scriptInputs != nil ? "trainer_script" : "trainer_\(scenarioName)"
+        let report = SimulationReport(
+            mode: modeLabel,
+            initialLevel: initialCode,
+            finalLevel: finalSnap.levelID.code,
+            framesExecuted: framesExecuted,
+            maxFramesBudget: budget,
+            levelCompleted: levelCompleted,
+            gameCleared: gameCleared,
+            visitedSubArea: visitedSubArea,
+            warpedWorld: nil,
+            marioDied: marioDied,
+            score: finalSnap.score,
+            coins: finalSnap.coins,
+            lives: finalSnap.lives,
+            timeRemaining: finalSnap.timeRemaining,
+            maxFormReached: formName(maxForm),
+            finalForm: formName(finalSnap.mario.form),
+            powerUpsCollected: powerUpsCollected,
+            maxMarioX: maxMarioX,
+            finalMarioX: finalSnap.mario.x,
+            finalMarioY: finalSnap.mario.y,
+            finalSceneMode: finalSnap.sceneMode.rawValue,
+            soundEffectCounts: sfxCounts,
+            elapsedMs: elapsedMs,
+            avgFrameUs: avgFrameUs,
+            inputsRLE: ReplayCodec.encodeInputsRLE(executedInputs)
+        )
+        return (report, finalSnap, executedInputs, ghost)
+    }
+
+    private static func handleVerifyTrainer(args: [String]) -> Int32 {
+        let parsed = ParsedArgs(args)
+        let levels = MarioLevelRegistry.levelMap()
+        var checks: [CLIVerifyTrainerCheck] = []
+
+        // 1. Infinite Lives: pit fall never decrements lives; disabling restores normal decrement
+        do {
+            let sim = GameSimulation(levels: levels, startingLevel: .w1_1, topScore: 0)
+            sim.jumpToStage(.w1_1, preserveTrainer: false, skipIntro: true)
+            _ = sim.toggleInfiniteLives()
+            let livesOnEnable = sim.currentSnapshot.lives
+
+            // Drop Mario below the bottomless pit threshold
+            var state = sim.exportSavedState()
+            state.mario.x = 70.0 * 16.0
+            state.mario.y = 252.0
+            state.mario.onGround = false
+            sim.restoreState(state)
+            for _ in 0..<480 {
+                _ = sim.step(input: [])
+                if sim.currentSnapshot.sceneMode == .playing && sim.currentSnapshot.mario.y < 220.0 {
+                    break
+                }
+            }
+            let livesAfterPitWithCheat = sim.currentSnapshot.lives
+            let noGameOverWithCheat = sim.currentSnapshot.sceneMode != .gameOver
+
+            // Disable infinite lives and verify normal decrement on pit fall
+            _ = sim.toggleInfiniteLives()
+            var stateOff = sim.exportSavedState()
+            stateOff.lives = 3
+            stateOff.mario.x = 70.0 * 16.0
+            stateOff.mario.y = 252.0
+            stateOff.mario.onGround = false
+            sim.restoreState(stateOff)
+            for _ in 0..<480 {
+                _ = sim.step(input: [])
+                if sim.currentSnapshot.sceneMode == .playing && sim.currentSnapshot.mario.y < 220.0 {
+                    break
+                }
+            }
+            let livesAfterPitOff = sim.currentSnapshot.lives
+            let ok = (livesOnEnable >= 99) && (livesAfterPitWithCheat >= 99) && noGameOverWithCheat && (livesAfterPitOff == 2)
+            checks.append(CLIVerifyTrainerCheck(
+                name: "infinite_lives",
+                passed: ok,
+                detail: "onEnable=\(livesOnEnable), afterPitOn=\(livesAfterPitWithCheat), afterPitOff=\(livesAfterPitOff)"
+            ))
+        }
+
+        // 2. Keep Best Power-Up: instant Fire upgrade (with ceiling safety), no downgrade on hit, restores on disable
+        do {
+            let sim = GameSimulation(levels: levels, startingLevel: .w1_1, topScore: 0)
+            sim.jumpToStage(.w1_1, preserveTrainer: false, skipIntro: true)
+            // Place Small Mario directly under brick at col 20, row 9 (y=144..160), standing at y=160
+            var state = sim.exportSavedState()
+            state.mario.form = .small
+            state.mario.x = 20.0 * 16.0
+            state.mario.y = 10.0 * 16.0
+            state.mario.onGround = false
+            sim.restoreState(state)
+            _ = sim.toggleKeepBestPowerUp()
+            let upgradedToFire = (sim.currentSnapshot.mario.form == .fire)
+            let safeY = sim.currentSnapshot.mario.y >= 10.0 * 16.0 - 0.5
+
+            // Collide with an active Goomba at Mario's exact coordinates
+            var hitState = sim.exportSavedState()
+            hitState.mario.x = 8.0 * 16.0
+            hitState.mario.y = 11.0 * 16.0
+            hitState.mario.onGround = true
+            hitState.mario.invincibleTimer = 0
+            hitState.mario.starTimer = 0
+            hitState.enemies = [
+                EnemyEntity(id: 9001, kind: .goomba, phase: .walking, x: 8.0 * 16.0 + 2.0, y: 12.0 * 16.0, vx: -0.5, vy: 0, activated: true, alive: true)
+            ]
+            sim.restoreState(hitState)
+            for _ in 0..<8 { _ = sim.step(input: []) }
+            let keptFireOnHit = (sim.currentSnapshot.mario.form == .fire) && (sim.currentSnapshot.sceneMode == .playing)
+
+            // Disable keepBestPowerUp and collide again -> must downgrade from .fire
+            _ = sim.toggleKeepBestPowerUp()
+            var offState = sim.exportSavedState()
+            offState.mario.form = .fire
+            offState.mario.x = 8.0 * 16.0
+            offState.mario.y = 11.0 * 16.0
+            offState.mario.onGround = true
+            offState.mario.invincibleTimer = 0
+            offState.mario.starTimer = 0
+            offState.enemies = [
+                EnemyEntity(id: 9002, kind: .goomba, phase: .walking, x: 8.0 * 16.0 + 2.0, y: 12.0 * 16.0, vx: -0.5, vy: 0, activated: true, alive: true)
+            ]
+            sim.restoreState(offState)
+            for _ in 0..<45 { _ = sim.step(input: []) }
+            let downgradedWhenOff = (sim.currentSnapshot.mario.form != .fire)
+            let ok = upgradedToFire && safeY && keptFireOnHit && downgradedWhenOff
+            checks.append(CLIVerifyTrainerCheck(
+                name: "keep_best_powerup",
+                passed: ok,
+                detail: "upgraded=\(upgradedToFire), ceilingSafe=\(safeY), keptOnHit=\(keptFireOnHit), downgradedOff=\(downgradedWhenOff)"
+            ))
+        }
+
+        // 3. Starman Invincible: kills Goomba, Koopa, Firebar, Bowser with zero damage; disables cleanly + restores BGM
+        do {
+            let sim = GameSimulation(levels: levels, startingLevel: .w1_4, topScore: 0)
+            sim.jumpToStage(.w1_4, preserveTrainer: false, skipIntro: true)
+            _ = sim.toggleStarmanInvincible()
+            let trackOn = sim.currentActiveAudioTrack()
+            let starTimerOn = sim.currentSnapshot.mario.starTimer
+
+            var state = sim.exportSavedState()
+            let baseX = state.mario.x
+            let baseY = state.mario.y
+            state.mario.onGround = true
+            state.enemies = [
+                EnemyEntity(id: 9101, kind: .goomba, phase: .walking, x: baseX + 2.0, y: baseY, vx: -0.5, vy: 0, activated: true, alive: true),
+                EnemyEntity(id: 9102, kind: .koopaGreen, phase: .walking, x: baseX + 2.0, y: baseY - 8.0, vx: -0.5, vy: 0, activated: true, alive: true),
+                EnemyEntity(id: 9103, kind: .fireBarClockwise, phase: .idle, x: baseX + 2.0, y: baseY, anchorX: baseX + 2.0, anchorY: baseY, angle: 0, param: 6, activated: true, alive: true),
+                EnemyEntity(id: 9104, kind: .bowser, phase: .walking, x: baseX + 2.0, y: baseY - 16.0, vx: -0.3, vy: 0, hp: 5, activated: true, alive: true)
+            ]
+            sim.restoreState(state)
+            var lastOut = SimulationStepOutput(activeTrack: .none)
+            for _ in 0..<8 {
+                lastOut = sim.step(input: [])
+            }
+            let remainingHostiles = sim.currentSnapshot.enemies.filter { $0.alive && $0.phase != .flippedDead }
+            let marioUnharmed = (sim.currentSnapshot.sceneMode == .playing)
+            let starBGMPlaying = (trackOn == .starman) && (lastOut.activeTrack == .starman)
+
+            // Disable starman -> immediate starTimer == 0 and BGM reverts to .castle
+            _ = sim.toggleStarmanInvincible()
+            let starTimerOff = sim.currentSnapshot.mario.starTimer
+            let postOffStep = sim.step(input: [])
+            let revertedTrack = postOffStep.activeTrack == .castle
+
+            let ok = (starTimerOn > 0) && starBGMPlaying && remainingHostiles.isEmpty && marioUnharmed && (starTimerOff == 0) && revertedTrack
+            checks.append(CLIVerifyTrainerCheck(
+                name: "starman_invincible",
+                passed: ok,
+                detail: "starTimerOn=\(starTimerOn), hostilesLeft=\(remainingHostiles.count), unharmed=\(marioUnharmed), starTimerOff=\(starTimerOff), trackOff=\(postOffStep.activeTrack.rawValue)"
+            ))
+        }
+
+        // 4. Continuous Jump: mid-air edge-triggered multi-jump climbs high; disabling restores single jump
+        do {
+            let sim = GameSimulation(levels: levels, startingLevel: .w1_1, topScore: 0)
+            sim.jumpToStage(.w1_1, preserveTrainer: false, skipIntro: true)
+            let groundY = sim.currentSnapshot.mario.y
+            _ = sim.toggleContinuousJump()
+
+            // Initial ground jump + 4 mid-air pulses
+            var minYWithCheat = groundY
+            var airJumpsTriggered = 0
+            for f in 0..<90 {
+                let pulseJump = (f % 12 == 0) || (f % 12 == 1) || (f % 12 == 2)
+                let wasAirborne = !sim.currentSnapshot.mario.onGround
+                let vyBefore = sim.currentSnapshot.mario.vy
+                _ = sim.step(input: pulseJump ? [.jump] : [])
+                if wasAirborne && (f % 12 == 0) && sim.currentSnapshot.mario.vy < vyBefore {
+                    airJumpsTriggered += 1
+                }
+                minYWithCheat = min(minYWithCheat, sim.currentSnapshot.mario.y)
+            }
+            let climbedHigh = (groundY - minYWithCheat) > 90.0 && airJumpsTriggered >= 2
+
+            // Disable continuousJump and verify mid-air jump pulse does NOT grant upward lift
+            sim.jumpToStage(.w1_1, preserveTrainer: false, skipIntro: true)
+            _ = sim.step(input: [.jump]) // launch off ground
+            for _ in 0..<18 { _ = sim.step(input: []) } // fall / decelerate with jump released
+            let vyBeforeAirTap = sim.currentSnapshot.mario.vy
+            let airborneNow = !sim.currentSnapshot.mario.onGround
+            _ = sim.step(input: [.jump])
+            let vyAfterAirTap = sim.currentSnapshot.mario.vy
+            let noMidAirLiftWhenOff = airborneNow && (vyAfterAirTap >= vyBeforeAirTap - 0.01)
+
+            let ok = climbedHigh && noMidAirLiftWhenOff
+            checks.append(CLIVerifyTrainerCheck(
+                name: "continuous_jump",
+                passed: ok,
+                detail: "climbPx=\(String(format: "%.1f", groundY - minYWithCheat)), airJumps=\(airJumpsTriggered), noAirLiftOff=\(noMidAirLiftWhenOff)"
+            ))
+        }
+
+        // 5. Freeze Timer: stops countdown & hurryUp; disabling resumes countdown
+        do {
+            let sim = GameSimulation(levels: levels, startingLevel: .w1_1, topScore: 0)
+            sim.jumpToStage(.w1_1, preserveTrainer: false, skipIntro: true)
+            _ = sim.toggleFreezeTimer()
+            let t0 = sim.currentSnapshot.timeRemaining
+            for _ in 0..<96 { _ = sim.step(input: []) }
+            let tFrozen = sim.currentSnapshot.timeRemaining
+
+            _ = sim.toggleFreezeTimer()
+            for _ in 0..<72 { _ = sim.step(input: []) }
+            let tResumed = sim.currentSnapshot.timeRemaining
+
+            let ok = (tFrozen == t0) && (tResumed < tFrozen)
+            checks.append(CLIVerifyTrainerCheck(
+                name: "freeze_timer",
+                passed: ok,
+                detail: "t0=\(t0), after96Frozen=\(tFrozen), after72Resumed=\(tResumed)"
+            ))
+        }
+
+        // 6. All 32 Stages Direct Jump: 1-1 through 8-4 load cleanly, advance 30 frames, preserve cheats
+        do {
+            let catalogCount = MarioLevelRegistry.stageCatalogEntries.count
+            let sim = GameSimulation(levels: levels, startingLevel: .w1_1, topScore: 0)
+            let cheats = TrainerConfig(
+                infiniteLives: true,
+                keepBestPowerUp: true,
+                starmanInvincible: false,
+                continuousJump: true,
+                freezeTimer: true
+            )
+            sim.setTrainerConfig(cheats)
+            var passedStages = 0
+            for lid in LevelID.all32 {
+                sim.jumpToStage(lid, preserveTrainer: true, skipIntro: true)
+                for _ in 0..<30 {
+                    _ = sim.step(input: [])
+                }
+                let snap = sim.currentSnapshot
+                if snap.levelID == lid &&
+                    snap.subAreaID == nil &&
+                    snap.trainerConfig == cheats &&
+                    snap.mario.form == .fire &&
+                    snap.lives >= 99 &&
+                    snap.sceneMode != .gameOver {
+                    passedStages += 1
+                }
+            }
+            let ok = (catalogCount == 32) && (passedStages == 32)
+            checks.append(CLIVerifyTrainerCheck(
+                name: "stage_select_32",
+                passed: ok,
+                detail: "catalog=\(catalogCount)/32, verifiedStages=\(passedStages)/32"
+            ))
+        }
+
+        // 7. Hot-Toggle Zero Restart: toggling cheats mid-level preserves position & level
+        do {
+            let sim = GameSimulation(levels: levels, startingLevel: .w1_1, topScore: 0)
+            sim.jumpToStage(.w1_1, preserveTrainer: false, skipIntro: true)
+            for _ in 0..<45 { _ = sim.step(input: [.right, .run]) }
+            let xBefore = sim.currentSnapshot.mario.x
+            let frameBefore = sim.currentSnapshot.frameIndex
+            let lvlBefore = sim.currentSnapshot.levelID
+
+            _ = sim.toggleInfiniteLives()
+            _ = sim.toggleKeepBestPowerUp()
+            _ = sim.toggleStarmanInvincible()
+            _ = sim.toggleContinuousJump()
+            _ = sim.toggleFreezeTimer()
+            let xAfterOn = sim.currentSnapshot.mario.x
+            sim.disableAllCheats()
+            let xAfterOff = sim.currentSnapshot.mario.x
+
+            let ok = (xBefore > 80.0) &&
+                (abs(xAfterOn - xBefore) < 0.001) &&
+                (abs(xAfterOff - xBefore) < 0.001) &&
+                (sim.currentSnapshot.levelID == lvlBefore) &&
+                (sim.currentSnapshot.frameIndex == frameBefore) &&
+                !sim.trainerConfig.hasAnyActive
+            checks.append(CLIVerifyTrainerCheck(
+                name: "hot_toggle_zero_restart",
+                passed: ok,
+                detail: "xBefore=\(String(format: "%.1f", xBefore)), xAfterOn=\(String(format: "%.1f", xAfterOn)), xAfterOff=\(String(format: "%.1f", xAfterOff))"
+            ))
+        }
+
+        let passedCount = checks.filter(\.passed).count
+        let allPassed = !checks.isEmpty && (passedCount == checks.count)
+        let response = CLIVerifyTrainerResponse(
+            totalChecks: checks.count,
+            passedChecks: passedCount,
+            failedChecks: checks.count - passedCount,
+            allPassed: allPassed,
+            checks: checks
+        )
+
+        if parsed.hasFlag("json") {
+            printJSON(response)
+        } else {
+            print("TRAINER & 32-STAGE SELECT VERIFICATION (\(passedCount)/\(checks.count) PASSED)")
+            for c in checks {
+                print("  [\(c.passed ? "PASS" : "FAIL")] \(c.name): \(c.detail)")
+            }
+        }
+        return allPassed ? 0 : 1
     }
 
     // MARK: - Scene Composition Engine for Offscreen Visual Snapshots
@@ -2022,8 +2627,9 @@ private enum MarioCLIRunner {
         USAGE:
           super-mario list-levels [--json]
           super-mario verify-levels [--json]
-          super-mario simulate [--level <1-1..8-4>] [--script <RLE> | --scenario <w1_1_full|w1_1_secret|w1_2_warp|w1_4_bowser|w2_2_swim|w8_4_clear|backtrack|auto_clear>] [--max-frames 8000] [--save-replay] [--out-png <path.png>] [--json]
-          super-mario snapshot --scene <\(supportedSceneListText)> [--level <1-1..8-4>] [--col <Double>] [--crop-hud] --out <path.png> [--scale 2] [--scanlines] [--json]
+          super-mario simulate [--level <1-1..8-4>] [--select-stage <1-1..8-4>] [--cheats <csv>] [--overlay <none|pause|trainer|stage-select>] [--advance-frames <N>] [--script <RLE> | --scenario <w1_1_full|w1_1_secret|w1_2_warp|w1_4_bowser|w2_2_swim|w8_4_clear|backtrack|auto_clear>] [--max-frames 8000] [--save-replay] [--out-png <path.png>] [--json]
+          super-mario snapshot --scene <\(supportedSceneListText)> [--level <1-1..8-4>] [--select-stage <1-1..8-4>] [--cheats <csv>] [--overlay <none|pause|trainer|stage-select>] [--advance-frames <N>] [--col <Double>] [--crop-hud] --out <path.png> [--scale 2] [--scanlines] [--json]
+          super-mario verify-trainer [--json]
           super-mario snapshot-suite --out-dir <dir> [--scale 2] [--scanlines] [--json]
           super-mario backtrack-check [--level <1-1..8-4|all>] [--full-32] [--out-dir <dir>] [--scale 2] [--json]
           super-mario render-icon --out <path.png> [--size 1024] [--json]
