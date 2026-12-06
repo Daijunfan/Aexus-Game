@@ -1,741 +1,543 @@
 import Foundation
 
+// MARK: - Complete 112-Plant & 24-Odyssey-Buff Catalog
+
 public enum PlantCatalog {
-    public static let allPlants: [PlantSpec] = basePlants + catalystItems + tier1And2Fusions + ultimateFusions
+    public static let allPlants: [PlantSpec] = basePlants + tier1And2Fusions + ultimateFusions
 
     public static let byId: [String: PlantSpec] = {
-        var dict: [String: PlantSpec] = [:]
-        for p in allPlants {
-            dict[p.id] = p
-        }
-        return dict
+        var map: [String: PlantSpec] = [:]
+        for p in allPlants { map[p.id] = p }
+        return map
     }()
 
-    public static var fusionAndUltimateCount: Int {
-        allPlants.filter { $0.tier == .tier1 || $0.tier == .tier2 || $0.tier == .ultimate }.count
+    public static func spec(_ id: String) -> PlantSpec? {
+        byId[id]
     }
 
-    // MARK: - 37 Base Plants
+    // MARK: 39 Base Plants & Metal Catalysts (37 PopCap Classics + 2 Metal Catalysts)
     public static let basePlants: [PlantSpec] = [
-        PlantSpec(
-            id: "peashooter", nameCN: "豌豆射手", nameEN: "Peashooter", tier: .base, sunCost: 100, cooldown: 7.5, maxHP: 300,
-            attackPattern: .singleStraight, projectile: .pea, damage: 20, attackInterval: 1.4,
-            summaryCN: "发射豌豆攻击前方僵尸，可与向日葵、樱桃、坚果、小喷菇、铁桶等自由叠种融合。",
-            loreCN: "作为草坪融合体系的万用基石，每一株豌豆射手都梦想进化成毁天灭地的樱桃机枪。"
-        ),
-        PlantSpec(
-            id: "sunflower", nameCN: "向日葵", nameEN: "Sunflower", tier: .base, sunCost: 50, cooldown: 7.5, maxHP: 300,
-            sunProduction: 25, sunInterval: 24.0,
-            summaryCN: "每24秒生产25点阳光，叠种到攻击或防御植物上可赋予光合产阳光能力。",
-            loreCN: "向日葵用温暖的光合基因点亮整片融合草坪。"
-        ),
-        PlantSpec(
-            id: "cherry_bomb", nameCN: "樱桃炸弹", nameEN: "Cherry Bomb", tier: .base, sunCost: 150, cooldown: 35.0, maxHP: 300,
-            placement: .instantOrCatalyst, damage: 1800, splashRadiusTiles: 1.5,
-            summaryCN: "空地种下直接引爆3×3范围1800灰烬伤害；叠种到射手、坚果、大嘴花上触发樱桃系狂暴进化！",
-            loreCN: "爆脾气的樱桃兄弟一旦融入其他植物体内，连僵尸的钢盔都会被炸飞。"
-        ),
-        PlantSpec(
-            id: "wall_nut", nameCN: "坚果墙", nameEN: "Wall-nut", tier: .base, sunCost: 50, cooldown: 22.0, maxHP: 4000,
-            summaryCN: "4000生命前排护盾，可双叠进化高坚果，或融入向日葵、樱桃、土豆雷、魅惑菇、铁桶。",
-            loreCN: "坚果墙最喜欢和伙伴们叠在一起——越叠越硬！"
-        ),
-        PlantSpec(
-            id: "potato_mine", nameCN: "土豆雷", nameEN: "Potato Mine", tier: .base, sunCost: 25, cooldown: 20.0, maxHP: 300,
-            damage: 1800, splashRadiusTiles: 0.8, deathExplosionDamage: 1800,
-            summaryCN: "低耗高爆地雷，可融入坚果、向日葵或黑曜石高坚果形成反甲爆破防线。",
-            loreCN: "别看它平时埋在土里不吭声，一旦融合进坚果壳里就能连环引爆。"
-        ),
-        PlantSpec(
-            id: "chomper", nameCN: "大嘴花", nameEN: "Chomper", tier: .base, sunCost: 150, cooldown: 7.5, maxHP: 600,
-            attackPattern: .chomperMelee, damage: 900, attackInterval: 3.2, rangeTiles: 1.6,
-            summaryCN: "近战撕咬吞噬前方僵尸，是通往大嘴坚果、樱桃大嘴花与【究极樱桃战神】的核心底材。",
-            loreCN: "胃口极佳的大嘴花连融合僵尸手里的钢盔都想尝两口。"
-        ),
-        PlantSpec(
-            id: "snow_pea", nameCN: "寒冰射手", nameEN: "Snow Pea", tier: .base, sunCost: 175, cooldown: 7.5, maxHP: 300,
-            attackPattern: .singleStraight, projectile: .snowPea, damage: 20, attackInterval: 1.4, chillSeconds: 4.0,
-            summaryCN: "发射寒冰豌豆造成伤害并减速50%，可融合寒冰机枪射手或寒冰大喷菇。",
-            loreCN: "冷静沉着的寒冰射手掌握着极寒融合的初级奥秘。"
-        ),
-        PlantSpec(
-            id: "puff_shroom", nameCN: "小喷菇", nameEN: "Puff-shroom", tier: .base, sunCost: 0, cooldown: 7.5, maxHP: 300,
-            attackPattern: .singleStraight, projectile: .fumePurple, damage: 20, attackInterval: 1.4, rangeTiles: 3.5,
-            summaryCN: "0阳光消耗短程射手，可叠种机枪射手与寒冰菇直通【究极寒冰机枪】！",
-            loreCN: "免费的才是最强的——当小喷菇戴上机枪钢盔，巨人也要退避三舍。"
-        ),
-        PlantSpec(
-            id: "sun_shroom", nameCN: "阳光菇", nameEN: "Sun-shroom", tier: .base, sunCost: 25, cooldown: 7.5, maxHP: 300,
-            sunProduction: 25, sunInterval: 22.0,
-            summaryCN: "黑夜高性价比产阳光菌类，可与小喷菇、大喷菇、向日葵叠种强化经济。",
-            loreCN: "夜色越深，阳光菇体内的荧光能量就越充沛。"
-        ),
-        PlantSpec(
-            id: "fume_shroom", nameCN: "大喷菇", nameEN: "Fume-shroom", tier: .base, sunCost: 75, cooldown: 7.5, maxHP: 300,
-            attackPattern: .fumePierce, projectile: .fumePurple, damage: 25, attackInterval: 1.5, rangeTiles: 4.5,
-            summaryCN: "喷射穿透铁栅门的4.5格气浪，可与寒冰菇、火爆辣椒、魅惑菇、毁灭菇、铁桶深度融合。",
-            loreCN: "穿透一切护盾的气流，一旦注入冰火毁灭之力便无可阻挡。"
-        ),
-        PlantSpec(
-            id: "hypno_shroom", nameCN: "魅惑菇", nameEN: "Hypno-shroom", tier: .base, sunCost: 75, cooldown: 22.0, maxHP: 300,
-            hypnotizeOnBite: true,
-            summaryCN: "令啃食它的僵尸倒戈反推整行！双叠进化魅惑帝王菇，或融合魅惑坚果与魅惑大喷菇。",
-            loreCN: "僵尸不是我们的敌人，只是还没吃下魅惑菇的朋友。"
-        ),
-        PlantSpec(
-            id: "scaredy_shroom", nameCN: "胆小菇", nameEN: "Scaredy-shroom", tier: .base, sunCost: 25, cooldown: 7.5, maxHP: 300,
-            attackPattern: .singleStraight, projectile: .fumePurple, damage: 20, attackInterval: 1.35,
-            summaryCN: "25阳光超远射程菌类射手，可与向日葵、大喷菇、毁灭菇融合。",
-            loreCN: "只要把毁灭菇的力量借给胆小菇，它就再也不怕任何僵尸靠近了。"
-        ),
-        PlantSpec(
-            id: "ice_shroom", nameCN: "寒冰菇", nameEN: "Ice-shroom", tier: .base, sunCost: 75, cooldown: 35.0, maxHP: 300,
-            placement: .instantOrCatalyst, damage: 20, chillSeconds: 6.0,
-            summaryCN: "空地种下冰封全屏僵尸；叠种高坚果、大喷菇、香蒲、地刺王、加农炮触发极寒进化并全屏冻结！",
-            loreCN: "一片冰心在玉壶，瞬间凝结整座庭院的时空。"
-        ),
-        PlantSpec(
-            id: "doom_shroom", nameCN: "毁灭菇", nameEN: "Doom-shroom", tier: .base, sunCost: 125, cooldown: 40.0, maxHP: 300,
-            placement: .instantOrCatalyst, damage: 1800, splashRadiusTiles: 2.5,
-            summaryCN: "空地引爆5×5毁灭核爆；叠种机枪射手、大喷菇、加农炮、铁桶解锁禁忌毁灭武装！",
-            loreCN: "禁忌的暗影核能，唯有最强悍的植物躯体才能驾驭而不留弹坑。"
-        ),
-        PlantSpec(
-            id: "lily_pad", nameCN: "睡莲荷叶", nameEN: "Lily Pad", tier: .base, sunCost: 25, cooldown: 7.5, maxHP: 300,
-            placement: .lilyPadCarrier,
-            summaryCN: "泳池水路承载底座，可在上方种植陆地植物并继续叠种融合，或进化为香蒲！",
-            loreCN: "稳稳托起整座水上融合堡垒的碧绿莲叶。"
-        ),
-        PlantSpec(
-            id: "squash", nameCN: "窝瓜", nameEN: "Squash", tier: .base, sunCost: 50, cooldown: 22.0, maxHP: 400,
-            damage: 1800, splashRadiusTiles: 0.7, deathExplosionDamage: 1800,
-            summaryCN: "重锤压扁靠近的僵尸群，与火炬树桩融合可打造大名鼎鼎的【窝瓜火炬】！",
-            loreCN: "看到僵尸靠近就忍不住跳起来泰山压顶。"
-        ),
-        PlantSpec(
-            id: "threepeater", nameCN: "三线射手", nameEN: "Threepeater", tier: .base, sunCost: 325, cooldown: 7.5, maxHP: 300,
-            attackPattern: .threeLane, projectile: .pea, damage: 20, attackInterval: 1.4,
-            summaryCN: "同时向本行及上下相邻共三行发射豌豆，配合烈焰火炬可形成三行蓝火弹幕网。",
-            loreCN: "三个脑袋总比一个强，尤其当它们一起喷火的时候。"
-        ),
-        PlantSpec(
-            id: "tangle_kelp", nameCN: "缠绕海藻", nameEN: "Tangle Kelp", tier: .base, sunCost: 25, cooldown: 20.0, maxHP: 300,
-            placement: .aquaticOnly, attackPattern: .chomperMelee, damage: 1800, attackInterval: 1.0, rangeTiles: 1.2,
-            summaryCN: "水路瞬杀水怪，叠种到香蒲上可进化为制霸泳池的【海藻香蒲】！",
-            loreCN: "潜伏在碧波之下的藤蔓猎手。"
-        ),
-        PlantSpec(
-            id: "jalapeno", nameCN: "火爆辣椒", nameEN: "Jalapeno", tier: .base, sunCost: 125, cooldown: 35.0, maxHP: 300,
-            placement: .instantOrCatalyst, damage: 1800, splashRadiusTiles: 0.6, burnDPS: 60,
-            summaryCN: "空地种下焚烧整行1800伤害并清除冰道；叠种高坚果、大喷菇、火炬、香蒲、地刺王触发烈焰进化！",
-            loreCN: "怒火中烧的辣椒一登场，连冰车留下的寒霜都要瞬间蒸发。"
-        ),
-        PlantSpec(
-            id: "spikeweed", nameCN: "地刺", nameEN: "Spikeweed", tier: .base, sunCost: 100, cooldown: 7.5, maxHP: 400,
-            placement: .groundSpike, attackPattern: .spikeUnderfoot, damage: 25, attackInterval: 0.7, antiCrush: false,
-            summaryCN: "免疫普通啃食并持续扎伤踩踏僵尸、扎爆冰车，双叠进化地刺王，直通【玄钢地刺王】！",
-            loreCN: "铺在草坪最前线的暗藏锋芒。"
-        ),
-        PlantSpec(
-            id: "torchwood", nameCN: "火炬树桩", nameEN: "Torchwood", tier: .base, sunCost: 175, cooldown: 7.5, maxHP: 450,
-            burnDPS: 25,
-            summaryCN: "令穿过的豌豆子弹化为2倍伤害火球并驱散微雾，可融合烈焰火炬、樱桃火炬、窝瓜火炬！",
-            loreCN: "任何平平无奇的豌豆只要穿过火炬，都会燃起熊熊斗志。"
-        ),
-        PlantSpec(
-            id: "tall_nut", nameCN: "高坚果", nameEN: "Tall-nut", tier: .base, sunCost: 125, cooldown: 28.0, maxHP: 8000,
-            blocksVaultAndAir: true,
-            summaryCN: "8000生命巨盾，阻挡撑杆、海豚、跳跳与低空气球；融合冰火可铸就【究极黑曜石高坚果】！",
-            loreCN: "也可由两株坚果墙直接叠种升阶而成，是黑曜石防线的必经之路。"
-        ),
-        PlantSpec(
-            id: "sea_shroom", nameCN: "海蘑菇", nameEN: "Sea-shroom", tier: .base, sunCost: 0, cooldown: 16.0, maxHP: 300,
-            placement: .aquaticOnly, attackPattern: .singleStraight, projectile: .fumePurple, damage: 20, attackInterval: 1.4, rangeTiles: 3.5,
-            summaryCN: "0阳光水生射手，可在泳池前期免费构筑水路防线。",
-            loreCN: "小喷菇的表弟，终于学会了自由泳。"
-        ),
-        PlantSpec(
-            id: "plantern", nameCN: "路灯花", nameEN: "Plantern", tier: .base, sunCost: 25, cooldown: 18.0, maxHP: 400,
-            summaryCN: "照亮周围浓雾区域，可与杨桃、南瓜头、太阳神卷心菜融合解锁星辉与激光科技！",
-            loreCN: "一盏明灯刺破迷雾，更蕴含着星辰与月神的共鸣波长。"
-        ),
-        PlantSpec(
-            id: "cactus", nameCN: "仙人掌", nameEN: "Cactus", tier: .base, sunCost: 125, cooldown: 7.5, maxHP: 350,
-            attackPattern: .singleStraight, projectile: .homingThorn, damage: 25, attackInterval: 1.4, blocksVaultAndAir: true,
-            summaryCN: "发射尖刺并伸长身躯击落空中气球僵尸。",
-            loreCN: "外冷内热的防空尖兵。"
-        ),
-        PlantSpec(
-            id: "blover", nameCN: "三叶草", nameEN: "Blover", tier: .base, sunCost: 100, cooldown: 15.0, maxHP: 300,
-            placement: .instantOrCatalyst,
-            summaryCN: "种下吹飞全屏气球僵尸并驱散浓雾24秒；叠种黄金保护伞可升华为【究极绿宝石伞】！",
-            loreCN: "清风拂过草坪，带走迷雾与气球，留下璀璨翡翠。"
-        ),
-        PlantSpec(
-            id: "starfruit", nameCN: "杨桃", nameEN: "Starfruit", tier: .base, sunCost: 125, cooldown: 7.5, maxHP: 300,
-            attackPattern: .starFiveWay, projectile: .star, damage: 25, attackInterval: 1.4,
-            summaryCN: "向五个方向发射星星子弹，融合磁力菇与路灯花可登顶【究极杨桃大帝】！",
-            loreCN: "仰望星空的五角战士，终将召唤天外陨星。"
-        ),
-        PlantSpec(
-            id: "pumpkin", nameCN: "南瓜头", nameEN: "Pumpkin", tier: .base, sunCost: 125, cooldown: 22.0, maxHP: 4000,
-            placement: .pumpkinShell,
-            summaryCN: "不占主格位套在任意植物外层提供4000护甲，可继续融合钢铁南瓜、激光南瓜与【究极激光机甲南瓜】！",
-            loreCN: "最贴心的外骨骼装甲，连究极植物都能稳稳护在怀里。"
-        ),
-        PlantSpec(
-            id: "magnet_shroom", nameCN: "磁力菇", nameEN: "Magnet-shroom", tier: .base, sunCost: 100, cooldown: 12.0, maxHP: 300,
-            summaryCN: "吸走周围僵尸的铁桶、橄榄球头盔、铁门与跳跳杆并掉落金属催化物，可融合磁力杨桃与激光南瓜！",
-            loreCN: "吸来的铁桶别扔，正好拿去给坚果墙和地刺王锻造装甲！"
-        ),
-        PlantSpec(
-            id: "cabbage_pult", nameCN: "卷心菜投手", nameEN: "Cabbage-pult", tier: .base, sunCost: 100, cooldown: 7.5, maxHP: 300,
-            attackPattern: .lobbedSingle, projectile: .cabbage, damage: 40, attackInterval: 2.0,
-            summaryCN: "抛物线越过屋顶斜坡与护盾精准打击，融合向日葵与金盏花直通【太阳神/月神卷心菜】！",
-            loreCN: "屋顶防线的主力投手，怀揣召唤日月同辉的神话血脉。"
-        ),
-        PlantSpec(
-            id: "kernel_pult", nameCN: "玉米投手", nameEN: "Kernel-pult", tier: .base, sunCost: 100, cooldown: 7.5, maxHP: 300,
-            attackPattern: .lobbedSingle, projectile: .butter, damage: 30, attackInterval: 2.0, chillSeconds: 2.2,
-            summaryCN: "投掷玉米粒与定身黄油，双叠进化玉米加农炮，再融冰与毁灭铸造【究极加农炮】！",
-            loreCN: "只要两株玉米投手叠在一起，单格也能架起威震天下的重型火炮。"
-        ),
-        PlantSpec(
-            id: "melon_pult", nameCN: "西瓜投手", nameEN: "Melon-pult", tier: .base, sunCost: 300, cooldown: 7.5, maxHP: 350,
-            attackPattern: .lobbedSingle, projectile: .melon, damage: 80, attackInterval: 2.4, splashRadiusTiles: 1.2,
-            summaryCN: "重型范围溅射投手，可与寒冰菇或火爆辣椒融合为寒冰西瓜与烈焰西瓜。",
-            loreCN: "沉甸甸的西瓜砸下来，一整群僵尸都要眼冒金星。"
-        ),
-        PlantSpec(
-            id: "garlic", nameCN: "大蒜", nameEN: "Garlic", tier: .base, sunCost: 50, cooldown: 10.0, maxHP: 600,
-            summaryCN: "迫使啃食它的僵尸换行，叠种到究极樱桃战神上可切换形态为【究极大蒜战神】！",
-            loreCN: "浓郁的蒜香连红眼巨人都得捂着鼻子绕道走。"
-        ),
-        PlantSpec(
-            id: "umbrella_leaf", nameCN: "叶子保护伞", nameEN: "Umbrella Leaf", tier: .base, sunCost: 100, cooldown: 10.0, maxHP: 450,
-            prismBounceBonus: 0.25,
-            summaryCN: "弹开3×3范围内的蹦极僵尸与投石篮球，融合金盏花与三叶草进化【究极绿宝石伞】！",
-            loreCN: "舒展的翠绿伞盖不仅能防空，更能折射出宝石般的神圣光辉。"
-        ),
-        PlantSpec(
-            id: "marigold", nameCN: "金盏花", nameEN: "Marigold", tier: .base, sunCost: 50, cooldown: 18.0, maxHP: 300,
-            sunProduction: 25, sunInterval: 25.0,
-            summaryCN: "定期产出银币与金币，更是合成黄金卷心菜、黄金保护伞与宝石伞系的关键贵金属底材！",
-            loreCN: "点石成金的花瓣，为植物军团注入璀璨财力。"
-        ),
-        PlantSpec(
-            id: "cattail", nameCN: "香蒲", nameEN: "Cattail", tier: .base, sunCost: 225, cooldown: 20.0, maxHP: 400,
-            placement: .aquaticOnly, attackPattern: .homingFullMap, projectile: .homingThorn, damage: 25, attackInterval: 1.3,
-            blocksVaultAndAir: true,
-            summaryCN: "可直接在睡莲荷叶上叠种生成！发射全屏追踪尖刺并优先击落气球，融合海藻进化【海藻香蒲】。",
-            loreCN: "汪？喵！水陆空全能追踪的池塘守护神。"
-        ),
-        PlantSpec(
-            id: "flower_pot", nameCN: "花盆", nameEN: "Flower Pot", tier: .base, sunCost: 25, cooldown: 7.5, maxHP: 300,
-            placement: .flowerPotCarrier,
-            summaryCN: "屋顶斜坡必备栽种底座，承载任意陆地植物进行多阶自由融合。",
-            loreCN: "哪怕在倾斜的屋瓦上，也能让究极植物稳如泰山。"
-        )
+        PlantSpec(id: "peashooter", name: "豌豆射手", englishName: "Peashooter", tier: .base, sunCost: 100, cooldown: 7.5, maxHP: 300,
+                  damage: 20, shotsPerVolley: 1, attackInterval: 1.4, attackPattern: .straightSingle, element: .normal,
+                  summary: "发射豌豆攻击前方僵尸，可与向日葵、樱桃、坚果、小喷菇、铁桶自由叠种融合。",
+                  lore: "草坪融合体系的万用基石，每一株豌豆射手都怀揣进化成究极樱桃机枪的梦想。"),
+        PlantSpec(id: "sunflower", name: "向日葵", englishName: "Sunflower", tier: .base, sunCost: 50, cooldown: 7.5, maxHP: 300,
+                  sunProduction: 25, sunInterval: 22.0, element: .solar,
+                  summary: "定期生产 25 点阳光，叠种到攻击或防御植物上可赋予光合产光基因。",
+                  lore: "温暖的光合核心，让整片融合防线阳光充沛。"),
+        PlantSpec(id: "cherry_bomb", name: "樱桃炸弹", englishName: "Cherry Bomb", tier: .base, layer: .instant, domain: .anywhere,
+                  sunCost: 150, cooldown: 35.0, maxHP: 300, damage: 1800, splashRadiusTiles: 1.6, attackPattern: .instantBlast, element: .cherry,
+                  summary: "空地种下引爆 3×3 范围 1800 灰烬高伤；叠种射手、坚果、大嘴花触发樱桃系进化或为战神充能回血！",
+                  lore: "火爆的樱桃兄弟一旦融入植物体内，连红眼巨人的重锤都要退避三舍。"),
+        PlantSpec(id: "wall_nut", name: "坚果墙", englishName: "Wall-nut", tier: .base, sunCost: 50, cooldown: 22.0, maxHP: 4000,
+                  summary: "4000 生命前排肉盾，双叠升阶高坚果，或融入向日葵、樱桃、土豆雷、寒冰菇、魅惑菇、铁桶。",
+                  lore: "坚果墙最喜欢和伙伴们叠在一起——越叠越硬！"),
+        PlantSpec(id: "potato_mine", name: "土豆雷", englishName: "Potato Mine", tier: .base, sunCost: 25, cooldown: 20.0, maxHP: 300,
+                  damage: 1800, attackInterval: 1.2, splashRadiusTiles: 0.9, attackPattern: .chompMelee, element: .cherry,
+                  summary: "低耗高爆地雷，可融入坚果墙、向日葵或究极黑曜石高坚果铸造反甲雷阵。",
+                  lore: "平时埋在土里一声不吭，一旦融进黑曜石壳里就能连环引爆。"),
+        PlantSpec(id: "chomper", name: "大嘴花", englishName: "Chomper", tier: .base, sunCost: 150, cooldown: 7.5, maxHP: 650,
+                  damage: 900, attackInterval: 2.8, attackPattern: .chompMelee, lifestealRatio: 0.20,
+                  summary: "近战撕咬吞噬前方僵尸，是通往大嘴坚果、大嘴巨兽与【究极樱桃战神】的核心底材。",
+                  lore: "胃口极佳的大嘴花连融合僵尸的钢盔都想嚼碎咽下去。"),
+        PlantSpec(id: "snow_pea", name: "寒冰射手", englishName: "Snow Pea", tier: .base, sunCost: 175, cooldown: 7.5, maxHP: 300,
+                  damage: 20, shotsPerVolley: 1, attackInterval: 1.4, attackPattern: .straightSingle, element: .ice,
+                  summary: "发射寒冰豌豆伤害并减速 50%，可融合寒冰机枪射手、寒冰坚果与寒冰大喷菇。",
+                  lore: "冷静沉着的极寒先驱。"),
+        PlantSpec(id: "puff_shroom", name: "小喷菇", englishName: "Puff-shroom", tier: .base, sunCost: 0, cooldown: 7.5, maxHP: 300,
+                  damage: 20, shotsPerVolley: 1, attackInterval: 1.35, maxStackCount: 3, attackPattern: .straightSingle, element: .spore,
+                  summary: "0 阳光短程菌类射手，支持同格 3 叠栈，融机枪射手与寒冰菇直通【究极寒冰机枪】！",
+                  lore: "三朵小喷菇挤在一个格子里戴上钢盔，就是令尸潮胆寒的冰枪方阵。"),
+        PlantSpec(id: "sun_shroom", name: "阳光菇", englishName: "Sun-shroom", tier: .base, sunCost: 25, cooldown: 7.5, maxHP: 300,
+                  sunProduction: 25, sunInterval: 20.0, maxStackCount: 3, element: .solar,
+                  summary: "黑夜高性价比产阳光菌类，支持同格叠种，可与向日葵、土豆雷合成高产阳光植物。",
+                  lore: "夜色越深，阳光菇体内的荧光能量越旺盛。"),
+        PlantSpec(id: "fume_shroom", name: "大喷菇", englishName: "Fume-shroom", tier: .base, sunCost: 75, cooldown: 7.5, maxHP: 350,
+                  damage: 28, attackInterval: 1.45, attackPattern: .fumePierce, element: .spore,
+                  summary: "喷射穿透铁栅门的气浪，可与寒冰菇、火爆辣椒、魅惑菇、毁灭菇、铁桶深度融合。",
+                  lore: "贯穿整排护盾的孢子吐息，注入冰火核能后威力惊人。"),
+        PlantSpec(id: "hypno_shroom", name: "魅惑菇", englishName: "Hypno-shroom", tier: .base, sunCost: 75, cooldown: 20.0, maxHP: 300,
+                  summary: "令啃食它的僵尸满血倒戈反推整行！双叠升阶魅惑帝王菇，或融合魅惑坚果与魅惑大喷菇。",
+                  lore: "僵尸不是敌人，只是还没吃下魅惑菇的新队友。"),
+        PlantSpec(id: "scaredy_shroom", name: "胆小菇", englishName: "Scaredy-shroom", tier: .base, sunCost: 25, cooldown: 7.5, maxHP: 300,
+                  damage: 22, shotsPerVolley: 1, attackInterval: 1.3, attackPattern: .straightSingle, element: .spore,
+                  summary: "25 阳光远程菌类射手，可与大喷菇、寒冰菇、毁灭菇合流进化。",
+                  lore: "只要与伙伴并肩叠种，胆小菇也敢正面硬刚巨人。"),
+        PlantSpec(id: "ice_shroom", name: "寒冰菇", englishName: "Ice-shroom", tier: .base, layer: .instant, domain: .anywhere,
+                  sunCost: 75, cooldown: 35.0, maxHP: 300, damage: 40, attackPattern: .instantBlast, element: .ice,
+                  summary: "空地种下冰封全屏僵尸 5 秒；叠种高坚果、大喷菇、香蒲、地刺王、加农炮触发极寒进化，亦可淬炼黑曜石升至 96000 HP！",
+                  lore: "刹那芳华凝结整座庭院的极寒之核。"),
+        PlantSpec(id: "doom_shroom", name: "毁灭菇", englishName: "Doom-shroom", tier: .base, layer: .instant, domain: .anywhere,
+                  sunCost: 125, cooldown: 40.0, maxHP: 300, damage: 1800, splashRadiusTiles: 2.5, attackPattern: .instantBlast, element: .doom,
+                  summary: "空地引爆 5×5 范围 1800 灰烬核爆（无弹坑改良）；叠种机枪射手、大喷菇、加农炮、铁桶解锁毁灭武装！",
+                  lore: "狂暴的暗影核能被融合技术完美驯化，只毁僵尸不毁草坪。"),
+        PlantSpec(id: "lily_pad", name: "睡莲荷叶", englishName: "Lily Pad", tier: .base, layer: .carrier, domain: .aquatic,
+                  sunCost: 25, cooldown: 7.5, maxHP: 300,
+                  summary: "泳池水路承载底座，可在上方自由种植与叠种陆生植物，或与仙人掌/香蒲进化。",
+                  lore: "稳稳托起水上黑曜石要塞的碧绿莲台。"),
+        PlantSpec(id: "squash", name: "窝瓜", englishName: "Squash", tier: .base, layer: .instant, domain: .anywhere,
+                  sunCost: 50, cooldown: 22.0, maxHP: 400, damage: 1800, attackPattern: .instantBlast,
+                  summary: "重锤压扁靠近的僵尸群，与火炬树桩融合可打造传奇【窝瓜火炬】！",
+                  lore: "看到僵尸靠近就忍不住跳起来泰山压顶。"),
+        PlantSpec(id: "threepeater", name: "三线射手", englishName: "Threepeater", tier: .base, sunCost: 325, cooldown: 7.5, maxHP: 350,
+                  damage: 22, shotsPerVolley: 3, attackInterval: 1.4, attackPattern: .threeLane, element: .normal,
+                  summary: "同时向本行及上下相邻三行发射豌豆，配合烈焰火炬与绿宝石伞折射横扫全场。",
+                  lore: "三个脑袋齐射苍蓝等离子火球，封锁三路防线。"),
+        PlantSpec(id: "tangle_kelp", name: "缠绕海藻", englishName: "Tangle Kelp", tier: .base, domain: .aquatic,
+                  sunCost: 25, cooldown: 18.0, maxHP: 350, damage: 1800, attackInterval: 1.2, attackPattern: .chompMelee, element: .kelp,
+                  summary: "纯水下潜伏植物，瞬杀靠近的水路僵尸；叠种到香蒲上进化为制霸泳池的【海藻香蒲】！",
+                  lore: "潜伏在碧波深处的深海猎手。"),
+        PlantSpec(id: "jalapeno", name: "火爆辣椒", englishName: "Jalapeno", tier: .base, layer: .instant, domain: .anywhere,
+                  sunCost: 125, cooldown: 35.0, maxHP: 300, damage: 1800, attackPattern: .instantBlast, element: .fire,
+                  summary: "空地种下焚烧整行 1800 伤害；叠种高坚果、大喷菇、火炬、香蒲、地刺王触发烈焰进化，亦可淬炼黑曜石升至 96000 HP！",
+                  lore: "怒火中烧的辣椒一登场，连冰封僵尸都会触发融化爆伤。"),
+        PlantSpec(id: "spikeweed", name: "地刺", englishName: "Spikeweed", tier: .base, sunCost: 100, cooldown: 7.5, maxHP: 400,
+                  damage: 26, attackInterval: 0.65, attackPattern: .groundSpike,
+                  summary: "不被普通僵尸啃食，持续扎伤踩踏僵尸并秒扎爆冰车，双叠升阶地刺王直通【玄钢地刺王】！",
+                  lore: "铺在草坪最前线的暗藏锋芒。"),
+        PlantSpec(id: "torchwood", name: "火炬树桩", englishName: "Torchwood", tier: .base, sunCost: 175, cooldown: 7.5, maxHP: 450,
+                  attackPattern: .torchAmplifier, element: .fire,
+                  summary: "令穿过的豌豆子弹化为 2 倍伤害烈焰弹，可融合烈焰火炬、樱桃火炬、窝瓜火炬！",
+                  lore: "任何普通豌豆穿过火炬，都会燃起熊熊烈火。"),
+        PlantSpec(id: "tall_nut", name: "高坚果", englishName: "Tall-nut", tier: .base, sunCost: 125, cooldown: 26.0, maxHP: 8000,
+                  blocksVaultAndAir: true,
+                  summary: "8000 生命高耸巨盾，拦截撑杆跳、海豚骑手与跳跳僵尸；融合寒冰菇与火爆辣椒铸就【究极黑曜石高坚果】！",
+                  lore: "也可由两株坚果墙直接叠种升阶，是通往不朽黑曜石的必经之路。"),
+        PlantSpec(id: "sea_shroom", name: "海蘑菇", englishName: "Sea-shroom", tier: .base, domain: .aquatic,
+                  sunCost: 0, cooldown: 15.0, maxHP: 300, damage: 22, attackInterval: 1.35, attackPattern: .straightSingle, element: .spore,
+                  summary: "0 阳光纯水下射手，无需睡莲荷叶即可构筑前期泳池防线。",
+                  lore: "学会潜泳的小喷菇表弟。"),
+        PlantSpec(id: "plantern", name: "路灯花", englishName: "Plantern", tier: .base, sunCost: 25, cooldown: 15.0, maxHP: 400,
+                  summary: "照亮周围 5×5 浓雾区域，可与杨桃、南瓜头、太阳神卷心菜融合解锁星辉与月神科技！",
+                  lore: "一盏明灯刺破迷雾，蕴含星辰与月华共鸣波长。"),
+        PlantSpec(id: "cactus", name: "仙人掌", englishName: "Cactus", tier: .base, sunCost: 125, cooldown: 7.5, maxHP: 350,
+                  damage: 26, attackInterval: 1.35, attackPattern: .straightSingle, element: .iron, blocksVaultAndAir: true,
+                  summary: "发射防空尖刺击落空中气球僵尸，叠种在睡莲荷叶上可直接进化为香蒲！",
+                  lore: "外冷内热的防空尖兵。"),
+        PlantSpec(id: "blover", name: "三叶草", englishName: "Blover", tier: .base, layer: .instant, domain: .anywhere,
+                  sunCost: 100, cooldown: 15.0, maxHP: 300, attackPattern: .instantBlast,
+                  summary: "全图吹飞空中气球僵尸并驱散浓雾 24 秒；叠种黄金保护伞升华为【究极绿宝石伞】！",
+                  lore: "清风拂过庭院，带走迷雾与气球，凝结传世翡翠。"),
+        PlantSpec(id: "starfruit", name: "杨桃", englishName: "Starfruit", tier: .base, sunCost: 125, cooldown: 7.5, maxHP: 320,
+                  damage: 25, shotsPerVolley: 5, attackInterval: 1.4, attackPattern: .starFiveWay, element: .starPlasma,
+                  summary: "向五个方向发射星弹，融合磁力菇与路灯花登顶【究极杨桃大帝】！",
+                  lore: "仰望星空的五角射手，终将号令群星坠落。"),
+        PlantSpec(id: "pumpkin", name: "南瓜头", englishName: "Pumpkin", tier: .base, layer: .shell, sunCost: 125, cooldown: 22.0, maxHP: 4000,
+                  summary: "不占主株槽位套在植物外层提供 4000 护甲，可融合钢铁南瓜、激光南瓜与【究极激光机甲南瓜】！",
+                  lore: "最可靠的外骨骼护甲，内层防碾压植物更能保护外层南瓜不被冰车秒碎。"),
+        PlantSpec(id: "magnet_shroom", name: "磁力菇", englishName: "Magnet-shroom", tier: .base, sunCost: 100, cooldown: 12.0, maxHP: 320,
+                  damage: 10, attackInterval: 6.5, attackPattern: .umbrellaPulse,
+                  summary: "剥夺周围僵尸铁桶、橄榄球头盔、铁门并掉落【铁桶/橄榄球配件】卡牌，可融合磁力杨桃与激光南瓜！",
+                  lore: "吸来的铁桶和头盔自动变废为宝，锻造全套钢铁军团！"),
+        PlantSpec(id: "cabbage_pult", name: "卷心菜投手", englishName: "Cabbage-pult", tier: .base, sunCost: 100, cooldown: 7.5, maxHP: 300,
+                  damage: 42, attackInterval: 1.9, attackPattern: .lobbed,
+                  summary: "抛物线越过屋顶斜坡与铁栅门精准打击，融合向日葵与金盏花直通【太阳神/月神卷心菜】！",
+                  lore: "屋顶斜坡的绝对主力，身怀召唤日月神辉的血脉。"),
+        PlantSpec(id: "kernel_pult", name: "玉米投手", englishName: "Kernel-pult", tier: .base, sunCost: 100, cooldown: 7.5, maxHP: 300,
+                  damage: 32, attackInterval: 1.9, attackPattern: .lobbed, element: .butterKernel,
+                  summary: "投掷玉米粒与定身黄油，同格双叠进化玉米加农炮，再融冰与毁灭铸造【究极加农炮】！",
+                  lore: "两株玉米投手同格合一，单格即可架起洲际重炮。"),
+        PlantSpec(id: "melon_pult", name: "西瓜投手", englishName: "Melon-pult", tier: .base, sunCost: 300, cooldown: 7.5, maxHP: 360,
+                  damage: 85, attackInterval: 2.3, splashRadiusTiles: 1.2, attackPattern: .lobbed, element: .melon,
+                  summary: "重型抛物线范围溅射投手，可与寒冰菇或火爆辣椒融合为寒冰西瓜与烈焰西瓜。",
+                  lore: "沉甸甸的西瓜砸落，整群僵尸眼冒金星。"),
+        PlantSpec(id: "garlic", name: "大蒜", englishName: "Garlic", tier: .base, sunCost: 50, cooldown: 10.0, maxHP: 600,
+                  summary: "令啃食它的僵尸中毒并强制改道相邻陆地行，叠种究极樱桃战神可切换为【究极大蒜战神】！",
+                  lore: "浓郁蒜香连黑曜石巨人都要捂鼻换行。"),
+        PlantSpec(id: "umbrella_leaf", name: "叶子保护伞", englishName: "Umbrella Leaf", tier: .base, sunCost: 100, cooldown: 10.0, maxHP: 480,
+                  damage: 30, attackInterval: 2.4, attackPattern: .umbrellaPulse,
+                  summary: "弹开 3×3 范围内敌方远程篮球与弹幕，融合金盏花与三叶草升华【究极绿宝石伞】！",
+                  lore: "翠绿伞盖不仅防空护阵，更能进化出神圣棱镜折射。"),
+        PlantSpec(id: "marigold", name: "金盏花", englishName: "Marigold", tier: .base, sunCost: 50, cooldown: 16.0, maxHP: 300,
+                  sunProduction: 15, sunInterval: 20.0,
+                  summary: "定期产出金币与微光，是合成黄金卷心菜、黄金保护伞与宝石伞系的贵金属核心底材！",
+                  lore: "点石成金的花瓣，为防线源源不断积累财富。"),
+        PlantSpec(id: "cattail", name: "香蒲", englishName: "Cattail", tier: .base, domain: .aquatic, sunCost: 225, cooldown: 18.0, maxHP: 420,
+                  damage: 28, shotsPerVolley: 2, attackInterval: 1.25, attackPattern: .homingFullMap, element: .iron, blocksVaultAndAir: true,
+                  summary: "水陆空全屏追踪双连刺（直接种水面或吸收空荷叶返 25 阳光），融合缠绕海藻进化【海藻香蒲】！",
+                  lore: "池塘守护神，连第六行角落的气球僵尸都逃不过它的制导尖刺。"),
+        PlantSpec(id: "flower_pot", name: "花盆", englishName: "Flower Pot", tier: .base, layer: .carrier, sunCost: 25, cooldown: 7.5, maxHP: 300,
+                  summary: "屋顶斜坡必备栽种底座，上层植物任意多阶融合均完整保留花盆。",
+                  lore: "哪怕在倾斜的屋瓦上，也能让究极植物稳如磐石。"),
+        PlantSpec(id: "iron_bucket", name: "铁桶配件", englishName: "Iron Bucket", tier: .base, domain: .catalyst, sunCost: 50, cooldown: 8.0, maxHP: 300,
+                  summary: "击碎铁桶系僵尸防具或磁力菇吸取获得！叠种坚果、豌豆、大喷菇、毁灭菇、南瓜头、地刺王锻造钢铁系植物！",
+                  lore: "缴获自铁桶僵尸的精钢战利品，戴在植物头上坚不可摧。"),
+        PlantSpec(id: "football_helmet", name: "橄榄球头盔", englishName: "Football Helmet", tier: .base, domain: .catalyst, sunCost: 75, cooldown: 10.0, maxHP: 300,
+                  summary: "击碎橄榄球僵尸防具或磁力菇吸取获得！叠种高坚果、铁桶坚果、机枪射手锻造重装橄榄球系植物！",
+                  lore: "碳纤维防撞重盔，赋予植物硬抗冲撞的霸体装甲。")
     ]
 
-    // MARK: - 2 Metal Catalyst Items
-    public static let catalystItems: [PlantSpec] = [
-        PlantSpec(
-            id: "iron_bucket", nameCN: "铁桶组件", nameEN: "Iron Bucket", tier: .catalyst, sunCost: 50, cooldown: 10.0, maxHP: 300,
-            placement: .instantOrCatalyst,
-            summaryCN: "击败铁桶系僵尸掉落或工具栏直接取用！叠种坚果、豌豆、大喷菇、毁灭菇、南瓜头、地刺王锻造钢铁融合系！",
-            loreCN: "从铁桶僵尸头上缴获的精钢战利品，戴在植物头上意外地合身。"
-        ),
-        PlantSpec(
-            id: "football_helmet", nameCN: "橄榄球头盔", nameEN: "Football Helmet", tier: .catalyst, sunCost: 75, cooldown: 12.0, maxHP: 300,
-            placement: .instantOrCatalyst,
-            summaryCN: "击败橄榄球系僵尸掉落或工具栏直接取用！叠种高坚果、铁桶坚果、机枪射手锻造重装橄榄球融合系！",
-            loreCN: "高强度碳纤维护面头盔，赋予植物冲锋陷阵的重甲防御。"
-        )
-    ]
-
-    // MARK: - 41 Tier-1 & Tier-2 Fusion Plants
+    // MARK: 57 Tier-1 & Tier-2 Dynamic Fusion Plants
     public static let tier1And2Fusions: [PlantSpec] = [
-        PlantSpec(
-            id: "pea_sunflower", nameCN: "豌豆向日葵", nameEN: "Pea-Sunflower", tier: .tier1, sunCost: 150, maxHP: 350,
-            attackPattern: .singleStraight, projectile: .pea, damage: 25, attackInterval: 1.35,
-            sunProduction: 25, sunInterval: 22.0,
-            summaryCN: "【豌豆射手 + 向日葵】攻防经济一体！每22秒产出25阳光，同时持续发射强化豌豆。",
-            loreCN: "融合版最具代表性的国民级初恋植物——既能挣钱又能打架！"
-        ),
-        PlantSpec(
-            id: "twin_sunflower", nameCN: "双子向日葵", nameEN: "Twin Sunflower", tier: .tier1, sunCost: 100, maxHP: 350,
-            sunProduction: 50, sunInterval: 22.0,
-            summaryCN: "【向日葵 + 向日葵】双倍光合引擎，每22秒产出50点阳光。",
-            loreCN: "两朵姐妹花并蒂盛开，阳光产量翻倍飙升。"
-        ),
-        PlantSpec(
-            id: "repeater", nameCN: "双发射手", nameEN: "Repeater", tier: .tier1, sunCost: 200, maxHP: 350,
-            attackPattern: .doubleStraight, projectile: .pea, damage: 22, attackInterval: 1.35,
-            summaryCN: "【豌豆射手 + 豌豆射手】每次连射2枚豌豆，继续叠种豌豆射手可直升机枪射手！",
-            loreCN: "双倍火力压制，是迈向四管机枪的中坚阶梯。"
-        ),
-        PlantSpec(
-            id: "gatling_pea", nameCN: "机枪射手", nameEN: "Gatling Pea", tier: .tier2, sunCost: 400, maxHP: 450,
-            attackPattern: .quadGatling, projectile: .pea, damage: 24, attackInterval: 1.30,
-            summaryCN: "【双发射手 + 双发射手 / 豌豆射手】每次齐射4枚高速豌豆，可继续融合樱桃、寒冰、橄榄球、毁灭菇！",
-            loreCN: "钢盔一戴，四管齐鸣，万物皆可机枪化！"
-        ),
-        PlantSpec(
-            id: "cherry_shooter", nameCN: "樱桃射手", nameEN: "Cherry-Shooter", tier: .tier1, sunCost: 250, maxHP: 380,
-            attackPattern: .singleStraight, projectile: .cherryBullet, damage: 65, attackInterval: 1.5, splashRadiusTiles: 0.6,
-            summaryCN: "【豌豆射手 + 樱桃炸弹】发射高伤爆裂樱桃弹并带小范围溅射，叠种瞬间附带樱桃爆破冲击！",
-            loreCN: "吞下一整颗樱桃炸弹后，豌豆射手浑身红得发烫。"
-        ),
-        PlantSpec(
-            id: "super_cherry_shooter", nameCN: "超级樱桃射手", nameEN: "Cherry-Bomber", tier: .tier2, sunCost: 400, maxHP: 450,
-            attackPattern: .singleStraight, projectile: .cherryBombOrb, damage: 300, attackInterval: 2.6, splashRadiusTiles: 1.5,
-            summaryCN: "【樱桃射手 + 樱桃炸弹】每2.6秒发射一枚300伤害3×3大范围高爆樱桃重弹，免疫敌方樱桃弹！",
-            loreCN: "再吞一颗樱桃！每一发平A都是一颗浓缩樱桃炸弹。"
-        ),
-        PlantSpec(
-            id: "cherry_gatling", nameCN: "樱桃机枪射手", nameEN: "Gatling Cherry", tier: .tier2, sunCost: 550, maxHP: 500,
-            attackPattern: .quadGatling, projectile: .cherryBullet, damage: 70, attackInterval: 1.35, splashRadiusTiles: 0.6,
-            summaryCN: "【机枪射手 + 樱桃炸弹 / 樱桃射手 + 双发射手】四连发赤红樱桃爆弹，与超级樱桃射手合体即成究极！",
-            loreCN: "绯红机枪咆哮之时，整条草坪都铺满了樱桃弹壳。"
-        ),
-        PlantSpec(
-            id: "sun_nut", nameCN: "向日葵坚果", nameEN: "Solar-Nut", tier: .tier1, sunCost: 100, maxHP: 4200,
-            sunProduction: 25, sunInterval: 20.0,
-            summaryCN: "【向日葵 + 坚果墙】4200生命产阳光肉盾，每次受击额外迸发阳光，阵亡时爆出100阳光补贴！",
-            loreCN: "僵尸每咬它一口，都在帮你的阳光银行打工。"
-        ),
-        PlantSpec(
-            id: "cherry_nut", nameCN: "樱桃坚果", nameEN: "Cherry-Nut", tier: .tier1, sunCost: 200, maxHP: 4500,
-            thornsDamage: 35, deathExplosionDamage: 1800,
-            summaryCN: "【坚果墙 + 樱桃炸弹】4500生命防爆盾，完全免疫敌方樱桃子弹并吸收樱桃爆炸回血，碎裂时触发1800伤3×3爆炸！",
-            loreCN: "专克樱桃射手僵尸与樱桃读报僵尸的赤红壁垒。"
-        ),
-        PlantSpec(
-            id: "potato_nut", nameCN: "土豆坚果", nameEN: "Potato Mine-Nut", tier: .tier1, sunCost: 75, maxHP: 4200,
-            thornsDamage: 85, deathExplosionDamage: 1800,
-            summaryCN: "【坚果墙 + 土豆雷】每损失800生命自动触发一次500伤局部内爆，被啃碎时引爆1800伤土豆雷！",
-            loreCN: "表面上是老实巴交的坚果，内核塞满了高能雷管。"
-        ),
-        PlantSpec(
-            id: "ice_nut", nameCN: "寒冰坚果", nameEN: "Frost-Nut", tier: .tier1, sunCost: 125, maxHP: 4500,
-            thornsDamage: 25, chillSeconds: 4.5,
-            summaryCN: "【坚果墙 + 寒冰菇 / 寒冰射手】啃食者瞬间陷入冰霜减速，破碎时冻结周围僵尸4.5秒。",
-            loreCN: "咬一口冰掉半嘴牙，僵尸牙医最讨厌的植物没有之一。"
-        ),
-        PlantSpec(
-            id: "chomp_nut", nameCN: "大嘴坚果", nameEN: "Chomp-Nut", tier: .tier1, sunCost: 200, maxHP: 4500,
-            attackPattern: .chomperMelee, damage: 450, attackInterval: 2.2, rangeTiles: 1.5, lifestealRatio: 0.35,
-            summaryCN: "【坚果墙 + 大嘴花】4500高防近战狂鲨，无需漫长咀嚼，持续撕咬前方僵尸并吸血回生！",
-            loreCN: "以前是僵尸啃坚果，现在轮到坚果反过来啃僵尸了！"
-        ),
-        PlantSpec(
-            id: "hypno_nut", nameCN: "魅惑坚果", nameEN: "Hypno-Nut", tier: .tier1, sunCost: 125, maxHP: 4000,
-            hypnotizeOnBite: true,
-            summaryCN: "【坚果墙 + 魅惑菇】每承受一定啃食伤害即策反面前僵尸倒戈相向，阵亡时额外召唤铁桶魅惑卫兵！",
-            loreCN: "散发着迷幻甜香的紫色坚果，让冲锋的橄榄球僵尸瞬间调头揍队友。"
-        ),
-        PlantSpec(
-            id: "sun_bomb", nameCN: "阳光炸弹", nameEN: "Solar Cherry-Bomb", tier: .tier1, sunCost: 200, cooldown: 25.0, maxHP: 300,
-            placement: .instantOrCatalyst, damage: 1800, splashRadiusTiles: 1.6, sunProduction: 150,
-            summaryCN: "【樱桃炸弹 + 向日葵】触发3×3范围1800灰烬爆破，每炸中一只僵尸额外迸发50~150璀璨阳光！",
-            loreCN: "核聚变级别的暴力经济学：炸得越狠，阳光越富！"
-        ),
-        PlantSpec(
-            id: "sun_mine", nameCN: "阳光土豆雷", nameEN: "Solar Potato-Mine", tier: .tier1, sunCost: 75, maxHP: 350,
-            damage: 1800, splashRadiusTiles: 1.0, sunProduction: 75, sunInterval: 22.0, deathExplosionDamage: 1800,
-            summaryCN: "【土豆雷 + 向日葵】平时稳产阳光，僵尸踩踏时引爆1800伤害并额外喷涌100点阳光！",
-            loreCN: "黑夜与前期开荒理财神器。"
-        ),
-        PlantSpec(
-            id: "ice_fume_shroom", nameCN: "寒冰大喷菇", nameEN: "Cryo Fume-shroom", tier: .tier1, sunCost: 150, maxHP: 380,
-            attackPattern: .fumePierce, projectile: .fumeIce, damage: 38, attackInterval: 1.45, rangeTiles: 5.0, chillSeconds: 4.5,
-            summaryCN: "【大喷菇 + 寒冰菇 / 寒冰射手】喷射5格极寒穿透冰雾，群体减速并叠满冰冻控场！",
-            loreCN: "一口极地寒息喷出，整排铁栅门僵尸连人带门冻成冰雕。"
-        ),
-        PlantSpec(
-            id: "flame_fume_shroom", nameCN: "烈焰大喷菇", nameEN: "Pyro Fume-shroom", tier: .tier1, sunCost: 200, maxHP: 380,
-            attackPattern: .fumePierce, projectile: .fumeFire, damage: 55, attackInterval: 1.4, rangeTiles: 5.0, burnDPS: 45,
-            summaryCN: "【大喷菇 + 火爆辣椒 / 火炬树桩】喷射5格高温龙息穿透火柱，附带持续灼烧并融化冰车冰道！",
-            loreCN: "化身小型喷火龙的大喷菇，专治各种重甲与冰车。"
-        ),
-        PlantSpec(
-            id: "hypno_fume_shroom", nameCN: "魅惑大喷菇", nameEN: "Hypno Fume-shroom", tier: .tier1, sunCost: 150, maxHP: 380,
-            attackPattern: .fumePierce, projectile: .fumeHypno, damage: 30, attackInterval: 1.6, rangeTiles: 4.8, hypnotizeOnBite: true,
-            summaryCN: "【大喷菇 + 魅惑菇】喷射迷幻穿透孢子雾，攻击低血量非巨人僵尸时概率直接策反倒戈！",
-            loreCN: "当催眠气体穿透整排尸潮，僵尸大军内部开始自相残杀。"
-        ),
-        PlantSpec(
-            id: "doom_fume_shroom", nameCN: "毁灭大喷菇", nameEN: "Doom Fume-shroom", tier: .tier2, sunCost: 200, maxHP: 450,
-            attackPattern: .fumePierce, projectile: .fumeDoom, damage: 95, attackInterval: 1.6, rangeTiles: 5.5, splashRadiusTiles: 0.8,
-            summaryCN: "【大喷菇 + 毁灭菇】喷射暗影核能穿透冲击波，每第5次攻击额外触发无弹坑小型毁灭震爆！",
-            loreCN: "将毁灭菇的狂暴核能驯化为源源不断的暗黑吐息。"
-        ),
-        PlantSpec(
-            id: "bucket_nut", nameCN: "铁桶坚果", nameEN: "Bucket-Nut", tier: .tier1, sunCost: 100, maxHP: 8000,
-            thornsDamage: 15,
-            summaryCN: "【坚果墙 + 铁桶组件】8000生命精钢装甲坚果，自带30%物理减伤，可继续叠种橄榄球头盔！",
-            loreCN: "头顶铁桶的坚果墙硬得像块铁砧。"
-        ),
-        PlantSpec(
-            id: "bucket_pea", nameCN: "铁桶豌豆", nameEN: "Iron Peashooter", tier: .tier1, sunCost: 150, maxHP: 900,
-            attackPattern: .singleStraight, projectile: .ironBall, damage: 55, attackInterval: 1.45,
-            summaryCN: "【豌豆射手 + 铁桶组件】发射沉重破甲钢珠，对护甲造成双倍粉碎伤害并附带微击退！",
-            loreCN: "把豌豆换成实心钢球后，路障和铁桶一砸一个坑。"
-        ),
-        PlantSpec(
-            id: "bucket_fume", nameCN: "铁桶大喷菇", nameEN: "Bucket Fume-shroom", tier: .tier1, sunCost: 125, maxHP: 1200,
-            attackPattern: .fumePierce, projectile: .fumePurple, damage: 48, attackInterval: 1.4, rangeTiles: 4.8,
-            summaryCN: "【大喷菇 + 铁桶组件】1200高血量重装喷菇，喷射夹杂金属破片的高伤穿透气流。",
-            loreCN: "前排近战抗压与穿透输出兼备的钢铁菌卫。"
-        ),
-        PlantSpec(
-            id: "iron_doom_shroom", nameCN: "钢铁毁灭菇", nameEN: "Iron Doom-shroom", tier: .tier2, sunCost: 175, maxHP: 1600,
-            attackPattern: .singleStraight, projectile: .miniDoom, damage: 240, attackInterval: 2.4, splashRadiusTiles: 1.2, deathExplosionDamage: 2200,
-            summaryCN: "【毁灭菇 + 铁桶组件】铁桶束缚住核爆核心使其常驻作战，周期发射微型核弹，阵亡引爆2200伤全屏冲击！",
-            loreCN: "精钢反应堆外壳让毁灭菇从一次性炸弹变成了持续核炮台。"
-        ),
-        PlantSpec(
-            id: "steel_pumpkin", nameCN: "钢铁南瓜", nameEN: "Steel Pumpkin", tier: .tier1, sunCost: 175, maxHP: 8500,
-            placement: .pumpkinShell, thornsDamage: 30, antiCrush: false,
-            summaryCN: "【南瓜头 + 铁桶组件】8500生命铆钉精钢外骨骼护罩，并反弹近战啃食伤害！",
-            loreCN: "给心爱的输出植物套上一层厚实的钢板装甲。"
-        ),
-        PlantSpec(
-            id: "football_tall_nut", nameCN: "橄榄球高坚果", nameEN: "Football Tall-nut", tier: .tier2, sunCost: 200, maxHP: 16000,
-            thornsDamage: 75, antiCrush: true, blocksVaultAndAir: true,
-            summaryCN: "【高坚果 / 铁桶坚果 + 橄榄球头盔】16000生命重装防撞巨盾，反弹冲撞并抵御冰车碾压！",
-            loreCN: "全副武装的红黑头盔巨卫，连橄榄球僵尸撞上去都要倒飞出去。"
-        ),
-        PlantSpec(
-            id: "football_gatling", nameCN: "橄榄球机枪", nameEN: "Mega Football Gatling", tier: .tier2, sunCost: 475, maxHP: 2200,
-            attackPattern: .quadGatling, projectile: .footballDart, damage: 52, attackInterval: 1.15,
-            summaryCN: "【机枪射手 + 橄榄球头盔】2200高血量重甲速射炮台，高速倾泻黑钢破甲尖梭！",
-            loreCN: "攻守兼备的黑红风暴，把整条战线扫成筛子。"
-        ),
-        PlantSpec(
-            id: "kelp_cattail", nameCN: "海藻香蒲", nameEN: "Kelp Cattail", tier: .tier2, sunCost: 250, maxHP: 600,
-            placement: .aquaticOnly, attackPattern: .homingFullMap, projectile: .kelpThorn, damage: 48, attackInterval: 1.15,
-            blocksVaultAndAir: true,
-            summaryCN: "【香蒲 + 缠绕海藻】全屏追踪深海藤刺！命中陆地僵尸造成缠绕定身，命中水路僵尸低血量直接拽入水底秒杀！",
-            loreCN: "泳池最强控杀霸主，水怪与气球僵尸的共同噩梦。"
-        ),
-        PlantSpec(
-            id: "ice_cattail", nameCN: "寒冰香蒲", nameEN: "Ice Cattail", tier: .tier2, sunCost: 300, maxHP: 500,
-            placement: .aquaticOnly, attackPattern: .homingFullMap, projectile: .icicleSpear, damage: 38, attackInterval: 1.2,
-            blocksVaultAndAir: true, chillSeconds: 4.0,
-            summaryCN: "【香蒲 + 寒冰菇】发射全屏追踪冰棱刺，精准冻结全图高威胁目标与气球僵尸。",
-            loreCN: "哪怕躲在第六行的浓雾角落，也逃不过寒冰香蒲的制导冰刺。"
-        ),
-        PlantSpec(
-            id: "fire_cattail", nameCN: "烈焰香蒲", nameEN: "Fire Cattail", tier: .tier2, sunCost: 350, maxHP: 500,
-            placement: .aquaticOnly, attackPattern: .homingFullMap, projectile: .firePea, damage: 52, attackInterval: 1.2,
-            blocksVaultAndAir: true, burnDPS: 40,
-            summaryCN: "【香蒲 + 火爆辣椒】全屏追踪烈焰火刺，引燃目标并造成范围溅射灼烧！",
-            loreCN: "谁说种在水里的植物不能玩火？"
-        ),
-        PlantSpec(
-            id: "glacier_tall_nut", nameCN: "寒冰高坚果", nameEN: "Glacier Tall-nut", tier: .tier2, sunCost: 200, maxHP: 12000,
-            thornsDamage: 45, blocksVaultAndAir: true, chillSeconds: 5.0,
-            summaryCN: "【高坚果 + 寒冰菇】12000生命极寒巨壁，融合瞬间全屏冰封，与烈焰高坚果叠种即成【究极黑曜石高坚果】！",
-            loreCN: "万年玄冰铸就的高耸城墙，静候烈焰淬炼成黑曜神石。"
-        ),
-        PlantSpec(
-            id: "flame_tall_nut", nameCN: "烈焰高坚果", nameEN: "Flame Tall-nut", tier: .tier2, sunCost: 250, maxHP: 12000,
-            thornsDamage: 90, blocksVaultAndAir: true, burnDPS: 65,
-            summaryCN: "【高坚果 + 火爆辣椒】12000生命熔岩巨壁，融合瞬间烈火清行，与寒冰高坚果叠种即成【究极黑曜石高坚果】！",
-            loreCN: "熊熊燃烧的熔岩护盾，冰与火交融之刻便是黑曜降临之时！"
-        ),
-        PlantSpec(
-            id: "cherry_chomper", nameCN: "樱桃大嘴花", nameEN: "Cherry Chomper", tier: .tier1, sunCost: 300, maxHP: 1200,
-            attackPattern: .chomperMelee, damage: 1200, attackInterval: 2.6, rangeTiles: 1.8, splashRadiusTiles: 1.5,
-            summaryCN: "【大嘴花 + 樱桃炸弹】每次撕咬吞噬僵尸立即向前方喷吐一颗1800伤3×3高爆樱桃弹！直通【究极樱桃战神】！",
-            loreCN: "吃完僵尸顺便吐颗樱桃核——只不过这颗核会大爆炸。"
-        ),
-        PlantSpec(
-            id: "sun_chomper", nameCN: "阳光大嘴花", nameEN: "Sun Chomper", tier: .tier1, sunCost: 200, maxHP: 800,
-            attackPattern: .chomperMelee, damage: 950, attackInterval: 3.0, rangeTiles: 1.6, sunProduction: 75, sunInterval: 18.0,
-            summaryCN: "【大嘴花 + 向日葵】每次吞食僵尸立即消化转化出75~100点充沛阳光！",
-            loreCN: "高效的生物质能转化炉，吃得越多阳光越旺。"
-        ),
-        PlantSpec(
-            id: "chompzilla", nameCN: "大嘴巨兽", nameEN: "Chompzilla", tier: .tier2, sunCost: 350, maxHP: 6000,
-            attackPattern: .chomperMelee, damage: 900, attackInterval: 1.8, rangeTiles: 2.0, lifestealRatio: 0.45, antiCrush: true,
-            summaryCN: "【大嘴坚果 + 大嘴花】6000生命重装吞噬巨兽，与樱桃大嘴花叠种即刻觉醒【究极樱桃战神】！",
-            loreCN: "体型暴涨的深渊巨口，距离战神封号只差一颗爆裂樱桃。"
-        ),
-        PlantSpec(
-            id: "snow_gatling", nameCN: "寒冰机枪射手", nameEN: "Snow Gatling", tier: .tier2, sunCost: 500, maxHP: 480,
-            attackPattern: .quadGatling, projectile: .snowPea, damage: 28, attackInterval: 1.25, chillSeconds: 4.5,
-            summaryCN: "【机枪射手 + 寒冰射手 / 寒冰菇】四连发急冻冰豆，叠种小喷菇即可升阶【究极寒冰机枪】！",
-            loreCN: "密集如暴风雪般的四管急冻弹幕。"
-        ),
-        PlantSpec(
-            id: "blazing_torchwood", nameCN: "烈焰火炬", nameEN: "Blazing Torchwood", tier: .tier1, sunCost: 300, maxHP: 800,
-            burnDPS: 60,
-            summaryCN: "【火炬树桩 + 火爆辣椒】苍蓝等离子神火！穿过它的豌豆子弹伤害飙升至3倍并附带破甲溅射！",
-            loreCN: "炉火纯青的最高境界，连黑曜石护甲都能烧穿。"
-        ),
-        PlantSpec(
-            id: "cherry_torchwood", nameCN: "樱桃火炬", nameEN: "Cherry Torchwood", tier: .tier1, sunCost: 325, maxHP: 900,
-            burnDPS: 45, deathExplosionDamage: 1800,
-            summaryCN: "【火炬树桩 + 樱桃炸弹】将穿过的子弹充能为高爆樱桃火球，命中触发范围爆破！",
-            loreCN: "火借樱桃势，每一颗普通豌豆都变成了微型榴弹。"
-        ),
-        PlantSpec(
-            id: "squash_torchwood", nameCN: "窝瓜火炬", nameEN: "Inferno Squorch", tier: .tier2, sunCost: 350, maxHP: 2400,
-            attackPattern: .chomperMelee, damage: 900, attackInterval: 3.0, rangeTiles: 2.2, burnDPS: 55,
-            summaryCN: "【火炬树桩 / 烈焰火炬 + 窝瓜】过火强化子弹的同时，每过火数枚子弹即在前方召唤天降烈焰窝瓜砸击！",
-            loreCN: "融合版传奇名梗『窝炬』本尊——只要后排射得够快，天上就会下起窝瓜雨！"
-        ),
-        PlantSpec(
-            id: "empress_hypno", nameCN: "魅惑帝王菇", nameEN: "Empress Hypno-shroom", tier: .tier2, sunCost: 150, maxHP: 800,
-            attackPattern: .hypnoSummoner, attackInterval: 14.0, hypnotizeOnBite: true,
-            summaryCN: "【魅惑菇 + 魅惑菇】无需牺牲自身！每14秒自动在前方召唤一只己方魅惑铁桶/橄榄球卫兵反推尸潮！",
-            loreCN: "头戴水晶王冠的菌族女皇，挥手间千军万马倒戈臣服。"
-        ),
-        PlantSpec(
-            id: "gatling_puff", nameCN: "机枪小喷菇", nameEN: "Gatling Puff-shroom", tier: .tier2, sunCost: 400, maxHP: 400,
-            attackPattern: .quadGatling, projectile: .fumePurple, damage: 26, attackInterval: 1.2, rangeTiles: 7.5,
-            summaryCN: "【小喷菇 + 机枪射手】娇小体型免疫敌方平射豌豆，四连发高速孢子，叠种寒冰菇即成【究极寒冰机枪】！",
-            loreCN: "矮个子有大智慧——僵尸射出的子弹全从它头顶飞过去了。"
-        ),
-        PlantSpec(
-            id: "icicle_puff", nameCN: "寒冰小喷菇", nameEN: "Icicle Puff-shroom", tier: .tier1, sunCost: 75, maxHP: 350,
-            attackPattern: .singleStraight, projectile: .icicleSpear, damage: 28, attackInterval: 1.3, rangeTiles: 6.5, chillSeconds: 3.5,
-            summaryCN: "【小喷菇 + 寒冰菇】发射穿透冰锥并对冻结目标造成高额暴击，叠种机枪射手升阶【究极寒冰机枪】！",
-            loreCN: "凝结寒霜之刺的小喷菇尖兵。"
-        ),
-        PlantSpec(
-            id: "spikerock", nameCN: "地刺王", nameEN: "Spikerock", tier: .tier1, sunCost: 200, maxHP: 1800,
-            placement: .groundSpike, attackPattern: .spikeUnderfoot, damage: 45, attackInterval: 0.55, antiCrush: true,
-            summaryCN: "【地刺 + 地刺】1800耐久重型晶石地刺，多次扎爆冰车与投石车，可融冰、火、铁桶继续进化！",
-            loreCN: "双倍尖刺，连冰车轮胎都能瞬间撕碎。"
-        ),
-        PlantSpec(
-            id: "ice_spikerock", nameCN: "寒冰地刺王", nameEN: "Ice Spikerock", tier: .tier2, sunCost: 275, maxHP: 3200,
-            placement: .groundSpike, attackPattern: .spikeUnderfoot, damage: 65, attackInterval: 0.5, antiCrush: true, chillSeconds: 4.5,
-            summaryCN: "【地刺王 + 寒冰菇】极寒晶刺持续减速冻结上方全部僵尸，与烈焰地刺王合体铸就【玄钢地刺王】！",
-            loreCN: "踩上去的僵尸脚底直接结出三尺寒冰。"
-        ),
-        PlantSpec(
-            id: "flame_spikerock", nameCN: "烈焰地刺王", nameEN: "Flame Spikerock", tier: .tier2, sunCost: 325, maxHP: 3200,
-            placement: .groundSpike, attackPattern: .spikeUnderfoot, damage: 85, attackInterval: 0.5, antiCrush: true, burnDPS: 55,
-            summaryCN: "【地刺王 + 火爆辣椒】赤红熔岩地刺高频灼烧破甲，与寒冰地刺王合体铸就【玄钢地刺王】！",
-            loreCN: "大地的裂隙中喷涌出炙热火刃。"
-        ),
-        PlantSpec(
-            id: "steel_spikerock", nameCN: "钢铁地刺王", nameEN: "Steel Spikerock", tier: .tier2, sunCost: 250, maxHP: 4500,
-            placement: .groundSpike, attackPattern: .spikeUnderfoot, damage: 75, attackInterval: 0.48, antiCrush: true,
-            summaryCN: "【地刺王 + 铁桶组件】精钢锯齿地刺，超高耐久且对装甲载具造成毁灭切割，可与毁灭菇升阶【玄钢地刺王】！",
-            loreCN: "把铁桶锻造成高速旋转的地面钢锯。"
-        ),
-        PlantSpec(
-            id: "solar_cabbage", nameCN: "阳光卷心菜", nameEN: "Solar Cabbage", tier: .tier1, sunCost: 150, maxHP: 380,
-            attackPattern: .lobbedSingle, projectile: .solarCabbage, damage: 55, attackInterval: 1.85,
-            sunProduction: 25, sunInterval: 22.0,
-            summaryCN: "【卷心菜投手 + 向日葵】自产阳光并投掷光能卷心菜，与黄金卷心菜融合升阶【太阳神卷心菜】！",
-            loreCN: "沐浴着晨曦生长的黄金叶球。"
-        ),
-        PlantSpec(
-            id: "gold_cabbage", nameCN: "黄金卷心菜", nameEN: "Gold Cabbage", tier: .tier1, sunCost: 150, maxHP: 380,
-            attackPattern: .lobbedSingle, projectile: .solarCabbage, damage: 70, attackInterval: 1.8,
-            summaryCN: "【卷心菜投手 + 金盏花】投掷纯金重型叶球，击中僵尸概率掉落金币与阳光！",
-            loreCN: "用真金白银砸晕僵尸的奢华投手。"
-        ),
-        PlantSpec(
-            id: "helios_cabbage", nameCN: "太阳神卷心菜", nameEN: "Helios Cabbage", tier: .tier2, sunCost: 300, maxHP: 600,
-            attackPattern: .lobbedSolarVolley, projectile: .solarCabbage, damage: 135, attackInterval: 1.7, splashRadiusTiles: 1.0,
-            sunProduction: 50, sunInterval: 18.0,
-            summaryCN: "【阳光卷心菜 + 黄金卷心菜】头顶召唤微型耀阳持续产光，连投高爆太阳叶球！叠种路灯花登顶【究极月神卷心菜】！",
-            loreCN: "小太阳冉冉升起，连黑夜与浓雾都亮如白昼。"
-        ),
-        PlantSpec(
-            id: "gold_leaf", nameCN: "黄金保护伞", nameEN: "Gold Umbrella Leaf", tier: .tier1, sunCost: 150, maxHP: 900,
-            sunProduction: 25, sunInterval: 24.0, prismBounceBonus: 0.6,
-            summaryCN: "【叶子保护伞 + 金盏花】弹开空投威胁并增幅路过友方子弹60%伤害，叠种三叶草/樱桃进化宝石伞究极体！",
-            loreCN: "金光璀璨的护佑华盖，距离传说中的绿宝石与红宝石仅一步之遥。"
-        ),
-        PlantSpec(
-            id: "magnet_starfruit", nameCN: "磁力杨桃", nameEN: "Magnet Starfruit", tier: .tier1, sunCost: 225, maxHP: 450,
-            attackPattern: .starFiveWay, projectile: .plasmaStar, damage: 48, attackInterval: 1.3,
-            summaryCN: "【杨桃 + 磁力菇】自动剥夺周围僵尸金属防具，五向发射追踪磁暴星弹！与路灯杨桃合体即成【究极杨桃大帝】！",
-            loreCN: "引力场让每一颗星星都会自动拐弯追着铁桶僵尸打。"
-        ),
-        PlantSpec(
-            id: "lumos_starfruit", nameCN: "路灯杨桃", nameEN: "Lumos Starfruit", tier: .tier1, sunCost: 150, maxHP: 450,
-            attackPattern: .starFiveWay, projectile: .star, damage: 42, attackInterval: 1.25,
-            summaryCN: "【杨桃 + 路灯花】照亮5×5浓雾并五向高速连射星光弹，与磁力杨桃合体即成【究极杨桃大帝】！",
-            loreCN: "驱散迷雾的璀璨启明星。"
-        ),
-        PlantSpec(
-            id: "winter_melon", nameCN: "寒冰西瓜", nameEN: "Winter Melon", tier: .tier2, sunCost: 375, maxHP: 450,
-            attackPattern: .lobbedSingle, projectile: .winterMelon, damage: 110, attackInterval: 2.3, splashRadiusTiles: 1.5, chillSeconds: 5.0,
-            summaryCN: "【西瓜投手 + 寒冰菇】重型范围冰霜溅射投手，大面积群体减速控场。",
-            loreCN: "冰镇大西瓜，清凉一整排尸潮。"
-        ),
-        PlantSpec(
-            id: "fire_melon", nameCN: "烈焰西瓜", nameEN: "Pyro Melon-pult", tier: .tier2, sunCost: 425, maxHP: 450,
-            attackPattern: .lobbedSingle, projectile: .fireMelon, damage: 145, attackInterval: 2.2, splashRadiusTiles: 1.5, burnDPS: 65,
-            summaryCN: "【西瓜投手 + 火爆辣椒】投掷爆裂火球西瓜，落地引燃3×3区域高额灼烧伤害！",
-            loreCN: "从天而降的火焰陨石西瓜。"
-        ),
-        PlantSpec(
-            id: "cob_cannon", nameCN: "玉米加农炮", nameEN: "Cob Cannon", tier: .tier1, sunCost: 200, maxHP: 1000,
-            attackPattern: .cobArtillery, projectile: .cobNuke, damage: 1800, attackInterval: 11.0, splashRadiusTiles: 1.8,
-            summaryCN: "【玉米投手 + 玉米投手】单格浓缩重型玉米火炮！每11秒自动索敌发射1800伤3×3玉米导弹，可融冰与毁灭！",
-            loreCN: "融合版单格改良炮架，省下一半草坪空间还能继续往上叠究极！"
-        ),
-        PlantSpec(
-            id: "cryo_cob_cannon", nameCN: "寒冰加农炮", nameEN: "Cryo-Cob Cannon", tier: .tier2, sunCost: 275, maxHP: 1400,
-            attackPattern: .cobArtillery, projectile: .cobNuke, damage: 2000, attackInterval: 10.0, splashRadiusTiles: 2.2, chillSeconds: 6.0,
-            summaryCN: "【玉米加农炮 + 寒冰菇】发射极寒重炮弹造成2000范围伤害并冻结5×5区域，与毁灭加农炮合体成【究极加农炮】！",
-            loreCN: "炮弹落地之处，万物凝结成霜。"
-        ),
-        PlantSpec(
-            id: "doom_cob_cannon", nameCN: "毁灭加农炮", nameEN: "Doom-Cob Cannon", tier: .tier2, sunCost: 325, maxHP: 1400,
-            attackPattern: .cobArtillery, projectile: .doomNuke, damage: 2600, attackInterval: 10.5, splashRadiusTiles: 2.4,
-            summaryCN: "【玉米加农炮 + 毁灭菇】发射无弹坑暗影核炮弹造成2600毁灭轰炸，与寒冰加农炮合体成【究极加农炮】！",
-            loreCN: "不留弹坑的远程核威慑重炮。"
-        ),
-        PlantSpec(
-            id: "laser_pumpkin", nameCN: "激光南瓜", nameEN: "Laser Pumpkin", tier: .tier2, sunCost: 225, maxHP: 6000,
-            placement: .pumpkinShell, attackPattern: .singleStraight, projectile: .plasmaStar, damage: 65, attackInterval: 1.1,
-            summaryCN: "【南瓜头 + 路灯花 / 磁力菇】6000护甲外罩并悬浮全自动脉冲激光无人机，与钢铁南瓜合体升阶【究极激光机甲南瓜】！",
-            loreCN: "不仅能护住里面的植物，头顶的浮游炮还能自己打全场！"
-        )
+        PlantSpec(id: "pea_sunflower", name: "豌豆向日葵", englishName: "Pea-Sunflower", tier: .tier1, sunCost: 150, maxHP: 360,
+                  damage: 25, shotsPerVolley: 1, attackInterval: 1.35, sunProduction: 25, sunInterval: 20.0, attackPattern: .straightSingle, element: .solar,
+                  summary: "【豌豆射手 + 向日葵】攻防经济一体！持续生产 25 阳光并发射光能豌豆。",
+                  lore: "融合版国民级开局神器——边赚钱边打架！"),
+        PlantSpec(id: "twin_sunflower", name: "双子向日葵", englishName: "Twin Sunflower", tier: .tier1, sunCost: 100, maxHP: 360,
+                  sunProduction: 50, sunInterval: 20.0, element: .solar,
+                  summary: "【向日葵 + 向日葵 / 阳光菇】双倍光合核心，每次产出 50 点阳光。",
+                  lore: "并蒂盛开的黄金双子花。"),
+        PlantSpec(id: "repeater", name: "双发射手", englishName: "Repeater", tier: .tier1, sunCost: 200, maxHP: 360,
+                  damage: 22, shotsPerVolley: 2, attackInterval: 1.35, attackPattern: .straightBurst,
+                  summary: "【豌豆射手 + 豌豆射手】二连发豌豆射手，继续叠种豌豆射手或双发射手升阶机枪射手！",
+                  lore: "迈向四管机枪弹幕海的坚实阶梯。"),
+        PlantSpec(id: "gatling_pea", name: "机枪射手", englishName: "Gatling Pea", tier: .tier2, sunCost: 400, maxHP: 480,
+                  damage: 25, shotsPerVolley: 4, attackInterval: 1.25, attackPattern: .straightBurst,
+                  summary: "【双发射手 + 豌豆射手 / 双发射手】四连发高速豌豆，可继续融合樱桃、寒冰、小喷菇、橄榄球、毁灭菇！",
+                  lore: "钢盔一戴，四管齐鸣，万物皆可机枪化！"),
+        PlantSpec(id: "cherry_shooter", name: "樱桃射手", englishName: "Cherry-Shooter", tier: .tier1, sunCost: 250, maxHP: 400,
+                  damage: 68, shotsPerVolley: 1, attackInterval: 1.45, splashRadiusTiles: 0.7, attackPattern: .straightSingle, element: .cherry,
+                  summary: "【豌豆射手 + 樱桃炸弹】发射爆裂樱桃弹造成范围溅射，合成瞬间附带 3×3 樱桃爆破！",
+                  lore: "吞下一整颗樱桃炸弹后浑身赤红滚烫。"),
+        PlantSpec(id: "super_cherry_shooter", name: "超级樱桃射手", englishName: "Cherry-Bomber", tier: .tier2, sunCost: 400, maxHP: 480,
+                  damage: 300, shotsPerVolley: 1, attackInterval: 2.3, splashRadiusTiles: 1.5, attackPattern: .straightSingle, element: .cherry,
+                  summary: "【樱桃射手 + 樱桃炸弹】每击轰出 300 伤害 3×3 高爆樱桃重弹，并吸收敌方樱桃弹回血！",
+                  lore: "每一发普攻都是一颗浓缩樱桃炸弹。"),
+        PlantSpec(id: "cherry_gatling", name: "樱桃机枪射手", englishName: "Gatling Cherry", tier: .tier2, sunCost: 550, maxHP: 520,
+                  damage: 75, shotsPerVolley: 4, attackInterval: 1.30, splashRadiusTiles: 0.8, attackPattern: .straightBurst, element: .cherry,
+                  summary: "【机枪射手 + 樱桃炸弹 / 樱桃射手 + 双发射手】四连发赤红爆裂樱桃弹，与超级樱桃射手合体即成究极！",
+                  lore: "赤红弹壳铺满草坪的狂暴火力手。"),
+        PlantSpec(id: "sun_nut", name: "向日葵坚果", englishName: "Solar-Nut", tier: .tier1, sunCost: 100, maxHP: 4200,
+                  sunProduction: 25, sunInterval: 20.0, element: .solar,
+                  summary: "【向日葵 + 坚果墙】4200 生命产光肉盾，受击概率迸发 15 阳光，碎裂爆出 50 阳光补贴！",
+                  lore: "僵尸每啃一口都在帮你的阳光银行打工。"),
+        PlantSpec(id: "cherry_nut", name: "樱桃坚果", englishName: "Cherry-Nut", tier: .tier1, sunCost: 200, maxHP: 4600,
+                  element: .cherry, reflectDamage: 40,
+                  summary: "【坚果墙 + 樱桃炸弹】完全吸收敌方樱桃弹反回 250 HP，可喂樱桃炸弹回 4000 HP，碎裂引爆 1800 伤 3×3 爆炸！",
+                  lore: "天克樱桃射手僵尸与樱桃机枪读报僵尸的赤红壁垒。"),
+        PlantSpec(id: "potato_nut", name: "土豆坚果", englishName: "Potato Mine-Nut", tier: .tier1, sunCost: 75, maxHP: 4200,
+                  element: .cherry, reflectDamage: 75,
+                  summary: "【坚果墙 + 土豆雷】血量跌破 2700 / 1300 时连环触发 500 伤内爆，碎裂引爆 1800 伤巨雷！",
+                  lore: "憨厚坚果外壳下塞满了高能雷管。"),
+        PlantSpec(id: "ice_nut", name: "寒冰坚果", englishName: "Frost-Nut", tier: .tier1, sunCost: 125, maxHP: 4600,
+                  element: .ice, reflectDamage: 35,
+                  summary: "【坚果墙 + 寒冰菇 / 寒冰射手】反伤冰缓啃食者并累积冰冻值，叠种高坚果升阶寒冰高坚果。",
+                  lore: "啃一口冻掉半嘴牙的极寒冰盾。"),
+        PlantSpec(id: "chomp_nut", name: "大嘴坚果", englishName: "Chomp-Nut", tier: .tier1, sunCost: 200, maxHP: 4600,
+                  damage: 460, attackInterval: 2.0, attackPattern: .chompMelee, lifestealRatio: 0.35,
+                  summary: "【坚果墙 + 大嘴花】4600 生命近战吸血坚果，无需咀嚼硬直持续撕咬回血！",
+                  lore: "以前是僵尸啃坚果，现在轮到坚果反啃僵尸！"),
+        PlantSpec(id: "hypno_nut", name: "魅惑坚果", englishName: "Hypno-Nut", tier: .tier1, sunCost: 125, maxHP: 4200,
+                  element: .hypno, reflectDamage: 15,
+                  summary: "【坚果墙 + 魅惑菇】啃咬它的僵尸每次有 24% 概率直接被催眠倒戈反推尸潮！",
+                  lore: "散发迷幻甜香的紫色坚果，让冲锋的橄榄球僵尸调头暴揍队友。"),
+        PlantSpec(id: "sun_bomb", name: "阳光炸弹", englishName: "Solar Cherry-Bomb", tier: .tier1, layer: .instant, domain: .anywhere,
+                  sunCost: 200, cooldown: 25.0, maxHP: 300, damage: 1800, splashRadiusTiles: 1.7, attackPattern: .instantBlast, element: .solar,
+                  summary: "【向日葵 + 樱桃炸弹】3×3 范围 1800 灰烬高爆，并按命中僵尸数爆出 75~300+ 点璀璨阳光！",
+                  lore: "炸得越狠阳光越富的核聚变经济学。"),
+        PlantSpec(id: "sun_mine", name: "阳光土豆雷", englishName: "Solar Potato-Mine", tier: .tier1, sunCost: 75, maxHP: 380,
+                  damage: 1600, attackInterval: 1.2, splashRadiusTiles: 1.0, sunProduction: 50, sunInterval: 20.0, attackPattern: .chompMelee, element: .solar,
+                  summary: "【向日葵 / 阳光菇 + 土豆雷】平时持续产出 50 阳光，近身僵尸触发高爆反击！",
+                  lore: "黑夜开荒理财爆破两不误。"),
+        PlantSpec(id: "ice_fume_shroom", name: "寒冰大喷菇", englishName: "Cryo Fume-shroom", tier: .tier1, sunCost: 150, maxHP: 400,
+                  damage: 42, attackInterval: 1.4, attackPattern: .fumePierce, element: .ice,
+                  summary: "【大喷菇 + 寒冰菇 / 寒冰射手】喷射 5 格极寒穿透冰雾，无视铁栅门群体减速冰封！",
+                  lore: "一口极地寒息把整排铁栅门僵尸连人带门冻成冰雕。"),
+        PlantSpec(id: "flame_fume_shroom", name: "烈焰大喷菇", englishName: "Pyro Fume-shroom", tier: .tier1, sunCost: 200, maxHP: 400,
+                  damage: 62, attackInterval: 1.35, attackPattern: .fumePierce, element: .fire,
+                  summary: "【大喷菇 + 火爆辣椒 / 火炬树桩】喷射高温龙息穿透火柱，对冰冻/减速目标触发融化爆伤！",
+                  lore: "与寒冰大喷菇同排叠配，冰火交融伤害爆炸。"),
+        PlantSpec(id: "hypno_fume_shroom", name: "魅惑大喷菇", englishName: "Hypno Fume-shroom", tier: .tier1, sunCost: 150, maxHP: 400,
+                  damage: 34, attackInterval: 1.55, attackPattern: .fumePierce, element: .hypno,
+                  summary: "【大喷菇 + 魅惑菇】喷射催眠穿透迷雾，命中非巨人僵尸每次有 28% 概率直接策反倒戈！",
+                  lore: "迷雾掠过之处，尸潮纷纷倒戈相向。"),
+        PlantSpec(id: "doom_fume_shroom", name: "毁灭大喷菇", englishName: "Doom Fume-shroom", tier: .tier2, sunCost: 200, maxHP: 480,
+                  damage: 110, attackInterval: 1.55, attackPattern: .fumePierce, element: .doom,
+                  summary: "【大喷菇 + 毁灭菇】喷射暗影核能穿透冲击波，直接融穿护甲，与寒冰大喷菇合体成究极湮灭大喷菇！",
+                  lore: "驯化核爆核心的暗黑穿透炮。"),
+        PlantSpec(id: "bucket_nut", name: "铁桶坚果", englishName: "Bucket-Nut", tier: .tier1, sunCost: 100, maxHP: 8000,
+                  element: .iron, reflectDamage: 25,
+                  summary: "【坚果墙 + 铁桶配件】8000 生命精钢装甲坚果，可继续叠种橄榄球头盔进化橄榄球高坚果！",
+                  lore: "头顶精钢铁桶的坚果硬如铁砧。"),
+        PlantSpec(id: "bucket_pea", name: "铁桶豌豆", englishName: "Iron Peashooter", tier: .tier1, sunCost: 150, maxHP: 950,
+                  damage: 58, shotsPerVolley: 1, attackInterval: 1.4, attackPattern: .straightSingle, element: .iron,
+                  summary: "【豌豆射手 + 铁桶配件】950 高血量发射重型钢珠，可兼顾防空并继续融合橄榄球机枪！",
+                  lore: "实心钢球一砸一个坑。"),
+        PlantSpec(id: "bucket_fume", name: "铁桶大喷菇", englishName: "Bucket Fume-shroom", tier: .tier1, sunCost: 125, maxHP: 1400,
+                  damage: 52, attackInterval: 1.35, attackPattern: .fumePierce, element: .iron,
+                  summary: "【大喷菇 + 铁桶配件】1400 高血量前排重装穿透喷菇，可继续叠种毁灭菇锻造钢铁毁灭菇。",
+                  lore: "能抗能打的钢铁菌卫。"),
+        PlantSpec(id: "iron_doom_shroom", name: "钢铁毁灭菇", englishName: "Iron Doom-shroom", tier: .tier2, sunCost: 175, maxHP: 1800,
+                  damage: 240, shotsPerVolley: 1, attackInterval: 2.3, splashRadiusTiles: 1.3, attackPattern: .straightSingle, element: .doom,
+                  summary: "【毁灭菇 + 铁桶配件 / 铁桶大喷菇 + 毁灭菇】精钢外壳束缚核能常驻轰击微型核弹！",
+                  lore: "让一次性毁灭菇化作永动核反应炮台。"),
+        PlantSpec(id: "steel_pumpkin", name: "钢铁南瓜", englishName: "Steel Pumpkin", tier: .tier1, layer: .shell, sunCost: 175, maxHP: 8500,
+                  element: .iron, damageCapPerHit: 600, reflectDamage: 45,
+                  summary: "【南瓜头 + 铁桶配件】8500 生命铆钉精钢外罩并反弹啃咬伤害，与激光南瓜合体升阶究极机甲南瓜！",
+                  lore: "给主力输出套上厚实钢板装甲。"),
+        PlantSpec(id: "football_tall_nut", name: "橄榄球高坚果", englishName: "Football Tall-nut", tier: .tier2, sunCost: 200, maxHP: 16_000,
+                  element: .iron, antiCrush: true, blocksVaultAndAir: true, damageCapPerHit: 450, reflectDamage: 85,
+                  summary: "【高坚果 / 铁桶坚果 + 橄榄球头盔】16000 生命防碾压重装巨盾，弹退冰车并高额反伤！",
+                  lore: "红黑重甲巨卫，连冰车撞上去都要倒弹半格。"),
+        PlantSpec(id: "football_gatling", name: "橄榄球机枪", englishName: "Mega Football Gatling", tier: .tier2, sunCost: 475, maxHP: 2400,
+                  damage: 56, shotsPerVolley: 4, attackInterval: 1.15, attackPattern: .straightBurst, element: .iron,
+                  summary: "【机枪射手 / 铁桶豌豆 + 橄榄球头盔】2400 生命重甲四连发黑钢防空破甲梭！",
+                  lore: "攻守一体的黑红钢铁风暴。"),
+        PlantSpec(id: "kelp_cattail", name: "海藻香蒲", englishName: "Kelp Cattail", tier: .tier2, domain: .aquatic, sunCost: 250, maxHP: 650,
+                  damage: 52, shotsPerVolley: 2, attackInterval: 1.15, attackPattern: .homingFullMap, element: .kelp, blocksVaultAndAir: true,
+                  summary: "【香蒲 + 缠绕海藻】全屏追踪深海藤刺！叠满藤蔓直接瞬杀水路僵尸并对陆地巨怪附加最大生命百分比伤害！",
+                  lore: "泳池最强控杀霸主，水怪与气球僵尸的共同噩梦。"),
+        PlantSpec(id: "ice_cattail", name: "寒冰香蒲", englishName: "Ice Cattail", tier: .tier2, domain: .aquatic, sunCost: 300, maxHP: 550,
+                  damage: 42, shotsPerVolley: 2, attackInterval: 1.2, attackPattern: .homingFullMap, element: .ice, blocksVaultAndAir: true,
+                  summary: "【香蒲 + 寒冰菇】发射全屏追踪极寒冰刺，跨行精准减速冰封高威胁目标。",
+                  lore: "制导寒霜刺穿全图。"),
+        PlantSpec(id: "fire_cattail", name: "烈焰香蒲", englishName: "Fire Cattail", tier: .tier2, domain: .aquatic, sunCost: 350, maxHP: 550,
+                  damage: 58, shotsPerVolley: 2, attackInterval: 1.2, splashRadiusTiles: 0.7, attackPattern: .homingFullMap, element: .fire, blocksVaultAndAir: true,
+                  summary: "【香蒲 + 火爆辣椒】全屏追踪烈焰火刺，引燃目标并触发冰火融化爆伤！",
+                  lore: "谁说水生植物不能玩转烈火？"),
+        PlantSpec(id: "glacier_tall_nut", name: "寒冰高坚果", englishName: "Glacier Tall-nut", tier: .tier2, sunCost: 200, maxHP: 12_000,
+                  element: .ice, antiCrush: false, blocksVaultAndAir: true, reflectDamage: 55,
+                  summary: "【高坚果 + 寒冰菇】12000 生命玄冰高墙，合成瞬间全屏冰封，与烈焰高坚果合体铸造【究极黑曜石高坚果】！",
+                  lore: "万年玄冰高墙，静候烈焰淬炼成神石。"),
+        PlantSpec(id: "flame_tall_nut", name: "烈焰高坚果", englishName: "Flame Tall-nut", tier: .tier2, sunCost: 250, maxHP: 12_000,
+                  element: .fire, antiCrush: false, blocksVaultAndAir: true, reflectDamage: 95,
+                  summary: "【高坚果 + 火爆辣椒】12000 生命熔岩高墙，合成瞬间整行烈火，与寒冰高坚果合体铸造【究极黑曜石高坚果】！",
+                  lore: "冰与火交汇之刻，便是不朽黑曜降临之时！"),
+        PlantSpec(id: "cherry_chomper", name: "樱桃大嘴花", englishName: "Cherry Chomper", tier: .tier1, sunCost: 300, maxHP: 1400,
+                  damage: 950, attackInterval: 2.2, splashRadiusTiles: 1.4, attackPattern: .chompMelee, element: .cherry, lifestealRatio: 0.30,
+                  summary: "【大嘴花 + 樱桃炸弹】近战撕咬同时触发 3×3 樱桃高爆溅射，与大嘴巨兽/大嘴坚果合体觉醒【究极樱桃战神】！",
+                  lore: "嚼碎僵尸顺便吐出一颗高爆樱桃核。"),
+        PlantSpec(id: "sun_chomper", name: "阳光大嘴花", englishName: "Sun Chomper", tier: .tier1, sunCost: 200, maxHP: 900,
+                  damage: 850, attackInterval: 2.5, sunProduction: 50, sunInterval: 18.0, attackPattern: .chompMelee, element: .solar, lifestealRatio: 0.25,
+                  summary: "【大嘴花 + 向日葵】撕咬吞噬僵尸的同时高效转化产出 50 点阳光！",
+                  lore: "吃得越多阳光越旺的生物反应炉。"),
+        PlantSpec(id: "chompzilla", name: "大嘴巨兽", englishName: "Chompzilla", tier: .tier2, sunCost: 350, maxHP: 6500,
+                  damage: 880, attackInterval: 1.75, attackPattern: .chompMelee, antiCrush: true, lifestealRatio: 0.45,
+                  summary: "【大嘴坚果 + 大嘴花 / 豌豆射手】6500 生命防碾压吞噬巨兽，叠种樱桃大嘴花或樱桃炸弹即成【究极樱桃战神】！",
+                  lore: "深渊巨口已成，只待樱桃神火加冕战神。"),
+        PlantSpec(id: "snow_gatling", name: "寒冰机枪射手", englishName: "Snow Gatling", tier: .tier2, sunCost: 500, maxHP: 500,
+                  damage: 30, shotsPerVolley: 4, attackInterval: 1.2, attackPattern: .straightBurst, element: .ice,
+                  summary: "【机枪射手 + 寒冰射手 / 寒冰菇】四连发急冻冰豆，叠种小喷菇升阶【究极寒冰机枪】！",
+                  lore: "暴风雪般的四管极寒弹幕。"),
+        PlantSpec(id: "blazing_torchwood", name: "烈焰火炬", englishName: "Blazing Torchwood", tier: .tier1, sunCost: 300, maxHP: 900,
+                  attackPattern: .torchAmplifier, element: .bluePlasma,
+                  summary: "【火炬树桩 + 火爆辣椒】苍蓝等离子神火！穿过它的子弹化为 3 倍伤害穿透蓝火球！",
+                  lore: "炉火纯青的苍蓝极温，连黑曜石护甲都能洞穿。"),
+        PlantSpec(id: "cherry_torchwood", name: "樱桃火炬", englishName: "Cherry Torchwood", tier: .tier1, sunCost: 325, maxHP: 950,
+                  attackPattern: .torchAmplifier, element: .cherry,
+                  summary: "【火炬树桩 + 樱桃炸弹】将过境豌豆充能为 2.2 倍高爆溅射樱桃弹！",
+                  lore: "火借樱桃势，粒粒皆榴弹。"),
+        PlantSpec(id: "squash_torchwood", name: "窝瓜火炬", englishName: "Inferno Squorch", tier: .tier2, sunCost: 350, maxHP: 2400,
+                  attackPattern: .torchAmplifier, element: .fire, reflectDamage: 120,
+                  summary: "【火炬树桩 / 烈焰火炬 + 窝瓜】2400 高血量反伤火炬，赋予过境子弹 2.5 倍爆燃范围溅射！",
+                  lore: "融合版名梗『窝炬』，前排抗线与过火增幅双料悍将。"),
+        PlantSpec(id: "empress_hypno", name: "魅惑帝王菇", englishName: "Empress Hypno-shroom", tier: .tier2, sunCost: 150, maxHP: 900,
+                  damage: 38, attackInterval: 2.2, attackPattern: .fumePierce, element: .hypno,
+                  summary: "【魅惑菇 + 魅惑菇】无需牺牲自身！持续喷射催眠雾并每 4 轮直接召唤满血魅惑铁桶卫兵反推尸潮！",
+                  lore: "菌族女皇挥手间，铁桶大军尽数倒戈臣服。"),
+        PlantSpec(id: "gatling_puff", name: "机枪小喷菇", englishName: "Gatling Puff-shroom", tier: .tier2, sunCost: 400, maxHP: 420,
+                  damage: 28, shotsPerVolley: 4, attackInterval: 1.15, maxStackCount: 3, attackPattern: .straightBurst, element: .spore,
+                  summary: "【小喷菇 + 机枪射手】支持同格 3 叠栈（最高 12 连发），叠种寒冰菇直升 3 叠栈【究极寒冰机枪】！",
+                  lore: "继承三叠栈基因的速射菌群机枪。"),
+        PlantSpec(id: "icicle_puff", name: "寒冰小喷菇", englishName: "Icicle Puff-shroom", tier: .tier1, sunCost: 75, maxHP: 360,
+                  damage: 30, shotsPerVolley: 1, attackInterval: 1.25, maxStackCount: 3, attackPattern: .straightSingle, element: .ice,
+                  summary: "【小喷菇 + 寒冰菇】支持同格 3 叠栈，发射 3 穿透寒冰锥，叠种机枪射手直升【究极寒冰机枪】！",
+                  lore: "三穿透冰刺尖兵。"),
+        PlantSpec(id: "spikerock", name: "地刺王", englishName: "Spikerock", tier: .tier1, sunCost: 200, maxHP: 2000,
+                  damage: 48, attackInterval: 0.55, attackPattern: .groundSpike, antiCrush: true,
+                  summary: "【地刺 + 地刺】2000 耐久重型晶石地刺，多次扎爆冰车与投石车，可融冰、火、铁桶继续进化！",
+                  lore: "双倍尖刺撕碎一切轮胎。"),
+        PlantSpec(id: "ice_spikerock", name: "寒冰地刺王", englishName: "Ice Spikerock", tier: .tier2, sunCost: 275, maxHP: 3200,
+                  damage: 68, attackInterval: 0.50, attackPattern: .groundSpike, element: .ice, antiCrush: true,
+                  summary: "【地刺王 + 寒冰菇】极寒晶刺持续减速冻结踩踏僵尸，与烈焰地刺王合体铸造【玄钢地刺王】！",
+                  lore: "踩上去瞬间脚底结冰三尺。"),
+        PlantSpec(id: "flame_spikerock", name: "烈焰地刺王", englishName: "Flame Spikerock", tier: .tier2, sunCost: 325, maxHP: 3200,
+                  damage: 88, attackInterval: 0.50, attackPattern: .groundSpike, element: .fire, antiCrush: true,
+                  summary: "【地刺王 + 火爆辣椒】熔岩火刃高频灼烧切割，与寒冰地刺王合体铸造【玄钢地刺王】！",
+                  lore: "大地裂隙喷涌出的熔岩利刃。"),
+        PlantSpec(id: "steel_spikerock", name: "钢铁地刺王", englishName: "Steel Spikerock", tier: .tier2, sunCost: 250, maxHP: 4800,
+                  damage: 80, attackInterval: 0.48, attackPattern: .groundSpike, element: .iron, antiCrush: true,
+                  summary: "【地刺王 + 铁桶配件】4800 耐久精钢锯齿地刺，叠种毁灭菇亦可升阶【玄钢地刺王】！",
+                  lore: "高速旋转的地面精钢锯盘。"),
+        PlantSpec(id: "solar_cabbage", name: "阳光卷心菜", englishName: "Solar Cabbage", tier: .tier1, sunCost: 150, maxHP: 380,
+                  damage: 58, attackInterval: 1.8, sunProduction: 25, sunInterval: 20.0, attackPattern: .lobbed, element: .solar,
+                  summary: "【卷心菜投手 + 向日葵】自产阳光并越坡投掷光能叶球，与黄金卷心菜合体升阶太阳神卷心菜！",
+                  lore: "沐浴晨曦的黄金叶球。"),
+        PlantSpec(id: "gold_cabbage", name: "黄金卷心菜", englishName: "Gold Cabbage", tier: .tier1, sunCost: 150, maxHP: 380,
+                  damage: 72, attackInterval: 1.8, sunProduction: 15, sunInterval: 20.0, attackPattern: .lobbed, element: .solar,
+                  summary: "【卷心菜投手 + 金盏花】自动产金币并投掷纯金重型叶球，与阳光卷心菜合体升阶太阳神卷心菜！",
+                  lore: "真金白银砸晕尸潮。"),
+        PlantSpec(id: "helios_cabbage", name: "太阳神卷心菜", englishName: "Helios Cabbage", tier: .tier2, sunCost: 300, maxHP: 650,
+                  damage: 135, shotsPerVolley: 2, attackInterval: 1.65, splashRadiusTiles: 1.0, sunProduction: 50, sunInterval: 17.0, attackPattern: .lobbed, element: .solar,
+                  summary: "【阳光卷心菜 + 黄金卷心菜】高产阳光并连投双发太阳高爆叶球，叠种路灯花登顶【究极月神卷心菜】！",
+                  lore: "屋顶斜坡的耀阳主神。"),
+        PlantSpec(id: "gold_leaf", name: "黄金保护伞", englishName: "Gold Umbrella Leaf", tier: .tier1, sunCost: 150, maxHP: 950,
+                  damage: 55, attackInterval: 2.2, sunProduction: 20, sunInterval: 20.0, attackPattern: .umbrellaPulse, element: .solar,
+                  summary: "【叶子保护伞 + 金盏花】拦截 3×3 敌方弹幕并定期产金币，叠种三叶草/樱桃进化绿宝石/红宝石伞！",
+                  lore: "金光璀璨的护佑华盖。"),
+        PlantSpec(id: "magnet_starfruit", name: "磁力杨桃", englishName: "Magnet Starfruit", tier: .tier1, sunCost: 225, maxHP: 480,
+                  damage: 48, shotsPerVolley: 5, attackInterval: 1.3, attackPattern: .starFiveWay, element: .starPlasma,
+                  summary: "【杨桃 + 磁力菇】剥夺敌方金属护甲掉落配件卡，并五向发射全图自动追踪磁暴星弹！",
+                  lore: "引力制导让每一颗星星都追着铁桶僵尸轰击。"),
+        PlantSpec(id: "lumos_starfruit", name: "路灯杨桃", englishName: "Lumos Starfruit", tier: .tier1, sunCost: 150, maxHP: 480,
+                  damage: 44, shotsPerVolley: 5, attackInterval: 1.25, attackPattern: .starFiveWay, element: .starPlasma,
+                  summary: "【杨桃 + 路灯花】驱散 5×5 浓雾并高速五向发射星辉弹，与磁力杨桃合体登顶【究极杨桃大帝】！",
+                  lore: "照亮夜池迷雾的璀璨启明星。"),
+        PlantSpec(id: "winter_melon", name: "寒冰西瓜", englishName: "Winter Melon", tier: .tier2, sunCost: 375, maxHP: 480,
+                  damage: 115, attackInterval: 2.2, splashRadiusTiles: 1.5, attackPattern: .lobbed, element: .ice,
+                  summary: "【西瓜投手 + 寒冰菇】抛投大范围极寒冰瓜，群体减速并叠满冰封！",
+                  lore: "冰镇重瓜镇压全场。"),
+        PlantSpec(id: "fire_melon", name: "烈焰西瓜", englishName: "Pyro Melon-pult", tier: .tier2, sunCost: 425, maxHP: 480,
+                  damage: 150, attackInterval: 2.1, splashRadiusTiles: 1.5, attackPattern: .lobbed, element: .fire,
+                  summary: "【西瓜投手 + 火爆辣椒】抛投爆裂熔岩西瓜，配合寒冰西瓜打出成吨融化爆伤！",
+                  lore: "从天而降的火焰陨石重瓜。"),
+        PlantSpec(id: "cob_cannon", name: "玉米加农炮", englishName: "Cob Cannon", tier: .tier1, sunCost: 200, maxHP: 1100,
+                  damage: 1800, attackInterval: 10.5, splashRadiusTiles: 1.8, attackPattern: .cobArtillery, element: .cherry,
+                  summary: "【玉米投手 + 玉米投手】单格浓缩重炮！支持全自动轰炸与点击炮身 3×3 手动定点发射，可融冰与毁灭！",
+                  lore: "融合版单格改良炮架，省空间更能直升究极冰核巨炮。"),
+        PlantSpec(id: "cryo_cob_cannon", name: "寒冰加农炮", englishName: "Cryo-Cob Cannon", tier: .tier2, sunCost: 275, maxHP: 1500,
+                  damage: 2100, attackInterval: 9.5, splashRadiusTiles: 2.2, attackPattern: .cobArtillery, element: .ice,
+                  summary: "【玉米加农炮 + 寒冰菇】轰出 2100 伤极寒洲际弹并全屏冰封 4 秒，与毁灭加农炮合体成【究极加农炮】！",
+                  lore: "重炮落地，万里冰封。"),
+        PlantSpec(id: "doom_cob_cannon", name: "毁灭加农炮", englishName: "Doom-Cob Cannon", tier: .tier2, sunCost: 325, maxHP: 1500,
+                  damage: 2600, attackInterval: 9.8, splashRadiusTiles: 2.4, attackPattern: .cobArtillery, element: .doom,
+                  summary: "【玉米加农炮 + 毁灭菇】轰出 2600 伤无弹坑暗影核炮弹，与寒冰加农炮合体成【究极加农炮】！",
+                  lore: "无弹坑远程战术核重炮。"),
+        PlantSpec(id: "laser_pumpkin", name: "激光南瓜", englishName: "Laser Pumpkin", tier: .tier2, layer: .shell, sunCost: 225, maxHP: 6000,
+                  damage: 65, shotsPerVolley: 1, attackInterval: 1.15, attackPattern: .straightSingle, element: .laser,
+                  summary: "【南瓜头 + 磁力菇 / 路灯花】6000 护甲外罩并搭载脉冲激光浮游炮穿透射击，与钢铁南瓜合体升阶究极机甲南瓜！",
+                  lore: "不占主格位的全自动激光护卫装甲。")
     ]
 
-    // MARK: - 16 Tier-3 Ultimate Fusion Plants
+    // MARK: 16 Tier-3 Ultimate Fusion Plants
     public static let ultimateFusions: [PlantSpec] = [
-        PlantSpec(
-            id: "ultimate_cherrizilla", nameCN: "究极樱桃战神", nameEN: "Cherrizilla", tier: .ultimate, sunCost: 650, maxHP: 16000,
-            attackPattern: .chomperMelee, damage: 1100, attackInterval: 1.4, rangeTiles: 2.3, splashRadiusTiles: 1.5,
-            thornsDamage: 120, lifestealRatio: 0.55, antiCrush: true, blocksVaultAndAir: true,
-            deathExplosionDamage: 3600, undyingSeconds: 5.0, requiresOdysseyUnlock: true,
-            exclusiveModifierIds: ["ULT_CHERRIZILLA_FEAST", "ULT_CHERRIZILLA_BLAST"],
-            summaryCN: "【大嘴巨兽/大嘴坚果 + 樱桃大嘴花】16000HP陆地战神！范围撕咬1100爆炸高伤+55%高额吸血回血+免疫碾压+吸收樱桃爆炸回血+致命伤5秒锁血狂暴！",
-            loreCN: "身披赤红黑曜战甲的融合版人气之王，站在最前排把红眼巨人当点心生吞活剥！"
-        ),
-        PlantSpec(
-            id: "ultimate_garzilla", nameCN: "究极大蒜战神", nameEN: "Garzilla", tier: .ultimate, sunCost: 700, maxHP: 16000,
-            attackPattern: .chomperMelee, damage: 1000, attackInterval: 1.4, rangeTiles: 2.3, splashRadiusTiles: 1.5,
-            thornsDamage: 150, lifestealRatio: 0.40, antiCrush: true, blocksVaultAndAir: true,
-            undyingSeconds: 5.0, requiresOdysseyUnlock: true,
-            exclusiveModifierIds: ["ULT_CHERRIZILLA_FEAST", "ULT_CHERRIZILLA_BLAST"],
-            summaryCN: "【究极樱桃战神 + 大蒜（可与樱桃炸弹双向切换）】剧毒金牙战神！撕咬附带全行剧毒腐蚀并强制驱赶贴脸僵尸换行！",
-            loreCN: "镶着大金牙的毒系战神，一口蒜爆毒雾熏翻整条尸潮。"
-        ),
-        PlantSpec(
-            id: "ultimate_obsidian_tall_nut", nameCN: "究极黑曜石高坚果", nameEN: "Obsidian Tall-nut", tier: .ultimate, sunCost: 625, maxHP: 32000,
-            damageCap: 500, thornsDamage: 260, antiCrush: true, blocksVaultAndAir: true,
-            chillSeconds: 3.0, burnDPS: 60, requiresOdysseyUnlock: true,
-            exclusiveModifierIds: ["ULT_OBSIDIAN_IMMORTAL", "ULT_OBSIDIAN_GUARD"],
-            summaryCN: "【寒冰高坚果 + 烈焰高坚果】32000HP（词条96000HP）叹息之墙！单次受击上限500+冰火反伤260+100%免疫一切巨人/冰车碾压+全场黑曜石分摊回血！",
-            loreCN: "冰与火极境交融锻造出的不朽黑曜神石，哪怕十只红眼巨人同时挥锤也休想撼动分毫！"
-        ),
-        PlantSpec(
-            id: "ultimate_obsidian_mine_nut", nameCN: "黑曜石地雷坚果", nameEN: "Obsidian Mine-nut", tier: .ultimate, sunCost: 650, maxHP: 32000,
-            damageCap: 500, thornsDamage: 420, antiCrush: true, deathExplosionDamage: 3600, requiresOdysseyUnlock: true,
-            exclusiveModifierIds: ["ULT_OBSIDIAN_IMMORTAL", "ULT_OBSIDIAN_GUARD"],
-            summaryCN: "【究极黑曜石高坚果 + 土豆雷】32000HP反甲爆破神盾！继承黑曜石减伤上限与免碾压，每受击累计即连环引爆高伤黑曜地雷！",
-            loreCN: "连钻石镐都挖不动的黑曜石地雷堡垒。"
-        ),
-        PlantSpec(
-            id: "ultimate_emerald_leaf", nameCN: "究极绿宝石伞", nameEN: "Emerald Leaf", tier: .ultimate, sunCost: 425, maxHP: 3600,
-            attackPattern: .homingFullMap, projectile: .plasmaStar, damage: 220, attackInterval: 3.0, splashRadiusTiles: 1.4,
-            sunProduction: 50, sunInterval: 16.0, antiCrush: true, prismBounceBonus: 1.5, requiresOdysseyUnlock: true,
-            exclusiveModifierIds: ["ULT_EMERALD_PRISM", "ULT_EMERALD_STARFALL"],
-            summaryCN: "【黄金保护伞 + 三叶草】翠玉神伞！弹开3×3空投威胁，令路过友方弹幕折射伤害翻2.5倍，并周期召唤全屏翡翠星落轰炸产钻产光！",
-            loreCN: "晶莹剔透的传世翡翠华盖，攻防辅三位一体的弹幕倍增核心。"
-        ),
-        PlantSpec(
-            id: "ultimate_ruby_leaf", nameCN: "究极红宝石伞", nameEN: "Ruby Leaf", tier: .ultimate, sunCost: 450, maxHP: 3600,
-            attackPattern: .homingFullMap, projectile: .cherryBombOrb, damage: 340, attackInterval: 2.8, splashRadiusTiles: 1.6,
-            antiCrush: true, burnDPS: 80, prismBounceBonus: 1.8, requiresOdysseyUnlock: true,
-            exclusiveModifierIds: ["ULT_EMERALD_PRISM", "ULT_EMERALD_STARFALL"],
-            summaryCN: "【究极绿宝石伞 / 黄金保护伞 + 樱桃炸弹】赤炎红宝石伞！赋予过境弹幕180%烈焰爆破增幅，并自动释放全屏红莲宝石陨石雨！",
-            loreCN: "燃烧着红莲业火的宝石神伞，与绿宝石伞可随时双向切换。"
-        ),
-        PlantSpec(
-            id: "ultimate_coblivion_cannon", nameCN: "究极加农炮", nameEN: "Cob-livion Cannon", tier: .ultimate, sunCost: 600, maxHP: 4000,
-            attackPattern: .cobArtillery, projectile: .cobNuke, damage: 3600, attackInterval: 7.5, splashRadiusTiles: 2.6,
-            antiCrush: true, chillSeconds: 7.0, burnDPS: 140, requiresOdysseyUnlock: true,
-            exclusiveModifierIds: ["ULT_COBLIVION_SALVO", "ULT_COBLIVION_FALLOUT"],
-            summaryCN: "【寒冰加农炮 + 毁灭加农炮】湮灭冰核巨炮！每7.5秒自动发射5×5范围3600真实灰烬伤冰核导弹，全屏冻结并留下持续核冬辐射区（无弹坑）！",
-            loreCN: "口径即是正义——一炮下去，整片黑曜石巨人海瞬间化作冰晶尘埃。"
-        ),
-        PlantSpec(
-            id: "ultimate_cherry_gatling", nameCN: "究极樱桃机枪", nameEN: "Gatling Cherry-bomb", tier: .ultimate, sunCost: 950, maxHP: 1800,
-            attackPattern: .quadGatling, projectile: .cherryBombOrb, damage: 320, attackInterval: 1.35, splashRadiusTiles: 1.5,
-            requiresOdysseyUnlock: true,
-            exclusiveModifierIds: ["ULT_CHERRY_BARRAGE", "ULT_CHERRY_CLUSTER"],
-            summaryCN: "【超级樱桃射手 + 樱桃机枪射手】毁天灭地！每1.35秒四连发320伤3×3全尺寸高爆樱桃炸弹，配合火炬瞬间铺满整片火海！",
-            loreCN: "融合版火力天花板代名词——别人射豌豆，它按机枪射速狂喷樱桃核弹！"
-        ),
-        PlantSpec(
-            id: "ultimate_icicle_gatling", nameCN: "究极寒冰机枪", nameEN: "Gatling Icicle-shroom", tier: .ultimate, sunCost: 575, maxHP: 1200,
-            attackPattern: .hexaBarrage, projectile: .icicleSpear, damage: 65, attackInterval: 1.15,
-            chillSeconds: 5.5, requiresOdysseyUnlock: true,
-            exclusiveModifierIds: ["ULT_ICICLE_PIERCE", "ULT_SOLAR_FLARE"],
-            summaryCN: "【机枪小喷菇 + 寒冰菇 / 寒冰机枪射手 + 小喷菇】六连发穿透极寒冰枪！矮身免疫敌方平射弹，对冻结目标造成4倍（词条12倍）暴击！",
-            loreCN: "昔日喊着参军的小喷菇老兵，如今用穿透全场的暴风冰枪封锁整片战线。"
-        ),
-        PlantSpec(
-            id: "ultimate_solar_gatling", nameCN: "究极太阳神机枪", nameEN: "Gatling Solaricle-shroom", tier: .ultimate, sunCost: 650, maxHP: 1500,
-            attackPattern: .hexaBarrage, projectile: .solarLance, damage: 95, attackInterval: 1.10,
-            sunProduction: 50, sunInterval: 14.0, chillSeconds: 4.0, burnDPS: 75, requiresOdysseyUnlock: true,
-            exclusiveModifierIds: ["ULT_ICICLE_PIERCE", "ULT_SOLAR_FLARE"],
-            summaryCN: "【究极寒冰机枪 + 向日葵 / 太阳神卷心菜】六连发贯穿曜日冰火神枪！冰火双重增伤，每次命中额外凝聚阳光并召唤耀斑轰击！",
-            loreCN: "极寒与烈阳在枪膛中完美坍缩，射出刺穿永夜的黄金圣枪。"
-        ),
-        PlantSpec(
-            id: "ultimate_spikesidian", nameCN: "玄钢地刺王", nameEN: "Spikesidian", tier: .ultimate, sunCost: 600, maxHP: 18000,
-            placement: .groundSpike, attackPattern: .spikeUnderfoot, damage: 210, attackInterval: 0.40,
-            damageCap: 200, antiCrush: true, chillSeconds: 4.0, burnDPS: 70, requiresOdysseyUnlock: true,
-            exclusiveModifierIds: ["ULT_SPIKESIDIAN_BLEED", "ULT_SPIKESIDIAN_WAVE"],
-            summaryCN: "【寒冰地刺王 + 烈焰地刺王 / 钢铁地刺王 + 毁灭菇】18000HP不坏玄钢黑曜地刺！无视护甲高频切割+无限秒杀一切载具不掉刺+减速破甲定身巨人！",
-            loreCN: "黑曜玄钢锻造的地面绞肉机，冰车和巨人踩上去的瞬间就已宣判死刑。"
-        ),
-        PlantSpec(
-            id: "ultimate_doom_gatling", nameCN: "究极毁灭机枪", nameEN: "Gatling Doom", tier: .ultimate, sunCost: 600, maxHP: 1500,
-            attackPattern: .quadGatling, projectile: .miniDoom, damage: 280, attackInterval: 1.45, splashRadiusTiles: 1.2,
-            requiresOdysseyUnlock: true,
-            exclusiveModifierIds: ["ULT_DOOM_NUKE4"],
-            summaryCN: "【机枪射手 + 毁灭菇】四连发280伤微型毁灭弹，每第4轮齐射额外轰出一发1800伤5×5巨型毁灭核弹！",
-            loreCN: "传说中被列为违禁武器的暗黑机枪，所过之处寸草不留（除了己方植物）。"
-        ),
-        PlantSpec(
-            id: "ultimate_oblivion_shroom", nameCN: "究极湮灭大喷菇", nameEN: "Oblivion-shroom", tier: .ultimate, sunCost: 550, maxHP: 1800,
-            attackPattern: .fumePierce, projectile: .fumeDoom, damage: 180, attackInterval: 1.15, rangeTiles: 9.0,
-            chillSeconds: 5.0, hypnotizeOnBite: true, requiresOdysseyUnlock: true,
-            exclusiveModifierIds: [],
-            summaryCN: "【寒冰大喷菇 + 毁灭大喷菇】全行9格无限穿透极寒湮灭吐息！低血量目标直接策反化为己方寒冰坚果卫兵并触发450伤冰爆！",
-            loreCN: "凝视深渊的僵尸，终将被深渊同化为守护草坪的冰霜哨兵。"
-        ),
-        PlantSpec(
-            id: "ultimate_magnetar", nameCN: "究极杨桃大帝", nameEN: "Magnetar Starfruit", tier: .ultimate, sunCost: 575, maxHP: 1800,
-            attackPattern: .starFiveWay, projectile: .plasmaStar, damage: 140, attackInterval: 1.05, splashRadiusTiles: 0.8,
-            requiresOdysseyUnlock: true,
-            exclusiveModifierIds: ["ULT_MAGNETAR_METEOR"],
-            summaryCN: "【磁力杨桃 + 路灯杨桃】全图驱雾吸铁，五向极速发射追踪磁暴星弹，每10秒召唤天外磁星陨石轰击全场造成1800巨额伤害！",
-            loreCN: "执掌群星引力的星河大帝，挥手间陨星如雨倾泻。"
-        ),
-        PlantSpec(
-            id: "ultimate_selene_cabbage", nameCN: "究极月神卷心菜", nameEN: "Selene Solar Cabbage", tier: .ultimate, sunCost: 525, maxHP: 1600,
-            attackPattern: .lobbedSolarVolley, projectile: .solarCabbage, damage: 260, attackInterval: 1.4, splashRadiusTiles: 1.4,
-            sunProduction: 75, sunInterval: 15.0, requiresOdysseyUnlock: true,
-            exclusiveModifierIds: [],
-            summaryCN: "【太阳神卷心菜 + 路灯花】日月同辉！连射5枚星月光球轰炸全行，召唤明月持续为全草坪所有植物每秒群体回血！",
-            loreCN: "明月升起之时，整片草坪的植物都在月华沐浴下生生不息。"
-        ),
-        PlantSpec(
-            id: "ultimate_mecha_pumpkin", nameCN: "究极激光机甲南瓜", nameEN: "Mechanized Laser Pumpkin", tier: .ultimate, sunCost: 500, maxHP: 18000,
-            placement: .pumpkinShell, attackPattern: .doubleStraight, projectile: .plasmaStar, damage: 130, attackInterval: 0.85,
-            damageCap: 400, thornsDamage: 140, antiCrush: true, requiresOdysseyUnlock: true,
-            exclusiveModifierIds: [],
-            summaryCN: "【激光南瓜 + 钢铁南瓜】18000HP反碾压钛金黑曜外骨骼装甲！悬浮双联装轨道激光浮游炮全自动歼敌，不占主植物格位！",
-            loreCN: "给黑曜石高坚果或究极樱桃机枪再套上一台机甲南瓜，这才是真正的移动要塞！"
-        )
+        PlantSpec(id: "ultimate_cherrizilla", name: "究极樱桃战神", englishName: "Cherrizilla", tier: .ultimate, sunCost: 650, maxHP: 16_000,
+                  damage: 1000, attackInterval: 1.35, splashRadiusTiles: 1.5, attackPattern: .chompMelee, element: .cherry,
+                  antiCrush: true, blocksVaultAndAir: true, reflectDamage: 120, lifestealRatio: 0.55,
+                  exclusiveBuffIds: ["buff_cherrizilla_blood", "buff_cherrizilla_nova"],
+                  summary: "【大嘴巨兽 + 樱桃大嘴花】16000HP 前排战神！1000 范围高爆撕咬 + 55% 吸血回血 + 免疫碾压 + 喂樱桃回 4000HP + 致命伤锁 1 血狂暴 5 秒（30s CD）！",
+                  lore: "身披赤红黑曜战甲的人气之王，正面生吞黑曜石红眼巨人！"),
+        PlantSpec(id: "ultimate_garzilla", name: "究极大蒜战神", englishName: "Garzilla", tier: .ultimate, sunCost: 700, maxHP: 16_000,
+                  damage: 960, attackInterval: 1.35, splashRadiusTiles: 1.4, attackPattern: .chompMelee, element: .spore,
+                  antiCrush: true, blocksVaultAndAir: true, reflectDamage: 140, lifestealRatio: 0.45,
+                  exclusiveBuffIds: ["buff_cherrizilla_blood", "buff_cherrizilla_nova"],
+                  summary: "【究极樱桃战神 + 大蒜（可与樱桃炸弹双向切换）】剧毒金牙战神！撕咬回血并令受击僵尸叠满剧毒强制改道相邻陆地行！",
+                  lore: "一口蒜爆剧毒熏翻整条尸潮的毒系战神。"),
+        PlantSpec(id: "ultimate_obsidian_tall_nut", name: "究极黑曜石高坚果", englishName: "Obsidian Tall-nut", tier: .ultimate, sunCost: 625, maxHP: 32_000,
+                  element: .fire, antiCrush: true, blocksVaultAndAir: true, damageCapPerHit: 200, reflectDamage: 260,
+                  exclusiveBuffIds: ["buff_obsidian_immortal", "buff_obsidian_aegis"],
+                  summary: "【寒冰高坚果 + 烈焰高坚果】32000HP（冰火淬炼或词条升至 96000HP）叹息之墙！单次承伤封顶 200/100 + 全场黑曜石商余守恒均摊 + 260 反伤 + 100% 免疫碾压！",
+                  lore: "冰与火极境淬炼的不朽神石，十只红眼巨人齐砸亦岿然不动！"),
+        PlantSpec(id: "ultimate_obsidian_mine_nut", name: "黑曜石地雷坚果", englishName: "Obsidian Mine-nut", tier: .ultimate, sunCost: 650, maxHP: 32_000,
+                  element: .doom, antiCrush: true, blocksVaultAndAir: true, damageCapPerHit: 200, reflectDamage: 380,
+                  exclusiveBuffIds: ["buff_obsidian_immortal", "buff_obsidian_aegis"],
+                  summary: "【究极黑曜石高坚果 + 土豆雷】共享全场黑曜石均摊与 96000HP 淬炼上限，每次分摊受击概率引爆 500 伤黑曜反甲雷！",
+                  lore: "连钻石镐都挖不穿的黑曜反甲雷阵。"),
+        PlantSpec(id: "ultimate_emerald_leaf", name: "究极绿宝石伞", englishName: "Emerald Leaf", tier: .ultimate, sunCost: 425, maxHP: 3800,
+                  damage: 240, shotsPerVolley: 3, attackInterval: 2.6, sunProduction: 50, sunInterval: 16.0,
+                  attackPattern: .umbrellaPulse, element: .starPlasma, antiCrush: true,
+                  exclusiveBuffIds: ["buff_emerald_prism", "buff_emerald_meteor"],
+                  summary: "【黄金保护伞 + 三叶草】3×3 弹反敌方投射物化作追踪星弹、无分裂上限去重折射增幅友方子弹 1.6x/2.2x（屋顶赋予越坡弹道），周期召唤翡翠星落产金币！",
+                  lore: "传世翡翠棱镜华盖，攻防辅三位一体的弹幕倍增神器。"),
+        PlantSpec(id: "ultimate_ruby_leaf", name: "究极红宝石伞", englishName: "Ruby Leaf", tier: .ultimate, sunCost: 450, maxHP: 3800,
+                  damage: 320, shotsPerVolley: 3, attackInterval: 2.4,
+                  attackPattern: .umbrellaPulse, element: .cherry, antiCrush: true,
+                  exclusiveBuffIds: ["buff_emerald_prism", "buff_emerald_meteor"],
+                  summary: "【黄金保护伞 / 究极绿宝石伞 + 樱桃炸弹】3×3 弹反敌方子弹化作高爆追踪樱桃弹，棱镜折射增幅友军并释放红莲流星雨！",
+                  lore: "红莲业火凝成的宝石神伞，与绿宝石伞可随时双向切换。"),
+        PlantSpec(id: "ultimate_coblivion_cannon", name: "究极加农炮", englishName: "Cob-livion Cannon", tier: .ultimate, sunCost: 600, maxHP: 4200,
+                  damage: 3600, attackInterval: 7.5, splashRadiusTiles: 2.6, attackPattern: .cobArtillery, element: .doom, antiCrush: true,
+                  exclusiveBuffIds: ["buff_cob_double", "buff_cob_fallout"],
+                  summary: "【寒冰加农炮 + 毁灭加农炮】自动索敌 + 点击手动定点双模洲际重炮！5×5 范围 3600 灰烬核爆 + 全屏冰封 4 秒 + 3×3 地面冰核持续辐射区！",
+                  lore: "口径即是真理——一炮轰平黑曜石巨人军团。"),
+        PlantSpec(id: "ultimate_cherry_gatling", name: "究极樱桃机枪", englishName: "Gatling Cherry-bomb", tier: .ultimate, sunCost: 950, maxHP: 2000,
+                  damage: 320, shotsPerVolley: 4, attackInterval: 1.30, splashRadiusTiles: 1.5, attackPattern: .straightBurst, element: .cherry,
+                  exclusiveBuffIds: ["buff_cherry_barrage", "buff_cherry_cluster"],
+                  summary: "【超级樱桃射手 + 樱桃机枪射手】火力天花板！每轮四连发（词条八连发）320 伤 3×3 全尺寸高爆樱桃核弹，并吸收敌方樱桃弹回血！",
+                  lore: "别人按机枪射速喷豌豆，它按机枪射速狂喷樱桃炸弹！"),
+        PlantSpec(id: "ultimate_icicle_gatling", name: "究极寒冰机枪", englishName: "Gatling Icicle-shroom", tier: .ultimate, sunCost: 575, maxHP: 1400,
+                  damage: 68, shotsPerVolley: 6, attackInterval: 1.15, maxStackCount: 3, attackPattern: .straightBurst, element: .ice,
+                  exclusiveBuffIds: ["buff_icicle_pierce", "buff_solar_flare"],
+                  summary: "【机枪小喷菇 + 寒冰菇 / 寒冰机枪 + 小喷菇】支持同格 3 叠栈（满叠 18 连发穿透冰枪）！对冰冻目标造成 4 倍（词条 12 倍）毁灭暴击！",
+                  lore: "可用融合手套将三株究极寒冰机枪合入同格，瞬间化身极寒风暴机关炮！"),
+        PlantSpec(id: "ultimate_solar_gatling", name: "究极太阳神机枪", englishName: "Gatling Solaricle-shroom", tier: .ultimate, sunCost: 650, maxHP: 1600,
+                  damage: 96, shotsPerVolley: 6, attackInterval: 1.10, sunProduction: 50, sunInterval: 14.0, maxStackCount: 3, attackPattern: .straightBurst, element: .solar,
+                  exclusiveBuffIds: ["buff_icicle_pierce", "buff_solar_flare"],
+                  summary: "【究极寒冰机枪 + 向日葵 / 太阳神卷心菜】支持同格 3 叠栈（满叠 18 连发穿透圣枪 + 3 倍产光），命中高概率爆出额外阳光！",
+                  lore: "极寒与烈阳坍缩而成的黄金圣枪方阵。"),
+        PlantSpec(id: "ultimate_spikesidian", name: "玄钢地刺王", englishName: "Spikesidian", tier: .ultimate, sunCost: 600, maxHP: 18_000,
+                  damage: 210, attackInterval: 0.42, attackPattern: .groundSpike, element: .doom, antiCrush: true, damageCapPerHit: 180,
+                  exclusiveBuffIds: ["buff_spike_bleed", "buff_spike_resonance"],
+                  summary: "【寒冰地刺王 + 烈焰地刺王 / 钢铁地刺王 + 毁灭菇】18000HP 不坏玄钢黑曜地刺！无损秒杀一切冰车投石车 + 每次削减 180 护甲并挂 4 秒流血 DoT！",
+                  lore: "黑曜玄钢锻造的地面绞肉机，车辆与巨人的绝对禁区。"),
+        PlantSpec(id: "ultimate_doom_gatling", name: "究极毁灭机枪", englishName: "Gatling Doom", tier: .ultimate, sunCost: 600, maxHP: 1600,
+                  damage: 260, shotsPerVolley: 4, attackInterval: 1.40, splashRadiusTiles: 1.2, attackPattern: .straightBurst, element: .doom,
+                  exclusiveBuffIds: ["buff_doom_noreload", "buff_cherry_barrage"],
+                  summary: "【机枪射手 + 毁灭菇】四连发 260 伤微型核弹，每第 4 轮（词条第 2 轮）齐射直接轰出 1800 伤 5×5 无弹坑毁灭核爆！",
+                  lore: "草坪违禁重火力，瞬息清空整片尸海。"),
+        PlantSpec(id: "ultimate_oblivion_shroom", name: "究极湮灭大喷菇", englishName: "Oblivion-shroom", tier: .ultimate, sunCost: 550, maxHP: 1800,
+                  damage: 185, attackInterval: 1.15, attackPattern: .fumePierce, element: .doom,
+                  exclusiveBuffIds: ["buff_common_crit_fury"],
+                  summary: "【寒冰大喷菇 + 毁灭大喷菇】穿透全盾的高频暗影湮灭吐息，无视护甲直削本体生命！",
+                  lore: "深渊吐息掠过，重甲顷刻湮灭。"),
+        PlantSpec(id: "ultimate_magnetar", name: "究极杨桃大帝", englishName: "Magnetar Starfruit", tier: .ultimate, sunCost: 575, maxHP: 1800,
+                  damage: 145, shotsPerVolley: 5, attackInterval: 1.05, splashRadiusTiles: 0.9, attackPattern: .starFiveWay, element: .starPlasma,
+                  exclusiveBuffIds: ["buff_magnetar_meteor"],
+                  summary: "【磁力杨桃 + 路灯杨桃】全图破雾防空五向二穿透追踪星弹，周期锁定血量最高强敌降下 1800 伤群星坠落！",
+                  lore: "执掌群星引力的星河大帝。"),
+        PlantSpec(id: "ultimate_selene_cabbage", name: "究极月神卷心菜", englishName: "Selene Solar Cabbage", tier: .ultimate, sunCost: 525, maxHP: 1700,
+                  damage: 250, shotsPerVolley: 3, attackInterval: 1.45, splashRadiusTiles: 1.3, sunProduction: 75, sunInterval: 15.0,
+                  attackPattern: .lobbed, element: .solar,
+                  exclusiveBuffIds: ["buff_selene_moonlight"],
+                  summary: "【太阳神卷心菜 + 路灯花】三连发越坡星月光球轰炸 + 全屏明月领域每秒为所有友方植物持续群体回血 + 照亮浓雾！",
+                  lore: "明月升空，整片防线生生不息。"),
+        PlantSpec(id: "ultimate_mecha_pumpkin", name: "究极激光机甲南瓜", englishName: "Mechanized Laser Pumpkin", tier: .ultimate, layer: .shell, sunCost: 500, maxHP: 16_000,
+                  damage: 135, shotsPerVolley: 2, attackInterval: 0.90, attackPattern: .straightBurst, element: .laser,
+                  antiCrush: true, damageCapPerHit: 350, reflectDamage: 150,
+                  exclusiveBuffIds: ["buff_mecha_overdrive"],
+                  summary: "【激光南瓜 + 钢铁南瓜】16000HP（词条 32000HP）防碾压外骨骼机甲！双联装穿透激光炮全自动歼敌，不占主植物槽位！",
+                  lore: "套在究极黑曜石高坚果或战神外层的终极移动要塞。")
+    ]
+
+    // MARK: 24 Odyssey Mode Modifiers (Live Toggleable & 3-Choice Draftable)
+    public static let odysseyBuffs: [OdysseyBuffSpec] = [
+        OdysseyBuffSpec(id: "buff_obsidian_immortal", title: "【不朽黑曜】九万神壁", category: .ultimate, targetPlantId: "ultimate_obsidian_tall_nut",
+                        description: "究极黑曜石高坚果与地雷坚果血上限跃升至 96,000 HP，单次承伤封顶压至 100 点！"),
+        OdysseyBuffSpec(id: "buff_obsidian_aegis", title: "【绝对守护】黑曜联防", category: .ultimate, targetPlantId: "ultimate_obsidian_tall_nut",
+                        description: "黑曜石高坚果替同行相邻植物分担 85% 伤害，反伤翻倍且每秒自愈提升至 1200 HP！"),
+        OdysseyBuffSpec(id: "buff_cherrizilla_blood", title: "【战神嗜血】深渊暴食", category: .ultimate, targetPlantId: "ultimate_cherrizilla",
+                        description: "究极樱桃战神攻速 +40%，吸血倍率翻 3 倍，每次撕咬永久提升血上限（最高 32,000 HP）！"),
+        OdysseyBuffSpec(id: "buff_cherrizilla_nova", title: "【红莲震爆】战神怒焰", category: .ultimate, targetPlantId: "ultimate_cherrizilla",
+                        description: "究极樱桃战神每次撕咬额外触发一道横扫全行的 600 伤樱桃爆破冲击波！"),
+        OdysseyBuffSpec(id: "buff_cherry_barrage", title: "【毁天弹幕】双倍核雨", category: .ultimate, targetPlantId: "ultimate_cherry_gatling",
+                        description: "究极樱桃机枪与究极毁灭机枪攻速提升 35%，每次齐射子弹数量直接翻倍（8 连发核弹）！"),
+        OdysseyBuffSpec(id: "buff_cherry_cluster", title: "【樱桃回春】爆破共生", category: .ultimate, targetPlantId: "ultimate_cherry_gatling",
+                        description: "全场任意樱桃系爆炸命中时，为波及范围内的所有己方主植物回复 450 HP！"),
+        OdysseyBuffSpec(id: "buff_emerald_prism", title: "【翠玉棱镜】超维折射", category: .ultimate, targetPlantId: "ultimate_emerald_leaf",
+                        description: "绿宝石伞与红宝石伞折射增伤提升至 2.2 倍，脉冲索敌半径扩展至全屏 9 格！"),
+        OdysseyBuffSpec(id: "buff_emerald_meteor", title: "【翡翠星落】天降神罚", category: .ultimate, targetPlantId: "ultimate_emerald_leaf",
+                        description: "绿宝石伞与红宝石伞全屏流星雨触发周期缩短至每 3 次脉动，并高频掉落金币！"),
+        OdysseyBuffSpec(id: "buff_cob_double", title: "【核冬双联】齐射洲际弹", category: .ultimate, targetPlantId: "ultimate_coblivion_cannon",
+                        description: "究极加农炮装填速度翻倍，且自动与手动轰击每次连射 2 枚 3600 伤冰核洲际弹！"),
+        OdysseyBuffSpec(id: "buff_cob_fallout", title: "【极寒核冬】超强辐射", category: .ultimate, targetPlantId: "ultimate_coblivion_cannon",
+                        description: "究极加农炮 3×3 冰核辐射区延长至 12 秒，辐射每秒伤害大幅飙升！"),
+        OdysseyBuffSpec(id: "buff_icicle_pierce", title: "【零度贯穿】十二倍碎冰", category: .ultimate, targetPlantId: "ultimate_icicle_gatling",
+                        description: "究极寒冰/太阳神机枪获得 99 无限穿透，对冰冻目标造成恐怖 12 倍暴击伤害！"),
+        OdysseyBuffSpec(id: "buff_solar_flare", title: "【烈阳共振】极速产光", category: .ultimate, targetPlantId: "ultimate_solar_gatling",
+                        description: "究极太阳神机枪及全部光系植物产光间隔缩短 45%，经济极速腾飞！"),
+        OdysseyBuffSpec(id: "buff_spike_bleed", title: "【玄钢断魂】弑神割裂", category: .ultimate, targetPlantId: "ultimate_spikesidian",
+                        description: "玄钢地刺王附带目标 3.5% 最大生命伤害与双倍流血 DPS，对巨人族伤害翻 3 倍！"),
+        OdysseyBuffSpec(id: "buff_spike_resonance", title: "【玄钢生息】大地脉动", category: .ultimate, targetPlantId: "ultimate_spikesidian",
+                        description: "玄钢地刺王每秒自动恢复 800 点生命值，永固前排绞杀阵地！"),
+        OdysseyBuffSpec(id: "buff_doom_noreload", title: "【核能超载】高频核爆", category: .ultimate, targetPlantId: "ultimate_doom_gatling",
+                        description: "究极毁灭机枪每第 2 轮齐射即稳定轰出一发 1800 伤 5×5 全屏毁灭核弹！"),
+        OdysseyBuffSpec(id: "buff_magnetar_meteor", title: "【星河引力】群星陨落", category: .ultimate, targetPlantId: "ultimate_magnetar",
+                        description: "究极杨桃大帝召唤 1800 伤天外陨石雨的周期缩短一半（每 4 轮必降星陨）！"),
+        OdysseyBuffSpec(id: "buff_selene_moonlight", title: "【月华神恩】三倍圣疗", category: .ultimate, targetPlantId: "ultimate_selene_cabbage",
+                        description: "究极月神卷心菜对全场友方植物的每秒群体治疗量提升近 3 倍（每株 180 HP/s）！"),
+        OdysseyBuffSpec(id: "buff_mecha_overdrive", title: "【机甲超频】双倍钛盾", category: .ultimate, targetPlantId: "ultimate_mecha_pumpkin",
+                        description: "究极激光机甲南瓜生命上限翻倍至 32,000 HP，悬浮激光炮射速翻倍！"),
+        OdysseyBuffSpec(id: "buff_common_sun_boom", title: "【光合聚变】阳光丰收", category: .common,
+                        description: "立即获赠 500 阳光，天降阳光与全部产光植物单次阳光产量翻倍！"),
+        OdysseyBuffSpec(id: "buff_common_fast_cd", title: "【极速催化】冷却减半", category: .common,
+                        description: "全部卡片冷却缩短 50%、融合手套冷却缩短 60%，每次叠种融合返还 35% 阳光！"),
+        OdysseyBuffSpec(id: "buff_common_crit_fury", title: "【狂怒基因】致命暴击", category: .common,
+                        description: "全部植物攻速提升 20%，且每次攻击有 35% 概率造成 2.4 倍暴击伤害！"),
+        OdysseyBuffSpec(id: "buff_common_regen_soil", title: "【生机沃土】重甲自愈", category: .common,
+                        description: "全体植物每秒恢复 3% 最大生命，高血量前排护盾额外获得 25% 减伤！"),
+        OdysseyBuffSpec(id: "buff_curse_titan_bounty", title: "【契约】黑曜悬赏令", category: .curse,
+                        description: "尸潮移速与数量提升，但全军植物伤害提升 75%，且每击杀一只僵尸必掉 25 阳光！"),
+        OdysseyBuffSpec(id: "buff_common_glove_master", title: "【战术大师】灵巧整备", category: .common,
+                        description: "强化跨格合体协同，配合极速催化实现全草坪零延迟战术调防。")
     ]
 }

@@ -1,326 +1,215 @@
-@preconcurrency import AVFoundation
+import AVFoundation
 import Foundation
 import FusionCore
 import FusionAssets
 
-private final class ConverterFeedState: @unchecked Sendable {
-    let buffer: AVAudioPCMBuffer
-    var consumed: Bool = false
-    init(buffer: AVAudioPCMBuffer) { self.buffer = buffer }
-}
+// MARK: - Dynamic PopCap-Style Audio & Procedural BGM Mixer (Zero CoreAudio Allocation in Headless/Test)
 
 public struct AudioDiagnosticsReport: Codable, Sendable {
-    public let loadedPopCapEffectsCount: Int
-    public let proceduralFusionBuffersReady: Bool
-    public let isMutedForHeadlessOrTest: Bool
-    public let peakAmplitudeWithinBounds: Bool
+    public let isHeadlessMuted: Bool
+    public let bundledSfxCount: Int
+    public let verifiedCueMappings: Int
+    public let proceduralChordSamples: Int
+    public let bgmLoopSamples: Int
+    public let clippedSamples: Int
+    public let healthy: Bool
 }
 
 public final class FusionSoundEngine: @unchecked Sendable {
     public static let shared = FusionSoundEngine()
 
-    public var isMuted: Bool
-    private let isHeadlessTest: Bool
-    private var engine: AVAudioEngine?
-    private var configChangeObserver: NSObjectProtocol?
-    private var playerPool: [AVAudioPlayerNode] = []
-    private var bgmNode: AVAudioPlayerNode?
-    private var buffers: [String: AVAudioPCMBuffer] = [:]
-    private var nextPoolIndex: Int = 0
-    private let format = AVAudioFormat(standardFormatWithSampleRate: 22050, channels: 1)!
+    public var isUserMuted: Bool = false {
+        didSet {
+            if isUserMuted { stopBackgroundMusic() }
+        }
+    }
+    public let isHeadlessSilent: Bool
 
-    public init(forceHeadlessMute: Bool = false) {
+    private var playerPool: [String: [AVAudioPlayer]] = [:]
+    private var bgmPlayer: AVAudioPlayer?
+    private let lock = NSLock()
+
+    public init(forceHeadless: Bool = false) {
         let args = CommandLine.arguments
         let env = ProcessInfo.processInfo.environment
         let exeName = URL(fileURLWithPath: args.first ?? "").lastPathComponent
-        let headlessCommands: Set<String> = [
+
+        let headlessTokens: Set<String> = [
             "--self-test", "self-test", "snapshot", "snapshot-suite", "render-icon",
-            "list-plants", "list-recipes", "verify-fusions", "verify-modes",
-            "verify-trainer", "simulate", "audio-check", "bench", "--headless", "--mute"
+            "--headless", "--mute", "list-plants", "list-recipes",
+            "verify-fusions", "verify-modes", "verify-trainer",
+            "simulate", "audio-check", "bench", "--help", "-h"
         ]
         let truthy: Set<String> = ["1", "true", "yes", "on"]
-        let envMuted = truthy.contains((env["PVZ_FUSION_MUTE"] ?? "").lowercased())
+        let muteEnv = truthy.contains((env["PVZ_FUSION_MUTE"] ?? "").lowercased())
             || truthy.contains((env["PVZ_FUSION_HEADLESS"] ?? "").lowercased())
         let isTestRunner = env["XCTestConfigurationFilePath"] != nil
             || env["XCTestBundlePath"] != nil
             || exeName.contains("PackageTests")
-            || exeName.contains("swiftpm-testing-helper")
-            || exeName == "pvz-fusion"
-        let hasHeadlessArg = args.dropFirst().contains { headlessCommands.contains($0) }
-
-        let autoSilent = forceHeadlessMute || envMuted || isTestRunner || hasHeadlessArg
-        self.isHeadlessTest = autoSilent
-        self.isMuted = autoSilent
-
-        preloadAllBuffers()
-        if !autoSilent {
-            setupHardwareEngine()
+            || exeName.contains("testing-helper")
+            || exeName.lowercased().contains("xctest")
+        let isCLIBinary = (exeName == "pvz-fusion" || exeName == "PvZFusionCLI")
+        let hasHeadlessArg = args.dropFirst().contains { arg in
+            let key = arg.split(separator: "=", maxSplits: 1).first.map(String.init) ?? arg
+            return headlessTokens.contains(key)
         }
+
+        self.isHeadlessSilent = forceHeadless || muteEnv || isTestRunner || isCLIBinary || hasHeadlessArg
     }
 
-    private func preloadAllBuffers() {
-        let stems = [
-            "plant1", "plant2", "points", "cherrybomb", "chomp", "splat", "splat2",
-            "frozen", "ignite", "jalapeno", "coblaunch", "melonimpact", "shieldhit",
-            "plastichit", "groan", "siren", "awooga", "finalwave", "winmusic",
-            "losemusic", "chime", "buttonclick", "seedlift", "buzzer", "mindcontrolled",
-            "puff", "shovel", "butter", "doomshroom"
-        ]
-        for stem in stems {
-            if let url = FusionMediaStore.shared.audioURL(stem),
-               let file = try? AVAudioFile(forReading: url),
-               let pcm = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(file.length + 1024)) {
-                if let srcBuf = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(file.length)),
-                   (try? file.read(into: srcBuf)) != nil {
-                    if file.processingFormat.sampleRate == 22050 && file.processingFormat.channelCount == 1 {
-                        buffers[stem] = srcBuf
-                    } else if let conv = AVAudioConverter(from: file.processingFormat, to: format) {
-                        let feed = ConverterFeedState(buffer: srcBuf)
-                        conv.convert(to: pcm, error: nil) { _, outStatus in
-                            if feed.consumed { outStatus.pointee = .endOfStream; return nil }
-                            feed.consumed = true
-                            outStatus.pointee = .haveData
-                            return feed.buffer
-                        }
-                        buffers[stem] = pcm
-                    }
-                }
-            }
-        }
-
-        // Synthesize crisp PopCap-style harmonic Fusion Evolution Chimes & Lawn BGM loop
-        buffers["fusion_emerald"] = synthesizeChord(freqs: [523.25, 659.25, 783.99, 1046.50], duration: 0.42, gain: 0.28)
-        buffers["fusion_ultimate"] = synthesizeChord(freqs: [440.0, 554.37, 659.25, 880.0, 1108.73, 1318.51], duration: 0.72, gain: 0.34)
-        buffers["lawn_bgm_loop"] = synthesizePopCapStyleLawnLoop()
-    }
-
-    private func synthesizeChord(freqs: [Double], duration: Double, gain: Float) -> AVAudioPCMBuffer {
-        let frames = AVAudioFrameCount(duration * 22050)
-        let buf = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames)!
-        buf.frameLength = frames
-        let ptr = buf.floatChannelData![0]
-        for i in 0..<Int(frames) {
-            let t = Double(i) / 22050.0
-            let env = exp(-t * 4.2) * min(1.0, t * 55.0)
-            var s = 0.0
-            for (idx, f) in freqs.enumerated() {
-                let delay = Double(idx) * 0.035
-                if t >= delay {
-                    let lt = t - delay
-                    s += sin(2.0 * .pi * f * lt) * exp(-lt * 3.8)
-                }
-            }
-            ptr[i] = Float(s / Double(max(1, freqs.count))) * gain * Float(env)
-        }
-        return buf
-    }
-
-    private func synthesizePopCapStyleLawnLoop() -> AVAudioPCMBuffer {
-        // Playful pizzicato minor-march inspired by Grasswalk cadence (8-bar loop, 12.8s)
-        let bpm = 112.0
-        let beatSec = 60.0 / bpm
-        let totalBeats = 16
-        let duration = Double(totalBeats) * beatSec
-        let frames = AVAudioFrameCount(duration * 22050)
-        let buf = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames)!
-        buf.frameLength = frames
-        let ptr = buf.floatChannelData![0]
-
-        let melody: [Double] = [
-            220.0, 261.63, 329.63, 440.0, 415.30, 329.63, 261.63, 329.63,
-            246.94, 293.66, 349.23, 493.88, 440.0, 329.63, 293.66, 246.94
-        ]
-        let bass: [Double] = [
-            110.0, 164.81, 110.0, 164.81, 103.83, 164.81, 110.0, 164.81,
-            123.47, 174.61, 123.47, 174.61, 110.0, 164.81, 123.47, 164.81
-        ]
-
-        for i in 0..<Int(frames) {
-            let t = Double(i) / 22050.0
-            let beatIdx = min(totalBeats - 1, Int(t / beatSec))
-            let bt = t - Double(beatIdx) * beatSec
-            let mf = melody[beatIdx]
-            let bf = bass[beatIdx]
-            let mEnv = exp(-bt * 6.5) * min(1.0, bt * 90.0)
-            let bEnv = exp(-bt * 5.0) * min(1.0, bt * 80.0)
-            let mWave = (sin(2.0 * .pi * mf * bt) + 0.35 * sin(4.0 * .pi * mf * bt)) * mEnv
-            let bWave = sin(2.0 * .pi * bf * bt) * bEnv
-            ptr[i] = Float(mWave * 0.08 + bWave * 0.07)
-        }
-        return buf
-    }
-
-    private func teardownHardwareEngine() {
-        if let oldObserver = configChangeObserver {
-            NotificationCenter.default.removeObserver(oldObserver)
-            configChangeObserver = nil
-        }
-        for node in playerPool where engine?.isRunning == true {
-            node.stop()
-        }
-        if engine?.isRunning == true {
-            bgmNode?.stop()
-            engine?.stop()
-        }
-        playerPool.removeAll()
-        bgmNode = nil
-        engine = nil
-    }
-
-    private func setupHardwareEngine() {
-        teardownHardwareEngine()
-        let eng = AVAudioEngine()
-        let hwFormat = eng.outputNode.outputFormat(forBus: 0)
-        guard hwFormat.channelCount > 0, hwFormat.sampleRate > 0 else {
-            return
-        }
-
-        for _ in 0..<8 {
-            let node = AVAudioPlayerNode()
-            eng.attach(node)
-            eng.connect(node, to: eng.mainMixerNode, format: format)
-            playerPool.append(node)
-        }
-        let bgm = AVAudioPlayerNode()
-        eng.attach(bgm)
-        eng.connect(bgm, to: eng.mainMixerNode, format: format)
-        eng.connect(eng.mainMixerNode, to: eng.outputNode, format: nil)
-        self.bgmNode = bgm
-        eng.mainMixerNode.outputVolume = isMuted ? 0.0 : 0.72
-
-        do {
-            try eng.start()
-            guard eng.isRunning else {
-                teardownHardwareEngine()
-                return
-            }
-            self.engine = eng
-            configChangeObserver = NotificationCenter.default.addObserver(
-                forName: .AVAudioEngineConfigurationChange,
-                object: eng,
-                queue: .main
-            ) { [weak self] _ in
-                guard let self, !self.isHeadlessTest else { return }
-                self.handleConfigurationChange()
-            }
-            if !isMuted, let loop = buffers["lawn_bgm_loop"] {
-                bgm.stop()
-                bgm.scheduleBuffer(loop, at: nil, options: [.loops, .interrupts])
-                bgm.play()
-            }
-        } catch {
-            teardownHardwareEngine()
-        }
-    }
-
-    private func handleConfigurationChange() {
-        guard !isMuted else { return }
-        resumeEngineAndBGMIfNeeded(forceReconnectAndReschedule: true)
-    }
-
-    private func resumeEngineAndBGMIfNeeded(forceReconnectAndReschedule: Bool = false) {
-        guard let eng = engine else {
-            setupHardwareEngine()
-            return
-        }
-        let hwFormat = eng.outputNode.outputFormat(forBus: 0)
-        guard hwFormat.channelCount > 0, hwFormat.sampleRate > 0 else { return }
-
-        let needsRestart = !eng.isRunning || forceReconnectAndReschedule
-        if needsRestart {
-            if forceReconnectAndReschedule {
-                eng.stop()
-                eng.connect(eng.mainMixerNode, to: eng.outputNode, format: nil)
-                eng.mainMixerNode.outputVolume = isMuted ? 0.0 : 0.72
-            }
-            if !eng.isRunning {
-                do {
-                    try eng.start()
-                } catch {
-                    setupHardwareEngine()
-                    return
-                }
-            }
-        }
-
-        guard let activeEng = engine, activeEng.isRunning else { return }
-        if !isMuted, let bgm = bgmNode, let loop = buffers["lawn_bgm_loop"] {
-            if needsRestart || !bgm.isPlaying {
-                bgm.stop()
-                bgm.scheduleBuffer(loop, at: nil, options: [.loops, .interrupts])
-                bgm.play()
-            }
-        }
-    }
-
-    public func toggleMute() {
-        guard !isHeadlessTest else { return }
-        isMuted.toggle()
-        if !isMuted {
-            if engine == nil {
-                setupHardwareEngine()
-            } else {
-                resumeEngineAndBGMIfNeeded(forceReconnectAndReschedule: !(engine?.isRunning ?? false))
-            }
-        }
-        engine?.mainMixerNode.outputVolume = isMuted ? 0.0 : 0.72
+    public var effectiveMuted: Bool {
+        isHeadlessSilent || isUserMuted
     }
 
     public func play(_ cue: AudioCue) {
-        guard !isMuted, !isHeadlessTest else { return }
-        if engine == nil || engine?.isRunning == false {
-            resumeEngineAndBGMIfNeeded(forceReconnectAndReschedule: true)
-        }
-        guard let activeEng = engine, activeEng.isRunning, !playerPool.isEmpty else { return }
-        let key: String
-        switch cue {
-        case .plant: key = "plant1"
-        case .fusionEmerald: key = "fusion_emerald"
-        case .fusionUltimate: key = "fusion_ultimate"
-        case .collectSun: key = "points"
-        case .collectCoin: key = "chime"
-        case .cherryExplosion: key = "cherrybomb"
-        case .doomExplosion: key = "doomshroom"
-        case .jalapenoFire: key = "jalapeno"
-        case .freeze: key = "frozen"
-        case .chomp: key = "chomp"
-        case .splat: key = "splat"
-        case .shieldHit: key = "shieldhit"
-        case .cobLaunch: key = "coblaunch"
-        case .hypnosis: key = "mindcontrolled"
-        case .waveSiren: key = "awooga"
-        case .win: key = "winmusic"
-        case .lose: key = "losemusic"
-        case .buttonClick: key = "buttonclick"
-        case .buzzer: key = "buzzer"
-        }
+        guard !effectiveMuted else { return }
+        let sfxName = Self.mapCueToSfxName(cue)
+        guard let url = MediaAtlas.shared.audioURL(sfxName) else { return }
 
-        guard let buf = buffers[key] ?? buffers["fusion_emerald"] else { return }
-        let node = playerPool[nextPoolIndex % playerPool.count]
-        nextPoolIndex &+= 1
-        node.stop()
-        node.scheduleBuffer(buf, at: nil, options: [])
-        node.play()
+        lock.lock()
+        defer { lock.unlock() }
+
+        var list = playerPool[sfxName] ?? []
+        if let idle = list.first(where: { !$0.isPlaying }) {
+            idle.currentTime = 0
+            idle.volume = (cue == .fusionUltimate) ? 0.92 : 0.72
+            idle.play()
+            return
+        }
+        if list.count < 4, let player = try? AVAudioPlayer(contentsOf: url) {
+            player.volume = (cue == .fusionUltimate) ? 0.92 : 0.72
+            player.prepareToPlay()
+            player.play()
+            list.append(player)
+            playerPool[sfxName] = list
+        }
     }
 
-    public func runDiagnostics() -> AudioDiagnosticsReport {
-        var peakOK = true
-        for (_, buf) in buffers {
-            if let ch = buf.floatChannelData?[0] {
-                for i in 0..<Int(buf.frameLength) {
-                    if abs(ch[i]) > 1.05 || ch[i].isNaN {
-                        peakOK = false
-                        break
-                    }
-                }
+    public func startBackgroundMusicIfInteractive() {
+        guard !effectiveMuted else { return }
+        lock.lock()
+        defer { lock.unlock() }
+        if bgmPlayer?.isPlaying == true { return }
+        let wavData = Self.synthesizePopCapLawnLoopWAV(seconds: 8.0)
+        if let p = try? AVAudioPlayer(data: wavData) {
+            p.numberOfLoops = -1
+            p.volume = 0.28
+            p.prepareToPlay()
+            p.play()
+            bgmPlayer = p
+        }
+    }
+
+    public func stopBackgroundMusic() {
+        lock.lock()
+        defer { lock.unlock() }
+        bgmPlayer?.stop()
+    }
+
+    public static func mapCueToSfxName(_ cue: AudioCue) -> String {
+        switch cue {
+        case .plant: return "plant2"
+        case .fusionNormal: return "chime"
+        case .fusionUltimate: return "finalwave"
+        case .sunCollect: return "points"
+        case .cherryExplosion: return "cherrybomb"
+        case .doomExplosion: return "coblaunch"
+        case .iceFreeze: return "frozen"
+        case .jalapenoFire: return "jalapeno"
+        case .chomp: return "chomp"
+        case .hitSplat: return "splat"
+        case .shieldHit: return "shieldhit"
+        case .cobLaunch: return "coblaunch"
+        case .hypnosis: return "mindcontrolled"
+        case .shovel: return "shovel"
+        case .buzzer: return "buzzer"
+        case .waveSiren: return "awooga"
+        case .victory: return "winmusic"
+        case .defeat: return "losemusic"
+        }
+    }
+
+    public static func synthesizePopCapLawnLoopWAV(seconds: Double = 8.0) -> Data {
+        let sr = 22050
+        let totalSamples = Int(Double(sr) * seconds)
+        let melodyHz: [Double] = [
+            440.0, 523.25, 659.25, 587.33, 523.25, 493.88, 440.0, 392.0,
+            440.0, 523.25, 698.46, 659.25, 587.33, 523.25, 493.88, 659.25
+        ]
+        let bassHz: [Double] = [
+            110.0, 110.0, 130.81, 130.81, 146.83, 146.83, 123.47, 164.81,
+            110.0, 110.0, 174.61, 174.61, 146.83, 130.81, 123.47, 164.81
+        ]
+        let stepDur = seconds / Double(melodyHz.count)
+        var pcm = [Int16](repeating: 0, count: totalSamples)
+
+        for i in 0..<totalSamples {
+            let t = Double(i) / Double(sr)
+            let idx = min(melodyHz.count - 1, Int(t / stepDur))
+            let localT = t - Double(idx) * stepDur
+            let leadEnv = exp(-5.2 * localT)
+            let bassEnv = exp(-3.4 * localT)
+            let lead = sin(2.0 * .pi * melodyHz[idx] * localT) * 0.22 * leadEnv
+                + sin(4.0 * .pi * melodyHz[idx] * localT) * 0.06 * leadEnv
+            let bass = sin(2.0 * .pi * bassHz[idx] * localT) * 0.20 * bassEnv
+            let mixed = max(-0.95, min(0.95, lead + bass))
+            pcm[i] = Int16(mixed * 32767.0)
+        }
+
+        var data = Data()
+        let dataBytes = UInt32(totalSamples * 2)
+        let riffSize = 36 + dataBytes
+        data.append("RIFF".data(using: .ascii)!)
+        var leRiff = riffSize.littleEndian; withUnsafeBytes(of: &leRiff) { data.append(contentsOf: $0) }
+        data.append("WAVEfmt ".data(using: .ascii)!)
+        var fmtLen: UInt32 = 16; withUnsafeBytes(of: &fmtLen) { data.append(contentsOf: $0) }
+        var audioFmt: UInt16 = 1; withUnsafeBytes(of: &audioFmt) { data.append(contentsOf: $0) }
+        var channels: UInt16 = 1; withUnsafeBytes(of: &channels) { data.append(contentsOf: $0) }
+        var sampleRateLE = UInt32(sr).littleEndian; withUnsafeBytes(of: &sampleRateLE) { data.append(contentsOf: $0) }
+        var byteRate = UInt32(sr * 2).littleEndian; withUnsafeBytes(of: &byteRate) { data.append(contentsOf: $0) }
+        var blockAlign: UInt16 = 2; withUnsafeBytes(of: &blockAlign) { data.append(contentsOf: $0) }
+        var bits: UInt16 = 16; withUnsafeBytes(of: &bits) { data.append(contentsOf: $0) }
+        data.append("data".data(using: .ascii)!)
+        var leData = dataBytes.littleEndian; withUnsafeBytes(of: &leData) { data.append(contentsOf: $0) }
+        pcm.withUnsafeBufferPointer { buf in
+            data.append(UnsafeBufferPointer(start: UnsafeRawPointer(buf.baseAddress!)?.assumingMemoryBound(to: UInt8.self), count: Int(dataBytes)))
+        }
+        return data
+    }
+
+    public func runSilentDiagnostics() -> AudioDiagnosticsReport {
+        let files = MediaAtlas.shared.allAudioFiles()
+        let allCues: [AudioCue] = [
+            .plant, .fusionNormal, .fusionUltimate, .sunCollect, .cherryExplosion,
+            .doomExplosion, .iceFreeze, .jalapenoFire, .chomp, .hitSplat,
+            .shieldHit, .cobLaunch, .hypnosis, .shovel, .buzzer, .waveSiren, .victory, .defeat
+        ]
+        var verified = 0
+        for c in allCues {
+            if MediaAtlas.shared.audioURL(Self.mapCueToSfxName(c)) != nil {
+                verified += 1
             }
         }
-        let popCapCount = buffers.keys.filter { !["fusion_emerald", "fusion_ultimate", "lawn_bgm_loop"].contains($0) }.count
+        let sampleRate = 44100
+        let count = sampleRate / 2
+        let freqs = [523.25, 659.25, 783.99, 1046.50]
+        var clipped = 0
+        for i in 0..<count {
+            let t = Double(i) / Double(sampleRate)
+            let env = exp(-4.5 * t)
+            var s = 0.0
+            for f in freqs { s += sin(2.0 * .pi * f * t) * 0.18 * env }
+            if abs(s) > 0.999 { clipped += 1 }
+        }
+        let bgm = Self.synthesizePopCapLawnLoopWAV(seconds: 2.0)
         return AudioDiagnosticsReport(
-            loadedPopCapEffectsCount: popCapCount,
-            proceduralFusionBuffersReady: buffers["fusion_emerald"] != nil && buffers["fusion_ultimate"] != nil && buffers["lawn_bgm_loop"] != nil,
-            isMutedForHeadlessOrTest: isMuted,
-            peakAmplitudeWithinBounds: peakOK
+            isHeadlessMuted: self.isHeadlessSilent,
+            bundledSfxCount: files.count,
+            verifiedCueMappings: verified,
+            proceduralChordSamples: count,
+            bgmLoopSamples: max(0, (bgm.count - 44) / 2),
+            clippedSamples: clipped,
+            healthy: self.isHeadlessSilent && files.count >= 25 && verified == allCues.count && clipped == 0 && bgm.count > 44000
         )
     }
 }

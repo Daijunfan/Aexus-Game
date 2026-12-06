@@ -1,84 +1,161 @@
 import Foundation
 
-public struct LawnCellState: Codable, Sendable {
+// MARK: - Deterministic 60/120Hz Lawn Fusion & Combat Engine
+
+public struct PlantInstance: Identifiable, Codable, Sendable {
+    public let id: UUID
+    public var specId: String
+    public var hp: Int
+    public var maxHP: Int
+    public var stackCount: Int
+    public var attackTimer: Double
+    public var sunTimer: Double
+    public var volleyCount: Int
+    public var berserkRemaining: Double
+    public var berserkCooldown: Double
+    public var hasTriggeredBerserk: Bool
+    public var potatoMineThresholdStage: Int
+    public var quenchedTiers: Int
+
+    public init(spec: PlantSpec, stackCount: Int = 1) {
+        self.id = UUID()
+        self.specId = spec.id
+        self.hp = spec.maxHP
+        self.maxHP = spec.maxHP
+        self.stackCount = stackCount
+        self.attackTimer = spec.attackInterval * 0.45
+        self.sunTimer = spec.sunInterval * 0.55
+        self.volleyCount = 0
+        self.berserkRemaining = 0
+        self.berserkCooldown = 0
+        self.hasTriggeredBerserk = false
+        self.potatoMineThresholdStage = 0
+        self.quenchedTiers = 0
+    }
+}
+
+public struct LawnCell: Codable, Sendable {
     public let row: Int
     public let col: Int
-    public var carrierId: String?
-    public var carrierHP: Double = 0
-    public var mainPlantId: String?
-    public var mainHP: Double = 0
-    public var mainMaxHP: Double = 0
-    public var attackTimer: Double = 0.6
-    public var sunTimer: Double = 8.0
-    public var specialTimer: Double = 6.0
-    public var shotCount: Int = 0
-    public var undyingTimer: Double = 0
-    public var undyingCooldown: Double = 0
-    public var damageAccumulated: Double = 0
-    public var shellId: String?
-    public var shellHP: Double = 0
-    public var shellMaxHP: Double = 0
-    public var shellAttackTimer: Double = 0.8
-    public var hasTombstone: Bool = false
-    public var tombstoneHP: Double = 0
-    public var iceTrailTimer: Double = 0
+    public var carrier: PlantInstance?
+    public var mainPlant: PlantInstance?
+    public var shell: PlantInstance?
+    public var hasGrave: Bool = false
     public var radiationTimer: Double = 0
+    public var scorchTimer: Double = 0
 
     public init(row: Int, col: Int) {
         self.row = row
         self.col = col
     }
+}
 
-    public var isEmptyOfPlants: Bool {
-        carrierId == nil && mainPlantId == nil && shellId == nil
+public struct ZombieInstance: Identifiable, Codable, Sendable {
+    public let id: UUID
+    public var specId: String
+    public var row: Int
+    public var xCol: Double
+    public var hp: Int
+    public var maxHP: Int
+    public var armorHP: Int
+    public var maxArmorHP: Int
+    public var isHypnotized: Bool
+    public var cryoPoints: Double
+    public var freezeTimer: Double
+    public var chillTimer: Double
+    public var enflamedTimer: Double
+    public var poisonStacks: Int
+    public var poisonTimer: Double
+    public var bleedTimer: Double
+    public var bleedDPS: Double
+    public var tangleStacks: Int
+    public var butterTimer: Double
+    public var hasVaulted: Bool
+    public var hasThrownImp: Bool
+    public var rangedTimer: Double
+    public var smashCooldown: Double = 0
+
+    public init(spec: ZombieSpec, row: Int, xCol: Double, isHypnotized: Bool = false, hpScale: Double = 1.0) {
+        self.id = UUID()
+        self.specId = spec.id
+        self.row = row
+        self.xCol = xCol
+        let scaledBase = max(1, Int(Double(spec.baseHP) * hpScale))
+        let scaledArmor = Int(Double(spec.armorHP) * hpScale)
+        self.hp = scaledBase
+        self.maxHP = scaledBase
+        self.armorHP = scaledArmor
+        self.maxArmorHP = scaledArmor
+        self.isHypnotized = isHypnotized
+        self.cryoPoints = 0
+        self.freezeTimer = 0
+        self.chillTimer = 0
+        self.enflamedTimer = 0
+        self.poisonStacks = 0
+        self.poisonTimer = 0
+        self.bleedTimer = 0
+        self.bleedDPS = 0
+        self.tangleStacks = 0
+        self.butterTimer = 0
+        self.hasVaulted = false
+        self.hasThrownImp = false
+        self.rangedTimer = spec.rangedInterval
+    }
+
+    public var totalRemainingHP: Int { max(0, hp) + max(0, armorHP) }
+}
+
+public struct ProjectileInstance: Identifiable, Codable, Sendable {
+    public let id: UUID
+    public var element: ProjectileElement
+    public var isFromZombie: Bool
+    public var row: Int
+    public var originCol: Int
+    public var xCol: Double
+    public var yOffsetRows: Double
+    public var vxColsPerSec: Double
+    public var vyRowsPerSec: Double
+    public var damage: Int
+    public var splashRadius: Double
+    public var pierceRemaining: Int
+    public var isLobbed: Bool
+    public var isHoming: Bool
+    public var passedTorchIds: Set<UUID> = []
+    public var refractedUmbrellaIds: Set<UUID> = []
+    public var hitZombieIds: Set<UUID> = []
+
+    public init(
+        element: ProjectileElement,
+        isFromZombie: Bool = false,
+        row: Int,
+        xCol: Double,
+        yOffsetRows: Double = 0,
+        vxColsPerSec: Double = 4.6,
+        vyRowsPerSec: Double = 0,
+        damage: Int,
+        splashRadius: Double = 0,
+        pierceRemaining: Int = 1,
+        isLobbed: Bool = false,
+        isHoming: Bool = false
+    ) {
+        self.id = UUID()
+        self.element = element
+        self.isFromZombie = isFromZombie
+        self.row = row
+        self.originCol = max(0, min(8, Int(xCol.rounded())))
+        self.xCol = xCol
+        self.yOffsetRows = yOffsetRows
+        self.vxColsPerSec = vxColsPerSec
+        self.vyRowsPerSec = vyRowsPerSec
+        self.damage = damage
+        self.splashRadius = splashRadius
+        self.pierceRemaining = pierceRemaining
+        self.isLobbed = isLobbed
+        self.isHoming = isHoming
     }
 }
 
-public struct ActiveZombie: Identifiable, Codable, Sendable {
-    public let id: Int
-    public let specId: String
-    public var row: Int
-    public var x: Double // In tile coordinates: 0.0 (house/brains) .. 9.2 (right spawn)
-    public var hp: Double
-    public var maxHP: Double
-    public var armorHP: Double
-    public var maxArmorHP: Double
-    public var chillTimer: Double = 0
-    public var freezeTimer: Double = 0
-    public var burnTimer: Double = 0
-    public var burnDPS: Double = 0
-    public var isHypnotized: Bool = false
-    public var hasVaulted: Bool = false
-    public var hasThrownImp: Bool = false
-    public var rangedShootTimer: Double = 1.6
-    public var animPhase: Double = 0
-
-    public var totalHP: Double { max(0, hp) + max(0, armorHP) }
-}
-
-public struct ActiveProjectile: Identifiable, Codable, Sendable {
-    public let id: Int
-    public var kind: ProjectileKind
-    public var row: Int
-    public var x: Double
-    public var yOffset: Double = 0
-    public var vx: Double // tiles/sec (+ right for plants, - left for zombie shots)
-    public var vyLane: Double = 0 // for 5-way starfruit / homing
-    public var continuousRow: Double
-    public var damage: Double
-    public var splashRadius: Double
-    public var chillSeconds: Double
-    public var burnDPS: Double
-    public var fromZombie: Bool = false
-    public var pierceRemaining: Int = 1
-    public var targetZombieId: Int? = nil
-    public var passedTorchCols: Set<Int> = []
-    public var passedUmbrellaCols: Set<Int> = []
-    public var hitZombieIds: Set<Int> = []
-    public var age: Double = 0
-}
-
-public enum CollectibleKind: String, Codable, Sendable {
+public enum DropKind: String, Codable, Sendable {
     case sun
     case silverCoin
     case goldCoin
@@ -87,2050 +164,2636 @@ public enum CollectibleKind: String, Codable, Sendable {
     case footballHelmet
 }
 
-public struct ActiveCollectible: Identifiable, Codable, Sendable {
-    public let id: Int
-    public let kind: CollectibleKind
-    public var x: Double // tile coords 0..9
-    public var y: Double // row coords 0..6
-    public var targetY: Double
-    public var value: Int
-    public var age: Double = 0
-    public var isAutoCollecting: Bool = false
+public struct DropItem: Identifiable, Codable, Sendable {
+    public let id: UUID
+    public let kind: DropKind
+    public let value: Int
+    public var row: Int
+    public var xCol: Double
+    public var ttl: Double
+    public var isCollected: Bool = false
+
+    public init(kind: DropKind, value: Int, row: Int, xCol: Double, ttl: Double = 14.0) {
+        self.id = UUID()
+        self.kind = kind
+        self.value = value
+        self.row = row
+        self.xCol = xCol
+        self.ttl = ttl
+    }
 }
 
 public enum VisualBurstKind: String, Codable, Sendable {
-    case emeraldFusion
-    case goldenUltimateFusion
+    case fusionGreen
+    case fusionUltimateGold
     case cherryExplosion
     case doomExplosion
-    case jalapenoRowFlame
-    case cryoNova
-    case solarBurst
-    case meteorStrike
-    case emeraldStarfall
+    case iceNova
+    case flameWave
+    case emeraldMeteor
+    case solarBeam
+    case healPulse
 }
 
-public struct ActiveVisualBurst: Identifiable, Codable, Sendable {
-    public let id: Int
+public struct VisualBurstEvent: Identifiable, Codable, Sendable {
+    public let id: UUID
     public let kind: VisualBurstKind
-    public let row: Double
-    public let col: Double
+    public let row: Int
+    public let xCol: Double
     public let label: String?
     public var age: Double = 0
     public let duration: Double
+
+    public init(kind: VisualBurstKind, row: Int, xCol: Double, label: String? = nil, duration: Double = 0.85) {
+        self.id = UUID()
+        self.kind = kind
+        self.row = row
+        self.xCol = xCol
+        self.label = label
+        self.duration = duration
+    }
 }
 
 public enum AudioCue: String, Codable, Sendable {
     case plant
-    case fusionEmerald
+    case fusionNormal
     case fusionUltimate
-    case collectSun
-    case collectCoin
+    case sunCollect
     case cherryExplosion
     case doomExplosion
+    case iceFreeze
     case jalapenoFire
-    case freeze
     case chomp
-    case splat
+    case hitSplat
     case shieldHit
     case cobLaunch
     case hypnosis
-    case waveSiren
-    case win
-    case lose
-    case buttonClick
+    case shovel
     case buzzer
-}
-
-public enum CellActionPreview: Sendable {
-    case none
-    case fuse(FusionPreview)
-    case plantNew(plantId: String, row: Int, col: Int)
-    case placeShell(shellId: String, row: Int, col: Int)
-    case moveGlovePlant(plantId: String, fromRow: Int, fromCol: Int, toRow: Int, toCol: Int)
-    case deployZombie(zombieId: String, row: Int, col: Int)
-    case removeWithShovel(row: Int, col: Int)
-}
-
-public enum BattleOutcome: String, Codable, Sendable {
-    case ongoing
+    case waveSiren
     case victory
     case defeat
 }
 
+public enum HoverPreviewStatus: Sendable, Equatable {
+    case none
+    case gloveReturnOrigin
+    case normalPlant(plantId: String)
+    case stackPlant(plantId: String, newCount: Int)
+    case validFusion(resolution: FusionResolution)
+    case feedBoost(targetName: String, effectLabel: String)
+    case lockedUltimate(resultName: String)
+    case invalidTerrain(reason: String)
+}
+
+public enum ActionOutcome: Sendable, Equatable {
+    case planted(plantId: String)
+    case stacked(plantId: String, count: Int)
+    case fused(resultPlantId: String, isUltimate: Bool)
+    case fedBoost(plantId: String)
+    case spawnedIZombie(zombieId: String)
+    case shoveled(removedPlantId: String)
+    case failed(reason: String)
+}
+
+public enum BattlePhase: String, Codable, Sendable {
+    case running
+    case choosingOdysseyBuff
+    case victory
+    case defeat
+}
+
+// MARK: - Main Deterministic BattleEngine
+
 public final class BattleEngine: @unchecked Sendable {
-    public private(set) var stage: StageSpec
+    public static let fixedStepSeconds: Double = 1.0 / 60.0
+    public static let maxDeckSlots: Int = 12
+
+    public private(set) var level: LevelSpec
     public var trainer: TrainerState {
-        didSet {
-            applyImmediateTrainerInvariants()
-        }
+        didSet { applyImmediateTrainerEffects() }
     }
 
-    public private(set) var tickCount: UInt64 = 0
-    public private(set) var elapsedTime: Double = 0
+    public private(set) var tick: UInt64 = 0
+    public private(set) var elapsedSeconds: Double = 0
+    public private(set) var phase: BattlePhase = .running
+
     public var sun: Int
     public var coins: Int
     public var diamonds: Int
 
-    public private(set) var grid: [[LawnCellState]]
+    public private(set) var rows: Int
+    public let cols: Int = 9
+    public private(set) var grid: [[LawnCell]]
     public private(set) var lawnMowersAvailable: [Bool]
-    public private(set) var brainsAvailable: [Bool] // For I, Zombie mode
+    public private(set) var brainsRemaining: [Bool]
 
-    public private(set) var deckIds: [String] // Plant IDs (or Zombie IDs in I, Zombie)
-    public private(set) var cardCooldowns: [Double]
-    public var selectedDeckIndex: Int? = nil
-    public var isShovelSelected: Bool = false
-    public var isGloveSelected: Bool = false
-    public var glovePickedSource: (row: Int, col: Int)? = nil
+    public private(set) var seedDeck: [String]
+    public private(set) var cardCooldowns: [String: Double] = [:]
     public private(set) var gloveCooldown: Double = 0
+    public let gloveMaxCooldown: Double = 8.0
 
-    public private(set) var zombies: [ActiveZombie] = []
-    public private(set) var projectiles: [ActiveProjectile] = []
-    public private(set) var collectibles: [ActiveCollectible] = []
-    public private(set) var visualBursts: [ActiveVisualBurst] = []
+    public private(set) var zombies: [ZombieInstance] = []
+    public private(set) var projectiles: [ProjectileInstance] = []
+    public private(set) var drops: [DropItem] = []
+    public private(set) var visualBursts: [VisualBurstEvent] = []
     public private(set) var pendingAudioCues: [AudioCue] = []
 
-    public private(set) var discoveredPlantIds: Set<String> = []
-    public private(set) var activeModifierIds: Set<String> = []
-    public private(set) var pendingModifierChoices: [OdysseyModifier] = []
-
     public private(set) var currentWave: Int = 0
-    public private(set) var flagsCompleted: Int = 0
-    public private(set) var totalZombiesDefeated: Int = 0
-    public private(set) var totalFusionsPerformed: Int = 0
+    public private(set) var waveTimer: Double = 5.5
+    public private(set) var skySunTimer: Double = 4.5
     public private(set) var fogClearedTimer: Double = 0
-    public private(set) var moonHealTimer: Double = 0
-    public private(set) var outcome: BattleOutcome = .ongoing
 
-    private var nextEntityId: Int = 1
-    private var skySunTimer: Double = 4.5
-    private var waveSpawnTimer: Double = 5.5
-    private var rngState: UInt64 = 0x9E3779B97F4A7C15
+    public private(set) var discoveredFusionIds: Set<String>
+    public private(set) var activeOdysseyBuffs: Set<String> = []
+    public private(set) var candidateOdysseyBuffs: [OdysseyBuffSpec] = []
+    public private(set) var totalFusionsPerformed: Int = 0
+    public private(set) var totalZombiesDefeated: Int = 0
+    public private(set) var survivalFlagsCleared: Int = 0
 
-    public var onRecipeDiscovered: ((String) -> Void)?
-    public var onStageCompleted: ((StageSpec, Int) -> Void)?
+    private var rngState: UInt64
+    private var customDeckReplaceCursor: Int = 0
 
     public init(
-        stage: StageSpec,
+        level: LevelSpec,
         trainer: TrainerState = TrainerState(),
         initialCoins: Int = 2500,
-        initialDiamonds: Int = 20,
-        knownDiscoveredIds: Set<String> = []
+        initialDiamonds: Int = 50,
+        discoveredFusionIds: Set<String> = [],
+        activeOdysseyBuffs: Set<String> = [],
+        seed: UInt64 = 0x5056_5A46_2026
     ) {
-        self.stage = stage
+        self.level = level
         self.trainer = trainer
-        self.sun = stage.initialSun
+        self.sun = level.initialSun
         self.coins = initialCoins
         self.diamonds = initialDiamonds
-        self.discoveredPlantIds = knownDiscoveredIds
-        for b in PlantCatalog.basePlants {
-            self.discoveredPlantIds.insert(b.id)
-        }
-        for c in PlantCatalog.catalystItems {
-            self.discoveredPlantIds.insert(c.id)
-        }
+        self.rows = level.scene.rowCount
+        self.discoveredFusionIds = discoveredFusionIds
+        self.activeOdysseyBuffs = activeOdysseyBuffs
+        self.rngState = seed == 0 ? 1 : seed
 
-        let rows = stage.scene.rowCount
-        let cols = stage.scene.colCount
-        var g: [[LawnCellState]] = []
-        for r in 0..<rows {
-            var rowArr: [LawnCellState] = []
-            for c in 0..<cols {
-                rowArr.append(LawnCellState(row: r, col: c))
+        var builtGrid: [[LawnCell]] = []
+        for r in 0..<level.scene.rowCount {
+            var rowCells: [LawnCell] = []
+            for c in 0..<9 {
+                rowCells.append(LawnCell(row: r, col: c))
             }
-            g.append(rowArr)
+            builtGrid.append(rowCells)
         }
-        self.grid = g
-        self.lawnMowersAvailable = Array(repeating: stage.puzzleSubmode != .iZombieAttack, count: rows)
-        self.brainsAvailable = Array(repeating: stage.puzzleSubmode == .iZombieAttack, count: rows)
+        self.grid = builtGrid
+        self.lawnMowersAvailable = Array(repeating: level.subMode != .iZombie, count: level.scene.rowCount)
+        self.brainsRemaining = Array(repeating: level.subMode == .iZombie, count: level.scene.rowCount)
+        self.seedDeck = level.recommendedLoadout
 
-        if !stage.presetDeck.isEmpty {
-            self.deckIds = stage.presetDeck
-        } else {
-            self.deckIds = ["sunflower", "peashooter", "cherry_bomb", "wall_nut", "potato_mine", "chomper", "ice_shroom", "jalapeno", "tall_nut", "iron_bucket"]
-        }
-        self.cardCooldowns = Array(repeating: 0.0, count: self.deckIds.count)
-
-        setupPreplacedEntities()
-        if stage.mode == .odyssey {
-            offerModifierDraft()
-        }
-        applyImmediateTrainerInvariants()
+        setupPresetBoard()
+        applyImmediateTrainerEffects()
     }
 
-    public func switchStage(_ newStage: StageSpec) {
-        let savedTrainer = self.trainer
-        let savedCoins = self.coins
-        let savedDiamonds = self.diamonds
-        let savedDiscovered = self.discoveredPlantIds
-
-        self.stage = newStage
-        self.tickCount = 0
-        self.elapsedTime = 0
-        self.sun = newStage.initialSun
-        self.coins = savedCoins
-        self.diamonds = savedDiamonds
-        self.discoveredPlantIds = savedDiscovered
-
-        let rows = newStage.scene.rowCount
-        let cols = newStage.scene.colCount
-        var g: [[LawnCellState]] = []
-        for r in 0..<rows {
-            var rowArr: [LawnCellState] = []
-            for c in 0..<cols {
-                rowArr.append(LawnCellState(row: r, col: c))
-            }
-            g.append(rowArr)
+    public static func roofElevation(atCol x: Double) -> Double {
+        if x < 4.2 {
+            return max(0.0, x) * 0.25
         }
-        self.grid = g
-        self.lawnMowersAvailable = Array(repeating: newStage.puzzleSubmode != .iZombieAttack, count: rows)
-        self.brainsAvailable = Array(repeating: newStage.puzzleSubmode == .iZombieAttack, count: rows)
-        self.deckIds = newStage.presetDeck.isEmpty
-            ? ["sunflower", "peashooter", "cherry_bomb", "wall_nut", "potato_mine", "chomper", "ice_shroom", "jalapeno", "tall_nut", "iron_bucket"]
-            : newStage.presetDeck
-        self.cardCooldowns = Array(repeating: 0.0, count: self.deckIds.count)
-        self.selectedDeckIndex = nil
-        self.isShovelSelected = false
-        self.isGloveSelected = false
-        self.glovePickedSource = nil
-        self.gloveCooldown = 0
-        self.zombies.removeAll()
-        self.projectiles.removeAll()
-        self.collectibles.removeAll()
-        self.visualBursts.removeAll()
-        self.pendingAudioCues.removeAll()
-        self.activeModifierIds.removeAll()
-        self.pendingModifierChoices.removeAll()
-        self.currentWave = 0
-        self.flagsCompleted = 0
-        self.totalZombiesDefeated = 0
-        self.totalFusionsPerformed = 0
-        self.fogClearedTimer = 0
-        self.moonHealTimer = 0
-        self.outcome = .ongoing
-        self.skySunTimer = 4.0
-        self.waveSpawnTimer = 5.0
-
-        setupPreplacedEntities()
-        if newStage.mode == .odyssey {
-            offerModifierDraft()
-        }
-        self.trainer = savedTrainer
-        applyImmediateTrainerInvariants()
+        return 1.05
     }
 
-    private func setupPreplacedEntities() {
-        for entry in stage.preplacedPlants {
-            guard entry.row >= 0, entry.row < grid.count, entry.col >= 0, entry.col < grid[0].count else { continue }
-            if let cid = entry.carrierId, let cSpec = PlantCatalog.byId[cid] {
-                grid[entry.row][entry.col].carrierId = cid
-                grid[entry.row][entry.col].carrierHP = Double(cSpec.maxHP)
+    public static func isSubmergedOnlyAquatic(_ plantId: String) -> Bool {
+        plantId == "tangle_kelp" || plantId == "sea_shroom"
+    }
+
+    public func nextRandomUnit() -> Double {
+        rngState ^= rngState >> 12
+        rngState ^= rngState << 25
+        rngState ^= rngState >> 27
+        let val = rngState &* 2685821657736338717
+        return Double(val >> 11) / Double(1 << 53)
+    }
+
+    public func nextRandomInt(_ upperBound: Int) -> Int {
+        guard upperBound > 1 else { return 0 }
+        return Int(nextRandomUnit() * Double(upperBound)) % upperBound
+    }
+
+    public func drainAudioCues() -> [AudioCue] {
+        let out = pendingAudioCues
+        pendingAudioCues.removeAll(keepingCapacity: true)
+        return out
+    }
+
+    public var ultimatesUnlockedInMatch: Bool {
+        level.allowUltimatesByDefault || trainer.unlockAllUltimateRecipes
+    }
+
+    private func setupPresetBoard() {
+        for preset in level.presetPlants {
+            guard preset.row >= 0, preset.row < rows, preset.col >= 0, preset.col < cols else { continue }
+            if let cid = preset.carrierId, let cSpec = PlantCatalog.spec(cid) {
+                grid[preset.row][preset.col].carrier = PlantInstance(spec: cSpec)
             }
-            if let mSpec = PlantCatalog.byId[entry.mainPlantId] {
-                setMainPlant(row: entry.row, col: entry.col, spec: mSpec)
+            if let mid = preset.mainPlantId, let mSpec = PlantCatalog.spec(mid) {
+                if level.scene.isWaterRow(preset.row) && mSpec.domain == .land && grid[preset.row][preset.col].carrier == nil {
+                    if let lily = PlantCatalog.spec("lily_pad") {
+                        grid[preset.row][preset.col].carrier = PlantInstance(spec: lily)
+                    }
+                } else if level.scene == .roof && mSpec.layer == .main && grid[preset.row][preset.col].carrier == nil {
+                    if let pot = PlantCatalog.spec("flower_pot") {
+                        grid[preset.row][preset.col].carrier = PlantInstance(spec: pot)
+                    }
+                }
+                grid[preset.row][preset.col].mainPlant = PlantInstance(spec: mSpec)
             }
-            if let sid = entry.shellId, let sSpec = PlantCatalog.byId[sid] {
-                grid[entry.row][entry.col].shellId = sid
-                grid[entry.row][entry.col].shellHP = Double(sSpec.maxHP)
-                grid[entry.row][entry.col].shellMaxHP = Double(sSpec.maxHP)
+            if let sid = preset.shellId, let sSpec = PlantCatalog.spec(sid) {
+                grid[preset.row][preset.col].shell = PlantInstance(spec: sSpec)
             }
         }
-        if stage.graveCount > 0 {
+        if level.graveCount > 0 {
             var placed = 0
-            var safety = 0
-            while placed < stage.graveCount && safety < 80 {
-                safety += 1
-                let r = nextRandomInt(bound: grid.count)
-                let c = 5 + nextRandomInt(bound: 4)
-                if !stage.scene.isWaterRow(r) && grid[r][c].isEmptyOfPlants && !grid[r][c].hasTombstone {
-                    grid[r][c].hasTombstone = true
-                    grid[r][c].tombstoneHP = 700
+            var guardTrips = 0
+            while placed < level.graveCount && guardTrips < 60 {
+                guardTrips += 1
+                let r = nextRandomInt(rows)
+                let c = 5 + nextRandomInt(4)
+                if grid[r][c].mainPlant == nil && !grid[r][c].hasGrave {
+                    grid[r][c].hasGrave = true
                     placed += 1
                 }
             }
         }
     }
 
-    public var allowOdysseyFusions: Bool {
-        trainer.unlockAllUltimateRecipes ||
-        stage.mode == .odyssey ||
-        stage.mode == .survival ||
-        stage.mode == .puzzle ||
-        stage.id == "adv_5_5"
-    }
-
-    public func applyImmediateTrainerInvariants() {
-        if trainer.infiniteSun {
-            sun = max(sun, 9990)
-        }
-        if trainer.infiniteCoins {
-            coins = max(coins, 999_990)
-        }
-        if trainer.infiniteDiamonds {
-            diamonds = max(diamonds, 9_999)
-        }
+    public func applyImmediateTrainerEffects() {
+        if trainer.infiniteSun && sun < 9990 { sun = 9990 }
+        if trainer.infiniteCoins && coins < 999_990 { coins = 999_990 }
+        if trainer.infiniteDiamonds && diamonds < 9_999 { diamonds = 9_999 }
         if trainer.noCooldown {
-            for i in cardCooldowns.indices {
-                cardCooldowns[i] = 0
-            }
+            for k in cardCooldowns.keys { cardCooldowns[k] = 0 }
             gloveCooldown = 0
         }
         if trainer.unlockAllUltimateRecipes {
-            for p in PlantCatalog.allPlants {
-                discoveredPlantIds.insert(p.id)
+            for fid in FusionRegistry.uniqueFusionResultIds {
+                discoveredFusionIds.insert(fid)
             }
         }
-        if trainer.invinciblePlants {
-            for r in grid.indices {
-                for c in grid[r].indices {
-                    if grid[r][c].mainPlantId != nil {
-                        grid[r][c].mainHP = grid[r][c].mainMaxHP
-                    }
-                    if grid[r][c].shellId != nil {
-                        grid[r][c].shellHP = grid[r][c].shellMaxHP
-                    }
-                }
-            }
+        if trainer.autoCollect {
+            collectAllDrops()
         }
     }
 
-    public func drainAudioCues() -> [AudioCue] {
-        let cues = pendingAudioCues
-        pendingAudioCues.removeAll()
-        return cues
+    public func switchStage(_ newLevel: LevelSpec) {
+        self.level = newLevel
+        self.tick = 0
+        self.elapsedSeconds = 0
+        self.phase = .running
+        self.sun = newLevel.initialSun
+        self.rows = newLevel.scene.rowCount
+        var builtGrid: [[LawnCell]] = []
+        for r in 0..<newLevel.scene.rowCount {
+            var rowCells: [LawnCell] = []
+            for c in 0..<9 { rowCells.append(LawnCell(row: r, col: c)) }
+            builtGrid.append(rowCells)
+        }
+        self.grid = builtGrid
+        self.lawnMowersAvailable = Array(repeating: newLevel.subMode != .iZombie, count: newLevel.scene.rowCount)
+        self.brainsRemaining = Array(repeating: newLevel.subMode == .iZombie, count: newLevel.scene.rowCount)
+        self.seedDeck = newLevel.recommendedLoadout
+        self.customDeckReplaceCursor = 0
+        self.cardCooldowns.removeAll()
+        self.gloveCooldown = 0
+        self.zombies.removeAll()
+        self.projectiles.removeAll()
+        self.drops.removeAll()
+        self.visualBursts.removeAll()
+        self.currentWave = 0
+        self.waveTimer = 4.5
+        self.skySunTimer = 4.0
+        self.fogClearedTimer = 0
+        self.survivalFlagsCleared = 0
+        self.candidateOdysseyBuffs.removeAll()
+        if newLevel.mode != .odyssey && newLevel.mode != .survival {
+            self.activeOdysseyBuffs.removeAll()
+        }
+        setupPresetBoard()
+        applyImmediateTrainerEffects()
     }
 
-    // MARK: - Modifier Draft & Direct Activation
-    public func offerModifierDraft() {
-        let unpicked = ZombieAndStageCatalog.allModifiers.filter { !activeModifierIds.contains($0.id) }
-        guard !unpicked.isEmpty else { return }
-        let commons = unpicked.filter { $0.category == .commonBuff }
-        let ultimates = unpicked.filter { $0.category == .ultimateSynergy }
-        let curses = unpicked.filter { $0.category == .highRiskCurse }
-
-        var picks: [OdysseyModifier] = []
-        if let c = commons.randomElement() { picks.append(c) }
-        if let u = ultimates.randomElement() { picks.append(u) }
-        if let k = (curses + ultimates + commons).filter({ m in !picks.contains(where: { $0.id == m.id }) }).randomElement() {
-            picks.append(k)
+    private func validateResultTerrain(_ resultSpec: PlantSpec, row: Int, col: Int) -> String? {
+        let isWater = level.scene.isWaterRow(row)
+        if resultSpec.domain == .aquatic && !isWater {
+            return "水生融合植物只能在泳池水路合成"
         }
-        while picks.count < min(3, unpicked.count) {
-            if let extra = unpicked.first(where: { m in !picks.contains(where: { $0.id == m.id }) }) {
-                picks.append(extra)
-            } else {
-                break
-            }
+        if isWater && resultSpec.domain != .aquatic && resultSpec.layer != .shell && grid[row][col].carrier == nil {
+            return "水路合成陆生植物需先有荷叶底座"
         }
-        pendingModifierChoices = picks
-    }
-
-    public func selectModifier(_ modifierId: String) {
-        activeModifierIds.insert(modifierId)
-        pendingModifierChoices.removeAll()
-        pendingAudioCues.append(.fusionUltimate)
-
-        if modifierId == "CUR_TITAN_BOUNTY" {
-            sun += 2500
+        if level.scene == .roof && resultSpec.layer != .carrier && resultSpec.layer != .instant && grid[row][col].carrier == nil {
+            return "屋顶需先放置花盆底座"
         }
-        if modifierId == "ULT_OBSIDIAN_IMMORTAL" {
-            for r in grid.indices {
-                for c in grid[r].indices {
-                    if grid[r][c].mainPlantId == "ultimate_obsidian_tall_nut" || grid[r][c].mainPlantId == "ultimate_obsidian_mine_nut" {
-                        grid[r][c].mainMaxHP = 96_000
-                        grid[r][c].mainHP = 96_000
-                    }
-                }
-            }
-        }
-        if modifierId == "ULT_CHERRIZILLA_FEAST" {
-            for r in grid.indices {
-                for c in grid[r].indices {
-                    if grid[r][c].mainPlantId == "ultimate_cherrizilla" || grid[r][c].mainPlantId == "ultimate_garzilla" {
-                        grid[r][c].mainMaxHP = max(grid[r][c].mainMaxHP, 16_000)
-                        grid[r][c].mainHP = min(32_000, grid[r][c].mainHP + 4_000)
-                    }
-                }
-            }
-        }
-    }
-
-    public func toggleModifierLive(_ modifierId: String) {
-        if activeModifierIds.contains(modifierId) {
-            activeModifierIds.remove(modifierId)
-        } else {
-            selectModifier(modifierId)
-        }
-    }
-
-    // MARK: - Real-Time Hover Fusion & Placement Evaluation
-    public func evaluateHoverAction(row: Int, col: Int) -> CellActionPreview {
-        guard row >= 0, row < grid.count, col >= 0, col < grid[0].count else { return .none }
-        let cell = grid[row][col]
-
-        if isShovelSelected {
-            guard stage.puzzleSubmode != .iZombieAttack else { return .none }
-            if !cell.isEmptyOfPlants {
-                return .removeWithShovel(row: row, col: col)
-            }
-            return .none
-        }
-
-        // Fusion Glove Lawn-to-Lawn Action
-        if isGloveSelected {
-            guard stage.puzzleSubmode != .iZombieAttack else { return .none }
-            guard gloveCooldown <= 0 || trainer.noCooldown else { return .none }
-            if let src = glovePickedSource {
-                if src.row == row && src.col == col { return .none }
-                let srcCell = grid[src.row][src.col]
-                // Check shell-to-shell fusion or main-to-main fusion
-                if let heldMain = srcCell.mainPlantId {
-                    if let preview = checkFusionOnCell(cell: cell, catalystId: heldMain, row: row, col: col) {
-                        return .fuse(preview)
-                    }
-                    if cell.mainPlantId == nil && canPlacePlantOnTerrain(plantId: heldMain, cell: cell, row: row) {
-                        return .moveGlovePlant(plantId: heldMain, fromRow: src.row, fromCol: src.col, toRow: row, toCol: col)
-                    }
-                } else if let heldShell = srcCell.shellId {
-                    if let preview = checkFusionOnCell(cell: cell, catalystId: heldShell, row: row, col: col) {
-                        return .fuse(preview)
-                    }
-                }
-            }
-            return .none
-        }
-
-        // Seed Bank Card Selection
-        guard let idx = selectedDeckIndex, idx >= 0, idx < deckIds.count else { return .none }
-        let cardId = deckIds[idx]
-
-        // I, Zombie Deployment Mode
-        if stage.puzzleSubmode == .iZombieAttack {
-            guard let zSpec = ZombieAndStageCatalog.zombiesById[cardId] else { return .none }
-            let cost = effectiveZombieCost(zSpec)
-            guard sun >= cost || trainer.infiniteSun else { return .none }
-            if col >= 5 {
-                return .deployZombie(zombieId: cardId, row: row, col: col)
-            }
-            return .none
-        }
-
-        guard let heldSpec = PlantCatalog.byId[cardId] else { return .none }
-        let cost = effectivePlantCost(heldSpec)
-        let cdReady = cardCooldowns[idx] <= 0.01 || trainer.noCooldown
-        guard (sun >= cost || trainer.infiniteSun) && cdReady else { return .none }
-
-        // 1. Check real-time Fusion on occupied cell FIRST!
-        if let preview = checkFusionOnCell(cell: cell, catalystId: cardId, row: row, col: col) {
-            return .fuse(preview)
-        }
-
-        // 2. Check Pumpkin Shell placement
-        if heldSpec.placement == .pumpkinShell {
-            if !cell.hasTombstone && (cell.mainPlantId != nil || cell.carrierId != nil || (!stage.scene.isWaterRow(row) && !stage.scene.requiresFlowerPot)) {
-                if cell.shellId == nil || (cell.shellId == cardId && cell.shellHP < cell.shellMaxHP) {
-                    return .placeShell(shellId: cardId, row: row, col: col)
-                }
-            }
-            return .none
-        }
-
-        // 3. Check Carrier placement (Lily Pad / Flower Pot)
-        if heldSpec.placement == .lilyPadCarrier {
-            if stage.scene.isWaterRow(row) && cell.carrierId == nil && cell.mainPlantId == nil {
-                return .plantNew(plantId: cardId, row: row, col: col)
-            }
-            return .none
-        }
-        if heldSpec.placement == .flowerPotCarrier {
-            if !stage.scene.isWaterRow(row) && cell.carrierId == nil && cell.mainPlantId == nil && !cell.hasTombstone {
-                return .plantNew(plantId: cardId, row: row, col: col)
-            }
-            return .none
-        }
-
-        // 4. Instant plants (Cherry Bomb, Jalapeno, Ice-shroom, Doom-shroom, Blover) or Catalyst placement on empty/metal cell
-        if heldSpec.placement == .instantOrCatalyst {
-            if heldSpec.tier == .catalyst {
-                if let mid = cell.mainPlantId, mid.contains("bucket") || mid.contains("football") || mid.contains("steel") || mid.contains("iron") {
-                    return .plantNew(plantId: cardId, row: row, col: col)
-                }
-                if cell.mainPlantId == nil && !cell.hasTombstone && (!stage.scene.isWaterRow(row) || cell.carrierId == "lily_pad") {
-                    return .plantNew(plantId: cardId, row: row, col: col)
-                }
-                return .none
-            }
-            return .plantNew(plantId: cardId, row: row, col: col)
-        }
-
-        // 5. Standard / Aquatic / Spike placement on empty main slot
-        if cell.mainPlantId == nil && !cell.hasTombstone && canPlacePlantOnTerrain(plantId: cardId, cell: cell, row: row) {
-            return .plantNew(plantId: cardId, row: row, col: col)
-        }
-
-        return .none
-    }
-
-    private func checkFusionOnCell(cell: LawnCellState, catalystId: String, row: Int, col: Int) -> FusionPreview? {
-        guard !cell.hasTombstone else { return nil }
-        let allowUlt = allowOdysseyFusions
-
-        // Layer A: Shell fusion (e.g. Pumpkin + Iron Bucket -> Steel Pumpkin, Pumpkin + Plantern -> Laser Pumpkin)
-        if let existingShell = cell.shellId,
-           let recipe = FusionRegistry.findRecipe(existingId: existingShell, catalystId: catalystId, allowOdysseyRecipes: allowUlt),
-           recipe.targetLayer == .pumpkinShell,
-           let resSpec = PlantCatalog.byId[recipe.resultId] {
-            let bName = PlantCatalog.byId[existingShell]?.nameCN ?? existingShell
-            let cName = PlantCatalog.byId[catalystId]?.nameCN ?? catalystId
-            let aura: HoverAuraKind = resSpec.tier == .ultimate ? .goldenUltimate : .emeraldFusion
-            let star = resSpec.tier == .ultimate ? "★" : ""
-            return FusionPreview(
-                row: row, col: col,
-                basePlantId: existingShell, catalystPlantId: catalystId, resultPlantId: recipe.resultId,
-                aura: aura, targetLayer: .pumpkinShell,
-                formulaText: "\(bName) + \(cName) ➔ \(star)\(resSpec.nameCN)\(star)"
-            )
-        }
-
-        // Layer B: Main plant fusion (e.g. Peashooter + Cherry Bomb -> Cherry-Shooter, Glacier Tall-nut + Flame Tall-nut -> Obsidian Tall-nut!)
-        if let existingMain = cell.mainPlantId,
-           let recipe = FusionRegistry.findRecipe(existingId: existingMain, catalystId: catalystId, allowOdysseyRecipes: allowUlt),
-           recipe.targetLayer == .mainPlant,
-           let resSpec = PlantCatalog.byId[recipe.resultId] {
-            let bName = PlantCatalog.byId[existingMain]?.nameCN ?? existingMain
-            let cName = PlantCatalog.byId[catalystId]?.nameCN ?? catalystId
-            let aura: HoverAuraKind = resSpec.tier == .ultimate ? .goldenUltimate : .emeraldFusion
-            let star = resSpec.tier == .ultimate ? "★" : ""
-            return FusionPreview(
-                row: row, col: col,
-                basePlantId: existingMain, catalystPlantId: catalystId, resultPlantId: recipe.resultId,
-                aura: aura, targetLayer: .mainPlant,
-                formulaText: "\(bName) + \(cName) ➔ \(star)\(resSpec.nameCN)\(star)"
-            )
-        }
-
-        // Layer C: Carrier upgrade (Lily Pad + Cattail -> Cattail)
-        if cell.mainPlantId == nil,
-           let existingCarrier = cell.carrierId,
-           let recipe = FusionRegistry.findRecipe(existingId: existingCarrier, catalystId: catalystId, allowOdysseyRecipes: allowUlt),
-           let resSpec = PlantCatalog.byId[recipe.resultId] {
-            let bName = PlantCatalog.byId[existingCarrier]?.nameCN ?? existingCarrier
-            let cName = PlantCatalog.byId[catalystId]?.nameCN ?? catalystId
-            return FusionPreview(
-                row: row, col: col,
-                basePlantId: existingCarrier, catalystPlantId: catalystId, resultPlantId: recipe.resultId,
-                aura: .emeraldFusion, targetLayer: .carrierUpgrade,
-                formulaText: "\(bName) + \(cName) ➔ \(resSpec.nameCN)"
-            )
-        }
-
         return nil
     }
 
-    private func canPlacePlantOnTerrain(plantId: String, cell: LawnCellState, row: Int) -> Bool {
-        guard let spec = PlantCatalog.byId[plantId] else { return false }
-        let isWater = stage.scene.isWaterRow(row)
-        switch spec.placement {
-        case .aquaticOnly:
-            return isWater && (cell.carrierId == nil || plantId == "cattail" || plantId.contains("cattail"))
-        case .groundSpike:
-            if isWater { return false }
-            if stage.scene.requiresFlowerPot { return cell.carrierId == "flower_pot" }
-            return cell.iceTrailTimer <= 0 || spec.antiCrush
-        case .landStandard:
-            if isWater { return cell.carrierId == "lily_pad" }
-            if stage.scene.requiresFlowerPot { return cell.carrierId == "flower_pot" }
-            return true
-        default:
-            return false
+    public func previewPlacement(cardOrPlantId: String, row: Int, col: Int, ignoreCostAndCD: Bool = false) -> HoverPreviewStatus {
+        guard row >= 0, row < rows, col >= 0, col < cols else { return .none }
+        if level.subMode == .iZombie {
+            guard ZombieCatalog.spec(cardOrPlantId) != nil else { return .invalidTerrain(reason: "我是僵尸模式请投放僵尸") }
+            return col >= 4 ? .normalPlant(plantId: cardOrPlantId) : .invalidTerrain(reason: "请在红线右侧第 5~9 列投放僵尸")
+        }
+
+        guard let incomingSpec = PlantCatalog.spec(cardOrPlantId) else { return .none }
+        let cell = grid[row][col]
+        if cell.hasGrave {
+            return .invalidTerrain(reason: "墓碑阻挡")
+        }
+
+        if let existingShell = cell.shell {
+            if let res = FusionRegistry.resolvePair(existingPlantId: existingShell.specId, incomingPlantId: cardOrPlantId, allowUltimates: true) {
+                if res.recipe.requiresUltimateUnlock && !ultimatesUnlockedInMatch {
+                    return .lockedUltimate(resultName: res.resultSpec.name)
+                }
+                return .validFusion(resolution: res)
+            }
+        }
+
+        if let existingMain = cell.mainPlant {
+            if let res = FusionRegistry.resolvePair(existingPlantId: existingMain.specId, incomingPlantId: cardOrPlantId, allowUltimates: true) {
+                if let terrainErr = validateResultTerrain(res.resultSpec, row: row, col: col) {
+                    return .invalidTerrain(reason: terrainErr)
+                }
+                if res.recipe.requiresUltimateUnlock && !ultimatesUnlockedInMatch {
+                    return .lockedUltimate(resultName: res.resultSpec.name)
+                }
+                return .validFusion(resolution: res)
+            }
+            if existingMain.specId == cardOrPlantId && incomingSpec.maxStackCount > 1 {
+                if existingMain.stackCount < incomingSpec.maxStackCount {
+                    return .stackPlant(plantId: cardOrPlantId, newCount: existingMain.stackCount + 1)
+                } else {
+                    return .invalidTerrain(reason: "同格叠栈已满 (\(incomingSpec.maxStackCount)/\(incomingSpec.maxStackCount))")
+                }
+            }
+            if incomingSpec.layer == .shell {
+                if Self.isSubmergedOnlyAquatic(existingMain.specId) {
+                    return .invalidTerrain(reason: "潜水植物外层不可套南瓜头")
+                }
+                return cell.shell == nil
+                    ? .normalPlant(plantId: cardOrPlantId)
+                    : .invalidTerrain(reason: "已有外层南瓜护罩")
+            }
+            if cardOrPlantId == "cherry_bomb" && (existingMain.specId == "ultimate_cherrizilla" || existingMain.specId == "cherry_nut") {
+                let nm = PlantCatalog.spec(existingMain.specId)?.name ?? existingMain.specId
+                return .feedBoost(targetName: nm, effectLabel: "🍒 樱桃充能 +4000 HP & 3×3 高爆")
+            }
+            if (cardOrPlantId == "ice_shroom" || cardOrPlantId == "jalapeno") &&
+                (existingMain.specId == "ultimate_obsidian_tall_nut" || existingMain.specId == "ultimate_obsidian_mine_nut") {
+                let nm = PlantCatalog.spec(existingMain.specId)?.name ?? existingMain.specId
+                return .feedBoost(targetName: nm, effectLabel: "💎 冰火淬炼 ➔ 血上限升至 96000 HP")
+            }
+            if cardOrPlantId == "blover" {
+                return .normalPlant(plantId: cardOrPlantId)
+            }
+            return .invalidTerrain(reason: "这两株植物暂无融合配方")
+        }
+
+        if let existingCarrier = cell.carrier {
+            if let res = FusionRegistry.resolvePair(existingPlantId: existingCarrier.specId, incomingPlantId: cardOrPlantId, allowUltimates: true) {
+                if let terrainErr = validateResultTerrain(res.resultSpec, row: row, col: col) {
+                    return .invalidTerrain(reason: terrainErr)
+                }
+                if res.recipe.requiresUltimateUnlock && !ultimatesUnlockedInMatch {
+                    return .lockedUltimate(resultName: res.resultSpec.name)
+                }
+                return .validFusion(resolution: res)
+            }
+        }
+
+        let isWater = level.scene.isWaterRow(row)
+        if isWater {
+            if incomingSpec.layer == .carrier {
+                guard cell.carrier == nil && cell.shell == nil && cardOrPlantId == "lily_pad" else {
+                    return .invalidTerrain(reason: cardOrPlantId == "flower_pot" ? "花盆不能放在水面上" : "已有荷叶底座")
+                }
+                return .normalPlant(plantId: cardOrPlantId)
+            }
+            if Self.isSubmergedOnlyAquatic(cardOrPlantId) {
+                guard cell.carrier == nil && cell.shell == nil else {
+                    return .invalidTerrain(reason: "水草与海蘑菇需种在无荷叶水面上")
+                }
+                return .normalPlant(plantId: cardOrPlantId)
+            }
+            if incomingSpec.domain == .aquatic || incomingSpec.domain == .anywhere {
+                return .normalPlant(plantId: cardOrPlantId)
+            }
+            if incomingSpec.layer == .shell {
+                guard cell.shell == nil else { return .invalidTerrain(reason: "已有南瓜护罩") }
+                guard cell.carrier != nil else { return .invalidTerrain(reason: "水路需先种植睡莲荷叶") }
+                return .normalPlant(plantId: cardOrPlantId)
+            }
+            if cell.carrier != nil {
+                return .normalPlant(plantId: cardOrPlantId)
+            }
+            return .invalidTerrain(reason: "水路需先种植睡莲荷叶")
+        } else {
+            if incomingSpec.domain == .aquatic {
+                return .invalidTerrain(reason: "水生植物只能种在泳池水路")
+            }
+            if level.scene == .roof && incomingSpec.layer != .carrier && incomingSpec.domain != .anywhere && cell.carrier == nil {
+                return .invalidTerrain(reason: "屋顶需先放置花盆")
+            }
+            if incomingSpec.layer == .carrier && (cell.carrier != nil || cell.shell != nil) {
+                return .invalidTerrain(reason: "已有承载花盆")
+            }
+            if incomingSpec.layer == .shell && cell.shell != nil {
+                return .invalidTerrain(reason: "已有南瓜护罩")
+            }
+            return .normalPlant(plantId: cardOrPlantId)
         }
     }
 
-    // MARK: - Execute Click / Plant / Stack-Fuse on Cell
+    public func previewGlove(fromRow: Int, fromCol: Int, toRow: Int, toCol: Int) -> HoverPreviewStatus {
+        guard fromRow >= 0, fromRow < rows, fromCol >= 0, fromCol < cols,
+              toRow >= 0, toRow < rows, toCol >= 0, toCol < cols else {
+            return .none
+        }
+        if fromRow == toRow && fromCol == toCol {
+            return .gloveReturnOrigin
+        }
+        if level.subMode == .iZombie {
+            return .invalidTerrain(reason: "我是僵尸模式禁用融合手套")
+        }
+        let srcCell = grid[fromRow][fromCol]
+        guard let movingInst = srcCell.mainPlant ?? srcCell.shell ?? srcCell.carrier else {
+            return .none
+        }
+        let rawPreview = previewPlacement(cardOrPlantId: movingInst.specId, row: toRow, col: toCol, ignoreCostAndCD: true)
+        if case .stackPlant(let pid, _) = rawPreview,
+           let dstMain = grid[toRow][toCol].mainPlant,
+           let spec = PlantCatalog.spec(pid) {
+            let transferred = min(spec.maxStackCount - dstMain.stackCount, movingInst.stackCount)
+            return .stackPlant(plantId: pid, newCount: dstMain.stackCount + transferred)
+        }
+        return rawPreview
+    }
+
+    public func previewGloveMove(fromRow: Int, fromCol: Int, toRow: Int, toCol: Int) -> HoverPreviewStatus {
+        previewGlove(fromRow: fromRow, fromCol: fromCol, toRow: toRow, toCol: toCol)
+    }
+
     @discardableResult
-    public func performActionAt(row: Int, col: Int) -> Bool {
-        guard outcome == .ongoing else { return false }
-        guard row >= 0, row < grid.count, col >= 0, col < grid[0].count else { return false }
-
-        // First check if clicking on a collectible near (row, col)
-        if collectNearbyItems(row: Double(row), col: Double(col), radius: 0.85) > 0 {
-            return true
+    public func plantCard(_ cardId: String, row: Int, col: Int, freePlacement: Bool = false) -> ActionOutcome {
+        if level.subMode == .iZombie {
+            return deployIZombie(zombieId: cardId, row: row, col: col, freePlacement: freePlacement)
         }
-
-        // If Fusion Glove is selected and clicking back on the picked source cell, cancel pickup with 0 cooldown!
-        if isGloveSelected, let src = glovePickedSource, src.row == row && src.col == col {
-            glovePickedSource = nil
-            pendingAudioCues.append(.buttonClick)
-            return true
+        guard let spec = PlantCatalog.spec(cardId) else {
+            return .failed(reason: "未知植物卡片")
         }
-
-        // If Fusion Glove is selected and no source picked yet, pick up the plant on (row, col)!
-        if isGloveSelected && glovePickedSource == nil {
-            guard stage.puzzleSubmode != .iZombieAttack else { return false }
-            if grid[row][col].mainPlantId != nil || grid[row][col].shellId != nil {
-                glovePickedSource = (row, col)
-                pendingAudioCues.append(.buttonClick)
-                return true
-            }
-            return false
-        }
-
-        let action = evaluateHoverAction(row: row, col: col)
-        switch action {
-        case .none:
-            if selectedDeckIndex != nil || (isGloveSelected && glovePickedSource != nil) {
+        if !freePlacement {
+            let cd = cardCooldowns[cardId] ?? 0
+            if cd > 0.01 && !trainer.noCooldown {
                 pendingAudioCues.append(.buzzer)
+                return .failed(reason: "卡片冷却中")
             }
-            return false
-
-        case .removeWithShovel(let r, let c):
-            if grid[r][c].shellId != nil {
-                grid[r][c].shellId = nil
-                grid[r][c].shellHP = 0
-            } else if grid[r][c].mainPlantId != nil {
-                grid[r][c].mainPlantId = nil
-                grid[r][c].mainHP = 0
-            } else if grid[r][c].carrierId != nil {
-                grid[r][c].carrierId = nil
-                grid[r][c].carrierHP = 0
+            if sun < spec.sunCost && !trainer.infiniteSun {
+                pendingAudioCues.append(.buzzer)
+                return .failed(reason: "阳光不足（需 \(spec.sunCost)）")
             }
-            isShovelSelected = false
+        }
+
+        let preview = previewPlacement(cardOrPlantId: cardId, row: row, col: col)
+        switch preview {
+        case .none, .gloveReturnOrigin:
+            return .failed(reason: "无效位置")
+        case .invalidTerrain(let reason):
+            pendingAudioCues.append(.buzzer)
+            return .failed(reason: reason)
+        case .lockedUltimate(let rname):
+            pendingAudioCues.append(.buzzer)
+            return .failed(reason: "【\(rname)】需在究极旅行模式或开启『一键解锁全部究极配方』合成")
+        case .stackPlant(_, let newCount):
+            deductCostAndTriggerCooldown(spec: spec, refundRatio: 0, freePlacement: freePlacement)
+            grid[row][col].mainPlant?.stackCount = newCount
+            grid[row][col].mainPlant?.hp = spec.maxHP
             pendingAudioCues.append(.plant)
-            return true
-
-        case .deployZombie(let zombieId, let r, let c):
-            guard let zSpec = ZombieAndStageCatalog.zombiesById[zombieId] else { return false }
-            let cost = effectiveZombieCost(zSpec)
-            if !trainer.infiniteSun { sun = max(0, sun - cost) }
-            spawnZombie(specId: zombieId, row: r, x: Double(c) + 0.35)
-            pendingAudioCues.append(.plant)
-            return true
-
-        case .moveGlovePlant(let pid, let fr, let fc, let tr, let tc):
-            guard let spec = PlantCatalog.byId[pid] else { return false }
-            let oldHP = grid[fr][fc].mainHP
-            let oldMax = grid[fr][fc].mainMaxHP
-            grid[fr][fc].mainPlantId = nil
-            grid[fr][fc].mainHP = 0
-            setMainPlant(row: tr, col: tc, spec: spec)
-            let healBonus = activeModifierIds.contains("BUF_GLOVE_HASTE") ? oldMax * 0.30 : 0
-            grid[tr][tc].mainHP = min(grid[tr][tc].mainMaxHP, oldHP + healBonus)
-            glovePickedSource = nil
-            isGloveSelected = false
-            gloveCooldown = trainer.noCooldown ? 0 : (activeModifierIds.contains("BUF_GLOVE_HASTE") ? 1.0 : 8.0)
-            pendingAudioCues.append(.plant)
-            return true
-
-        case .placeShell(let shellId, let r, let c):
-            guard let sSpec = PlantCatalog.byId[shellId] else { return false }
-            consumeSelectedCardCostAndCooldown(plantSpec: sSpec, isSuperCherryRefund: false)
-            grid[r][c].shellId = shellId
-            grid[r][c].shellMaxHP = Double(sSpec.maxHP)
-            grid[r][c].shellHP = Double(sSpec.maxHP)
-            pendingAudioCues.append(.plant)
-            return true
-
-        case .plantNew(let plantId, let r, let c):
-            guard let pSpec = PlantCatalog.byId[plantId] else { return false }
-            consumeSelectedCardCostAndCooldown(plantSpec: pSpec, isSuperCherryRefund: false)
-
-            if pSpec.placement == .instantOrCatalyst {
-                if pSpec.tier == .catalyst {
-                    if grid[r][c].mainPlantId != nil {
-                        grid[r][c].mainHP = min(grid[r][c].mainMaxHP, grid[r][c].mainHP + 1200)
+            return .stacked(plantId: cardId, count: newCount)
+        case .feedBoost:
+            deductCostAndTriggerCooldown(spec: spec, refundRatio: 0.5, freePlacement: freePlacement)
+            if var main = grid[row][col].mainPlant {
+                if cardId == "cherry_bomb" {
+                    main.hp = min(main.maxHP, main.hp + 4000)
+                    grid[row][col].mainPlant = main
+                    dealAreaDamage(centerRow: row, centerCol: Double(col), radiusRows: 1, radiusCols: 1.6, damage: 1800, element: .cherry)
+                    visualBursts.append(VisualBurstEvent(kind: .healPulse, row: row, xCol: Double(col), label: "+4000HP"))
+                    pendingAudioCues.append(.cherryExplosion)
+                } else if cardId == "ice_shroom" || cardId == "jalapeno" {
+                    main.quenchedTiers = min(2, main.quenchedTiers + 1)
+                    let baseCap = activeOdysseyBuffs.contains("buff_obsidian_immortal") ? 96_000 : min(96_000, 32_000 + main.quenchedTiers * 32_000)
+                    main.maxHP = max(main.maxHP, baseCap)
+                    main.hp = min(main.maxHP, main.hp + 32_000)
+                    grid[row][col].mainPlant = main
+                    if cardId == "ice_shroom" {
+                        freezeAllZombies(duration: 5.0, damage: 40)
+                        pendingAudioCues.append(.iceFreeze)
                     } else {
-                        setMainPlant(row: r, col: c, spec: pSpec)
+                        dealLaneDamage(row: row, damage: 1800, element: .fire)
+                        pendingAudioCues.append(.jalapenoFire)
                     }
-                    pendingAudioCues.append(.shieldHit)
-                } else {
-                    triggerInstantPlantEffect(plantId: plantId, row: r, col: c)
+                    visualBursts.append(VisualBurstEvent(kind: .fusionUltimateGold, row: row, xCol: Double(col), label: "★淬炼 \(main.maxHP)HP"))
                 }
-                return true
+                return .fedBoost(plantId: main.specId)
             }
-
-            if pSpec.placement == .lilyPadCarrier || pSpec.placement == .flowerPotCarrier {
-                grid[r][c].carrierId = plantId
-                grid[r][c].carrierHP = Double(pSpec.maxHP)
-            } else {
-                setMainPlant(row: r, col: c, spec: pSpec)
+            return .failed(reason: "目标植物不存在")
+        case .normalPlant:
+            deductCostAndTriggerCooldown(spec: spec, refundRatio: 0, freePlacement: freePlacement)
+            if spec.layer == .instant {
+                triggerInstantPlantEffect(spec: spec, row: row, col: col)
+                return .planted(plantId: cardId)
+            }
+            var inst = PlantInstance(spec: spec)
+            applyMaxHPModifiers(to: &inst, spec: spec)
+            if level.scene.isWaterRow(row) && spec.domain == .aquatic && spec.layer == .main && grid[row][col].carrier != nil {
+                grid[row][col].carrier = nil
+                if !freePlacement && !trainer.infiniteSun { sun = min(99_990, sun + 25) }
+            }
+            switch spec.layer {
+            case .carrier: grid[row][col].carrier = inst
+            case .shell: grid[row][col].shell = inst
+            case .main, .instant: grid[row][col].mainPlant = inst
             }
             pendingAudioCues.append(.plant)
-            return true
-
-        case .fuse(let preview):
-            guard let resSpec = PlantCatalog.byId[preview.resultPlantId] else { return false }
-            let recipe = FusionRegistry.findRecipe(
-                existingId: preview.basePlantId,
-                catalystId: preview.catalystPlantId,
-                allowOdysseyRecipes: allowOdysseyFusions
-            )
-
-            if isGloveSelected, let src = glovePickedSource {
-                // Consume source plant from lawn
-                if preview.targetLayer == .pumpkinShell && grid[src.row][src.col].mainPlantId == nil {
-                    grid[src.row][src.col].shellId = nil
-                    grid[src.row][src.col].shellHP = 0
-                } else {
-                    grid[src.row][src.col].mainPlantId = nil
-                    grid[src.row][src.col].mainHP = 0
-                }
-                glovePickedSource = nil
-                isGloveSelected = false
-                gloveCooldown = trainer.noCooldown ? 0 : (activeModifierIds.contains("BUF_GLOVE_HASTE") ? 1.0 : 6.0)
-            } else if let cSpec = PlantCatalog.byId[preview.catalystPlantId] {
-                let superCherryRefund = (preview.resultPlantId == "super_cherry_shooter" && preview.catalystPlantId == "cherry_bomb")
-                consumeSelectedCardCostAndCooldown(plantSpec: cSpec, isSuperCherryRefund: superCherryRefund)
-                if activeModifierIds.contains("BUF_FUSION_REFUND") && (resSpec.tier == .tier2 || resSpec.tier == .ultimate) {
-                    sun += cSpec.sunCost / 2
-                    freezeAllZombies(chillOnly: true, duration: 2.0)
-                }
+            return .planted(plantId: cardId)
+        case .validFusion(let resolution):
+            let hadPadForCattail = (level.scene.isWaterRow(row) && grid[row][col].mainPlant == nil &&
+                                    grid[row][col].carrier?.specId == "lily_pad" && cardId == "cattail")
+            let cdRefund = resolution.recipe.cooldownRefundRatio
+            deductCostAndTriggerCooldown(spec: spec, refundRatio: cdRefund, freePlacement: freePlacement)
+            if hadPadForCattail && !freePlacement && !trainer.infiniteSun {
+                sun = min(99_990, sun + 25)
             }
-
-            // Evolve cell in-place!
-            switch preview.targetLayer {
-            case .pumpkinShell:
-                grid[row][col].shellId = resSpec.id
-                grid[row][col].shellMaxHP = Double(resSpec.maxHP)
-                grid[row][col].shellHP = Double(resSpec.maxHP)
-            case .carrierUpgrade:
-                grid[row][col].carrierId = "lily_pad"
-                setMainPlant(row: row, col: col, spec: resSpec)
-            case .mainPlant:
-                setMainPlant(row: row, col: col, spec: resSpec)
+            if activeOdysseyBuffs.contains("buff_common_fast_cd") && !trainer.infiniteSun && !freePlacement {
+                sun += Int(Double(spec.sunCost) * 0.35)
             }
-
-            totalFusionsPerformed += 1
-            discoveredPlantIds.insert(resSpec.id)
-            onRecipeDiscovered?(resSpec.id)
-
-            // Trigger spectacular fusion visual burst + on-fusion combat effect!
-            let burstKind: VisualBurstKind = (resSpec.tier == .ultimate) ? .goldenUltimateFusion : .emeraldFusion
-            spawnVisualBurst(kind: burstKind, row: Double(row), col: Double(col), label: "融合成功：\(resSpec.nameCN)!", duration: 1.35)
-            pendingAudioCues.append(resSpec.tier == .ultimate ? .fusionUltimate : .fusionEmerald)
-
-            if let burst = recipe?.onFusionBurst {
-                executeOnFusionBurst(burst, resultSpec: resSpec, row: row, col: col)
-            }
-            if resSpec.id == "sun_bomb" {
-                // Sun-bomb triggers immediate solar cherry detonation + sun shower!
-                dealAreaExplosion(centerRow: row, centerCol: col, radiusTiles: 1.6, damage: 1800, spawnSunPerHit: 75)
-                grid[row][col].mainPlantId = nil
-                grid[row][col].mainHP = 0
-            }
-            return true
+            performCellFusion(resolution: resolution, row: row, col: col)
+            return .fused(resultPlantId: resolution.resultSpec.id, isUltimate: resolution.isUltimate)
         }
     }
 
-    private func setMainPlant(row: Int, col: Int, spec: PlantSpec) {
-        grid[row][col].mainPlantId = spec.id
-        var hp = Double(spec.maxHP)
-        if (spec.id == "ultimate_obsidian_tall_nut" || spec.id == "ultimate_obsidian_mine_nut") && activeModifierIds.contains("ULT_OBSIDIAN_IMMORTAL") {
-            hp = 96_000
+    @discardableResult
+    public func moveOrFuseWithGlove(fromRow: Int, fromCol: Int, toRow: Int, toCol: Int) -> ActionOutcome {
+        guard fromRow >= 0, fromRow < rows, fromCol >= 0, fromCol < cols,
+              toRow >= 0, toRow < rows, toCol >= 0, toCol < cols else {
+            return .failed(reason: "越界坐标")
         }
-        grid[row][col].mainMaxHP = hp
-        grid[row][col].mainHP = hp
-        grid[row][col].attackTimer = max(0.25, spec.attackInterval * 0.45)
-        grid[row][col].sunTimer = max(4.0, spec.sunInterval * 0.55)
-        grid[row][col].specialTimer = 5.0
-        grid[row][col].shotCount = 0
-        grid[row][col].undyingTimer = 0
-        grid[row][col].undyingCooldown = 0
-        grid[row][col].damageAccumulated = 0
-    }
-
-    private func effectivePlantCost(_ spec: PlantSpec) -> Int {
-        if activeModifierIds.contains("BUF_SEED_HASTE") && spec.placement == .instantOrCatalyst {
-            return spec.sunCost / 2
+        if level.subMode == .iZombie {
+            return .failed(reason: "我是僵尸模式不可使用融合手套")
         }
-        return spec.sunCost
-    }
-
-    private func effectiveZombieCost(_ zSpec: ZombieSpec) -> Int {
-        zSpec.sunCostIZombie
-    }
-
-    private func consumeSelectedCardCostAndCooldown(plantSpec: PlantSpec, isSuperCherryRefund: Bool) {
-        let cost = effectivePlantCost(plantSpec)
-        if !trainer.infiniteSun {
-            sun = max(0, sun - cost)
+        if fromRow == toRow && fromCol == toCol {
+            return .failed(reason: "原位放下已取消")
         }
-        if let idx = selectedDeckIndex, idx >= 0, idx < cardCooldowns.count {
-            if trainer.noCooldown {
-                cardCooldowns[idx] = 0
+        if gloveCooldown > 0.01 && !trainer.noCooldown {
+            pendingAudioCues.append(.buzzer)
+            return .failed(reason: "融合手套冷却中")
+        }
+        let srcCell = grid[fromRow][fromCol]
+        let movingInst: PlantInstance
+        let movingSlot: PlantSlotLayer
+        if let main = srcCell.mainPlant {
+            movingInst = main
+            movingSlot = .main
+        } else if let sh = srcCell.shell {
+            movingInst = sh
+            movingSlot = .shell
+        } else if let car = srcCell.carrier {
+            movingInst = car
+            movingSlot = .carrier
+        } else {
+            return .failed(reason: "起始格没有植物")
+        }
+
+        let preview = previewGlove(fromRow: fromRow, fromCol: fromCol, toRow: toRow, toCol: toCol)
+        switch preview {
+        case .validFusion(let resolution):
+            let carriedStack = (movingSlot == .main && resolution.resultSpec.maxStackCount > 1) ? movingInst.stackCount : 1
+            if carriedStack > 1 {
+                grid[fromRow][fromCol].mainPlant = nil
             } else {
-                var cd = plantSpec.cooldown
-                if activeModifierIds.contains("BUF_SEED_HASTE") { cd *= 0.5 }
-                if isSuperCherryRefund { cd *= 0.10 }
-                cardCooldowns[idx] = cd
+                clearSlot(movingSlot, row: fromRow, col: fromCol)
             }
-        }
-        if !trainer.noCooldown {
-            selectedDeckIndex = nil
+            if movingSlot == .main && level.scene.isWaterRow(fromRow) &&
+                grid[fromRow][fromCol].mainPlant == nil && grid[fromRow][fromCol].carrier == nil,
+               let orphanShell = grid[fromRow][fromCol].shell {
+                grid[fromRow][fromCol].shell = nil
+                if grid[toRow][toCol].shell == nil {
+                    grid[toRow][toCol].shell = orphanShell
+                } else if !trainer.infiniteSun {
+                    sun = min(99_990, sun + (PlantCatalog.spec(orphanShell.specId)?.sunCost ?? 125))
+                }
+            }
+            triggerGloveCooldown()
+            performCellFusion(resolution: resolution, row: toRow, col: toCol, incomingStackBonus: carriedStack - 1)
+            return .fused(resultPlantId: resolution.resultSpec.id, isUltimate: resolution.isUltimate)
+        case .normalPlant:
+            switch movingSlot {
+            case .main:
+                grid[fromRow][fromCol].mainPlant = nil
+                if level.scene.isWaterRow(fromRow) && grid[fromRow][fromCol].carrier == nil,
+                   let orphanShell = grid[fromRow][fromCol].shell {
+                    grid[fromRow][fromCol].shell = nil
+                    if grid[toRow][toCol].shell == nil {
+                        grid[toRow][toCol].shell = orphanShell
+                    } else if !trainer.infiniteSun {
+                        let refund = PlantCatalog.spec(orphanShell.specId)?.sunCost ?? 125
+                        sun = min(99_990, sun + refund)
+                    }
+                }
+                if level.scene.isWaterRow(toRow) && PlantCatalog.spec(movingInst.specId)?.domain == .aquatic && grid[toRow][toCol].carrier != nil {
+                    grid[toRow][toCol].carrier = nil
+                    if !trainer.infiniteSun { sun = min(99_990, sun + 25) }
+                }
+                grid[toRow][toCol].mainPlant = movingInst
+            case .shell:
+                grid[fromRow][fromCol].shell = nil
+                grid[toRow][toCol].shell = movingInst
+            case .carrier:
+                grid[fromRow][fromCol].carrier = nil
+                grid[toRow][toCol].carrier = movingInst
+            case .instant:
+                break
+            }
+            triggerGloveCooldown()
+            pendingAudioCues.append(.plant)
+            return .planted(plantId: movingInst.specId)
+        case .stackPlant(let pid, _):
+            guard var dstMain = grid[toRow][toCol].mainPlant,
+                  let spec = PlantCatalog.spec(pid) else {
+                return .failed(reason: "目标叠栈植物不存在")
+            }
+            let space = max(0, spec.maxStackCount - dstMain.stackCount)
+            let moved = min(space, movingInst.stackCount)
+            guard moved > 0 else { return .failed(reason: "同格叠栈已满") }
+            dstMain.stackCount += moved
+            dstMain.hp = max(dstMain.hp, spec.maxHP)
+            grid[toRow][toCol].mainPlant = dstMain
+            if var srcMain = grid[fromRow][fromCol].mainPlant {
+                srcMain.stackCount -= moved
+                grid[fromRow][fromCol].mainPlant = srcMain.stackCount > 0 ? srcMain : nil
+            }
+            triggerGloveCooldown()
+            pendingAudioCues.append(.plant)
+            return .stacked(plantId: movingInst.specId, count: dstMain.stackCount)
+        case .feedBoost:
+            return .failed(reason: "请直接使用手牌喂养强化")
+        case .lockedUltimate(let rname):
+            pendingAudioCues.append(.buzzer)
+            return .failed(reason: "【\(rname)】需在旅行模式或开启全究极配方解锁")
+        case .invalidTerrain(let reason):
+            pendingAudioCues.append(.buzzer)
+            return .failed(reason: reason)
+        case .none, .gloveReturnOrigin:
+            return .failed(reason: "无法移动到目标格")
         }
     }
 
-    private func triggerInstantPlantEffect(plantId: String, row: Int, col: Int) {
-        switch plantId {
-        case "cherry_bomb":
-            dealAreaExplosion(centerRow: row, centerCol: col, radiusTiles: 1.6, damage: 1800, isCherry: true)
-            spawnVisualBurst(kind: .cherryExplosion, row: Double(row), col: Double(col), label: "BOOM!", duration: 0.75)
+    @discardableResult
+    public func shovelCell(row: Int, col: Int) -> ActionOutcome {
+        guard row >= 0, row < rows, col >= 0, col < cols else { return .failed(reason: "无效坐标") }
+        if level.subMode == .iZombie {
+            pendingAudioCues.append(.buzzer)
+            return .failed(reason: "我是僵尸模式不可铲除守方植物")
+        }
+        if let sh = grid[row][col].shell {
+            grid[row][col].shell = nil
+            pendingAudioCues.append(.shovel)
+            return .shoveled(removedPlantId: sh.specId)
+        }
+        if let main = grid[row][col].mainPlant {
+            grid[row][col].mainPlant = nil
+            pendingAudioCues.append(.shovel)
+            return .shoveled(removedPlantId: main.specId)
+        }
+        if let car = grid[row][col].carrier {
+            grid[row][col].carrier = nil
+            pendingAudioCues.append(.shovel)
+            return .shoveled(removedPlantId: car.specId)
+        }
+        return .failed(reason: "本格无植物可铲除")
+    }
+
+    private func clearSlot(_ slot: PlantSlotLayer, row: Int, col: Int) {
+        switch slot {
+        case .main:
+            if var m = grid[row][col].mainPlant, m.stackCount > 1 {
+                m.stackCount -= 1
+                grid[row][col].mainPlant = m
+            } else {
+                grid[row][col].mainPlant = nil
+            }
+        case .shell:
+            grid[row][col].shell = nil
+        case .carrier:
+            grid[row][col].carrier = nil
+        case .instant:
+            break
+        }
+    }
+
+    private func triggerGloveCooldown() {
+        if trainer.noCooldown {
+            gloveCooldown = 0
+        } else {
+            gloveCooldown = activeOdysseyBuffs.contains("buff_common_fast_cd") ? gloveMaxCooldown * 0.4 : gloveMaxCooldown
+        }
+    }
+
+    private func deductCostAndTriggerCooldown(spec: PlantSpec, refundRatio: Double, freePlacement: Bool) {
+        guard !freePlacement else { return }
+        if !trainer.infiniteSun {
+            sun = max(0, sun - spec.sunCost)
+        }
+        if trainer.noCooldown {
+            cardCooldowns[spec.id] = 0
+        } else {
+            var cd = spec.cooldown * max(0.0, 1.0 - refundRatio)
+            if activeOdysseyBuffs.contains("buff_common_fast_cd") { cd *= 0.5 }
+            cardCooldowns[spec.id] = cd
+        }
+    }
+
+    private func applyMaxHPModifiers(to inst: inout PlantInstance, spec: PlantSpec) {
+        if (spec.id == "ultimate_obsidian_tall_nut" || spec.id == "ultimate_obsidian_mine_nut") &&
+            activeOdysseyBuffs.contains("buff_obsidian_immortal") {
+            inst.maxHP = 96_000
+            inst.hp = 96_000
+        } else if spec.id == "ultimate_mecha_pumpkin" && activeOdysseyBuffs.contains("buff_mecha_overdrive") {
+            inst.maxHP = 32_000
+            inst.hp = 32_000
+        }
+    }
+
+    private func performCellFusion(resolution: FusionResolution, row: Int, col: Int, incomingStackBonus: Int = 0) {
+        let rSpec = resolution.resultSpec
+        discoveredFusionIds.insert(rSpec.id)
+        totalFusionsPerformed += 1
+
+        var fusedInst = PlantInstance(spec: rSpec)
+        if let oldMain = grid[row][col].mainPlant {
+            if rSpec.maxStackCount > 1 {
+                fusedInst.stackCount = min(rSpec.maxStackCount, max(1, oldMain.stackCount + incomingStackBonus))
+            } else if oldMain.stackCount > 1 && !trainer.infiniteSun {
+                let unitRefund = max(25, PlantCatalog.spec(oldMain.specId)?.sunCost ?? 25)
+                sun = min(99_990, sun + (oldMain.stackCount - 1) * unitRefund)
+            }
+        } else if rSpec.maxStackCount > 1 && incomingStackBonus > 0 {
+            fusedInst.stackCount = min(rSpec.maxStackCount, 1 + incomingStackBonus)
+        }
+        applyMaxHPModifiers(to: &fusedInst, spec: rSpec)
+
+        if rSpec.layer == .instant {
+            grid[row][col].mainPlant = nil
+            triggerInstantPlantEffect(spec: rSpec, row: row, col: col)
+        } else if rSpec.layer == .shell {
+            grid[row][col].shell = fusedInst
+        } else {
+            if level.scene.isWaterRow(row) && rSpec.domain == .aquatic {
+                grid[row][col].carrier = nil
+            }
+            grid[row][col].mainPlant = fusedInst
+        }
+
+        switch resolution.recipe.onFusionBurst {
+        case .none: break
+        case .cherryBlast3x3:
+            dealAreaDamage(centerRow: row, centerCol: Double(col), radiusRows: 1, radiusCols: 1.6, damage: 1800, element: .cherry)
+            visualBursts.append(VisualBurstEvent(kind: .cherryExplosion, row: row, xCol: Double(col)))
             pendingAudioCues.append(.cherryExplosion)
-        case "jalapeno":
-            dealRowFlame(row: row, damage: 1800)
-            spawnVisualBurst(kind: .jalapenoRowFlame, row: Double(row), col: 4.0, label: "烈焰清行!", duration: 0.80)
+        case .iceFreezeScreen:
+            freezeAllZombies(duration: 5.0, damage: 40)
+            visualBursts.append(VisualBurstEvent(kind: .iceNova, row: row, xCol: Double(col)))
+            pendingAudioCues.append(.iceFreeze)
+        case .jalapenoLaneFire:
+            dealLaneDamage(row: row, damage: 1800, element: .fire)
+            visualBursts.append(VisualBurstEvent(kind: .flameWave, row: row, xCol: Double(col)))
             pendingAudioCues.append(.jalapenoFire)
+        case .doomBlast5x5:
+            dealAreaDamage(centerRow: row, centerCol: Double(col), radiusRows: 2, radiusCols: 2.6, damage: 1800, element: .doom)
+            visualBursts.append(VisualBurstEvent(kind: .doomExplosion, row: row, xCol: Double(col)))
+            pendingAudioCues.append(.doomExplosion)
+        case .sunShower:
+            spawnDrop(kind: .sun, value: 100, row: row, xCol: Double(col))
+        }
+
+        visualBursts.append(VisualBurstEvent(
+            kind: resolution.isUltimate ? .fusionUltimateGold : .fusionGreen,
+            row: row,
+            xCol: Double(col),
+            label: "★ \(rSpec.name)"
+        ))
+        pendingAudioCues.append(resolution.isUltimate ? .fusionUltimate : .fusionNormal)
+    }
+
+    private func triggerInstantPlantEffect(spec: PlantSpec, row: Int, col: Int) {
+        switch spec.id {
+        case "cherry_bomb":
+            dealAreaDamage(centerRow: row, centerCol: Double(col), radiusRows: 1, radiusCols: 1.6, damage: 1800, element: .cherry)
+            visualBursts.append(VisualBurstEvent(kind: .cherryExplosion, row: row, xCol: Double(col)))
+            pendingAudioCues.append(.cherryExplosion)
+        case "sun_bomb":
+            let hits = dealAreaDamage(centerRow: row, centerCol: Double(col), radiusRows: 1, radiusCols: 1.7, damage: 1800, element: .solar)
+            let bonusSun = max(75, hits * 50)
+            spawnDrop(kind: .sun, value: bonusSun, row: row, xCol: Double(col))
+            visualBursts.append(VisualBurstEvent(kind: .cherryExplosion, row: row, xCol: Double(col), label: "+\(bonusSun)☀️"))
+            pendingAudioCues.append(.cherryExplosion)
         case "ice_shroom":
-            freezeAllZombies(chillOnly: false, duration: 5.5)
-            spawnVisualBurst(kind: .cryoNova, row: Double(row), col: Double(col), label: "全屏冰封!", duration: 0.90)
-            pendingAudioCues.append(.freeze)
+            freezeAllZombies(duration: 5.0, damage: 40)
+            visualBursts.append(VisualBurstEvent(kind: .iceNova, row: row, xCol: Double(col)))
+            pendingAudioCues.append(.iceFreeze)
+        case "jalapeno":
+            dealLaneDamage(row: row, damage: 1800, element: .fire)
+            visualBursts.append(VisualBurstEvent(kind: .flameWave, row: row, xCol: Double(col)))
+            pendingAudioCues.append(.jalapenoFire)
         case "doom_shroom":
-            dealAreaExplosion(centerRow: row, centerCol: col, radiusTiles: 2.7, damage: 2200)
-            spawnVisualBurst(kind: .doomExplosion, row: Double(row), col: Double(col), label: "DOOM!", duration: 1.1)
+            dealAreaDamage(centerRow: row, centerCol: Double(col), radiusRows: 2, radiusCols: 2.6, damage: 1800, element: .doom)
+            visualBursts.append(VisualBurstEvent(kind: .doomExplosion, row: row, xCol: Double(col)))
             pendingAudioCues.append(.doomExplosion)
         case "blover":
             fogClearedTimer = 24.0
-            for i in zombies.indices.reversed() {
-                if let zs = ZombieAndStageCatalog.zombiesById[zombies[i].specId], zs.traits.contains(.balloonFlying) {
-                    zombies.remove(at: i)
+            for idx in zombies.indices.reversed() {
+                if let zs = ZombieCatalog.spec(zombies[idx].specId), zs.isFlying && !zombies[idx].isHypnotized {
+                    zombies.remove(at: idx)
                     totalZombiesDefeated += 1
                 }
             }
-            spawnVisualBurst(kind: .emeraldFusion, row: Double(row), col: Double(col), label: "狂风驱雾!", duration: 0.8)
+            visualBursts.append(VisualBurstEvent(kind: .fusionGreen, row: row, xCol: Double(col), label: "狂风驱雾"))
             pendingAudioCues.append(.plant)
+        case "squash":
+            dealAreaDamage(centerRow: row, centerCol: Double(col) + 0.4, radiusRows: 0, radiusCols: 0.9, damage: 1800, element: .normal)
+            pendingAudioCues.append(.chomp)
         default:
             break
         }
     }
 
-    private func executeOnFusionBurst(_ burst: OnFusionBurstKind, resultSpec: PlantSpec, row: Int, col: Int) {
-        switch burst {
-        case .cherryBlast3x3:
-            dealAreaExplosion(centerRow: row, centerCol: col, radiusTiles: 1.5, damage: 1800, isCherry: true)
-            spawnVisualBurst(kind: .cherryExplosion, row: Double(row), col: Double(col), label: nil, duration: 0.65)
-            pendingAudioCues.append(.cherryExplosion)
-        case .jalapenoRowFire:
-            dealRowFlame(row: row, damage: 1800)
-            spawnVisualBurst(kind: .jalapenoRowFlame, row: Double(row), col: 4.0, label: nil, duration: 0.7)
-            pendingAudioCues.append(.jalapenoFire)
-        case .iceScreenFreeze:
-            freezeAllZombies(chillOnly: false, duration: 5.0)
-            spawnVisualBurst(kind: .cryoNova, row: Double(row), col: Double(col), label: nil, duration: 0.75)
-            pendingAudioCues.append(.freeze)
-        case .doomBlast5x5:
-            dealAreaExplosion(centerRow: row, centerCol: col, radiusTiles: 2.5, damage: 1800)
-            spawnVisualBurst(kind: .doomExplosion, row: Double(row), col: Double(col), label: nil, duration: 0.9)
-            pendingAudioCues.append(.doomExplosion)
-        case .sunShower:
-            for k in 0..<3 {
-                spawnCollectible(kind: .sun, x: Double(col) + Double(k - 1) * 0.35, y: Double(row), targetY: Double(row) + 0.25, value: 25)
-            }
-            spawnVisualBurst(kind: .solarBurst, row: Double(row), col: Double(col), label: "+75☀️", duration: 0.75)
-        case .ultimateAscension, .standardGlow:
-            break
+    private func deployIZombie(zombieId: String, row: Int, col: Int, freePlacement: Bool) -> ActionOutcome {
+        guard row >= 0, row < rows, col >= 4, col < cols else {
+            return .failed(reason: "请在右侧第 5~9 列投放僵尸")
         }
-    }
-
-    // MARK: - Main Fixed-Step Simulation Loop (60Hz / 120Hz + 1x/2x/3x Speed)
-    public func step(dt rawDt: Double) {
-        guard outcome == .ongoing else { return }
-        applyImmediateTrainerInvariants()
-
-        let clampedRaw = max(0.0, min(0.1, rawDt))
-        let scaledTotal = clampedRaw * Double(max(1, min(3, trainer.gameSpeedMultiplier)))
-        let maxSubstep = 1.0 / 60.0
-        var remaining = scaledTotal
-        while remaining > 1e-6 {
-            let h = min(remaining, maxSubstep)
-            stepSingleSubframe(h)
-            remaining -= h
-            if outcome != .ongoing { break }
+        guard let zSpec = ZombieCatalog.spec(zombieId) else {
+            return .failed(reason: "未知僵尸卡片")
         }
-    }
-
-    private func stepSingleSubframe(_ dt: Double) {
-        tickCount &+= 1
-        elapsedTime += dt
-
-        // 1. Cooldowns & Environmental Timers
-        for i in cardCooldowns.indices {
-            if trainer.noCooldown {
-                cardCooldowns[i] = 0
-            } else if cardCooldowns[i] > 0 {
-                cardCooldowns[i] = max(0, cardCooldowns[i] - dt)
-            }
+        if !freePlacement && !trainer.infiniteSun && sun < zSpec.iZombieSunCost {
+            pendingAudioCues.append(.buzzer)
+            return .failed(reason: "阳光不足（需 \(zSpec.iZombieSunCost)）")
         }
-        if gloveCooldown > 0 {
-            gloveCooldown = trainer.noCooldown ? 0 : max(0, gloveCooldown - dt)
+        if !freePlacement && !trainer.infiniteSun {
+            sun -= zSpec.iZombieSunCost
         }
-        if fogClearedTimer > 0 { fogClearedTimer = max(0, fogClearedTimer - dt) }
-        if moonHealTimer > 0 { moonHealTimer = max(0, moonHealTimer - dt) }
-
-        // Natural Sky Sun
-        if stage.scene.hasNaturalSkySun && stage.puzzleSubmode == .none {
-            skySunTimer -= dt
-            if skySunTimer <= 0 {
-                skySunTimer = activeModifierIds.contains("CUR_BLITZ_OVERDRIVE") ? 4.2 : 7.5
-                let x = 1.0 + Double(nextRandomInt(bound: 70)) / 10.0
-                let ty = 0.6 + Double(nextRandomInt(bound: grid.count * 8)) / 10.0
-                let val = activeModifierIds.contains("BUF_SUN_REACTOR") ? 50 : 25
-                spawnCollectible(kind: .sun, x: x, y: -0.4, targetY: min(Double(grid.count) - 0.4, ty), value: val)
-            }
-        }
-
-        // Wave Spawning (except I, Zombie)
-        if stage.puzzleSubmode != .iZombieAttack {
-            updateWaveSpawner(dt)
-        }
-
-        // 2. Update Lawn Plants & Shells
-        updateGridPlants(dt)
-
-        // 3. Update Projectiles
-        updateProjectiles(dt)
-
-        // 4. Update Zombies
-        updateZombies(dt)
-
-        // 5. Update Collectibles & Visual Bursts
-        updateCollectiblesAndBursts(dt)
-
-        // 6. Check Win / Loss Conditions
-        evaluateBattleOutcome()
-    }
-
-    private func updateWaveSpawner(_ dt: Double) {
-        guard stage.endless || currentWave < stage.totalWaves else { return }
-        waveSpawnTimer -= dt
-        let aliveEnemies = zombies.filter { !$0.isHypnotized }.count
-        if waveSpawnTimer <= 0 || (currentWave > 0 && aliveEnemies == 0 && waveSpawnTimer > 1.2) {
-            currentWave += 1
-            let baseInterval = activeModifierIds.contains("CUR_BLITZ_OVERDRIVE") ? 9.5 : 13.5
-            waveSpawnTimer = baseInterval
-
-            let wavesPerFlag = max(4, stage.totalWaves / max(1, stage.flagsCount))
-            let isFlagWave = (currentWave % wavesPerFlag == 0)
-            if isFlagWave {
-                flagsCompleted += 1
-                pendingAudioCues.append(.waveSiren)
-                if (stage.mode == .odyssey || stage.mode == .survival) && flagsCompleted % 2 == 0 {
-                    offerModifierDraft()
-                }
-            }
-
-            let intensity = max(1, min(14, 1 + currentWave / 2 + (isFlagWave ? 4 : 0) + (stage.mode == .odyssey ? 2 : 0)))
-            spawnWaveZombies(count: intensity, isFlagWave: isFlagWave)
-        }
-    }
-
-    private func spawnWaveZombies(count: Int, isFlagWave: Bool) {
-        guard !stage.zombiePool.isEmpty else { return }
-        if isFlagWave {
-            spawnZombie(specId: "flag_zombie", row: nextRandomInt(bound: grid.count), x: 9.1)
-        }
-        for i in 0..<count {
-            let poolLimit = min(stage.zombiePool.count, max(2, 2 + currentWave / 2))
-            let pickIdx = nextRandomInt(bound: poolLimit)
-            var zid = stage.zombiePool[pickIdx]
-            let row = nextRandomInt(bound: grid.count)
-            let isWater = stage.scene.isWaterRow(row)
-
-            if let zs = ZombieAndStageCatalog.zombiesById[zid] {
-                if isWater && !zs.isAquatic && zs.traits.contains(.zomboniVehicle) {
-                    zid = stage.zombiePool.first(where: { ZombieAndStageCatalog.zombiesById[$0]?.isAquatic == true }) ?? "conehead_zombie"
-                } else if !isWater && zs.isAquatic {
-                    zid = stage.zombiePool.first(where: { ZombieAndStageCatalog.zombiesById[$0]?.isAquatic == false }) ?? "normal_zombie"
-                }
-            }
-            spawnZombie(specId: zid, row: row, x: 9.0 + Double(i) * 0.28)
-        }
-        if activeModifierIds.contains("CUR_TITAN_BOUNTY") {
-            let r = nextRandomInt(bound: grid.count)
-            if !stage.scene.isWaterRow(r) {
-                spawnZombie(specId: "obsidian_gargantuar", row: r, x: 9.4)
-            }
-        }
-    }
-
-    public func spawnZombie(specId: String, row: Int, x: Double, hypnotized: Bool = false) {
-        guard let spec = ZombieAndStageCatalog.zombiesById[specId] else { return }
-        let endlessScale = stage.endless ? (1.0 + Double(flagsCompleted) * 0.12) : 1.0
-        let z = ActiveZombie(
-            id: allocateId(),
-            specId: specId,
-            row: max(0, min(grid.count - 1, row)),
-            x: x,
-            hp: Double(spec.maxHP) * endlessScale,
-            maxHP: Double(spec.maxHP) * endlessScale,
-            armorHP: Double(spec.armorHP) * endlessScale,
-            maxArmorHP: Double(spec.armorHP) * endlessScale,
-            isHypnotized: hypnotized,
-            animPhase: Double(nextRandomInt(bound: 100)) / 100.0
-        )
+        let z = ZombieInstance(spec: zSpec, row: row, xCol: Double(col) + 0.3)
         zombies.append(z)
+        pendingAudioCues.append(.plant)
+        return .spawnedIZombie(zombieId: zombieId)
     }
 
-    private func updateGridPlants(_ dt: Double) {
-        let hasteMul = activeModifierIds.contains("CUR_BLITZ_OVERDRIVE") ? 1.5 : 1.0
-        let seleneCount = countPlants(id: "ultimate_selene_cabbage")
-
-        for r in grid.indices {
-            for c in grid[r].indices {
-                if grid[r][c].iceTrailTimer > 0 { grid[r][c].iceTrailTimer = max(0, grid[r][c].iceTrailTimer - dt) }
-                if grid[r][c].radiationTimer > 0 {
-                    grid[r][c].radiationTimer = max(0, grid[r][c].radiationTimer - dt)
-                    // Radiation melts ground enemy zombies in 3x3 (skips flying Balloon zombies)
-                    for zi in zombies.indices.reversed() where !zombies[zi].isHypnotized {
-                        let isFlying = ZombieAndStageCatalog.zombiesById[zombies[zi].specId]?.traits.contains(.balloonFlying) == true
-                        if !isFlying && abs(zombies[zi].row - r) <= 1 && abs(zombies[zi].x - Double(c)) <= 1.5 {
-                            applyDamageToZombie(index: zi, amount: 220 * dt, ignoreArmor: true)
-                        }
+    public func selectOdysseyBuff(_ buffId: String) {
+        activeOdysseyBuffs.insert(buffId)
+        if buffId == "buff_common_sun_boom" && !trainer.infiniteSun {
+            sun += 500
+        }
+        for r in 0..<rows {
+            for c in 0..<cols {
+                if var main = grid[r][c].mainPlant, let sp = PlantCatalog.spec(main.specId) {
+                    if (sp.id == "ultimate_obsidian_tall_nut" || sp.id == "ultimate_obsidian_mine_nut") && buffId == "buff_obsidian_immortal" {
+                        main.maxHP = 96_000
+                        main.hp = min(96_000, main.hp + 64_000)
+                        grid[r][c].mainPlant = main
                     }
                 }
-
-                // Passive regeneration (Symbiotic / Moon Heal / Obsidian)
-                if let mid = grid[r][c].mainPlantId {
-                    if activeModifierIds.contains("BUF_SYMBIOTIC_REGEN") {
-                        grid[r][c].mainHP = min(grid[r][c].mainMaxHP, grid[r][c].mainHP + grid[r][c].mainMaxHP * 0.03 * dt)
-                    }
-                    if seleneCount > 0 {
-                        grid[r][c].mainHP = min(grid[r][c].mainMaxHP, grid[r][c].mainHP + Double(60 * seleneCount) * dt)
-                    }
-                    if mid == "ultimate_obsidian_tall_nut" || mid == "ultimate_obsidian_mine_nut" {
-                        grid[r][c].mainHP = min(grid[r][c].mainMaxHP, grid[r][c].mainHP + 160 * dt)
-                    }
-                    if grid[r][c].undyingCooldown > 0 {
-                        grid[r][c].undyingCooldown = max(0, grid[r][c].undyingCooldown - dt)
-                    }
-                    if grid[r][c].undyingTimer > 0 {
-                        grid[r][c].undyingTimer -= dt
-                        if grid[r][c].undyingTimer <= 0 && grid[r][c].mainHP <= 1.5 {
-                            grid[r][c].mainPlantId = nil
-                            grid[r][c].mainHP = 0
-                            clearInvalidGlovePickIfNeeded(row: r, col: c)
-                            continue
-                        }
-                    }
-                }
-
-                // Shell autonomous drone attacks (Laser Pumpkin / Ultimate Mecha Pumpkin)
-                if let sid = grid[r][c].shellId, let sSpec = PlantCatalog.byId[sid], sSpec.attackPattern != .none {
-                    grid[r][c].shellAttackTimer -= dt * hasteMul
-                    if grid[r][c].shellAttackTimer <= 0 {
-                        if hasEnemyTarget(for: sSpec, row: r, col: c) {
-                            grid[r][c].shellAttackTimer = sSpec.attackInterval
-                            firePlantAttack(spec: sSpec, row: r, col: c, shotNumber: 1)
-                        } else {
-                            grid[r][c].shellAttackTimer = 0.25
-                        }
-                    }
-                }
-
-                guard let mid = grid[r][c].mainPlantId, let spec = PlantCatalog.byId[mid] else { continue }
-
-                // Sun / Coin Production
-                if spec.sunProduction > 0 && stage.puzzleSubmode == .none {
-                    grid[r][c].sunTimer -= dt * (activeModifierIds.contains("CUR_BLITZ_OVERDRIVE") ? 1.8 : 1.0)
-                    if grid[r][c].sunTimer <= 0 {
-                        grid[r][c].sunTimer = spec.sunInterval
-                        if spec.id == "marigold" {
-                            spawnCollectible(kind: .silverCoin, x: Double(c) + 0.3, y: Double(r), targetY: Double(r) + 0.2, value: 25)
-                        } else {
-                            let val = activeModifierIds.contains("BUF_SUN_REACTOR") ? spec.sunProduction * 2 : spec.sunProduction
-                            spawnCollectible(kind: .sun, x: Double(c) + 0.3, y: Double(r), targetY: Double(r) + 0.2, value: val)
-                        }
-                    }
-                }
-
-                // Special periodic abilities (Magnetar Meteor, Emerald Starfall, Magnet-shroom armor strip, Spikesidian blade wave)
-                grid[r][c].specialTimer -= dt
-                if grid[r][c].specialTimer <= 0 {
-                    if spec.id == "ultimate_magnetar" {
-                        grid[r][c].specialTimer = activeModifierIds.contains("ULT_MAGNETAR_METEOR") ? 4.5 : 10.0
-                        if let targetZ = zombies.first(where: { !$0.isHypnotized }) {
-                            dealAreaExplosion(centerRow: targetZ.row, centerCol: Int(targetZ.x), radiusTiles: 2.2, damage: 1800)
-                            spawnVisualBurst(kind: .meteorStrike, row: Double(targetZ.row), col: targetZ.x, label: "群星坠落!", duration: 0.95)
-                            pendingAudioCues.append(.doomExplosion)
-                        }
-                    } else if (spec.id == "ultimate_emerald_leaf" || spec.id == "ultimate_ruby_leaf") && activeModifierIds.contains("ULT_EMERALD_STARFALL") {
-                        grid[r][c].specialTimer = 6.0
-                        if zombies.contains(where: { !$0.isHypnotized }) {
-                            for zi in zombies.indices where !zombies[zi].isHypnotized {
-                                applyDamageToZombie(index: zi, amount: 800, ignoreArmor: false)
-                            }
-                            spawnCollectible(kind: .diamond, x: Double(c), y: Double(r), targetY: Double(r) + 0.2, value: 1)
-                            spawnVisualBurst(kind: .emeraldStarfall, row: Double(r), col: Double(c), label: "翡翠星落!", duration: 0.9)
-                        }
-                    } else if spec.id == "magnet_shroom" || spec.id == "magnet_starfruit" || spec.id == "ultimate_magnetar" {
-                        grid[r][c].specialTimer = 8.0
-                        if let zi = zombies.firstIndex(where: { !$0.isHypnotized && $0.armorHP > 0 && abs($0.row - r) <= 2 && abs($0.x - Double(c)) <= 3.5 }) {
-                            let zSpec = ZombieAndStageCatalog.zombiesById[zombies[zi].specId]
-                            zombies[zi].armorHP = 0
-                            if zSpec?.dropFootballHelmetChance ?? 0 > 0.3 {
-                                spawnCollectible(kind: .footballHelmet, x: Double(c) + 0.4, y: Double(r), targetY: Double(r) + 0.3, value: 1)
-                            } else {
-                                spawnCollectible(kind: .ironBucket, x: Double(c) + 0.4, y: Double(r), targetY: Double(r) + 0.3, value: 1)
-                            }
-                            pendingAudioCues.append(.shieldHit)
-                        }
-                    } else if spec.id == "ultimate_spikesidian" && activeModifierIds.contains("ULT_SPIKESIDIAN_WAVE") {
-                        grid[r][c].specialTimer = 1.4
-                        for dr in -1...1 {
-                            let tr = r + dr
-                            if tr >= 0 && tr < grid.count {
-                                spawnProjectile(kind: .icicleSpear, row: tr, x: Double(c) + 0.4, vx: 6.5, damage: 160, splash: 0, chill: 2.0, burn: 0, pierce: 8)
-                            }
-                        }
-                    } else {
-                        grid[r][c].specialTimer = 6.0
-                    }
-                }
-
-                // Main Attack Pattern
-                guard spec.attackPattern != .none else { continue }
-                var fireRateScale = hasteMul
-                if spec.id == "ultimate_cherry_gatling" && activeModifierIds.contains("ULT_CHERRY_BARRAGE") { fireRateScale *= 1.4 }
-                if spec.id == "ultimate_coblivion_cannon" && activeModifierIds.contains("ULT_COBLIVION_SALVO") { fireRateScale *= 2.0 }
-
-                grid[r][c].attackTimer -= dt * fireRateScale
-                if grid[r][c].attackTimer <= 0 {
-                    if hasEnemyTarget(for: spec, row: r, col: c) {
-                        grid[r][c].attackTimer = spec.attackInterval
-                        grid[r][c].shotCount += 1
-                        firePlantAttack(spec: spec, row: r, col: c, shotNumber: grid[r][c].shotCount)
-                    } else {
-                        grid[r][c].attackTimer = 0.2
-                    }
+                if var sh = grid[r][c].shell, sh.specId == "ultimate_mecha_pumpkin" && buffId == "buff_mecha_overdrive" {
+                    sh.maxHP = 32_000
+                    sh.hp = min(32_000, sh.hp + 16_000)
+                    grid[r][c].shell = sh
                 }
             }
+        }
+        candidateOdysseyBuffs.removeAll()
+        if phase == .choosingOdysseyBuff {
+            phase = .running
         }
     }
 
-    private func hasEnemyTarget(for spec: PlantSpec, row: Int, col: Int) -> Bool {
-        if spec.attackPattern == .hypnoSummoner { return true }
-        for z in zombies where !z.isHypnotized && z.hp > 0 {
-            switch spec.attackPattern {
-            case .homingFullMap, .starFiveWay, .cobArtillery:
-                return true
-            case .threeLane:
-                if abs(z.row - row) <= 1 && z.x >= Double(col) - 0.2 { return true }
-            case .spikeUnderfoot:
-                if z.row == row && abs(z.x - Double(col)) <= 0.65 { return true }
-            case .chomperMelee:
-                if z.row == row && z.x >= Double(col) - 0.3 && z.x <= Double(col) + spec.rangeTiles { return true }
-            default:
-                if z.row == row && z.x >= Double(col) - 0.1 && z.x <= Double(col) + spec.rangeTiles { return true }
-            }
+    public func triggerOdysseyBuffDraft() {
+        let pool = PlantCatalog.odysseyBuffs.filter { !activeOdysseyBuffs.contains($0.id) }
+        guard !pool.isEmpty else { return }
+        var picks: [OdysseyBuffSpec] = []
+        var indices = Array(pool.indices)
+        while picks.count < min(3, pool.count) && !indices.isEmpty {
+            let pickIdx = nextRandomInt(indices.count)
+            picks.append(pool[indices.remove(at: pickIdx)])
         }
-        return false
+        candidateOdysseyBuffs = picks
+        phase = .choosingOdysseyBuff
     }
 
-    private func firePlantAttack(spec: PlantSpec, row: Int, col: Int, shotNumber: Int) {
-        let bountyScale = activeModifierIds.contains("CUR_TITAN_BOUNTY") ? 1.65 : 1.0
-        let critScale = (activeModifierIds.contains("BUF_CRIT_BARRAGE") && nextRandomInt(bound: 100) < 30) ? 2.2 : 1.0
-        let dmg = Double(spec.damage) * bountyScale * critScale
-        let pKind = spec.projectile ?? .pea
-
-        switch spec.attackPattern {
-        case .none:
-            break
-        case .singleStraight:
-            spawnProjectile(kind: pKind, row: row, x: Double(col) + 0.55, vx: 5.8, damage: dmg, splash: spec.splashRadiusTiles, chill: spec.chillSeconds, burn: spec.burnDPS)
-        case .doubleStraight:
-            for k in 0..<2 {
-                spawnProjectile(kind: pKind, row: row, x: Double(col) + 0.45 + Double(k) * 0.28, vx: 6.0, damage: dmg, splash: spec.splashRadiusTiles, chill: spec.chillSeconds, burn: spec.burnDPS)
-            }
-        case .quadGatling:
-            let count = (spec.id == "ultimate_cherry_gatling" && activeModifierIds.contains("ULT_CHERRY_BARRAGE")) ? 8 : 4
-            for k in 0..<count {
-                var shotKind = pKind
-                var shotDmg = dmg
-                var shotSplash = spec.splashRadiusTiles
-                if spec.id == "ultimate_doom_gatling" {
-                    let nukeMod = activeModifierIds.contains("ULT_DOOM_NUKE4") ? 3 : 4
-                    if k == count - 1 && shotNumber % nukeMod == 0 {
-                        shotKind = .doomNuke
-                        shotDmg = 1800 * bountyScale
-                        shotSplash = 2.5
-                    }
-                }
-                spawnProjectile(kind: shotKind, row: row, x: Double(col) + 0.4 + Double(k) * 0.18, vx: 6.4, damage: shotDmg, splash: shotSplash, chill: spec.chillSeconds, burn: spec.burnDPS)
-            }
-        case .hexaBarrage:
-            let infPierce = activeModifierIds.contains("ULT_ICICLE_PIERCE") ? 99 : 3
-            for k in 0..<6 {
-                spawnProjectile(kind: pKind, row: row, x: Double(col) + 0.4 + Double(k) * 0.14, vx: 7.2, damage: dmg, splash: spec.splashRadiusTiles, chill: spec.chillSeconds, burn: spec.burnDPS, pierce: infPierce)
-            }
-            if spec.id == "ultimate_solar_gatling" && activeModifierIds.contains("ULT_SOLAR_FLARE") && shotNumber % 6 == 0 {
-                dealRowFlame(row: row, damage: 2400)
-                spawnCollectible(kind: .sun, x: Double(col) + 0.5, y: Double(row), targetY: Double(row) + 0.2, value: 100)
-            }
-        case .threeLane:
-            for dr in -1...1 {
-                let tr = row + dr
-                if tr >= 0 && tr < grid.count {
-                    spawnProjectile(kind: pKind, row: tr, x: Double(col) + 0.5, vx: 5.8, damage: dmg, splash: spec.splashRadiusTiles, chill: spec.chillSeconds, burn: spec.burnDPS)
-                }
-            }
-        case .fumePierce:
-            // Instant piercing fume wave across rangeTiles!
-            for zi in zombies.indices.reversed() where !zombies[zi].isHypnotized && zombies[zi].row == row {
-                let dist = zombies[zi].x - Double(col)
-                if dist >= -0.2 && dist <= spec.rangeTiles {
-                    if spec.chillSeconds > 0 { zombies[zi].chillTimer = max(zombies[zi].chillTimer, spec.chillSeconds) }
-                    if spec.burnDPS > 0 { zombies[zi].burnTimer = 4.0; zombies[zi].burnDPS = spec.burnDPS }
-                    if spec.hypnotizeOnBite && zombies[zi].hp < zombies[zi].maxHP * 0.35 && !ZombieAndStageCatalog.zombiesById[zombies[zi].specId]!.traits.contains(.gargantuarSmash) {
-                        zombies[zi].isHypnotized = true
-                        pendingAudioCues.append(.hypnosis)
-                        if spec.id == "ultimate_oblivion_shroom" {
-                            dealAreaExplosion(centerRow: row, centerCol: Int(zombies[zi].x), radiusTiles: 1.0, damage: 450)
-                        }
-                        continue
-                    }
-                    applyDamageToZombie(index: zi, amount: dmg, ignoreArmor: true)
-                }
-            }
-            spawnProjectile(kind: pKind, row: row, x: Double(col) + 0.6, vx: 8.5, damage: 0, splash: 0, chill: 0, burn: 0, pierce: 99)
-        case .lobbedSingle:
-            spawnProjectile(kind: pKind, row: row, x: Double(col) + 0.5, vx: 5.2, yOffset: -0.35, damage: dmg, splash: spec.splashRadiusTiles, chill: spec.chillSeconds, burn: spec.burnDPS)
-        case .lobbedSolarVolley:
-            for k in 0..<3 {
-                spawnProjectile(kind: pKind, row: row, x: Double(col) + 0.4 + Double(k) * 0.25, vx: 5.6, yOffset: -0.4, damage: dmg, splash: spec.splashRadiusTiles, chill: spec.chillSeconds, burn: spec.burnDPS)
-            }
-        case .homingFullMap:
-            if let target = zombies.filter({ !$0.isHypnotized }).min(by: { $0.x < $1.x }) {
-                for k in 0..<2 {
-                    var proj = ActiveProjectile(
-                        id: allocateId(), kind: pKind, row: row, x: Double(col) + 0.4 + Double(k) * 0.2,
-                        vx: 6.2, continuousRow: Double(row), damage: dmg,
-                        splashRadius: spec.splashRadiusTiles, chillSeconds: spec.chillSeconds, burnDPS: spec.burnDPS,
-                        pierceRemaining: 1, targetZombieId: target.id
-                    )
-                    proj.yOffset = -0.15
-                    projectiles.append(proj)
-                }
-            }
-        case .starFiveWay:
-            let dirs: [(Double, Double)] = [(6.0, 0), (-5.5, 0), (0.5, -3.8), (0.5, 3.8), (4.8, -2.6), (4.8, 2.6)]
-            let pierce = (spec.id == "ultimate_magnetar" && activeModifierIds.contains("ULT_MAGNETAR_METEOR")) ? 99 : 1
-            for (vx, vy) in dirs {
-                var proj = ActiveProjectile(
-                    id: allocateId(), kind: pKind, row: row, x: Double(col) + 0.5,
-                    vx: vx, vyLane: vy, continuousRow: Double(row), damage: dmg,
-                    splashRadius: spec.splashRadiusTiles, chillSeconds: spec.chillSeconds, burnDPS: spec.burnDPS,
-                    pierceRemaining: pierce
-                )
-                if spec.id == "magnet_starfruit" || spec.id == "ultimate_magnetar",
-                   let target = zombies.first(where: { !$0.isHypnotized }) {
-                    proj.targetZombieId = target.id
-                }
-                projectiles.append(proj)
-            }
-        case .chomperMelee:
-            var totalDealt = 0.0
-            for zi in zombies.indices.reversed() where !zombies[zi].isHypnotized && zombies[zi].row == row {
-                let dist = zombies[zi].x - Double(col)
-                if dist >= -0.3 && dist <= spec.rangeTiles {
-                    let isBoss = ZombieAndStageCatalog.zombiesById[zombies[zi].specId]?.traits.contains(.gargantuarSmash) ?? false
-                    if spec.id == "ultimate_cherrizilla" && activeModifierIds.contains("ULT_CHERRIZILLA_FEAST") && zombies[zi].totalHP < (zombies[zi].maxHP + zombies[zi].maxArmorHP) * 0.5 {
-                        totalDealt += zombies[zi].totalHP
-                        applyDamageToZombie(index: zi, amount: 999_999, ignoreArmor: true)
-                        grid[row][col].mainMaxHP = min(32_000, grid[row][col].mainMaxHP + 600)
-                    } else if !isBoss && (spec.id == "chomper" || spec.id == "sun_chomper" || spec.id == "cherry_chomper") {
-                        totalDealt += zombies[zi].totalHP
-                        applyDamageToZombie(index: zi, amount: 999_999, ignoreArmor: true)
-                        if spec.id == "sun_chomper" {
-                            spawnCollectible(kind: .sun, x: Double(col) + 0.4, y: Double(row), targetY: Double(row) + 0.2, value: 100)
-                        }
-                        break
-                    } else {
-                        totalDealt += dmg
-                        applyDamageToZombie(index: zi, amount: dmg, ignoreArmor: false)
-                    }
-                }
-            }
-            if spec.id == "cherry_chomper" || spec.id == "ultimate_cherrizilla" {
-                dealAreaExplosion(centerRow: row, centerCol: min(8, col + 1), radiusTiles: 1.5, damage: 350, isCherry: true)
-                spawnVisualBurst(kind: .cherryExplosion, row: Double(row), col: Double(min(8, col + 1)), label: nil, duration: 0.45)
-            }
-            if spec.lifestealRatio > 0 && totalDealt > 0 {
-                let ratio = (spec.id.contains("cherrizilla") && activeModifierIds.contains("ULT_CHERRIZILLA_FEAST")) ? spec.lifestealRatio * 3.0 : spec.lifestealRatio
-                grid[row][col].mainHP = min(grid[row][col].mainMaxHP, grid[row][col].mainHP + totalDealt * ratio)
-            }
-            pendingAudioCues.append(.chomp)
-        case .spikeUnderfoot:
-            for zi in zombies.indices.reversed() where !zombies[zi].isHypnotized && zombies[zi].row == row {
-                if abs(zombies[zi].x - Double(col)) <= 0.65 {
-                    let zs = ZombieAndStageCatalog.zombiesById[zombies[zi].specId]
-                    if zs?.traits.contains(.zomboniVehicle) == true || zs?.traits.contains(.catapultVehicle) == true {
-                        applyDamageToZombie(index: zi, amount: 999_999, ignoreArmor: true)
-                        if !spec.antiCrush {
-                            grid[row][col].mainPlantId = nil
-                            grid[row][col].mainHP = 0
-                            break
-                        }
-                    } else {
-                        var spikeDmg = dmg
-                        if spec.id == "ultimate_spikesidian" && activeModifierIds.contains("ULT_SPIKESIDIAN_BLEED") {
-                            spikeDmg += (zombies[zi].maxHP + zombies[zi].maxArmorHP) * 0.04
-                            if zs?.traits.contains(.gargantuarSmash) == true { spikeDmg *= 3.0 }
-                        }
-                        if spec.chillSeconds > 0 { zombies[zi].chillTimer = max(zombies[zi].chillTimer, spec.chillSeconds) }
-                        applyDamageToZombie(index: zi, amount: spikeDmg, ignoreArmor: spec.id == "ultimate_spikesidian")
-                    }
-                }
-            }
-        case .cobArtillery:
-            if let target = zombies.filter({ !$0.isHypnotized }).max(by: { $0.totalHP < $1.totalHP }) {
-                let shots = (spec.id == "ultimate_coblivion_cannon" && activeModifierIds.contains("ULT_COBLIVION_SALVO")) ? 2 : 1
-                for _ in 0..<shots {
-                    dealAreaExplosion(centerRow: target.row, centerCol: Int(target.x.rounded()), radiusTiles: spec.splashRadiusTiles, damage: dmg)
-                    if spec.chillSeconds > 0 {
-                        freezeAllZombies(chillOnly: false, duration: 4.0)
-                    }
-                    if spec.id == "ultimate_coblivion_cannon" {
-                        let tc = max(0, min(grid[0].count - 1, Int(target.x.rounded())))
-                        grid[target.row][tc].radiationTimer = activeModifierIds.contains("ULT_COBLIVION_FALLOUT") ? 12.0 : 7.0
-                    }
-                    spawnVisualBurst(kind: .doomExplosion, row: Double(target.row), col: target.x, label: spec.id == "ultimate_coblivion_cannon" ? "湮灭冰核!" : "轰击!", duration: 0.95)
-                }
-                pendingAudioCues.append(.cobLaunch)
-            }
-        case .hypnoSummoner:
-            let zType = (nextRandomInt(bound: 2) == 0) ? "buckethead_zombie" : "football_zombie"
-            spawnZombie(specId: zType, row: row, x: Double(col) + 0.5, hypnotized: true)
-            pendingAudioCues.append(.hypnosis)
+    public func advanceVisualFrame() {
+        let subSteps = trainer.speedMultiplier.rawValue
+        for _ in 0..<subSteps {
+            stepSingleTick()
         }
     }
 
-    private func spawnProjectile(
-        kind: ProjectileKind, row: Int, x: Double, vx: Double, yOffset: Double = 0,
-        damage: Double, splash: Double, chill: Double, burn: Double, pierce: Int = 1, fromZombie: Bool = false
-    ) {
-        projectiles.append(ActiveProjectile(
-            id: allocateId(), kind: kind, row: row, x: x, yOffset: yOffset, vx: vx,
-            continuousRow: Double(row), damage: damage, splashRadius: splash,
-            chillSeconds: chill, burnDPS: burn, fromZombie: fromZombie, pierceRemaining: pierce
-        ))
-    }
-
-    private func updateProjectiles(_ dt: Double) {
-        var spawnedExtras: [ActiveProjectile] = []
-
-        for i in projectiles.indices.reversed() {
-            projectiles[i].age += dt
-
-            // Homing steering
-            if let tid = projectiles[i].targetZombieId,
-               let target = zombies.first(where: { $0.id == tid && !$0.isHypnotized && $0.hp > 0 }) {
-                let dx = target.x - projectiles[i].x
-                let dy = Double(target.row) - projectiles[i].continuousRow
-                let dist = max(0.05, hypot(dx, dy))
-                let spd = 6.8
-                projectiles[i].vx = (dx / dist) * spd
-                projectiles[i].vyLane = (dy / dist) * spd
-            }
-
-            projectiles[i].x += projectiles[i].vx * dt
-            projectiles[i].continuousRow += projectiles[i].vyLane * dt
-            projectiles[i].row = max(0, min(grid.count - 1, Int(projectiles[i].continuousRow.rounded())))
-
-            if projectiles[i].x < -0.6 || projectiles[i].x > 9.8 || projectiles[i].continuousRow < -0.6 || projectiles[i].continuousRow > Double(grid.count) - 0.3 || projectiles[i].age > 4.5 {
-                projectiles.remove(at: i)
-                continue
-            }
-
-            // Enemy Zombie Projectile hitting Player Plants!
-            if projectiles[i].fromZombie {
-                let c = Int(projectiles[i].x)
-                let r = projectiles[i].row
-                if c >= 0 && c < grid[0].count {
-                    let mid = grid[r][c].mainPlantId
-                    // Short plants immune to straight zombie bullets!
-                    let isShort = (mid == "puff_shroom" || mid == "gatling_puff" || mid == "icicle_puff" || mid == "ultimate_icicle_gatling" || mid == "ultimate_solar_gatling" || mid == "potato_nut" || mid == "ultimate_obsidian_mine_nut" || PlantCatalog.byId[mid ?? ""]?.placement == .groundSpike)
-                    if !isShort && (mid != nil || grid[r][c].shellId != nil) {
-                        if projectiles[i].kind == .cherryBullet && (mid == "cherry_nut" || mid == "super_cherry_shooter" || mid == "ultimate_cherry_gatling" || mid == "ultimate_cherrizilla" || mid == "ultimate_garzilla") {
-                            // Cherry-nut & Cherrizilla absorb enemy cherry bullets to HEAL main & shell!
-                            grid[r][c].mainHP = min(grid[r][c].mainMaxHP, grid[r][c].mainHP + 200)
-                            if grid[r][c].shellId != nil {
-                                grid[r][c].shellHP = min(grid[r][c].shellMaxHP, grid[r][c].shellHP + 120)
-                            }
-                        } else {
-                            damagePlantCell(row: r, col: c, amount: projectiles[i].damage, isCrush: false)
-                        }
-                        projectiles.remove(at: i)
-                    }
-                }
-                continue
-            }
-
-            // Rooftop slope check for non-lobbed straight projectiles fired from col < 4 past col 5 (unless bounced/arced over crest by Emerald/Ruby Umbrella Leaf!)
-            if stage.scene == .roofSlope5x9 && projectiles[i].passedUmbrellaCols.isEmpty && projectiles[i].yOffset >= -0.05 && projectiles[i].vyLane == 0 && projectiles[i].x > 5.2 && projectiles[i].age > 0.35 {
-                projectiles.remove(at: i)
-                continue
-            }
-
-            // Torchwood & Umbrella Leaf Mid-Flight Amplification!
-            let colIdx = Int(projectiles[i].x)
-            let rowIdx = projectiles[i].row
-            if colIdx >= 0 && colIdx < grid[0].count {
-                if !projectiles[i].passedTorchCols.contains(colIdx), let mid = grid[rowIdx][colIdx].mainPlantId {
-                    if mid == "torchwood" || mid == "blazing_torchwood" || mid == "cherry_torchwood" || mid == "squash_torchwood" {
-                        projectiles[i].passedTorchCols.insert(colIdx)
-                        if projectiles[i].kind == .pea || projectiles[i].kind == .snowPea || projectiles[i].kind == .cherryBullet || projectiles[i].kind == .ironBall {
-                            if mid == "blazing_torchwood" {
-                                projectiles[i].kind = .bluePlasmaPea
-                                projectiles[i].damage *= 3.0
-                                projectiles[i].burnDPS = 60
-                            } else if mid == "cherry_torchwood" {
-                                projectiles[i].kind = .cherryBombOrb
-                                projectiles[i].damage *= 2.2
-                                projectiles[i].splashRadius = max(1.1, projectiles[i].splashRadius)
-                            } else {
-                                projectiles[i].kind = .firePea
-                                projectiles[i].damage *= 2.0
-                                projectiles[i].burnDPS = 35
-                            }
-                            projectiles[i].chillSeconds = 0
-                            if mid == "squash_torchwood" {
-                                grid[rowIdx][colIdx].shotCount += 1
-                                if grid[rowIdx][colIdx].shotCount % 8 == 0 {
-                                    dealAreaExplosion(centerRow: rowIdx, centerCol: min(8, colIdx + 2), radiusTiles: 1.0, damage: 1200)
-                                    spawnVisualBurst(kind: .cherryExplosion, row: Double(rowIdx), col: Double(min(8, colIdx + 2)), label: "烈焰窝瓜!", duration: 0.55)
-                                }
-                            }
-                        }
-                    }
-                }
-
-                if !projectiles[i].passedUmbrellaCols.contains(colIdx),
-                   let mid = grid[rowIdx][colIdx].mainPlantId,
-                   let mSpec = PlantCatalog.byId[mid], mSpec.prismBounceBonus > 0 {
-                    projectiles[i].passedUmbrellaCols.insert(colIdx)
-                    let mult = activeModifierIds.contains("ULT_EMERALD_PRISM") ? 3.0 : (1.0 + mSpec.prismBounceBonus)
-                    projectiles[i].damage *= mult
-                    if (mid == "ultimate_emerald_leaf" || mid == "ultimate_ruby_leaf"),
-                       let extraTarget = zombies.first(where: { !$0.isHypnotized }) {
-                        spawnedExtras.append(ActiveProjectile(
-                            id: allocateId(), kind: .plasmaStar, row: rowIdx, x: projectiles[i].x,
-                            vx: 6.5, continuousRow: Double(rowIdx), damage: projectiles[i].damage * 0.5,
-                            splashRadius: 0.5, chillSeconds: 0, burnDPS: 0, targetZombieId: extraTarget.id
-                        ))
-                    }
-                }
-            }
-
-            if projectiles[i].damage <= 0 { continue }
-
-            // Check collision with enemy zombies (deduplicating pierced zombies via hitZombieIds!)
-            if let hitIdx = zombies.firstIndex(where: { z in
-                !z.isHypnotized && z.hp > 0 && !projectiles[i].hitZombieIds.contains(z.id) && z.row == projectiles[i].row && abs(z.x - projectiles[i].x) <= 0.46
-            }) {
-                let hitZombieId = zombies[hitIdx].id
-                projectiles[i].hitZombieIds.insert(hitZombieId)
-                let p = projectiles[i]
-                var hitDmg = p.damage
-                if (p.kind == .icicleSpear || p.kind == .solarLance || p.kind == .snowPea) && (zombies[hitIdx].freezeTimer > 0 || zombies[hitIdx].chillTimer > 0) {
-                    hitDmg *= activeModifierIds.contains("ULT_ICICLE_PIERCE") ? 12.0 : 4.0
-                } else if p.burnDPS > 0 && (zombies[hitIdx].freezeTimer > 0 || zombies[hitIdx].chillTimer > 0) {
-                    // Ice-Fire Melt Reaction Bonus (+35% damage instead of zero-benefit thaw)
-                    hitDmg *= 1.35
-                }
-                if p.kind == .solarLance {
-                    spawnCollectible(kind: .sun, x: zombies[hitIdx].x, y: Double(zombies[hitIdx].row), targetY: Double(zombies[hitIdx].row) + 0.2, value: 15)
-                }
-
-                if p.splashRadius > 0.1 {
-                    dealAreaExplosion(
-                        centerRow: p.row,
-                        centerCol: Int(p.x.rounded()),
-                        radiusTiles: p.splashRadius,
-                        damage: hitDmg,
-                        isCherry: p.kind == .cherryBombOrb || p.kind == .cherryBullet
-                    )
-                    if p.kind == .cherryBombOrb || p.kind == .doomNuke {
-                        spawnVisualBurst(kind: p.kind == .doomNuke ? .doomExplosion : .cherryExplosion, row: Double(p.row), col: p.x, label: nil, duration: 0.5)
-                    }
-                } else {
-                    if p.chillSeconds > 0 { zombies[hitIdx].chillTimer = max(zombies[hitIdx].chillTimer, p.chillSeconds) }
-                    if p.burnDPS > 0 { zombies[hitIdx].burnTimer = 4.0; zombies[hitIdx].burnDPS = p.burnDPS }
-                    if p.kind == .kelpThorn && zombies[hitIdx].x >= 1.0 && stage.scene.isWaterRow(zombies[hitIdx].row) && zombies[hitIdx].totalHP < 650 {
-                        hitDmg = 999_999
-                    }
-                    let ignoreArmor = (p.kind == .fumePurple || p.kind == .icicleSpear || p.kind == .solarLance)
-                    applyDamageToZombie(index: hitIdx, amount: hitDmg, ignoreArmor: ignoreArmor)
-                }
-                pendingAudioCues.append(.splat)
-
-                projectiles[i].pierceRemaining -= 1
-                if projectiles[i].pierceRemaining <= 0 {
-                    projectiles.remove(at: i)
-                }
-            }
-        }
-
-        if !spawnedExtras.isEmpty {
-            projectiles.append(contentsOf: spawnedExtras)
+    public func stepTicks(_ count: Int) {
+        for _ in 0..<max(0, count) {
+            stepSingleTick()
         }
     }
 
-    private func updateZombies(_ dt: Double) {
-        let blitzSpeed = activeModifierIds.contains("CUR_BLITZ_OVERDRIVE") ? 1.25 : 1.0
+    public func stepSingleTick() {
+        guard phase == .running else { return }
+        let dt = Self.fixedStepSeconds
+        tick &+= 1
+        elapsedSeconds += dt
 
-        for i in zombies.indices.reversed() {
-            guard i < zombies.count else { continue }
-            zombies[i].animPhase += dt * 1.8
+        applyImmediateTrainerEffects()
 
-            // Burn DoT
-            if zombies[i].burnTimer > 0 {
-                zombies[i].burnTimer -= dt
-                applyDamageToZombie(index: i, amount: zombies[i].burnDPS * dt, ignoreArmor: true)
-                if i >= zombies.count { continue }
-            }
-
-            if zombies[i].freezeTimer > 0 {
-                zombies[i].freezeTimer = max(0, zombies[i].freezeTimer - dt)
-                continue
-            }
-            if zombies[i].chillTimer > 0 {
-                zombies[i].chillTimer = max(0, zombies[i].chillTimer - dt)
-            }
-
-            guard let zSpec = ZombieAndStageCatalog.zombiesById[zombies[i].specId] else { continue }
-
-            // Hypnotized Allied Zombie Logic (walks RIGHT and fights enemy zombies!)
-            if zombies[i].isHypnotized {
-                let hypnoId = zombies[i].id
-                if let enemyIdx = zombies.firstIndex(where: { !$0.isHypnotized && $0.row == zombies[i].row && abs($0.x - zombies[i].x) <= 0.5 }) {
-                    zombies[i].hp -= 90 * dt
-                    applyDamageToZombie(index: enemyIdx, amount: 180 * dt, ignoreArmor: false)
-                    if let curIdx = zombies.firstIndex(where: { $0.id == hypnoId }), zombies[curIdx].hp <= 0 {
-                        zombies.remove(at: curIdx)
-                    }
-                } else {
-                    zombies[i].x += 0.35 * dt
-                    if zombies[i].x > 9.5 { zombies.remove(at: i) }
-                }
-                continue
-            }
-
-            // Fusion Zombie Ranged Shooting (Pea Zombie, Cherry-Shooter Zombie, Gatling Newspaper Zombie)
-            if zSpec.traits.contains(.peaShooterHead) || zSpec.traits.contains(.cherryShooterHead) || zSpec.traits.contains(.gatlingRageHead) {
-                zombies[i].rangedShootTimer -= dt
-                if zombies[i].rangedShootTimer <= 0 && zombies[i].x < 8.6 {
-                    let enraged = zSpec.traits.contains(.gatlingRageHead) && zombies[i].armorHP <= 0
-                    zombies[i].rangedShootTimer = enraged ? 0.55 : 1.65
-                    let isCherry = zSpec.traits.contains(.cherryShooterHead) || zSpec.traits.contains(.gatlingRageHead)
-                    spawnProjectile(
-                        kind: isCherry ? .cherryBullet : .pea,
-                        row: zombies[i].row, x: zombies[i].x - 0.3, vx: -4.8,
-                        damage: isCherry ? 60 : 20, splash: 0, chill: 0, burn: 0, fromZombie: true
-                    )
-                }
-            }
-
-            // Gargantuar Imp Throw at <50% HP
-            if zSpec.traits.contains(.gargantuarSmash) && !zombies[i].hasThrownImp && zombies[i].hp < zombies[i].maxHP * 0.5 && zombies[i].x > 3.2 {
-                zombies[i].hasThrownImp = true
-                spawnZombie(specId: "imp", row: zombies[i].row, x: 2.2)
-            }
-
-            // Check Plant Interaction at current tile
-            let r = zombies[i].row
-            let c = Int(zombies[i].x)
-            var isBlockedByPlant = false
-
-            if c >= 0 && c < grid[0].count {
-                let cell = grid[r][c]
-                let mid = cell.mainPlantId
-                let mSpec = mid.flatMap { PlantCatalog.byId[$0] }
-                let isGroundSpikeOnly = (mSpec?.placement == .groundSpike && cell.shellId == nil)
-                let isFlyingBalloon = zSpec.traits.contains(.balloonFlying)
-
-                if isFlyingBalloon && mSpec?.blocksVaultAndAir == true {
-                    // Obsidian Tall-nut / Tall-nut / Cactus / Cattail blocks Balloon!
-                    isBlockedByPlant = true
-                } else if !isFlyingBalloon && (!cell.isEmptyOfPlants && !isGroundSpikeOnly) {
-                    // Pole Vaulter / Dolphin / Pogo Jump check
-                    if zSpec.traits.contains(.pogoJump) && zombies[i].armorHP > 0 {
-                        if mSpec?.blocksVaultAndAir == true {
-                            zombies[i].armorHP = 0
-                            isBlockedByPlant = true
-                        } else {
-                            zombies[i].x -= 0.95
-                            continue
-                        }
-                    } else if (zSpec.traits.contains(.poleVault) || zSpec.traits.contains(.dolphinJump)) && !zombies[i].hasVaulted {
-                        zombies[i].hasVaulted = true
-                        if mSpec?.blocksVaultAndAir == true {
-                            isBlockedByPlant = true
-                        } else {
-                            zombies[i].x -= 1.05
-                        }
-                    } else if zSpec.traits.contains(.zomboniVehicle) {
-                        grid[r][c].iceTrailTimer = 18.0
-                        if trainer.invinciblePlants || mSpec?.antiCrush == true || (cell.shellId.flatMap({ PlantCatalog.byId[$0]?.antiCrush }) == true) {
-                            zombies[i].x += 0.35
-                            damagePlantCell(row: r, col: c, amount: 200, isCrush: true)
-                            applyDamageToZombie(index: i, amount: 650, ignoreArmor: true)
-                            continue
-                        } else {
-                            damagePlantCell(row: r, col: c, amount: 99_999, isCrush: true)
-                        }
-                    } else {
-                        isBlockedByPlant = true
-                    }
-                }
-
-                if isBlockedByPlant {
-                    // Hypnotize on bite check (Hypno-shroom / Hypno-nut)
-                    if mSpec?.hypnotizeOnBite == true && !zSpec.traits.contains(.gargantuarSmash) {
-                        if mid == "hypno_shroom" {
-                            grid[r][c].mainPlantId = nil
-                            grid[r][c].mainHP = 0
-                            zombies[i].isHypnotized = true
-                            pendingAudioCues.append(.hypnosis)
-                            continue
-                        } else if nextRandomInt(bound: 100) < 18 {
-                            zombies[i].isHypnotized = true
-                            pendingAudioCues.append(.hypnosis)
-                            continue
-                        }
-                    }
-
-                    // Garlic lane diversion!
-                    if mid == "garlic" || mid == "ultimate_garzilla" {
-                        let newRow = r == 0 ? 1 : (r == grid.count - 1 ? r - 1 : (nextRandomInt(bound: 2) == 0 ? r - 1 : r + 1))
-                        if !stage.scene.isWaterRow(newRow) {
-                            zombies[i].row = newRow
-                        }
-                    }
-
-                    let isSmash = zSpec.traits.contains(.gargantuarSmash)
-                    let biteAmount = isSmash ? zSpec.biteDPS * dt * 2.5 : zSpec.biteDPS * dt
-                    let reflected = damagePlantCell(row: r, col: c, amount: biteAmount, isCrush: isSmash)
-                    if reflected > 0 && i < zombies.count {
-                        applyDamageToZombie(index: i, amount: reflected * dt * 2.2, ignoreArmor: false)
-                    }
-                }
-            }
-
-            if !isBlockedByPlant && i < zombies.count {
-                var spd = zSpec.speedTilesPerSec * blitzSpeed
-                if zSpec.traits.contains(.newspaperRage) && zombies[i].armorHP <= 0 { spd *= 2.1 }
-                if zombies[i].chillTimer > 0 { spd *= 0.5 }
-                zombies[i].x -= spd * dt
-
-                // Lawn Mower / Brain / House Check!
-                if zombies[i].x <= 0.15 {
-                    if stage.puzzleSubmode == .iZombieAttack {
-                        if brainsAvailable[r] {
-                            brainsAvailable[r] = false
-                            sun += 75
-                            pendingAudioCues.append(.chomp)
-                        }
-                        zombies.remove(at: i)
-                    } else if lawnMowersAvailable[r] {
-                        lawnMowersAvailable[r] = false
-                        // Lawn mower wipes entire row!
-                        for k in zombies.indices.reversed() where !zombies[k].isHypnotized && zombies[k].row == r {
-                            zombies.remove(at: k)
-                            totalZombiesDefeated += 1
-                        }
-                        spawnVisualBurst(kind: .jalapenoRowFlame, row: Double(r), col: 4.0, label: "小推车出击!", duration: 0.8)
-                        pendingAudioCues.append(.cobLaunch)
-                        break
-                    } else if zombies[i].x <= -0.35 {
-                        outcome = .defeat
-                        pendingAudioCues.append(.lose)
-                        return
-                    }
-                }
-            }
-        }
-    }
-
-    @discardableResult
-    private func damagePlantCell(row: Int, col: Int, amount: Double, isCrush: Bool, allowGuardRedirect: Bool = true) -> Double {
-        if trainer.invinciblePlants { return 200 }
-
-        // Check if adjacent Obsidian Tall-nut has ULT_OBSIDIAN_GUARD to intercept 100% of damage (single-hop to prevent recursion)!
-        if allowGuardRedirect && activeModifierIds.contains("ULT_OBSIDIAN_GUARD") && grid[row][col].mainPlantId != "ultimate_obsidian_tall_nut" {
-            for dc in [-1, 1] {
-                let nc = col + dc
-                if nc >= 0 && nc < grid[0].count && grid[row][nc].mainPlantId == "ultimate_obsidian_tall_nut" {
-                    return damagePlantCell(row: row, col: nc, amount: amount, isCrush: isCrush, allowGuardRedirect: false)
-                }
-            }
-        }
-
-        // Shell absorbs first
-        if let sid = grid[row][col].shellId, let sSpec = PlantCatalog.byId[sid] {
-            var eff = amount
-            if let cap = sSpec.damageCap { eff = min(eff, Double(cap)) }
-            grid[row][col].shellHP -= eff
-            if grid[row][col].shellHP <= 0 {
-                grid[row][col].shellId = nil
-                grid[row][col].shellHP = 0
-                clearInvalidGlovePickIfNeeded(row: row, col: col)
-            }
-            return Double(sSpec.thornsDamage)
-        }
-
-        guard let mid = grid[row][col].mainPlantId, let mSpec = PlantCatalog.byId[mid] else {
-            if grid[row][col].carrierId != nil {
-                grid[row][col].carrierHP -= amount
-                if grid[row][col].carrierHP <= 0 { grid[row][col].carrierId = nil }
-            }
-            return 0
-        }
-
-        var eff = amount
-        if mid == "ultimate_obsidian_tall_nut" || mid == "ultimate_obsidian_mine_nut" {
-            let cap = activeModifierIds.contains("ULT_OBSIDIAN_IMMORTAL") ? 150.0 : 500.0
-            eff = min(eff, cap)
-            // Share damage evenly across living ally Obsidian nuts (>1 HP) without 1-HP immortality or damage evaporation!
-            var allies: [(Int, Int)] = []
-            for rr in grid.indices {
-                for cc in grid[rr].indices where !(rr == row && cc == col) {
-                    let p = grid[rr][cc].mainPlantId
-                    if (p == "ultimate_obsidian_tall_nut" || p == "ultimate_obsidian_mine_nut") && grid[rr][cc].mainHP > 1.0 {
-                        allies.append((rr, cc))
-                    }
-                }
-            }
-            let idealShare = eff / Double(allies.count + 1)
-            var absorbedByAllies = 0.0
-            for (rr, cc) in allies {
-                let canGive = max(0.0, grid[rr][cc].mainHP - 1.0)
-                let give = min(idealShare, canGive)
-                grid[rr][cc].mainHP -= give
-                absorbedByAllies += give
-            }
-            grid[row][col].mainHP -= (eff - absorbedByAllies)
-        } else {
-            if let cap = mSpec.damageCap { eff = min(eff, Double(cap)) }
-            grid[row][col].mainHP -= eff
-        }
-
-        grid[row][col].damageAccumulated += eff
-
-        // Sun-nut drops sun when bitten; Potato-nut / Obsidian Mine-nut explodes every 800 damage!
-        if mid == "sun_nut" && grid[row][col].damageAccumulated >= 600 {
-            grid[row][col].damageAccumulated = 0
-            spawnCollectible(kind: .sun, x: Double(col) + 0.2, y: Double(row), targetY: Double(row) + 0.25, value: 25)
-        } else if (mid == "potato_nut" || mid == "ultimate_obsidian_mine_nut") && grid[row][col].damageAccumulated >= 800 {
-            grid[row][col].damageAccumulated = 0
-            dealAreaExplosion(centerRow: row, centerCol: col, radiusTiles: 1.0, damage: 500)
-            spawnVisualBurst(kind: .cherryExplosion, row: Double(row), col: Double(col), label: "内爆!", duration: 0.45)
-        }
-
-        if grid[row][col].mainHP <= 0 {
-            // Cherrizilla 1-HP Undying Berserk (with 35s internal cooldown to prevent infinite re-entry)!
-            if mSpec.undyingSeconds > 0 && grid[row][col].undyingTimer <= 0 && grid[row][col].undyingCooldown <= 0 {
-                grid[row][col].mainHP = 1.0
-                let dur = activeModifierIds.contains("ULT_CHERRIZILLA_BLAST") ? 10.0 : mSpec.undyingSeconds
-                grid[row][col].undyingTimer = dur
-                grid[row][col].undyingCooldown = dur + 30.0
-                return Double(mSpec.thornsDamage)
-            }
-            if grid[row][col].undyingTimer > 0 {
-                grid[row][col].mainHP = 1.0
-                return Double(mSpec.thornsDamage)
-            }
-
-            // In I, Zombie mode, eating Sunflowers rewards 200 Sun!
-            if stage.puzzleSubmode == .iZombieAttack && (mSpec.sunProduction > 0 || mid.contains("sun")) {
-                sun += 200
-                spawnVisualBurst(kind: .solarBurst, row: Double(row), col: Double(col), label: "+200☀️", duration: 0.65)
-            } else if mid == "sun_nut" {
-                spawnCollectible(kind: .sun, x: Double(col), y: Double(row), targetY: Double(row) + 0.2, value: 75)
-            }
-
-            if mSpec.deathExplosionDamage > 0 && stage.puzzleSubmode != .iZombieAttack {
-                dealAreaExplosion(centerRow: row, centerCol: col, radiusTiles: 1.5, damage: Double(mSpec.deathExplosionDamage), isCherry: mid == "cherry_nut")
-                spawnVisualBurst(kind: .cherryExplosion, row: Double(row), col: Double(col), label: "BOOM!", duration: 0.6)
-            }
-
-            grid[row][col].mainPlantId = nil
-            grid[row][col].mainHP = 0
-            clearInvalidGlovePickIfNeeded(row: row, col: col)
-        }
-
-        let mult = (mid == "ultimate_obsidian_tall_nut" && activeModifierIds.contains("ULT_OBSIDIAN_GUARD")) ? 2.0 : 1.0
-        return Double(mSpec.thornsDamage) * mult
-    }
-
-    private func dealAreaExplosion(centerRow: Int, centerCol: Int, radiusTiles: Double, damage: Double, isCherry: Bool = false, spawnSunPerHit: Int = 0) {
-        for zi in zombies.indices.reversed() where !zombies[zi].isHypnotized {
-            let dr = Double(zombies[zi].row - centerRow)
-            let dc = zombies[zi].x - Double(centerCol)
-            if hypot(dr, dc) <= radiusTiles + 0.45 {
-                if spawnSunPerHit > 0 {
-                    spawnCollectible(kind: .sun, x: zombies[zi].x, y: Double(zombies[zi].row), targetY: Double(zombies[zi].row) + 0.2, value: spawnSunPerHit)
-                }
-                applyDamageToZombie(index: zi, amount: damage, ignoreArmor: true)
-            }
-        }
-        // Cherry explosions heal friendly Cherry-Nut & Cherrizilla (and all nearby plants with ULT_CHERRY_CLUSTER)!
-        if isCherry {
-            let r0 = max(0, centerRow - 1)
-            let r1 = min(grid.count - 1, centerRow + 1)
-            let c0 = max(0, centerCol - 1)
-            let c1 = min(grid[0].count - 1, centerCol + 1)
-            if r0 <= r1 && c0 <= c1 {
-                for rr in r0...r1 {
-                    for cc in c0...c1 {
-                        let p = grid[rr][cc].mainPlantId
-                        if p == "cherry_nut" || p == "ultimate_cherrizilla" || activeModifierIds.contains("ULT_CHERRY_CLUSTER") {
-                            grid[rr][cc].mainHP = min(grid[rr][cc].mainMaxHP, grid[rr][cc].mainHP + 650)
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    private func dealRowFlame(row: Int, damage: Double) {
-        guard row >= 0, row < grid.count else { return }
-        for c in grid[row].indices { grid[row][c].iceTrailTimer = 0 }
-        for zi in zombies.indices.reversed() where !zombies[zi].isHypnotized && zombies[zi].row == row {
-            applyDamageToZombie(index: zi, amount: damage, ignoreArmor: true)
-        }
-    }
-
-    private func freezeAllZombies(chillOnly: Bool, duration: Double) {
-        for zi in zombies.indices where !zombies[zi].isHypnotized {
-            if !chillOnly { zombies[zi].freezeTimer = max(zombies[zi].freezeTimer, duration) }
-            zombies[zi].chillTimer = max(zombies[zi].chillTimer, duration + 4.0)
-        }
-    }
-
-    private func applyDamageToZombie(index: Int, amount: Double, ignoreArmor: Bool) {
-        guard index >= 0, index < zombies.count else { return }
-        let eff = trainer.oneHitKill ? 999_999.0 : amount
-        let zSpec = ZombieAndStageCatalog.zombiesById[zombies[index].specId]
-        var dmg = eff
-        if zSpec?.traits.contains(.obsidianArmor) == true && !trainer.oneHitKill {
-            dmg = min(dmg, 1200)
-        }
-
-        if !ignoreArmor && zombies[index].armorHP > 0 {
-            if dmg <= zombies[index].armorHP {
-                zombies[index].armorHP -= dmg
-                dmg = 0
-            } else {
-                dmg -= zombies[index].armorHP
-                zombies[index].armorHP = 0
-            }
-        }
-        zombies[index].hp -= dmg
-
-        if zombies[index].hp <= 0 {
-            let dead = zombies.remove(at: index)
-            totalZombiesDefeated += 1
-            if let zs = zSpec, stage.puzzleSubmode != .iZombieAttack {
-                let roll = Double(nextRandomInt(bound: 100)) / 100.0
-                if roll < zs.dropIronBucketChance {
-                    spawnCollectible(kind: .ironBucket, x: dead.x, y: Double(dead.row), targetY: Double(dead.row) + 0.25, value: 1)
-                } else if roll < zs.dropIronBucketChance + zs.dropFootballHelmetChance {
-                    spawnCollectible(kind: .footballHelmet, x: dead.x, y: Double(dead.row), targetY: Double(dead.row) + 0.25, value: 1)
-                } else if nextRandomInt(bound: 100) < 22 {
-                    spawnCollectible(kind: nextRandomInt(bound: 5) == 0 ? .goldCoin : .silverCoin, x: dead.x, y: Double(dead.row), targetY: Double(dead.row) + 0.25, value: 10)
-                }
-            }
-        }
-    }
-
-    private func spawnCollectible(kind: CollectibleKind, x: Double, y: Double, targetY: Double, value: Int) {
-        collectibles.append(ActiveCollectible(
-            id: allocateId(), kind: kind,
-            x: max(0.3, min(8.5, x)), y: y, targetY: targetY, value: value
-        ))
-    }
-
-    private func spawnVisualBurst(kind: VisualBurstKind, row: Double, col: Double, label: String?, duration: Double) {
-        visualBursts.append(ActiveVisualBurst(id: allocateId(), kind: kind, row: row, col: col, label: label, duration: duration))
-    }
-
-    private func updateCollectiblesAndBursts(_ dt: Double) {
         for i in visualBursts.indices.reversed() {
             visualBursts[i].age += dt
             if visualBursts[i].age >= visualBursts[i].duration {
                 visualBursts.remove(at: i)
             }
         }
-        for i in collectibles.indices.reversed() {
-            collectibles[i].age += dt
-            if trainer.autoCollect {
-                collectibles[i].isAutoCollecting = true
+        for i in drops.indices.reversed() {
+            drops[i].ttl -= dt
+            if drops[i].isCollected || drops[i].ttl <= 0 {
+                drops.remove(at: i)
             }
-            if collectibles[i].isAutoCollecting {
-                let dx = 0.2 - collectibles[i].x
-                let dy = -0.3 - collectibles[i].y
-                let dist = hypot(dx, dy)
-                if dist < 0.45 {
-                    redeemCollectible(collectibles.remove(at: i))
-                    continue
+        }
+
+        if !trainer.noCooldown {
+            for k in Array(cardCooldowns.keys) {
+                let nextVal = (cardCooldowns[k] ?? 0) - dt
+                cardCooldowns[k] = nextVal <= 0 ? 0 : nextVal
+            }
+            gloveCooldown = max(0, gloveCooldown - dt)
+        }
+        if fogClearedTimer > 0 { fogClearedTimer = max(0, fogClearedTimer - dt) }
+
+        if level.scene.hasSkySun && level.subMode != .iZombie && level.subMode != .fusionRiddle {
+            skySunTimer -= dt
+            if skySunTimer <= 0 {
+                skySunTimer = 7.2
+                let sunVal = activeOdysseyBuffs.contains("buff_common_sun_boom") ? 50 : 25
+                spawnDrop(kind: .sun, value: sunVal, row: nextRandomInt(rows), xCol: 1.2 + nextRandomUnit() * 6.5)
+            }
+        }
+
+        if level.subMode != .iZombie {
+            updateWaveDirector(dt: dt)
+        }
+
+        updatePlantsAndCells(dt: dt)
+        updateProjectiles(dt: dt)
+        updateZombies(dt: dt)
+    }
+
+    private func updateWaveDirector(dt: Double) {
+        if currentWave < level.totalWaves {
+            waveTimer -= dt
+            if waveTimer <= 0 || (currentWave > 0 && zombies.filter({ !$0.isHypnotized }).isEmpty && waveTimer < 9.0) {
+                spawnNextWave()
+            }
+        } else if zombies.filter({ !$0.isHypnotized }).isEmpty {
+            phase = .victory
+            pendingAudioCues.append(.victory)
+        }
+    }
+
+    public func spawnNextWave() {
+        guard currentWave < level.totalWaves, !level.zombiePool.isEmpty else { return }
+        currentWave += 1
+        let wavesPerFlag = level.subMode == .endlessSurvival ? 2 : max(3, level.totalWaves / max(1, level.flags))
+        let isFlagWave = (currentWave % wavesPerFlag == 0) || (currentWave == level.totalWaves)
+
+        if isFlagWave {
+            pendingAudioCues.append(.waveSiren)
+            if level.mode == .survival {
+                survivalFlagsCleared += 1
+                if survivalFlagsCleared % 2 == 0 && level.offersOdysseyBuffDraft {
+                    triggerOdysseyBuffDraft()
+                }
+            } else if level.offersOdysseyBuffDraft && currentWave == level.totalWaves / 2 {
+                triggerOdysseyBuffDraft()
+            }
+        }
+
+        let baseCount = 2 + currentWave / 2 + (isFlagWave ? 3 : 0) + (activeOdysseyBuffs.contains("buff_curse_titan_bounty") ? 2 : 0)
+        let hpScale = 1.0 + Double(max(0, currentWave - 4)) * (level.mode == .odyssey || level.subMode == .endlessSurvival ? 0.14 : 0.05)
+
+        if isFlagWave, let flagSpec = ZombieCatalog.spec("flag_zombie") {
+            let r = pickValidRow(for: flagSpec)
+            zombies.append(ZombieInstance(spec: flagSpec, row: r, xCol: 8.9, hpScale: hpScale))
+        }
+
+        for i in 0..<baseCount {
+            let maxPoolIdx = min(level.zombiePool.count, max(1, (currentWave * level.zombiePool.count + level.totalWaves - 1) / max(1, level.totalWaves)))
+            let pickId = level.zombiePool[nextRandomInt(maxPoolIdx)]
+            guard let zSpec = ZombieCatalog.spec(pickId) else { continue }
+            let r = pickValidRow(for: zSpec)
+            let xOffset = 8.8 + Double(i) * 0.28 + nextRandomUnit() * 0.35
+            zombies.append(ZombieInstance(spec: zSpec, row: r, xCol: xOffset, hpScale: hpScale))
+        }
+
+        if isFlagWave && level.scene == .night {
+            for r in 0..<rows {
+                for c in 0..<cols where grid[r][c].hasGrave {
+                    if let amb = ZombieCatalog.spec(level.zombiePool.first ?? "conehead_zombie") {
+                        zombies.append(ZombieInstance(spec: amb, row: r, xCol: Double(c) + 0.2, hpScale: hpScale))
+                    }
+                }
+            }
+        }
+
+        waveTimer = isFlagWave ? 17.0 : 12.5
+    }
+
+    private func pickValidRow(for zSpec: ZombieSpec) -> Int {
+        if zSpec.isAquatic {
+            let waterRows = (0..<rows).filter { level.scene.isWaterRow($0) }
+            if !waterRows.isEmpty { return waterRows[nextRandomInt(waterRows.count)] }
+        }
+        let landRows = (0..<rows).filter { !level.scene.isWaterRow($0) || !zSpec.isVehicle }
+        if !landRows.isEmpty { return landRows[nextRandomInt(landRows.count)] }
+        return nextRandomInt(rows)
+    }
+
+
+    // MARK: - Plant Updates, Combat, Projectiles, Zombies & Live Deck
+
+    private func updatePlantsAndCells(dt: Double) {
+        var seleneCount = 0
+        for r in 0..<rows {
+            for c in 0..<cols where grid[r][c].mainPlant?.specId == "ultimate_selene_cabbage" {
+                seleneCount += 1
+            }
+        }
+        let perSeleneHeal = activeOdysseyBuffs.contains("buff_selene_moonlight") ? 180.0 : 65.0
+        let moonHealPerSec = Double(seleneCount) * perSeleneHeal
+        if seleneCount > 0 && level.scene == .fog {
+            fogClearedTimer = max(fogClearedTimer, 2.5)
+        }
+
+        for r in 0..<rows {
+            for c in 0..<cols {
+                if grid[r][c].scorchTimer > 0 {
+                    grid[r][c].scorchTimer = max(0, grid[r][c].scorchTimer - dt)
+                }
+                if grid[r][c].radiationTimer > 0 {
+                    grid[r][c].radiationTimer = max(0, grid[r][c].radiationTimer - dt)
+                    if tick % 4 == 0 {
+                        let radDPS = activeOdysseyBuffs.contains("buff_cob_fallout") ? 360.0 : 220.0
+                        let radDmg = max(1, Int(radDPS * dt * 4.0))
+                        let radTargetIds: [UUID] = zombies.compactMap { z in
+                            guard !z.isHypnotized, z.hp > 0, z.row == r, abs(z.xCol - Double(c)) <= 1.2 else { return nil }
+                            if let zs = ZombieCatalog.spec(z.specId), zs.isFlying { return nil }
+                            return z.id
+                        }
+                        for tid in radTargetIds {
+                            if let liveIdx = zombies.firstIndex(where: { $0.id == tid }) {
+                                damageZombie(index: liveIdx, rawDamage: radDmg, element: .ice, bypassShieldDoor: true)
+                            }
+                        }
+                    }
+                }
+
+                if var carrier = grid[r][c].carrier {
+                    if trainer.invinciblePlants {
+                        carrier.hp = carrier.maxHP
+                    }
+                    grid[r][c].carrier = carrier
+                }
+
+                if var main = grid[r][c].mainPlant, let spec = PlantCatalog.spec(main.specId) {
+                    if spec.id == "plantern" || spec.id == "lumos_starfruit" || spec.id == "ultimate_magnetar" {
+                        if level.scene == .fog {
+                            fogClearedTimer = max(fogClearedTimer, 2.0)
+                        }
+                    }
+                    if main.berserkRemaining > 0 {
+                        main.berserkRemaining = max(0, main.berserkRemaining - dt)
+                    }
+                    if main.berserkCooldown > 0 {
+                        main.berserkCooldown = max(0, main.berserkCooldown - dt)
+                    }
+
+                    if trainer.invinciblePlants {
+                        main.hp = main.maxHP
+                    } else if tick % 15 == 0 {
+                        let quarterSec = dt * 15.0
+                        var regen = moonHealPerSec * quarterSec
+                        if activeOdysseyBuffs.contains("buff_common_regen_soil") {
+                            regen += Double(main.maxHP) * 0.03 * quarterSec
+                        }
+                        if spec.id == "ultimate_obsidian_tall_nut" || spec.id == "ultimate_obsidian_mine_nut" {
+                            let obsRate = activeOdysseyBuffs.contains("buff_obsidian_aegis") ? 1200.0 : 120.0
+                            regen += obsRate * quarterSec
+                        }
+                        if spec.id == "ultimate_spikesidian" && activeOdysseyBuffs.contains("buff_spike_resonance") {
+                            regen += 800.0 * quarterSec
+                        }
+                        if regen >= 1.0 && main.hp < main.maxHP {
+                            main.hp = min(main.maxHP, main.hp + Int(regen))
+                        }
+                    }
+
+                    if spec.sunProduction > 0 && level.subMode != .iZombie {
+                        let sunRateMul = activeOdysseyBuffs.contains("buff_solar_flare") ? 0.55 : 1.0
+                        main.sunTimer -= dt
+                        if main.sunTimer <= 0 {
+                            main.sunTimer = max(3.5, spec.sunInterval * sunRateMul)
+                            var produced = spec.sunProduction * max(1, main.stackCount)
+                            if activeOdysseyBuffs.contains("buff_common_sun_boom") {
+                                produced *= 2
+                            }
+                            spawnDrop(kind: .sun, value: produced, row: r, xCol: Double(c) + 0.25)
+                            if spec.id == "marigold" || spec.id == "gold_cabbage" || spec.id == "gold_leaf" || spec.id == "ultimate_emerald_leaf" {
+                                spawnDrop(kind: .goldCoin, value: 50, row: r, xCol: Double(c) + 0.45)
+                            }
+                        }
+                    } else if spec.id == "marigold" && level.subMode != .iZombie {
+                        main.sunTimer -= dt
+                        if main.sunTimer <= 0 {
+                            main.sunTimer = max(6.0, spec.sunInterval)
+                            spawnDrop(kind: .goldCoin, value: 50, row: r, xCol: Double(c) + 0.35)
+                        }
+                    }
+
+                    if spec.attackPattern != .none && spec.attackPattern != .torchAmplifier && spec.attackPattern != .instantBlast {
+                        var speedMul = 1.0
+                        if activeOdysseyBuffs.contains("buff_common_crit_fury") { speedMul *= 1.20 }
+                        if main.berserkRemaining > 0 { speedMul *= 2.0 }
+                        if spec.id == "ultimate_cherrizilla" && activeOdysseyBuffs.contains("buff_cherrizilla_blood") { speedMul *= 1.40 }
+                        if (spec.id == "ultimate_cherry_gatling" || spec.id == "ultimate_doom_gatling") && activeOdysseyBuffs.contains("buff_cherry_barrage") {
+                            speedMul *= 1.35
+                        }
+                        if spec.id == "ultimate_coblivion_cannon" && activeOdysseyBuffs.contains("buff_cob_double") {
+                            speedMul *= 2.0
+                        }
+                        main.attackTimer -= dt * speedMul
+                        if main.attackTimer <= 0 {
+                            if executePlantAttack(inst: &main, spec: spec, row: r, col: c) {
+                                main.attackTimer = max(0.18, spec.attackInterval)
+                            } else {
+                                main.attackTimer = 0.12
+                            }
+                        }
+                    }
+                    grid[r][c].mainPlant = main
+                }
+
+                if var sh = grid[r][c].shell, let shSpec = PlantCatalog.spec(sh.specId) {
+                    if trainer.invinciblePlants {
+                        sh.hp = sh.maxHP
+                    } else if tick % 15 == 0 {
+                        let quarterSec = dt * 15.0
+                        var regen = moonHealPerSec * quarterSec
+                        if activeOdysseyBuffs.contains("buff_common_regen_soil") {
+                            regen += Double(sh.maxHP) * 0.03 * quarterSec
+                        }
+                        if regen >= 1.0 && sh.hp < sh.maxHP {
+                            sh.hp = min(sh.maxHP, sh.hp + Int(regen))
+                        }
+                    }
+                    if shSpec.attackPattern != .none {
+                        let speedMul = (shSpec.id == "ultimate_mecha_pumpkin" && activeOdysseyBuffs.contains("buff_mecha_overdrive")) ? 2.0 : 1.0
+                        sh.attackTimer -= dt * speedMul
+                        if sh.attackTimer <= 0 {
+                            if executePlantAttack(inst: &sh, spec: shSpec, row: r, col: c) {
+                                sh.attackTimer = max(0.20, shSpec.attackInterval)
+                            } else {
+                                sh.attackTimer = 0.15
+                            }
+                        }
+                    }
+                    grid[r][c].shell = sh
+                }
+            }
+        }
+    }
+
+    private func hasHostileInLane(_ row: Int, fromCol: Double, allowFlying: Bool = false) -> Bool {
+        zombies.contains { z in
+            guard !z.isHypnotized, z.hp > 0, z.row == row, z.xCol >= fromCol - 0.35 else { return false }
+            if !allowFlying, let zs = ZombieCatalog.spec(z.specId), zs.isFlying { return false }
+            return true
+        }
+    }
+
+    private func executePlantAttack(inst: inout PlantInstance, spec: PlantSpec, row: Int, col: Int) -> Bool {
+        if spec.id == "magnet_shroom" || spec.id == "magnet_starfruit" {
+            let magnetId = zombies.first { z in
+                !z.isHypnotized && z.armorHP > 0 && abs(z.row - row) <= 2 && abs(z.xCol - Double(col)) <= 4.5 &&
+                (ZombieCatalog.spec(z.specId)?.armorDrop ?? .none) != .none
+            }?.id
+            if let mid = magnetId, let zIdx = zombies.firstIndex(where: { $0.id == mid }),
+               let zs = ZombieCatalog.spec(zombies[zIdx].specId) {
+                let dropKind: DropKind = (zs.armorDrop == .footballHelmet) ? .footballHelmet : .ironBucket
+                if spec.id == "magnet_shroom" {
+                    zombies[zIdx].armorHP = 0
                 } else {
-                    collectibles[i].x += (dx / dist) * 14.0 * dt
-                    collectibles[i].y += (dy / dist) * 14.0 * dt
+                    zombies[zIdx].armorHP = max(0, zombies[zIdx].armorHP - 550)
+                }
+                spawnDrop(kind: dropKind, value: 1, row: zombies[zIdx].row, xCol: zombies[zIdx].xCol)
+                pendingAudioCues.append(.shieldHit)
+                if spec.id == "magnet_shroom" {
+                    inst.volleyCount &+= 1
+                    return true
+                }
+            } else if spec.id == "magnet_shroom" {
+                return false
+            }
+        }
+
+        var dmg = spec.damage
+        if activeOdysseyBuffs.contains("buff_curse_titan_bounty") {
+            dmg = Int(Double(dmg) * 1.75)
+        }
+        if activeOdysseyBuffs.contains("buff_common_crit_fury") && nextRandomUnit() < 0.35 {
+            dmg = Int(Double(dmg) * 2.4)
+        }
+
+        let allowAir = (spec.id == "cactus" || spec.id == "cattail" || spec.id == "ice_cattail" ||
+                        spec.id == "kelp_cattail" || spec.id == "fire_cattail" || spec.id == "starfruit" ||
+                        spec.id == "magnet_starfruit" || spec.id == "lumos_starfruit" || spec.id == "ultimate_magnetar" ||
+                        spec.element == .laser || spec.element == .iron)
+
+        switch spec.attackPattern {
+        case .none, .torchAmplifier, .instantBlast:
+            return false
+
+        case .straightSingle, .straightBurst:
+            guard hasHostileInLane(row, fromCol: Double(col), allowFlying: allowAir) else { return false }
+            inst.volleyCount &+= 1
+            var shots = max(1, spec.shotsPerVolley * max(1, inst.stackCount))
+            if (spec.id == "ultimate_cherry_gatling" || spec.id == "ultimate_doom_gatling") &&
+                activeOdysseyBuffs.contains("buff_cherry_barrage") {
+                shots *= 2
+            }
+            let pierce: Int
+            if (spec.id == "ultimate_icicle_gatling" || spec.id == "ultimate_solar_gatling") &&
+                activeOdysseyBuffs.contains("buff_icicle_pierce") {
+                pierce = 99
+            } else if spec.id == "ultimate_icicle_gatling" || spec.id == "ultimate_solar_gatling" || spec.id == "icicle_puff" {
+                pierce = 3
+            } else if spec.element == .laser || spec.id == "cactus" {
+                pierce = 2
+            } else {
+                pierce = 1
+            }
+
+            for s in 0..<shots {
+                let p = ProjectileInstance(
+                    element: spec.element,
+                    row: row,
+                    xCol: Double(col) + 0.42 - Double(s) * 0.14,
+                    vxColsPerSec: spec.element == .laser ? 7.8 : 4.8,
+                    damage: max(1, dmg),
+                    splashRadius: spec.splashRadiusTiles,
+                    pierceRemaining: pierce
+                )
+                projectiles.append(p)
+            }
+
+            if spec.id == "ultimate_doom_gatling" {
+                let doomPeriod = activeOdysseyBuffs.contains("buff_doom_noreload") ? 2 : 4
+                if inst.volleyCount % doomPeriod == 0,
+                   let frontZ = zombies.filter({ !$0.isHypnotized && $0.hp > 0 && $0.row == row && $0.xCol >= Double(col) }).min(by: { $0.xCol < $1.xCol }) {
+                    dealAreaDamage(centerRow: row, centerCol: frontZ.xCol, radiusRows: 2, radiusCols: 2.5, damage: 1800, element: .doom)
+                    visualBursts.append(VisualBurstEvent(kind: .doomExplosion, row: row, xCol: frontZ.xCol, label: "★机枪核爆"))
+                    pendingAudioCues.append(.doomExplosion)
+                }
+            }
+            return true
+
+        case .threeLane:
+            let anyLane = (-1...1).contains { dr in
+                let nr = row + dr
+                return nr >= 0 && nr < rows && hasHostileInLane(nr, fromCol: Double(col), allowFlying: allowAir)
+            }
+            guard anyLane else { return false }
+            inst.volleyCount &+= 1
+            let perLane = max(1, spec.shotsPerVolley / 3)
+            for dr in -1...1 {
+                let nr = row + dr
+                guard nr >= 0, nr < rows else { continue }
+                for s in 0..<perLane {
+                    projectiles.append(ProjectileInstance(
+                        element: spec.element,
+                        row: nr,
+                        xCol: Double(col) + 0.42 - Double(s) * 0.15,
+                        vxColsPerSec: 4.8,
+                        damage: max(1, dmg),
+                        splashRadius: spec.splashRadiusTiles
+                    ))
+                }
+            }
+            return true
+
+        case .starFiveWay:
+            guard zombies.contains(where: { !$0.isHypnotized && $0.hp > 0 }) else { return false }
+            inst.volleyCount &+= 1
+            let isHomingStar = (spec.id == "magnet_starfruit" || spec.id == "ultimate_magnetar")
+            let dirs: [(Double, Double)] = [
+                (-4.2, 0.0),
+                (0.0, -3.6),
+                (0.0, 3.6),
+                (3.6, -2.2),
+                (3.6, 2.2)
+            ]
+            let pierce = spec.id == "ultimate_magnetar" ? 2 : 1
+            for (vx, vy) in dirs {
+                projectiles.append(ProjectileInstance(
+                    element: spec.element,
+                    row: row,
+                    xCol: Double(col) + 0.35,
+                    vxColsPerSec: vx,
+                    vyRowsPerSec: vy,
+                    damage: max(1, dmg),
+                    splashRadius: spec.splashRadiusTiles,
+                    pierceRemaining: pierce,
+                    isHoming: isHomingStar
+                ))
+            }
+            if spec.id == "ultimate_magnetar" {
+                let meteorEvery = activeOdysseyBuffs.contains("buff_magnetar_meteor") ? 4 : 8
+                if inst.volleyCount % meteorEvery == 0,
+                   let tankiest = zombies.filter({ !$0.isHypnotized && $0.hp > 0 }).max(by: { $0.totalRemainingHP < $1.totalRemainingHP }) {
+                    dealAreaDamage(centerRow: tankiest.row, centerCol: tankiest.xCol, radiusRows: 1, radiusCols: 1.5, damage: 1800, element: .starPlasma)
+                    visualBursts.append(VisualBurstEvent(kind: .emeraldMeteor, row: tankiest.row, xCol: tankiest.xCol, label: "★群星陨落"))
+                }
+            }
+            return true
+
+        case .fumePierce:
+            let maxRange = (spec.id == "ultimate_oblivion_shroom" || spec.id == "doom_fume_shroom") ? 6.2 : 4.6
+            let fumeTargetIds: [UUID] = zombies.compactMap { z in
+                guard !z.isHypnotized, z.hp > 0, z.row == row,
+                      z.xCol >= Double(col) - 0.2, z.xCol <= Double(col) + maxRange else { return nil }
+                if let zs = ZombieCatalog.spec(z.specId), zs.isFlying { return nil }
+                return z.id
+            }
+            guard !fumeTargetIds.isEmpty else { return false }
+            inst.volleyCount &+= 1
+            for tid in fumeTargetIds {
+                if let zi = zombies.firstIndex(where: { $0.id == tid }) {
+                    if spec.id == "ultimate_oblivion_shroom" {
+                        zombies[zi].hp -= max(1, dmg)
+                        if zombies[zi].hp <= 0 {
+                            finalizeZombieDeath(at: zi)
+                        }
+                    } else {
+                        damageZombie(index: zi, rawDamage: max(1, dmg), element: spec.element, bypassShieldDoor: true)
+                    }
+                }
+            }
+            if spec.id == "empress_hypno" && inst.volleyCount % 4 == 0,
+               let bSpec = ZombieCatalog.spec("buckethead_zombie") {
+                zombies.append(ZombieInstance(spec: bSpec, row: row, xCol: min(8.2, Double(col) + 0.8), isHypnotized: true))
+                pendingAudioCues.append(.hypnosis)
+            }
+            return true
+
+        case .gloomAround:
+            let gloomTargetIds: [UUID] = zombies.compactMap { z in
+                guard !z.isHypnotized, z.hp > 0,
+                      abs(z.row - row) <= 1, abs(z.xCol - Double(col)) <= 1.65 else { return nil }
+                if let zs = ZombieCatalog.spec(z.specId), zs.isFlying { return nil }
+                return z.id
+            }
+            guard !gloomTargetIds.isEmpty else { return false }
+            inst.volleyCount &+= 1
+            for _ in 0..<max(1, spec.shotsPerVolley) {
+                for tid in gloomTargetIds {
+                    if let zi = zombies.firstIndex(where: { $0.id == tid }) {
+                        damageZombie(index: zi, rawDamage: max(1, dmg), element: spec.element, bypassShieldDoor: true)
+                    }
+                }
+            }
+            return true
+
+        case .lobbed:
+            guard hasHostileInLane(row, fromCol: Double(col), allowFlying: false) else { return false }
+            inst.volleyCount &+= 1
+            let count = max(1, spec.shotsPerVolley)
+            for s in 0..<count {
+                projectiles.append(ProjectileInstance(
+                    element: spec.element,
+                    row: row,
+                    xCol: Double(col) + 0.35 - Double(s) * 0.18,
+                    vxColsPerSec: 4.3,
+                    damage: max(1, dmg),
+                    splashRadius: spec.splashRadiusTiles,
+                    isLobbed: true
+                ))
+            }
+            return true
+
+        case .homingFullMap:
+            guard zombies.contains(where: { !$0.isHypnotized && $0.hp > 0 }) else { return false }
+            inst.volleyCount &+= 1
+            let count = max(1, spec.shotsPerVolley * max(1, inst.stackCount))
+            for s in 0..<count {
+                projectiles.append(ProjectileInstance(
+                    element: spec.element,
+                    row: row,
+                    xCol: Double(col) + 0.35 - Double(s) * 0.12,
+                    vxColsPerSec: 4.5,
+                    damage: max(1, dmg),
+                    splashRadius: spec.splashRadiusTiles,
+                    isHoming: true
+                ))
+            }
+            return true
+
+        case .chompMelee:
+            let reach = (spec.tier == .ultimate || spec.id == "chompzilla") ? 2.1 : 1.35
+            guard let target = zombies
+                .filter({ !$0.isHypnotized && $0.hp > 0 && $0.row == row && $0.xCol >= Double(col) - 0.35 && $0.xCol <= Double(col) + reach })
+                .min(by: { $0.xCol < $1.xCol }) else {
+                return false
+            }
+            inst.volleyCount &+= 1
+            let targetX = target.xCol
+            var dealt = 0
+            if let zi = zombies.firstIndex(where: { $0.id == target.id }) {
+                let beforeHP = zombies[zi].totalRemainingHP
+                damageZombie(index: zi, rawDamage: max(1, dmg), element: spec.element, bypassShieldDoor: true)
+                let afterHP = zombies.first(where: { $0.id == target.id })?.totalRemainingHP ?? 0
+                dealt = max(dmg / 2, beforeHP - afterHP)
+            }
+            if spec.splashRadiusTiles > 0 {
+                let splashIds = zombies.compactMap { z -> UUID? in
+                    guard z.id != target.id, !z.isHypnotized, z.hp > 0,
+                          abs(z.row - row) <= 1, abs(z.xCol - targetX) <= spec.splashRadiusTiles else { return nil }
+                    return z.id
+                }
+                for sid in splashIds {
+                    if let szi = zombies.firstIndex(where: { $0.id == sid }) {
+                        damageZombie(index: szi, rawDamage: max(1, dmg / 2), element: spec.element, bypassShieldDoor: true)
+                    }
+                }
+            }
+            if spec.lifestealRatio > 0 {
+                let lsMul = (spec.id == "ultimate_cherrizilla" && activeOdysseyBuffs.contains("buff_cherrizilla_blood")) ? 3.0 : 1.0
+                let heal = max(50, Int(Double(dealt) * spec.lifestealRatio * lsMul))
+                if spec.id == "ultimate_cherrizilla" && activeOdysseyBuffs.contains("buff_cherrizilla_blood") {
+                    inst.maxHP = min(32_000, inst.maxHP + 150)
+                }
+                inst.hp = min(inst.maxHP, inst.hp + heal)
+            }
+            if spec.id == "ultimate_cherrizilla" && activeOdysseyBuffs.contains("buff_cherrizilla_nova") {
+                dealLaneDamage(row: row, damage: 600, element: .cherry)
+                visualBursts.append(VisualBurstEvent(kind: .flameWave, row: row, xCol: targetX, label: "★红莲震爆"))
+            }
+            if spec.id == "ultimate_garzilla" {
+                let poisonIds = zombies.compactMap { z -> UUID? in
+                    (!z.isHypnotized && z.hp > 0 && abs(z.row - row) <= 1 && abs(z.xCol - targetX) <= 1.8) ? z.id : nil
+                }
+                for pid in poisonIds {
+                    if let pzi = zombies.firstIndex(where: { $0.id == pid }) {
+                        zombies[pzi].poisonStacks = min(10, zombies[pzi].poisonStacks + 3)
+                        zombies[pzi].poisonTimer = 6.0
+                        let zRow = zombies[pzi].row
+                        let candidates = [zRow - 1, zRow + 1].filter { nr in
+                            nr >= 0 && nr < rows && level.scene.isWaterRow(nr) == level.scene.isWaterRow(zRow)
+                        }
+                        if !candidates.isEmpty {
+                            zombies[pzi].row = candidates[nextRandomInt(candidates.count)]
+                        }
+                    }
+                }
+            }
+            if spec.id == "potato_mine" {
+                inst.hp = 0
+                grid[row][col].mainPlant = nil
+                pendingAudioCues.append(.cherryExplosion)
+                return true
+            }
+            pendingAudioCues.append(.chomp)
+            return true
+
+        case .groundSpike:
+            let spikeTargetIds: [UUID] = zombies.compactMap { z in
+                guard !z.isHypnotized, z.hp > 0, z.row == row, abs(z.xCol - Double(col)) <= 0.68 else { return nil }
+                if let zs = ZombieCatalog.spec(z.specId), zs.isFlying { return nil }
+                return z.id
+            }
+            guard !spikeTargetIds.isEmpty else { return false }
+            inst.volleyCount &+= 1
+            for tid in spikeTargetIds {
+                guard let zi = zombies.firstIndex(where: { $0.id == tid }),
+                      let zs = ZombieCatalog.spec(zombies[zi].specId) else { continue }
+                if zs.isVehicle {
+                    damageZombie(index: zi, rawDamage: 99_999, element: .doom, bypassShieldDoor: true)
+                    if spec.id == "spikeweed" {
+                        inst.hp = 0
+                    } else if spec.id != "ultimate_spikesidian" {
+                        inst.hp = max(1, inst.hp - 200)
+                    }
+                    continue
+                }
+                var spikeDmg = max(1, dmg)
+                if spec.id == "ultimate_spikesidian" {
+                    zombies[zi].armorHP = max(0, zombies[zi].armorHP - 180)
+                    zombies[zi].bleedTimer = 4.0
+                    zombies[zi].bleedDPS = activeOdysseyBuffs.contains("buff_spike_bleed") ? 180.0 : 90.0
+                    if activeOdysseyBuffs.contains("buff_spike_bleed") {
+                        spikeDmg += max(25, Int(Double(zombies[zi].maxHP + zombies[zi].maxArmorHP) * 0.035))
+                        if zs.isGiant { spikeDmg *= 3 }
+                    }
+                }
+                damageZombie(index: zi, rawDamage: spikeDmg, element: spec.element, bypassShieldDoor: true)
+            }
+            if inst.hp <= 0 {
+                grid[row][col].mainPlant = nil
+            }
+            return true
+
+        case .cobArtillery:
+            guard let clusterTarget = zombies.filter({ !$0.isHypnotized && $0.hp > 0 }).max(by: { $0.totalRemainingHP < $1.totalRemainingHP }) else {
+                return false
+            }
+            inst.volleyCount &+= 1
+            let tRow = clusterTarget.row
+            let tCol = max(0, min(cols - 1, Int(clusterTarget.xCol.rounded())))
+            let salvos = (spec.id == "ultimate_coblivion_cannon" && activeOdysseyBuffs.contains("buff_cob_double")) ? 2 : 1
+            for _ in 0..<salvos {
+                triggerCobImpact(spec: spec, targetRow: tRow, targetCol: tCol, damage: max(1800, dmg))
+            }
+            return true
+
+        case .umbrellaPulse:
+            let radius = activeOdysseyBuffs.contains("buff_emerald_prism") ? 9.0 : 2.2
+            let pulseIds: [UUID] = zombies.compactMap { z in
+                (!z.isHypnotized && z.hp > 0 && abs(z.row - row) <= 1 && abs(z.xCol - Double(col)) <= radius) ? z.id : nil
+            }
+            inst.volleyCount &+= 1
+            for pid in pulseIds {
+                if let zi = zombies.firstIndex(where: { $0.id == pid }) {
+                    zombies[zi].xCol = min(8.8, zombies[zi].xCol + 0.25)
+                    if dmg > 0 {
+                        damageZombie(index: zi, rawDamage: dmg, element: spec.element, bypassShieldDoor: true)
+                    }
+                }
+            }
+            if spec.id == "ultimate_emerald_leaf" || spec.id == "ultimate_ruby_leaf" {
+                let meteorInterval = activeOdysseyBuffs.contains("buff_emerald_meteor") ? 3 : 5
+                if inst.volleyCount % meteorInterval == 0,
+                   let targetZ = zombies.filter({ !$0.isHypnotized && $0.hp > 0 }).max(by: { $0.totalRemainingHP < $1.totalRemainingHP }) {
+                    let mElem: ProjectileElement = spec.id == "ultimate_ruby_leaf" ? .cherry : .starPlasma
+                    dealAreaDamage(centerRow: targetZ.row, centerCol: targetZ.xCol, radiusRows: 1, radiusCols: 1.6, damage: 1200, element: mElem)
+                    visualBursts.append(VisualBurstEvent(kind: .emeraldMeteor, row: targetZ.row, xCol: targetZ.xCol, label: spec.id == "ultimate_ruby_leaf" ? "★红莲星落" : "★翡翠星落"))
+                    if level.subMode != .iZombie {
+                        spawnDrop(kind: .goldCoin, value: 100, row: row, xCol: Double(col) + 0.3)
+                    }
+                }
+            }
+            return !pulseIds.isEmpty || spec.tier == .ultimate
+        }
+    }
+
+    private func triggerCobImpact(spec: PlantSpec, targetRow: Int, targetCol: Int, damage: Int) {
+        let rad = spec.splashRadiusTiles > 2.0 ? 2 : 1
+        dealAreaDamage(centerRow: targetRow, centerCol: Double(targetCol), radiusRows: rad, radiusCols: max(1.6, spec.splashRadiusTiles), damage: damage, element: spec.element)
+        if spec.id == "cryo_cob_cannon" || spec.id == "ultimate_coblivion_cannon" {
+            freezeAllZombies(duration: 4.0, damage: 80)
+        }
+        if spec.id == "ultimate_coblivion_cannon" {
+            let radDur = activeOdysseyBuffs.contains("buff_cob_fallout") ? 12.0 : 7.0
+            for rr in max(0, targetRow - 1)...min(rows - 1, targetRow + 1) {
+                for cc in max(0, targetCol - 1)...min(cols - 1, targetCol + 1) {
+                    grid[rr][cc].radiationTimer = max(grid[rr][cc].radiationTimer, radDur)
+                }
+            }
+        }
+        visualBursts.append(VisualBurstEvent(
+            kind: spec.element == .doom ? .doomExplosion : .iceNova,
+            row: targetRow,
+            xCol: Double(targetCol),
+            label: "🚀 \(spec.name)"
+        ))
+        pendingAudioCues.append(.cobLaunch)
+        pendingAudioCues.append(spec.element == .doom ? .doomExplosion : .cherryExplosion)
+    }
+
+    @discardableResult
+    public func fireCobManual(fromRow: Int, fromCol: Int, targetRow: Int, targetCol: Int) -> Bool {
+        guard fromRow >= 0, fromRow < rows, fromCol >= 0, fromCol < cols,
+              targetRow >= 0, targetRow < rows, targetCol >= 0, targetCol < cols else {
+            return false
+        }
+        guard var main = grid[fromRow][fromCol].mainPlant,
+              let spec = PlantCatalog.spec(main.specId),
+              spec.attackPattern == .cobArtillery else {
+            return false
+        }
+        guard main.attackTimer <= 1.2 || trainer.noCooldown else {
+            pendingAudioCues.append(.buzzer)
+            return false
+        }
+        let salvos = (spec.id == "ultimate_coblivion_cannon" && activeOdysseyBuffs.contains("buff_cob_double")) ? 2 : 1
+        for _ in 0..<salvos {
+            triggerCobImpact(spec: spec, targetRow: targetRow, targetCol: targetCol, damage: max(1800, spec.damage))
+        }
+        main.attackTimer = trainer.noCooldown ? 0 : spec.attackInterval
+        grid[fromRow][fromCol].mainPlant = main
+        return true
+    }
+
+    private func updateProjectiles(dt: Double) {
+        var counterShotsToAppend: [ProjectileInstance] = []
+
+        for idx in projectiles.indices.reversed() {
+            var proj = projectiles[idx]
+
+            if proj.isHoming && !proj.isFromZombie {
+                if let best = zombies
+                    .filter({ !$0.isHypnotized && $0.hp > 0 && !proj.hitZombieIds.contains($0.id) })
+                    .min(by: {
+                        hypot($0.xCol - proj.xCol, Double($0.row) - (Double(proj.row) + proj.yOffsetRows)) <
+                        hypot($1.xCol - proj.xCol, Double($1.row) - (Double(proj.row) + proj.yOffsetRows))
+                    }) {
+                    let curRowF = Double(proj.row) + proj.yOffsetRows
+                    let dx = best.xCol - proj.xCol
+                    let dy = Double(best.row) - curRowF
+                    let dist = max(0.05, hypot(dx, dy))
+                    let spd = 5.4
+                    proj.vxColsPerSec = (dx / dist) * spd
+                    proj.vyRowsPerSec = (dy / dist) * spd
+                }
+            }
+
+            proj.xCol += proj.vxColsPerSec * dt
+            proj.yOffsetRows += proj.vyRowsPerSec * dt
+
+            let effectiveRow = Int((Double(proj.row) + proj.yOffsetRows).rounded())
+            if proj.xCol < -0.6 || proj.xCol > 9.6 || effectiveRow < 0 || effectiveRow >= rows {
+                projectiles.remove(at: idx)
+                continue
+            }
+
+            // Roof slope occlusion for straight non-homing shots fired from columns 0..3
+            if level.scene == .roof && !proj.isFromZombie && !proj.isLobbed && !proj.isHoming &&
+                proj.element != .laser && proj.element != .bluePlasma && proj.originCol < 4 {
+                let muzzleHeight = Self.roofElevation(atCol: Double(proj.originCol)) + 0.34
+                let groundAtProj = Self.roofElevation(atCol: proj.xCol)
+                if groundAtProj > muzzleHeight {
+                    projectiles.remove(at: idx)
+                    continue
+                }
+            }
+
+            let tileCol = max(0, min(cols - 1, Int(proj.xCol.rounded())))
+
+            if !proj.isFromZombie {
+                // Torchwood, Blazing, Cherry & Squash Torchwood amplification
+                if let mp = grid[effectiveRow][tileCol].mainPlant,
+                   (mp.specId == "torchwood" || mp.specId == "blazing_torchwood" || mp.specId == "cherry_torchwood" || mp.specId == "squash_torchwood"),
+                   !proj.passedTorchIds.contains(mp.id) {
+                    proj.passedTorchIds.insert(mp.id)
+                    if proj.element == .normal {
+                        switch mp.specId {
+                        case "blazing_torchwood":
+                            proj.element = .bluePlasma
+                            proj.damage = Int(Double(proj.damage) * 3.0)
+                            proj.splashRadius = max(proj.splashRadius, 0.85)
+                            proj.pierceRemaining = max(proj.pierceRemaining, 2)
+                        case "cherry_torchwood":
+                            proj.element = .cherry
+                            proj.damage = Int(Double(proj.damage) * 2.2)
+                            proj.splashRadius = max(proj.splashRadius, 1.0)
+                        case "squash_torchwood":
+                            proj.element = .fire
+                            proj.damage = Int(Double(proj.damage) * 2.5)
+                            proj.splashRadius = max(proj.splashRadius, 1.1)
+                        default:
+                            proj.element = .fire
+                            proj.damage = Int(Double(proj.damage) * 2.0)
+                            proj.splashRadius = max(proj.splashRadius, 0.75)
+                        }
+                    } else if proj.element == .ice {
+                        proj.element = .normal
+                    } else if proj.element == .fire && mp.specId == "blazing_torchwood" {
+                        proj.element = .bluePlasma
+                        proj.damage = Int(Double(proj.damage) * 1.6)
+                        proj.pierceRemaining = max(proj.pierceRemaining, 2)
+                    }
+                }
+
+                // Emerald / Ruby Leaf UUID-deduplicated prism refraction
+                if let mp = grid[effectiveRow][tileCol].mainPlant,
+                   (mp.specId == "ultimate_emerald_leaf" || mp.specId == "ultimate_ruby_leaf"),
+                   !proj.refractedUmbrellaIds.contains(mp.id) {
+                    proj.refractedUmbrellaIds.insert(mp.id)
+                    let mult = activeOdysseyBuffs.contains("buff_emerald_prism") ? 2.2 : 1.6
+                    proj.damage = max(1, Int(Double(proj.damage) * mult))
+                    if level.scene == .roof {
+                        proj.isLobbed = true
+                    }
+                }
+
+                // Zombie collision check
+                let allowFlyingHit = proj.isHoming || proj.element == .starPlasma || proj.element == .laser || proj.element == .iron
+                if let hitIdx = zombies.firstIndex(where: { z in
+                    guard !z.isHypnotized, z.hp > 0, !proj.hitZombieIds.contains(z.id),
+                          z.row == effectiveRow, abs(z.xCol - proj.xCol) <= 0.42 else { return false }
+                    if !allowFlyingHit, let zs = ZombieCatalog.spec(z.specId), zs.isFlying { return false }
+                    return true
+                }) {
+                    let hitZ = zombies[hitIdx]
+                    proj.hitZombieIds.insert(hitZ.id)
+                    let hitX = hitZ.xCol
+                    let bypassShield = proj.isLobbed || proj.element == .laser || proj.element == .doom || proj.element == .spore
+                    damageZombie(index: hitIdx, rawDamage: proj.damage, element: proj.element, bypassShieldDoor: bypassShield)
+
+                    if proj.element == .solar && level.subMode != .iZombie && nextRandomUnit() < 0.22 {
+                        spawnDrop(kind: .sun, value: 25, row: effectiveRow, xCol: hitX)
+                    }
+                    if proj.splashRadius > 0.1 {
+                        let splashTargetIds = zombies.compactMap { z -> UUID? in
+                            guard z.id != hitZ.id, !z.isHypnotized, z.hp > 0,
+                                  abs(z.row - effectiveRow) <= 1, abs(z.xCol - hitX) <= proj.splashRadius else { return nil }
+                            return z.id
+                        }
+                        for sid in splashTargetIds {
+                            if let szi = zombies.firstIndex(where: { $0.id == sid }) {
+                                damageZombie(index: szi, rawDamage: max(1, proj.damage / 2), element: proj.element, bypassShieldDoor: true)
+                            }
+                        }
+                        if proj.element == .cherry {
+                            healCherrySymbiosisPlants(centerRow: effectiveRow, centerCol: hitX, radiusRows: 1, radiusCols: proj.splashRadius)
+                        }
+                    }
+                    pendingAudioCues.append(.hitSplat)
+                    proj.pierceRemaining -= 1
+                    if proj.pierceRemaining <= 0 {
+                        projectiles.remove(at: idx)
+                    } else {
+                        projectiles[idx] = proj
+                    }
+                    continue
                 }
             } else {
-                if collectibles[i].y < collectibles[i].targetY {
-                    collectibles[i].y = min(collectibles[i].targetY, collectibles[i].y + 1.4 * dt)
+                // Enemy zombie projectile: check 3x3 Umbrella deflection first
+                var deflectedById: String? = nil
+                for ur in max(0, effectiveRow - 1)...min(rows - 1, effectiveRow + 1) {
+                    for uc in max(0, tileCol - 1)...min(cols - 1, tileCol + 1) {
+                        if let ump = grid[ur][uc].mainPlant?.specId,
+                           (ump == "umbrella_leaf" || ump == "gold_leaf" || ump == "ultimate_emerald_leaf" || ump == "ultimate_ruby_leaf") {
+                            deflectedById = ump
+                            break
+                        }
+                    }
+                    if deflectedById != nil { break }
                 }
-                if collectibles[i].age > 14.0 {
-                    collectibles.remove(at: i)
+                if let ump = deflectedById {
+                    if ump == "ultimate_emerald_leaf" || ump == "ultimate_ruby_leaf" {
+                        counterShotsToAppend.append(ProjectileInstance(
+                            element: ump == "ultimate_ruby_leaf" ? .cherry : .starPlasma,
+                            row: effectiveRow,
+                            xCol: proj.xCol,
+                            vxColsPerSec: 5.5,
+                            damage: 320,
+                            splashRadius: 1.0,
+                            isHoming: true
+                        ))
+                    }
+                    projectiles.remove(at: idx)
+                    continue
                 }
+
+                let cell = grid[effectiveRow][tileCol]
+                let isFlatGroundSpikeOnly = !proj.isLobbed && cell.shell == nil &&
+                    (cell.mainPlant.flatMap { PlantCatalog.spec($0.specId)?.attackPattern == .groundSpike } ?? false)
+                if !isFlatGroundSpikeOnly && (cell.mainPlant != nil || cell.shell != nil || cell.carrier != nil) {
+                    if abs(proj.xCol - Double(tileCol)) <= 0.42 {
+                        damageCellPlants(
+                            row: effectiveRow,
+                            col: tileCol,
+                            rawDamage: proj.damage,
+                            isCrush: false,
+                            isCherryShot: proj.element == .cherry,
+                            attackerZombieIndex: nil
+                        )
+                        projectiles.remove(at: idx)
+                        continue
+                    }
+                }
+            }
+
+            projectiles[idx] = proj
+        }
+
+        if !counterShotsToAppend.isEmpty {
+            projectiles.append(contentsOf: counterShotsToAppend)
+        }
+    }
+
+    private func updateZombies(dt: Double) {
+        let stepIds: [UUID] = zombies.reversed().map(\.id)
+
+        for zid in stepIds {
+            guard var zi = zombies.firstIndex(where: { $0.id == zid }) else { continue }
+            guard let zSpec = ZombieCatalog.spec(zombies[zi].specId) else {
+                zombies.remove(at: zi)
+                continue
+            }
+
+            if zombies[zi].freezeTimer > 0 { zombies[zi].freezeTimer = max(0, zombies[zi].freezeTimer - dt) }
+            if zombies[zi].chillTimer > 0 { zombies[zi].chillTimer = max(0, zombies[zi].chillTimer - dt) }
+            if zombies[zi].butterTimer > 0 { zombies[zi].butterTimer = max(0, zombies[zi].butterTimer - dt) }
+            if zombies[zi].enflamedTimer > 0 { zombies[zi].enflamedTimer = max(0, zombies[zi].enflamedTimer - dt) }
+            if zombies[zi].smashCooldown > 0 { zombies[zi].smashCooldown = max(0, zombies[zi].smashCooldown - dt) }
+
+            if zombies[zi].poisonTimer > 0 {
+                zombies[zi].poisonTimer = max(0, zombies[zi].poisonTimer - dt)
+                if tick % 15 == 0 {
+                    let pdmg = max(5, zombies[zi].poisonStacks * 18)
+                    damageZombie(index: zi, rawDamage: pdmg, element: .spore, bypassShieldDoor: true)
+                    guard let refreshed = zombies.firstIndex(where: { $0.id == zid }) else { continue }
+                    zi = refreshed
+                }
+            }
+
+            if zombies[zi].bleedTimer > 0 {
+                zombies[zi].bleedTimer = max(0, zombies[zi].bleedTimer - dt)
+                if tick % 12 == 0 {
+                    let bdmg = max(5, Int(zombies[zi].bleedDPS * dt * 12.0))
+                    damageZombie(index: zi, rawDamage: bdmg, element: .doom, bypassShieldDoor: true)
+                    guard let refreshed = zombies.firstIndex(where: { $0.id == zid }) else { continue }
+                    zi = refreshed
+                }
+            }
+
+            // Gargantuar throws Imp below 50% HP
+            if zSpec.isGiant && !zombies[zi].isHypnotized && !zombies[zi].hasThrownImp &&
+                zombies[zi].hp <= zombies[zi].maxHP / 2 && zombies[zi].xCol > 3.5 {
+                zombies[zi].hasThrownImp = true
+                if let impSpec = ZombieCatalog.spec("imp") {
+                    zombies.append(ZombieInstance(spec: impSpec, row: zombies[zi].row, xCol: max(1.8, zombies[zi].xCol - 3.0)))
+                }
+                guard let refreshed = zombies.firstIndex(where: { $0.id == zid }) else { continue }
+                zi = refreshed
+            }
+
+            // Hypnotized zombie marches right and fights hostile zombies
+            if zombies[zi].isHypnotized {
+                let myRow = zombies[zi].row
+                let myX = zombies[zi].xCol
+                if let foeId = zombies.first(where: { !$0.isHypnotized && $0.hp > 0 && $0.row == myRow && abs($0.xCol - myX) <= 0.55 })?.id {
+                    let bite = max(1, Int(Double(zSpec.biteDPS) * dt))
+                    if let foeIdx = zombies.firstIndex(where: { $0.id == foeId }) {
+                        let foeSpec = ZombieCatalog.spec(zombies[foeIdx].specId)
+                        let foeBite = max(1, Int(Double(foeSpec?.biteDPS ?? 100) * dt))
+                        damageZombie(index: foeIdx, rawDamage: bite, element: .normal, bypassShieldDoor: true)
+                        if let selfIdx = zombies.firstIndex(where: { $0.id == zid }) {
+                            zombies[selfIdx].hp -= foeBite
+                            if zombies[selfIdx].hp <= 0 {
+                                zombies.remove(at: selfIdx)
+                            }
+                        }
+                    }
+                } else {
+                    if zombies[zi].freezeTimer <= 0 && zombies[zi].butterTimer <= 0 {
+                        zombies[zi].xCol += zSpec.speedTilesPerSec * dt
+                    }
+                    if zombies[zi].xCol > 9.4 {
+                        zombies.remove(at: zi)
+                    }
+                }
+                continue
+            }
+
+            let immobilized = (zombies[zi].freezeTimer > 0 || zombies[zi].butterTimer > 0)
+
+            // Ranged fusion / catapult zombies fire projectiles at plants
+            if !immobilized && zSpec.rangedDamage > 0 && zombies[zi].xCol <= 8.5 {
+                zombies[zi].rangedTimer -= dt
+                if zombies[zi].rangedTimer <= 0 {
+                    zombies[zi].rangedTimer = zSpec.rangedInterval
+                    let rowHasPlant = (0..<cols).contains { c in
+                        Double(c) < zombies[zi].xCol &&
+                        (grid[zombies[zi].row][c].mainPlant != nil || grid[zombies[zi].row][c].shell != nil || grid[zombies[zi].row][c].carrier != nil)
+                    }
+                    if rowHasPlant {
+                        projectiles.append(ProjectileInstance(
+                            element: zSpec.rangedElement,
+                            isFromZombie: true,
+                            row: zombies[zi].row,
+                            xCol: zombies[zi].xCol - 0.25,
+                            vxColsPerSec: -4.2,
+                            damage: zSpec.rangedDamage,
+                            isLobbed: zSpec.id == "catapult_zombie"
+                        ))
+                    }
+                }
+            }
+
+            var engagedPlant = false
+            let frontCol = Int((zombies[zi].xCol - 0.15).rounded())
+            if !immobilized && frontCol >= 0 && frontCol < cols {
+                let cell = grid[zombies[zi].row][frontCol]
+                let mainSpec = cell.mainPlant.flatMap { PlantCatalog.spec($0.specId) }
+                let blocksAir = mainSpec?.blocksVaultAndAir ?? false
+                let isGroundSpike = mainSpec?.attackPattern == .groundSpike
+
+                let canInteractWithCell: Bool
+                if zSpec.isFlying {
+                    canInteractWithCell = blocksAir
+                } else if isGroundSpike && cell.shell == nil {
+                    canInteractWithCell = false
+                } else {
+                    canInteractWithCell = (cell.shell != nil || cell.mainPlant != nil || cell.carrier != nil)
+                }
+
+                if canInteractWithCell && abs(zombies[zi].xCol - Double(frontCol) - 0.25) <= 0.42 {
+                    if zSpec.canVault && !zombies[zi].hasVaulted {
+                        zombies[zi].hasVaulted = true
+                        if !blocksAir {
+                            zombies[zi].xCol = max(-0.2, Double(frontCol) - 0.55)
+                        } else {
+                            pendingAudioCues.append(.shieldHit)
+                        }
+                    } else if zSpec.isGiant || zSpec.isVehicle {
+                        engagedPlant = true
+                        if zombies[zi].smashCooldown <= 0 {
+                            zombies[zi].smashCooldown = zSpec.isGiant ? 1.45 : 0.55
+                            damageCellPlants(
+                                row: zombies[zi].row,
+                                col: frontCol,
+                                rawDamage: zSpec.biteDPS,
+                                isCrush: true,
+                                isCherryShot: false,
+                                attackerZombieIndex: zi
+                            )
+                            if let liveIdx = zombies.firstIndex(where: { $0.id == zid }) {
+                                zi = liveIdx
+                                let stillBlocked = (grid[zombies[zi].row][frontCol].mainPlant.flatMap({ PlantCatalog.spec($0.specId)?.antiCrush }) ?? false) ||
+                                                   (grid[zombies[zi].row][frontCol].shell.flatMap({ PlantCatalog.spec($0.specId)?.antiCrush }) ?? false) ||
+                                                   trainer.invinciblePlants
+                                if zSpec.isVehicle && stillBlocked {
+                                    zombies[zi].xCol = min(8.8, zombies[zi].xCol + 0.42)
+                                }
+                            } else {
+                                continue
+                            }
+                        }
+                    } else {
+                        engagedPlant = true
+                        let biteRaw = max(1, Int((Double(zSpec.biteDPS) * dt).rounded(.up)))
+                        damageCellPlants(
+                            row: zombies[zi].row,
+                            col: frontCol,
+                            rawDamage: biteRaw,
+                            isCrush: false,
+                            isCherryShot: false,
+                            attackerZombieIndex: zi
+                        )
+                        guard let liveIdx = zombies.firstIndex(where: { $0.id == zid }) else { continue }
+                        zi = liveIdx
+                    }
+                }
+            }
+
+            if !immobilized && !engagedPlant {
+                var spd = zSpec.speedTilesPerSec
+                if (zSpec.id == "newspaper_zombie" || zSpec.id == "gatling_newspaper_zombie") && zombies[zi].armorHP <= 0 {
+                    spd *= 2.1
+                }
+                if zombies[zi].chillTimer > 0 { spd *= 0.5 }
+                if activeOdysseyBuffs.contains("buff_curse_titan_bounty") { spd *= 1.18 }
+                zombies[zi].xCol -= spd * dt
+            }
+
+            if zombies[zi].xCol <= -0.25 {
+                let r = zombies[zi].row
+                if level.subMode == .iZombie {
+                    if brainsRemaining[r] {
+                        brainsRemaining[r] = false
+                        sun = min(99_990, sun + 75)
+                        pendingAudioCues.append(.chomp)
+                    }
+                    zombies.remove(at: zi)
+                    if !brainsRemaining.contains(true) {
+                        phase = .victory
+                        pendingAudioCues.append(.victory)
+                    }
+                } else if lawnMowersAvailable[r] {
+                    lawnMowersAvailable[r] = false
+                    let mowIds = zombies.compactMap { z -> UUID? in
+                        (!z.isHypnotized && z.row == r) ? z.id : nil
+                    }
+                    for mid in mowIds {
+                        if let mzi = zombies.firstIndex(where: { $0.id == mid }) {
+                            zombies.remove(at: mzi)
+                            totalZombiesDefeated += 1
+                        }
+                    }
+                    visualBursts.append(VisualBurstEvent(kind: .flameWave, row: r, xCol: 2.0, label: "🚜 小推车清场"))
+                    pendingAudioCues.append(.cherryExplosion)
+                } else {
+                    phase = .defeat
+                    pendingAudioCues.append(.defeat)
+                    return
+                }
+            }
+        }
+
+        if level.subMode == .iZombie && phase == .running && brainsRemaining.contains(true) {
+            let anyFriendlyZombie = zombies.contains { !$0.isHypnotized && $0.hp > 0 }
+            let minZombieCost = seedDeck.compactMap { ZombieCatalog.spec($0)?.iZombieSunCost }.min() ?? 50
+            if !anyFriendlyZombie && !trainer.infiniteSun && sun < minZombieCost {
+                phase = .defeat
+                pendingAudioCues.append(.defeat)
+            }
+        }
+    }
+
+    public func damageCellPlants(
+        row: Int,
+        col: Int,
+        rawDamage: Int,
+        isCrush: Bool,
+        isCherryShot: Bool,
+        attackerZombieIndex: Int?
+    ) {
+        guard row >= 0, row < rows, col >= 0, col < cols else { return }
+
+        if isCherryShot, var main = grid[row][col].mainPlant,
+           (main.specId == "cherry_nut" || main.specId == "super_cherry_shooter" ||
+            main.specId == "ultimate_cherry_gatling" || main.specId == "ultimate_cherrizilla") {
+            main.hp = min(main.maxHP, main.hp + 250)
+            grid[row][col].mainPlant = main
+            return
+        }
+
+        if trainer.invinciblePlants {
+            if let targetSpecId = grid[row][col].shell?.specId ?? grid[row][col].mainPlant?.specId,
+               let sp = PlantCatalog.spec(targetSpecId) {
+                applyPlantCounterEffects(spec: sp, row: row, col: col, attackerZombieIndex: attackerZombieIndex)
+            }
+            return
+        }
+
+        let innerMainSpec = grid[row][col].mainPlant.flatMap { PlantCatalog.spec($0.specId) }
+        let innerAntiCrush = innerMainSpec?.antiCrush ?? false
+
+        if var sh = grid[row][col].shell, let shSpec = PlantCatalog.spec(sh.specId) {
+            var applied = rawDamage
+            if isCrush {
+                if shSpec.antiCrush || innerAntiCrush {
+                    applied = min(applied, shSpec.damageCapPerHit ?? 400)
+                } else {
+                    applied = max(applied, sh.hp)
+                }
+            } else if let cap = shSpec.damageCapPerHit {
+                applied = min(applied, cap)
+            }
+            if activeOdysseyBuffs.contains("buff_common_regen_soil") && sh.maxHP >= 4000 {
+                applied = max(1, Int(Double(applied) * 0.75))
+            }
+            sh.hp -= applied
+            applyPlantCounterEffects(spec: shSpec, row: row, col: col, attackerZombieIndex: attackerZombieIndex)
+            if sh.hp <= 0 {
+                grid[row][col].shell = nil
+            } else {
+                grid[row][col].shell = sh
+            }
+            return
+        }
+
+        if var main = grid[row][col].mainPlant, let mainSpec = PlantCatalog.spec(main.specId) {
+            var applied = rawDamage
+            if isCrush && !mainSpec.antiCrush {
+                applied = max(applied, 99_999)
+            }
+            if let cap = mainSpec.damageCapPerHit {
+                let effectiveCap: Int
+                if (mainSpec.id == "ultimate_obsidian_tall_nut" || mainSpec.id == "ultimate_obsidian_mine_nut") &&
+                    activeOdysseyBuffs.contains("buff_obsidian_immortal") {
+                    effectiveCap = 100
+                } else {
+                    effectiveCap = cap
+                }
+                applied = min(applied, effectiveCap)
+            }
+            if activeOdysseyBuffs.contains("buff_common_regen_soil") && main.maxHP >= 4000 {
+                applied = max(1, Int(Double(applied) * 0.75))
+            }
+
+            // Neighboring Obsidian Tall-nut / Mine-nut Aegis 85% share
+            if mainSpec.id != "ultimate_obsidian_tall_nut" && mainSpec.id != "ultimate_obsidian_mine_nut" &&
+                activeOdysseyBuffs.contains("buff_obsidian_aegis") {
+                let hasAdjacentObsidian = [col - 1, col + 1].contains { nc in
+                    guard nc >= 0, nc < cols, let nm = grid[row][nc].mainPlant else { return false }
+                    return nm.specId == "ultimate_obsidian_tall_nut" || nm.specId == "ultimate_obsidian_mine_nut"
+                }
+                if hasAdjacentObsidian {
+                    let redirected = Int(Double(applied) * 0.85)
+                    applied = max(1, applied - redirected)
+                    distributeObsidianNetworkDamage(totalCapped: min(redirected, 100))
+                }
+            }
+
+            if mainSpec.id == "ultimate_obsidian_tall_nut" || mainSpec.id == "ultimate_obsidian_mine_nut" {
+                distributeObsidianNetworkDamage(totalCapped: applied)
+                applyPlantCounterEffects(spec: mainSpec, row: row, col: col, attackerZombieIndex: attackerZombieIndex)
+                return
+            }
+
+            if level.subMode == .iZombie && mainSpec.sunProduction > 0 && tick % 12 == 0 {
+                sun = min(99_990, sun + 25)
+            }
+
+            if main.berserkRemaining > 0 {
+                main.hp = max(1, main.hp - applied)
+                grid[row][col].mainPlant = main
+                applyPlantCounterEffects(spec: mainSpec, row: row, col: col, attackerZombieIndex: attackerZombieIndex)
+                return
+            }
+
+            main.hp -= applied
+
+            if mainSpec.id == "potato_nut" {
+                if main.potatoMineThresholdStage == 0 && main.hp <= 2700 {
+                    main.potatoMineThresholdStage = 1
+                    dealAreaDamage(centerRow: row, centerCol: Double(col), radiusRows: 0, radiusCols: 1.2, damage: 500, element: .doom)
+                    visualBursts.append(VisualBurstEvent(kind: .cherryExplosion, row: row, xCol: Double(col), label: "🥔反甲地雷"))
+                    pendingAudioCues.append(.cherryExplosion)
+                } else if main.potatoMineThresholdStage <= 1 && main.hp <= 1300 {
+                    main.potatoMineThresholdStage = 2
+                    dealAreaDamage(centerRow: row, centerCol: Double(col), radiusRows: 0, radiusCols: 1.2, damage: 500, element: .doom)
+                    visualBursts.append(VisualBurstEvent(kind: .cherryExplosion, row: row, xCol: Double(col), label: "🥔二段地雷"))
+                    pendingAudioCues.append(.cherryExplosion)
+                }
+            }
+
+            if mainSpec.id == "ultimate_cherrizilla" && main.hp <= 0 && main.berserkCooldown <= 0 {
+                main.hp = 1
+                main.berserkRemaining = 5.0
+                main.berserkCooldown = 30.0
+                main.hasTriggeredBerserk = true
+                grid[row][col].mainPlant = main
+                visualBursts.append(VisualBurstEvent(kind: .fusionUltimateGold, row: row, xCol: Double(col), label: "🔥战神不屈狂暴"))
+                pendingAudioCues.append(.fusionUltimate)
+                applyPlantCounterEffects(spec: mainSpec, row: row, col: col, attackerZombieIndex: attackerZombieIndex)
+                return
+            }
+
+            applyPlantCounterEffects(spec: mainSpec, row: row, col: col, attackerZombieIndex: attackerZombieIndex)
+
+            if main.hp <= 0 {
+                grid[row][col].mainPlant = nil
+                if level.subMode == .iZombie && mainSpec.sunProduction > 0 {
+                    sun = min(99_990, sun + 150)
+                }
+                triggerPlantDeathEffects(spec: mainSpec, row: row, col: col)
+            } else {
+                grid[row][col].mainPlant = main
+            }
+            return
+        }
+
+        if var car = grid[row][col].carrier {
+            car.hp -= rawDamage
+            if car.hp <= 0 {
+                grid[row][col].carrier = nil
+            } else {
+                grid[row][col].carrier = car
+            }
+        }
+    }
+
+    private func distributeObsidianNetworkDamage(totalCapped: Int) {
+        guard totalCapped > 0 else { return }
+        var coords: [(r: Int, c: Int, hp: Int)] = []
+        for r in 0..<rows {
+            for c in 0..<cols {
+                if let m = grid[r][c].mainPlant,
+                   (m.specId == "ultimate_obsidian_tall_nut" || m.specId == "ultimate_obsidian_mine_nut"),
+                   m.hp > 0 {
+                    coords.append((r, c, m.hp))
+                }
+            }
+        }
+        guard !coords.isEmpty else { return }
+        coords.sort { a, b in
+            if a.hp != b.hp { return a.hp > b.hp }
+            if a.r != b.r { return a.r < b.r }
+            return a.c < b.c
+        }
+        let n = coords.count
+        let quotient = totalCapped / n
+        let remainder = totalCapped % n
+
+        for (idx, item) in coords.enumerated() {
+            let share = quotient + (idx < remainder ? 1 : 0)
+            guard share > 0, var m = grid[item.r][item.c].mainPlant else { continue }
+            m.hp -= share
+            if m.hp <= 0 {
+                grid[item.r][item.c].mainPlant = nil
+            } else {
+                grid[item.r][item.c].mainPlant = m
+                if m.specId == "ultimate_obsidian_mine_nut" && nextRandomUnit() < 0.35 {
+                    dealAreaDamage(centerRow: item.r, centerCol: Double(item.c), radiusRows: 1, radiusCols: 1.4, damage: 500, element: .doom)
+                }
+            }
+        }
+    }
+
+    private func applyPlantCounterEffects(spec: PlantSpec, row: Int, col: Int, attackerZombieIndex: Int?) {
+        guard let initZi = attackerZombieIndex, initZi >= 0, initZi < zombies.count else { return }
+        let attackerId = zombies[initZi].id
+
+        if spec.reflectDamage > 0 {
+            var refl = spec.reflectDamage
+            if (spec.id == "ultimate_obsidian_tall_nut" || spec.id == "ultimate_obsidian_mine_nut") &&
+                activeOdysseyBuffs.contains("buff_obsidian_aegis") {
+                refl *= 2
+            }
+            if let zi = zombies.firstIndex(where: { $0.id == attackerId }) {
+                damageZombie(index: zi, rawDamage: refl, element: spec.element, bypassShieldDoor: true)
+            }
+        }
+
+        guard let zi = zombies.firstIndex(where: { $0.id == attackerId }) else { return }
+
+        if spec.id == "sun_nut" && level.subMode != .iZombie && nextRandomUnit() < 0.25 {
+            spawnDrop(kind: .sun, value: 15, row: row, xCol: Double(col) + 0.25)
+        }
+
+        if spec.id == "garlic" || spec.id == "ultimate_garzilla" {
+            zombies[zi].poisonStacks = min(10, zombies[zi].poisonStacks + (spec.id == "ultimate_garzilla" ? 3 : 1))
+            zombies[zi].poisonTimer = 6.0
+            let candidates = [row - 1, row + 1].filter { nr in
+                nr >= 0 && nr < rows && level.scene.isWaterRow(nr) == level.scene.isWaterRow(row)
+            }
+            if let newRow = candidates.isEmpty ? nil : candidates[nextRandomInt(candidates.count)] {
+                zombies[zi].row = newRow
+            }
+        }
+
+        if spec.id == "hypno_shroom" && level.subMode != .iZombie && !ZombieCatalog.spec(zombies[zi].specId)!.isVehicle {
+            zombies[zi].isHypnotized = true
+            pendingAudioCues.append(.hypnosis)
+            grid[row][col].mainPlant = nil
+        } else if spec.id == "hypno_nut" && level.subMode != .iZombie && !ZombieCatalog.spec(zombies[zi].specId)!.isVehicle && nextRandomUnit() < 0.24 {
+            zombies[zi].isHypnotized = true
+            pendingAudioCues.append(.hypnosis)
+        }
+    }
+
+    private func triggerPlantDeathEffects(spec: PlantSpec, row: Int, col: Int) {
+        switch spec.id {
+        case "potato_mine", "potato_nut":
+            dealAreaDamage(centerRow: row, centerCol: Double(col), radiusRows: 0, radiusCols: 1.3, damage: 1800, element: .doom)
+            visualBursts.append(VisualBurstEvent(kind: .cherryExplosion, row: row, xCol: Double(col)))
+            pendingAudioCues.append(.cherryExplosion)
+        case "cherry_nut", "cherry_chomper", "ultimate_cherrizilla":
+            dealAreaDamage(centerRow: row, centerCol: Double(col), radiusRows: 1, radiusCols: 1.6, damage: 1800, element: .cherry)
+            visualBursts.append(VisualBurstEvent(kind: .cherryExplosion, row: row, xCol: Double(col)))
+            pendingAudioCues.append(.cherryExplosion)
+        case "sun_nut":
+            if level.subMode != .iZombie {
+                spawnDrop(kind: .sun, value: 50, row: row, xCol: Double(col))
+            }
+        case "glacier_tall_nut":
+            freezeAllZombies(duration: 4.0, damage: 60)
+            pendingAudioCues.append(.iceFreeze)
+        case "flame_tall_nut":
+            dealLaneDamage(row: row, damage: 1800, element: .fire)
+            pendingAudioCues.append(.jalapenoFire)
+        case "iron_doom_shroom":
+            dealAreaDamage(centerRow: row, centerCol: Double(col), radiusRows: 2, radiusCols: 2.5, damage: 1800, element: .doom)
+            visualBursts.append(VisualBurstEvent(kind: .doomExplosion, row: row, xCol: Double(col)))
+            pendingAudioCues.append(.doomExplosion)
+        case "tangle_kelp":
+            let kelpIds = zombies.compactMap { z -> UUID? in
+                (!z.isHypnotized && z.row == row && abs(z.xCol - Double(col)) <= 1.1) ? z.id : nil
+            }
+            if let firstId = kelpIds.first, let kzi = zombies.firstIndex(where: { $0.id == firstId }) {
+                damageZombie(index: kzi, rawDamage: 99_999, element: .kelp, bypassShieldDoor: true)
+            }
+        default:
+            break
+        }
+    }
+
+    public func damageZombie(index: Int, rawDamage: Int, element: ProjectileElement, bypassShieldDoor: Bool = false) {
+        guard index >= 0, index < zombies.count else { return }
+        guard let zSpec = ZombieCatalog.spec(zombies[index].specId) else { return }
+
+        if trainer.oneHitKill && !zombies[index].isHypnotized {
+            zombies[index].armorHP = 0
+            zombies[index].hp = 0
+            finalizeZombieDeath(at: index)
+            return
+        }
+
+        if element == .hypno && level.subMode != .iZombie && !zSpec.isVehicle && !zSpec.isGiant && nextRandomUnit() < 0.28 {
+            zombies[index].isHypnotized = true
+            pendingAudioCues.append(.hypnosis)
+            return
+        }
+
+        var dmg = max(1, rawDamage)
+
+        // Elemental Fusion Reactions: Cryo-Shatter, Thermal Shock & Melt
+        switch element {
+        case .ice:
+            if zombies[index].enflamedTimer > 0 {
+                dmg = Int(Double(dmg) * 1.8) + 60
+                zombies[index].enflamedTimer = 0
+            }
+            if zombies[index].freezeTimer > 0 {
+                let mult = activeOdysseyBuffs.contains("buff_icicle_pierce") ? 12 : 4
+                dmg *= mult
+            }
+            zombies[index].chillTimer = max(zombies[index].chillTimer, 5.0)
+            zombies[index].cryoPoints += 34
+            if zombies[index].cryoPoints >= 100 {
+                zombies[index].cryoPoints = 0
+                zombies[index].freezeTimer = max(zombies[index].freezeTimer, 3.2)
+            }
+        case .fire, .bluePlasma:
+            if zombies[index].freezeTimer > 0 {
+                dmg = Int(Double(dmg) * 2.5) + 120
+                zombies[index].freezeTimer = 0
+                zombies[index].chillTimer = 0
+            } else if zombies[index].chillTimer > 0 {
+                dmg = Int(Double(dmg) * 1.5) + 40
+                zombies[index].chillTimer = 0
+            }
+            zombies[index].enflamedTimer = 4.5
+        case .butterKernel:
+            if nextRandomUnit() < 0.35 {
+                zombies[index].butterTimer = max(zombies[index].butterTimer, 3.2)
+            }
+        case .kelp:
+            zombies[index].tangleStacks += 1
+            zombies[index].chillTimer = max(zombies[index].chillTimer, 3.0)
+            if level.scene.isWaterRow(zombies[index].row) && !zSpec.isGiant && (zombies[index].tangleStacks >= 3 || rawDamage >= 1000) {
+                dmg = max(dmg, 99_999)
+            } else {
+                dmg += max(15, Int(Double(zombies[index].maxHP) * 0.04))
+            }
+        case .spore:
+            zombies[index].poisonStacks = min(10, zombies[index].poisonStacks + 1)
+            zombies[index].poisonTimer = max(zombies[index].poisonTimer, 4.0)
+        default:
+            break
+        }
+
+        if let cap = zSpec.singleHitDamageCap, element != .doom {
+            dmg = min(dmg, cap)
+        }
+
+        let isScreenDoor = (zSpec.id == "screen_door_zombie")
+        if zombies[index].armorHP > 0 && !(isScreenDoor && bypassShieldDoor) {
+            if dmg >= zombies[index].armorHP {
+                let leftover = dmg - zombies[index].armorHP
+                zombies[index].armorHP = 0
+                if zSpec.armorDrop != .none && level.subMode != .iZombie && nextRandomUnit() < 0.45 {
+                    let dk: DropKind = zSpec.armorDrop == .footballHelmet ? .footballHelmet : .ironBucket
+                    spawnDrop(kind: dk, value: 1, row: zombies[index].row, xCol: zombies[index].xCol)
+                }
+                zombies[index].hp -= leftover
+            } else {
+                zombies[index].armorHP -= dmg
+            }
+        } else {
+            zombies[index].hp -= dmg
+        }
+
+        if zombies[index].hp <= 0 {
+            finalizeZombieDeath(at: index)
+        }
+    }
+
+    private func finalizeZombieDeath(at index: Int) {
+        guard index >= 0, index < zombies.count else { return }
+        let dead = zombies.remove(at: index)
+        guard !dead.isHypnotized else { return }
+        totalZombiesDefeated += 1
+
+        if level.subMode != .iZombie {
+            if let zs = ZombieCatalog.spec(dead.specId), zs.armorDrop != .none && nextRandomUnit() < 0.35 {
+                let dk: DropKind = zs.armorDrop == .footballHelmet ? .footballHelmet : .ironBucket
+                spawnDrop(kind: dk, value: 1, row: dead.row, xCol: dead.xCol)
+            }
+            if activeOdysseyBuffs.contains("buff_curse_titan_bounty") {
+                spawnDrop(kind: .sun, value: 25, row: dead.row, xCol: dead.xCol)
+            }
+            let roll = nextRandomUnit()
+            if roll < 0.03 {
+                spawnDrop(kind: .diamond, value: 1, row: dead.row, xCol: dead.xCol)
+            } else if roll < 0.22 {
+                spawnDrop(kind: .silverCoin, value: 10, row: dead.row, xCol: dead.xCol)
             }
         }
     }
 
     @discardableResult
-    public func collectNearbyItems(row: Double, col: Double, radius: Double = 0.95) -> Int {
-        var count = 0
-        for i in collectibles.indices where !collectibles[i].isAutoCollecting {
-            if hypot(collectibles[i].x - col, collectibles[i].y - row) <= radius {
-                redeemCollectible(collectibles[i])
-                count += 1
+    public func dealAreaDamage(
+        centerRow: Int,
+        centerCol: Double,
+        radiusRows: Int,
+        radiusCols: Double,
+        damage: Int,
+        element: ProjectileElement
+    ) -> Int {
+        let targetIds: [UUID] = zombies.compactMap { z in
+            guard !z.isHypnotized, z.hp > 0,
+                  abs(z.row - centerRow) <= radiusRows,
+                  abs(z.xCol - centerCol) <= radiusCols else { return nil }
+            return z.id
+        }
+        for tid in targetIds {
+            if let zi = zombies.firstIndex(where: { $0.id == tid }) {
+                damageZombie(index: zi, rawDamage: damage, element: element, bypassShieldDoor: true)
             }
         }
-        if count > 0 {
-            collectibles.removeAll { c in
-                !c.isAutoCollecting && hypot(c.x - col, c.y - row) <= radius
-            }
+        if element == .cherry {
+            healCherrySymbiosisPlants(centerRow: centerRow, centerCol: centerCol, radiusRows: radiusRows, radiusCols: radiusCols)
         }
-        return count
+        return targetIds.count
     }
 
-    private func redeemCollectible(_ item: ActiveCollectible) {
-        switch item.kind {
-        case .sun:
-            sun += item.value
-            pendingAudioCues.append(.collectSun)
-        case .silverCoin:
-            coins += 25
-            pendingAudioCues.append(.collectCoin)
-        case .goldCoin:
-            coins += 100
-            pendingAudioCues.append(.collectCoin)
-        case .diamond:
-            diamonds += max(1, item.value)
-            coins += 1000
-            pendingAudioCues.append(.collectCoin)
-        case .ironBucket:
-            if stage.puzzleSubmode != .iZombieAttack {
-                if let idx = deckIds.firstIndex(of: "iron_bucket") {
-                    cardCooldowns[idx] = 0
-                } else if deckIds.count < 14 {
-                    deckIds.append("iron_bucket")
-                    cardCooldowns.append(0)
+    private func healCherrySymbiosisPlants(centerRow: Int, centerCol: Double, radiusRows: Int, radiusCols: Double) {
+        let globalCluster = activeOdysseyBuffs.contains("buff_cherry_cluster")
+        for r in max(0, centerRow - radiusRows)...min(rows - 1, centerRow + radiusRows) {
+            for c in 0..<cols where abs(Double(c) - centerCol) <= max(1.5, radiusCols) {
+                if var mp = grid[r][c].mainPlant,
+                   (globalCluster || mp.specId == "cherry_nut" || mp.specId == "ultimate_cherrizilla") {
+                    mp.hp = min(mp.maxHP, mp.hp + 450)
+                    grid[r][c].mainPlant = mp
                 }
             }
-            sun += 50
-            pendingAudioCues.append(.shieldHit)
-        case .footballHelmet:
-            if stage.puzzleSubmode != .iZombieAttack {
-                if let idx = deckIds.firstIndex(of: "football_helmet") {
-                    cardCooldowns[idx] = 0
-                } else if deckIds.count < 14 {
-                    deckIds.append("football_helmet")
-                    cardCooldowns.append(0)
-                }
-            }
-            sun += 75
-            pendingAudioCues.append(.shieldHit)
         }
     }
 
-    private func evaluateBattleOutcome() {
-        if stage.puzzleSubmode == .iZombieAttack {
-            let minZombieCost = deckIds.compactMap { ZombieAndStageCatalog.zombiesById[$0]?.sunCostIZombie }.min() ?? 50
-            let pendingSun = collectibles.filter { $0.kind == .sun }.reduce(0) { $0 + $1.value }
-            let activePlayerZombies = zombies.filter { !$0.isHypnotized }
-            if !brainsAvailable.contains(true) {
-                outcome = .victory
-                pendingAudioCues.append(.win)
-                onStageCompleted?(stage, flagsCompleted)
-            } else if activePlayerZombies.isEmpty && (sun + pendingSun) < minZombieCost && !trainer.infiniteSun {
-                outcome = .defeat
-                pendingAudioCues.append(.lose)
+    public func dealLaneDamage(row: Int, damage: Int, element: ProjectileElement) {
+        guard row >= 0, row < rows else { return }
+        let laneIds: [UUID] = zombies.compactMap { z in
+            (!z.isHypnotized && z.hp > 0 && z.row == row) ? z.id : nil
+        }
+        for lid in laneIds {
+            if let zi = zombies.firstIndex(where: { $0.id == lid }) {
+                damageZombie(index: zi, rawDamage: damage, element: element, bypassShieldDoor: true)
             }
+        }
+    }
+
+    public func freezeAllZombies(duration: Double, damage: Int) {
+        let freezeIds: [UUID] = zombies.compactMap { z in
+            (!z.isHypnotized && z.hp > 0) ? z.id : nil
+        }
+        for fid in freezeIds {
+            if let zi = zombies.firstIndex(where: { $0.id == fid }) {
+                zombies[zi].freezeTimer = max(zombies[zi].freezeTimer, duration)
+                zombies[zi].chillTimer = max(zombies[zi].chillTimer, duration + 4.0)
+                if damage > 0 {
+                    damageZombie(index: zi, rawDamage: damage, element: .ice, bypassShieldDoor: true)
+                }
+            }
+        }
+    }
+
+    public func spawnDrop(kind: DropKind, value: Int, row: Int, xCol: Double) {
+        let clampedRow = max(0, min(rows - 1, row))
+        let clampedX = max(0.2, min(8.4, xCol))
+        var item = DropItem(kind: kind, value: value, row: clampedRow, xCol: clampedX)
+        if trainer.autoCollect {
+            creditDrop(item)
+            item.isCollected = true
             return
         }
+        drops.append(item)
+    }
 
-        if !stage.endless && currentWave >= stage.totalWaves && zombies.filter({ !$0.isHypnotized }).isEmpty {
-            outcome = .victory
-            pendingAudioCues.append(.win)
-            onStageCompleted?(stage, flagsCompleted)
+    public func collectDrop(id: UUID) {
+        guard let idx = drops.firstIndex(where: { $0.id == id && !$0.isCollected }) else { return }
+        creditDrop(drops[idx])
+        drops.remove(at: idx)
+    }
+
+    public func collectAllDrops() {
+        guard !drops.isEmpty else { return }
+        for item in drops where !item.isCollected {
+            creditDrop(item)
+        }
+        drops.removeAll()
+    }
+
+    private func creditDrop(_ item: DropItem) {
+        switch item.kind {
+        case .sun:
+            sun = min(99_990, sun + item.value)
+            pendingAudioCues.append(.sunCollect)
+        case .silverCoin, .goldCoin:
+            coins = min(9_999_990, coins + item.value)
+            pendingAudioCues.append(.sunCollect)
+        case .diamond:
+            diamonds = min(999_999, diamonds + item.value)
+            pendingAudioCues.append(.sunCollect)
+        case .ironBucket:
+            _ = addCustomCardToDeck("iron_bucket")
+            sun = min(99_990, sun + 25)
+            pendingAudioCues.append(.shieldHit)
+        case .footballHelmet:
+            _ = addCustomCardToDeck("football_helmet")
+            sun = min(99_990, sun + 50)
+            pendingAudioCues.append(.shieldHit)
         }
     }
 
-    public func countPlants(id: String) -> Int {
-        var c = 0
-        for row in grid {
-            for cell in row where cell.mainPlantId == id || cell.shellId == id {
-                c += 1
+    @discardableResult
+    public func forceSpawnZombie(_ zombieId: String, row: Int, xCol: Double = 8.4) -> ZombieInstance? {
+        guard let spec = ZombieCatalog.spec(zombieId) else { return nil }
+        let r = max(0, min(rows - 1, row))
+        let z = ZombieInstance(spec: spec, row: r, xCol: xCol)
+        zombies.append(z)
+        return z
+    }
+
+    public func clearAllHostileZombies() {
+        zombies.removeAll { !$0.isHypnotized }
+    }
+
+    @discardableResult
+    public func addCustomCardToDeck(_ cardId: String) -> Bool {
+        guard level.subMode != .iZombie, PlantCatalog.spec(cardId) != nil else {
+            return false
+        }
+        if seedDeck.contains(cardId) {
+            return true
+        }
+        if seedDeck.count < Self.maxDeckSlots {
+            seedDeck.append(cardId)
+            customDeckReplaceCursor = 0
+            return true
+        }
+        let slot = max(0, Self.maxDeckSlots - 2 + (customDeckReplaceCursor % 2))
+        customDeckReplaceCursor += 1
+        seedDeck[slot] = cardId
+        return true
+    }
+
+    public func removeCardFromDeck(at index: Int) {
+        guard level.subMode != .iZombie, seedDeck.count > 1, index >= 0, index < seedDeck.count else {
+            return
+        }
+        seedDeck.remove(at: index)
+        customDeckReplaceCursor = 0
+    }
+
+    @discardableResult
+    public func toggleCardInDeck(_ cardId: String) -> Bool {
+        guard level.subMode != .iZombie, PlantCatalog.spec(cardId) != nil else {
+            return false
+        }
+        if let existing = seedDeck.firstIndex(of: cardId) {
+            if seedDeck.count > 1 {
+                seedDeck.remove(at: existing)
+                customDeckReplaceCursor = 0
+                return false
             }
+            return true
         }
-        return c
+        return addCustomCardToDeck(cardId)
     }
 
-    public func clearAllEnemyZombies() {
-        for i in zombies.indices.reversed() where !zombies[i].isHypnotized {
-            zombies.remove(at: i)
-            totalZombiesDefeated += 1
-        }
-    }
-
-    public func triggerImmediateWave() {
-        waveSpawnTimer = 0.01
-    }
-
-    /// Zero-restart Trainer supply drop: grants +150 sun and unlocks/refreshes Iron Bucket & Football Helmet catalysts in-place without resetting the battle!
-    public func spawnCatalystSupplyDrop() {
-        sun += 150
-        guard stage.puzzleSubmode != .iZombieAttack else { return }
-        for catId in ["iron_bucket", "football_helmet"] {
-            if let idx = deckIds.firstIndex(of: catId) {
-                cardCooldowns[idx] = 0
-            } else if deckIds.count < 14 {
-                deckIds.append(catId)
-                cardCooldowns.append(0)
+    public func toggleOdysseyBuff(_ buffId: String) {
+        if activeOdysseyBuffs.contains(buffId) {
+            activeOdysseyBuffs.remove(buffId)
+            if buffId == "buff_obsidian_immortal" {
+                for r in 0..<rows {
+                    for c in 0..<cols {
+                        if var m = grid[r][c].mainPlant,
+                           (m.specId == "ultimate_obsidian_tall_nut" || m.specId == "ultimate_obsidian_mine_nut") {
+                            let preservedCap = min(96_000, 32_000 + m.quenchedTiers * 32_000)
+                            m.maxHP = preservedCap
+                            m.hp = min(m.hp, preservedCap)
+                            grid[r][c].mainPlant = m
+                        }
+                    }
+                }
+            } else if buffId == "buff_mecha_overdrive" {
+                for r in 0..<rows {
+                    for c in 0..<cols {
+                        if var sh = grid[r][c].shell, sh.specId == "ultimate_mecha_pumpkin" {
+                            sh.maxHP = 16_000
+                            sh.hp = min(sh.hp, 16_000)
+                            grid[r][c].shell = sh
+                        }
+                    }
+                }
             }
+        } else {
+            selectOdysseyBuff(buffId)
         }
-        collectibles.append(ActiveCollectible(id: allocateId(), kind: .ironBucket, x: 2.2, y: 0.4, targetY: 1.2, value: 1))
-        collectibles.append(ActiveCollectible(id: allocateId(), kind: .footballHelmet, x: 3.2, y: 0.4, targetY: 1.2, value: 1))
-    }
-
-    public func replaceDeck(_ newDeck: [String], cooldowns: [Double]) {
-        self.deckIds = newDeck
-        self.cardCooldowns = cooldowns
-    }
-
-    private func clearInvalidGlovePickIfNeeded(row: Int, col: Int) {
-        if let src = glovePickedSource, src.row == row && src.col == col {
-            if grid[row][col].mainPlantId == nil && grid[row][col].shellId == nil {
-                glovePickedSource = nil
-            }
-        }
-    }
-
-    public func _setCellForTest(row: Int, col: Int, cell: LawnCellState) {
-        guard row >= 0, row < grid.count, col >= 0, col < grid[0].count else { return }
-        grid[row][col] = cell
-    }
-
-    private func allocateId() -> Int {
-        defer { nextEntityId += 1 }
-        return nextEntityId
-    }
-
-    private func nextRandomInt(bound: Int) -> Int {
-        guard bound > 1 else { return 0 }
-        rngState ^= rngState >> 12
-        rngState ^= rngState << 25
-        rngState ^= rngState >> 27
-        let prod = rngState &* 0x2545F4914F6CDD1D
-        return Int(prod % UInt64(bound))
     }
 }

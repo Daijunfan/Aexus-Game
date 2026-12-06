@@ -1,11 +1,9 @@
-.build/
-build/
-dist/
-.swiftpm/
-DerivedData/
-*.xcodeproj
-*.xcworkspace
-*.iconset/
 .DS_Store
+/.build
+/build
+/dist
+/.swiftpm
+*.xcuserdata
 __pycache__/
 *.pyc
+assets/AppIcon.icns

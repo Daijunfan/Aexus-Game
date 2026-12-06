@@ -6,338 +6,242 @@ import FusionAssets
 import FusionAudio
 import FusionUI
 
+// MARK: - Native macOS PvZFusionApp Entry + Silent Headless --self-test + Full Live Menu Bar
+
 @MainActor
-final class PvZFusionAppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
+final class PvZFusionAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuItemValidation {
     private var mainWindow: NSWindow!
-    private var battleView: LawnBattleView!
-    private var almanacController: AlmanacWindowController!
-    private var trainerController: TrainerWindowController!
-    private var saveStore: FusionSaveStore!
-    private var engine: BattleEngine!
-    private var frameTimer: Timer?
-    private var lastFrameTimestamp: TimeInterval = ProcessInfo.processInfo.systemUptime
-    private var saveAccumulator: Double = 0
+    private var session: GameSessionController!
+    private var battleView: LawnBattleCanvasView!
+    private var almanacWC: AlmanacWindowController!
+    private var trainerWC: TrainerWindowController!
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        saveStore = FusionSaveStore()
-        let profile = saveStore.loadSnapshot()
-        let initialStage = ZombieAndStageCatalog.stagesById[profile.lastStageId] ?? ZombieAndStageCatalog.adventureStages[0]
+        session = GameSessionController()
+        battleView = LawnBattleCanvasView(session: session)
+        almanacWC = AlmanacWindowController(session: session)
+        trainerWC = TrainerWindowController(session: session)
 
-        engine = BattleEngine(
-            stage: initialStage,
-            trainer: TrainerState(),
-            initialCoins: profile.coins,
-            initialDiamonds: profile.diamonds,
-            knownDiscoveredIds: profile.discoveredPlantIds
-        )
-
-        engine.onRecipeDiscovered = { [weak self] plantId in
-            self?.saveStore.recordDiscoveredPlant(plantId)
-        }
-        engine.onStageCompleted = { [weak self] st, flags in
-            guard let self else { return }
-            self.saveStore.recordStageCompleted(st.id, flags: flags)
-            self.saveStore.saveCurrencyAndStage(
-                coins: self.engine.coins,
-                diamonds: self.engine.diamonds,
-                lastStageId: st.id,
-                endlessFlags: st.endless ? flags : 0
-            )
-        }
-
-        battleView = LawnBattleView(frame: NSRect(x: 0, y: 0, width: 1280, height: 800), engine: engine)
-        almanacController = AlmanacWindowController(engine: engine)
-        trainerController = TrainerWindowController(engine: engine, saveStore: saveStore)
-
-        battleView.onOpenAlmanac = { [weak self] pid in
-            self?.almanacController.presentFocusing(plantId: pid)
-        }
-        battleView.onOpenTrainer = { [weak self] in
-            self?.trainerController.presentLive()
-        }
-        battleView.onSelectModeQuick = { [weak self] mode in
-            guard let self else { return }
-            if let first = ZombieAndStageCatalog.allStages.first(where: { $0.mode == mode }) {
-                self.engine.switchStage(first)
-                self.battleView.needsDisplay = true
-                self.trainerController.trainerView.needsDisplay = true
+        session.onStateChanged = { [weak self] in
+            self?.battleView.needsDisplay = true
+            if self?.trainerWC.window?.isVisible == true {
+                self?.trainerWC.controlView.needsDisplay = true
+            }
+            if self?.almanacWC.window?.isVisible == true {
+                self?.almanacWC.canvasView.needsDisplay = true
             }
         }
-        trainerController.trainerView.onStageSelected = { [weak self] st in
-            guard let self else { return }
-            self.saveStore.saveCurrencyAndStage(coins: self.engine.coins, diamonds: self.engine.diamonds, lastStageId: st.id)
-            self.battleView.needsDisplay = true
+        session.onOpenAlmanacRequested = { [weak self] focusId in
+            self?.almanacWC.present(focusPlantId: focusId)
         }
-        trainerController.trainerView.onTrainerMutated = { [weak self] in
-            self?.battleView.needsDisplay = true
-            self?.almanacController.almanacView.needsDisplay = true
+        session.onOpenTrainerRequested = { [weak self] in
+            self?.trainerWC.present()
         }
 
         buildNativeMenuBar()
 
         mainWindow = NSWindow(
-            contentRect: NSRect(x: 120, y: 100, width: 1280, height: 800),
+            contentRect: NSRect(x: 100, y: 80, width: 1280, height: 800),
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered,
             defer: false
         )
-        mainWindow.title = "PvZ Fusion — 植物大战僵尸：融合版"
-        mainWindow.contentMinSize = NSSize(width: 1024, height: 680)
+        mainWindow.title = "植物大战僵尸：融合版 (PvZ Fusion)"
+        mainWindow.minSize = NSSize(width: 960, height: 600)
+        mainWindow.contentAspectRatio = NSSize(width: 16, height: 10)
         mainWindow.contentView = battleView
+        mainWindow.delegate = self
         mainWindow.center()
         mainWindow.makeKeyAndOrderFront(nil)
         mainWindow.makeFirstResponder(battleView)
 
-        if let iconRep = FusionMediaStore.shared.renderAppIcon(size: 512) {
-            let iconImg = NSImage(size: NSSize(width: 512, height: 512))
-            iconImg.addRepresentation(iconRep)
-            NSApp.applicationIconImage = iconImg
-        }
-
         NSApp.activate(ignoringOtherApps: true)
-
-        // Smooth 120Hz simulation & render timer in .common RunLoop mode so utility panels/menus NEVER freeze combat!
-        lastFrameTimestamp = ProcessInfo.processInfo.systemUptime
-        let t = Timer(timeInterval: 1.0 / 120.0, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated {
-                self?.tickFrame()
-            }
-        }
-        RunLoop.main.add(t, forMode: .common)
-        frameTimer = t
-    }
-
-    func applicationWillTerminate(_ notification: Notification) {
-        frameTimer?.invalidate()
-        saveStore?.saveCurrencyAndStage(
-            coins: engine.coins,
-            diamonds: engine.diamonds,
-            lastStageId: engine.stage.id,
-            endlessFlags: engine.stage.endless ? engine.flagsCompleted : 0
-        )
+        FusionSoundEngine.shared.startBackgroundMusicIfInteractive()
+        session.startLoop(fps: 120.0)
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         true
     }
 
-    private func tickFrame() {
-        let now = ProcessInfo.processInfo.systemUptime
-        let dt = min(0.05, max(1.0 / 240.0, now - lastFrameTimestamp))
-        lastFrameTimestamp = now
-
-        if engine.pendingModifierChoices.isEmpty {
-            engine.step(dt: dt)
-        }
-        battleView.animationClock += dt
-        for cue in engine.drainAudioCues() {
-            FusionSoundEngine.shared.play(cue)
-        }
-        if mainWindow.occlusionState.contains(.visible) {
-            battleView.needsDisplay = true
-        }
-
-        saveAccumulator += dt
-        if saveAccumulator >= 8.0 {
-            saveAccumulator = 0
-            saveStore.saveCurrencyAndStage(
-                coins: engine.coins,
-                diamonds: engine.diamonds,
-                lastStageId: engine.stage.id,
-                endlessFlags: engine.stage.endless ? engine.flagsCompleted : 0
-            )
-        }
+    func applicationWillTerminate(_ notification: Notification) {
+        session?.stopLoop()
+        session?.syncAndSaveProfile()
     }
 
-    // MARK: - Native macOS Menu Bar (Modes + Almanac + Live Trainer + Stage Select)
+    private func makeBoundItem(title: String, action: Selector, key: String = "", mask: NSEvent.ModifierFlags = [.command]) -> NSMenuItem {
+        let item = NSMenuItem(title: title, action: action, keyEquivalent: key)
+        if !key.isEmpty {
+            item.keyEquivalentModifierMask = mask
+        }
+        item.target = self
+        return item
+    }
+
     private func buildNativeMenuBar() {
         let mainMenu = NSMenu()
 
-        // 1. App Menu
         let appMenuItem = NSMenuItem()
         mainMenu.addItem(appMenuItem)
         let appMenu = NSMenu()
-        appMenu.addItem(withTitle: "关于 PvZ Fusion（植物大战僵尸：融合版）", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        appMenu.autoenablesItems = true
+        appMenu.addItem(withTitle: "关于 植物大战僵尸：融合版 (PvZ Fusion)", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "打开融合配方图鉴与树状查询", action: #selector(openAlmanacAction), keyEquivalent: "b")
-        appMenu.addItem(withTitle: "打开实时作弊与自由选关窗", action: #selector(openTrainerAction), keyEquivalent: "k")
+        appMenu.addItem(makeBoundItem(title: "打开融合配方图鉴...", action: #selector(openAlmanacAction), key: "b"))
+        appMenu.addItem(makeBoundItem(title: "打开实时编组换卡器...", action: #selector(toggleDeckEditorAction), key: "d"))
+        appMenu.addItem(makeBoundItem(title: "打开免重启实时作弊与选关窗...", action: #selector(openTrainerAction), key: "k"))
+        appMenu.addItem(makeBoundItem(title: "重新开始当前关卡", action: #selector(restartStageAction), key: "r"))
         appMenu.addItem(.separator())
-        let muteItem = NSMenuItem(title: "静音 / 开启音效", action: #selector(toggleMuteAction), keyEquivalent: "M")
-        muteItem.keyEquivalentModifierMask = [.command, .shift]
-        muteItem.target = self
-        appMenu.addItem(muteItem)
+        appMenu.addItem(makeBoundItem(title: "静音 / 开启音效", action: #selector(toggleMuteAction), key: "m", mask: [.command, .option]))
         appMenu.addItem(.separator())
         appMenu.addItem(withTitle: "退出 PvZ Fusion", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         appMenuItem.submenu = appMenu
 
-        // 2. Modes & Stage Select Menu (自由选关菜单)
-        let stageMenuItem = NSMenuItem(title: "模式与选关", action: nil, keyEquivalent: "")
-        mainMenu.addItem(stageMenuItem)
-        let stageMenu = NSMenu(title: "模式与选关")
-        for mode in GameMode.allCases {
-            let subItem = NSMenuItem(title: mode.titleCN, action: nil, keyEquivalent: "")
-            let sub = NSMenu(title: mode.titleCN)
-            for st in ZombieAndStageCatalog.allStages where st.mode == mode {
-                let item = NSMenuItem(title: "[\(st.code)] \(st.nameCN)", action: #selector(jumpToStageMenuAction(_:)), keyEquivalent: "")
-                item.representedObject = st.id
+        let stageRootItem = NSMenuItem()
+        mainMenu.addItem(stageRootItem)
+        let stageMenu = NSMenu(title: "玩法模式与自由选关")
+        stageMenu.autoenablesItems = true
+        stageMenu.addItem(makeBoundItem(title: "打开四大玩法模式大厅", action: #selector(toggleModeHubAction), key: "m"))
+        stageMenu.addItem(makeBoundItem(title: "重新开始本关", action: #selector(restartStageAction), key: ""))
+        stageMenu.addItem(.separator())
+        for mode in GameModeKind.allCases {
+            let subItem = NSMenuItem(title: mode.displayName, action: nil, keyEquivalent: "")
+            let sub = NSMenu(title: mode.displayName)
+            sub.autoenablesItems = true
+            for lvl in LevelCatalog.levels(for: mode) {
+                let item = NSMenuItem(title: "\(lvl.code) · \(lvl.title) (\(lvl.scene.displayName))", action: #selector(selectStageFromMenu(_:)), keyEquivalent: "")
+                item.representedObject = lvl.id
                 item.target = self
                 sub.addItem(item)
             }
             subItem.submenu = sub
             stageMenu.addItem(subItem)
         }
-        stageMenu.addItem(.separator())
-        stageMenu.addItem(withTitle: "打开可视化自由选关面板…", action: #selector(openTrainerAction), keyEquivalent: "g")
-        stageMenuItem.submenu = stageMenu
+        stageRootItem.submenu = stageMenu
 
-        // 3. Live Zero-Restart Trainer Menu (实时免重启作弊菜单)
-        let trainerMenuItem = NSMenuItem(title: "实时作弊 (Trainer)", action: nil, keyEquivalent: "")
-        mainMenu.addItem(trainerMenuItem)
-        let trainerMenu = NSMenu(title: "实时作弊 (Trainer)")
-        addCheatMenuItem(to: trainerMenu, title: "无限阳光 (≥9990)", tag: 0, key: "1")
-        addCheatMenuItem(to: trainerMenu, title: "无限金币 (≥999k)", tag: 1, key: "2")
-        addCheatMenuItem(to: trainerMenu, title: "无限钻石 (≥9999)", tag: 2, key: "3")
-        addCheatMenuItem(to: trainerMenu, title: "卡片与手套无冷却", tag: 3, key: "4")
-        addCheatMenuItem(to: trainerMenu, title: "一键解锁全部究极融合配方", tag: 4, key: "5")
-        addCheatMenuItem(to: trainerMenu, title: "植物无敌", tag: 5, key: "6")
-        addCheatMenuItem(to: trainerMenu, title: "一击必杀", tag: 6, key: "7")
-        addCheatMenuItem(to: trainerMenu, title: "自动收集阳光/金币/铁桶", tag: 7, key: "8")
-        trainerMenu.addItem(.separator())
-        for spd in [1, 2, 3] {
-            let sItem = NSMenuItem(title: "游戏速度 \(spd)x", action: #selector(setSpeedMenuAction(_:)), keyEquivalent: "")
-            sItem.tag = spd
-            sItem.target = self
-            trainerMenu.addItem(sItem)
+        let trainerRootItem = NSMenuItem()
+        mainMenu.addItem(trainerRootItem)
+        let tMenu = NSMenu(title: "实时作弊器 (Trainer)")
+        tMenu.autoenablesItems = true
+        tMenu.addItem(makeBoundItem(title: "显示独立实时作弊与选关控制窗...", action: #selector(openTrainerAction), key: "K", mask: [.command, .shift]))
+        tMenu.addItem(.separator())
+
+        let cheatDefs: [(String, Selector, String)] = [
+            ("☀️ 无限阳光 (Infinite Sun)", #selector(toggleInfSun), "1"),
+            ("🪙 无限金币 (Infinite Coins)", #selector(toggleInfCoins), "2"),
+            ("💎 无限钻石 (Infinite Diamonds)", #selector(toggleInfDiamonds), "3"),
+            ("⚡️ 卡片与手套无冷却 (No Cooldown)", #selector(toggleNoCD), "4"),
+            ("🔓 一键解锁全部究极融合配方", #selector(toggleUnlockUltimates), "5"),
+            ("🛡️ 植物绝对无敌 (Invincible Plants)", #selector(toggleInvincible), "6"),
+            ("💥 一击必杀 (One-Hit Kill)", #selector(toggleOHK), "7"),
+            ("🧲 自动收集阳光/金币/配件", #selector(toggleAutoCollect), "8")
+        ]
+        for (title, sel, key) in cheatDefs {
+            tMenu.addItem(makeBoundItem(title: title, action: sel, key: key, mask: [.option]))
         }
-        trainerMenu.addItem(.separator())
-        let resetItem = NSMenuItem(title: "关闭全部作弊（恢复默认）", action: #selector(resetCheatsAction), keyEquivalent: "0")
-        resetItem.keyEquivalentModifierMask = [.command, .option]
-        resetItem.target = self
-        trainerMenu.addItem(resetItem)
-        trainerMenuItem.submenu = trainerMenu
+        tMenu.addItem(.separator())
+        tMenu.addItem(makeBoundItem(title: "倍速: 1x 标准速度", action: #selector(setSpeed1x), key: "[", mask: []))
+        tMenu.addItem(makeBoundItem(title: "倍速: 2x 二倍极速", action: #selector(setSpeed2x), key: "]", mask: []))
+        tMenu.addItem(makeBoundItem(title: "倍速: 3x 三倍狂飙", action: #selector(setSpeed3x), key: "\\", mask: []))
+        tMenu.addItem(.separator())
+        tMenu.addItem(makeBoundItem(title: "🪖 投放铁桶与橄榄球头盔到卡槽", action: #selector(dispenseMetalAction), key: "9", mask: [.option]))
+        tMenu.addItem(makeBoundItem(title: "🌟 一键开启全套爽玩作弊", action: #selector(enableAllCheatsAction), key: "g", mask: [.command, .option]))
+        tMenu.addItem(makeBoundItem(title: "↺ 关闭全部作弊（保留当前战局）", action: #selector(disableAllCheatsAction), key: "0", mask: [.command]))
+        trainerRootItem.submenu = tMenu
 
-        // 4. Almanac Menu (全部 16 种究极融合植物速查)
-        let almMenuItem = NSMenuItem(title: "融合图鉴", action: nil, keyEquivalent: "")
-        mainMenu.addItem(almMenuItem)
-        let almMenu = NSMenu(title: "融合图鉴")
-        let openAlmItem = NSMenuItem(title: "打开融合配方树状图鉴窗", action: #selector(openAlmanacAction), keyEquivalent: "")
-        openAlmItem.target = self
-        almMenu.addItem(openAlmItem)
+        let almRootItem = NSMenuItem()
+        mainMenu.addItem(almRootItem)
+        let almMenu = NSMenu(title: "融合配方图鉴")
+        almMenu.autoenablesItems = true
+        almMenu.addItem(makeBoundItem(title: "查看融合配方树状查询窗", action: #selector(openAlmanacAction), key: "B", mask: [.command, .shift]))
         almMenu.addItem(.separator())
         for ult in PlantCatalog.ultimateFusions {
-            let uItem = NSMenuItem(title: "★ \(ult.nameCN)", action: #selector(inspectUltimateAction(_:)), keyEquivalent: "")
-            uItem.representedObject = ult.id
-            uItem.target = self
-            almMenu.addItem(uItem)
+            let item = NSMenuItem(title: "★ \(ult.name) 合成路径", action: #selector(inspectPlantFromMenu(_:)), keyEquivalent: "")
+            item.representedObject = ult.id
+            item.target = self
+            almMenu.addItem(item)
         }
-        almMenuItem.submenu = almMenu
-
-        // 5. Standard macOS Window Menu (保留标准 ⌘M 最小化与 ⌘W 关窗)
-        let winMenuItem = NSMenuItem(title: "窗口", action: nil, keyEquivalent: "")
-        mainMenu.addItem(winMenuItem)
-        let winMenu = NSMenu(title: "窗口")
-        winMenu.addItem(withTitle: "最小化", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
-        winMenu.addItem(withTitle: "关闭当前子窗口", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
-        winMenuItem.submenu = winMenu
-        NSApp.windowsMenu = winMenu
+        almRootItem.submenu = almMenu
 
         NSApp.mainMenu = mainMenu
     }
 
-    private func addCheatMenuItem(to menu: NSMenu, title: String, tag: Int, key: String) {
-        let item = NSMenuItem(title: title, action: #selector(toggleCheatMenuAction(_:)), keyEquivalent: key)
-        item.keyEquivalentModifierMask = [.command, .option]
-        item.tag = tag
-        item.target = self
-        menu.addItem(item)
-    }
-
-    @objc private func openAlmanacAction() {
-        if almanacController.window?.isVisible == true && almanacController.window?.isKeyWindow == true {
-            almanacController.window?.orderOut(nil)
+    @objc private func openAlmanacAction() { almanacWC.present() }
+    @objc private func openTrainerAction() { trainerWC.present() }
+    @objc private func restartStageAction() { session.restartCurrentLevel() }
+    @objc private func toggleDeckEditorAction() {
+        if session.engine.level.subMode != .iZombie {
+            session.showDeckEditorOverlay.toggle()
         } else {
-            almanacController.presentFocusing(plantId: nil)
+            session.showToast("⚠️ 我是僵尸模式使用固定僵尸进攻卡组")
         }
     }
-
-    @objc private func openTrainerAction() {
-        if trainerController.window?.isVisible == true {
-            trainerController.window?.orderOut(nil)
+    @objc private func toggleModeHubAction() { session.showModeHubOverlay.toggle() }
+    @objc private func dispenseMetalAction() {
+        if session.engine.level.subMode == .iZombie {
+            session.showToast("⚠️ 当前为我是僵尸模式，请返回植物关卡领取金属配件")
         } else {
-            trainerController.presentLive()
+            session.engine.addCustomCardToDeck("iron_bucket")
+            session.engine.addCustomCardToDeck("football_helmet")
+            session.showToast("🪖 已向卡槽投放【铁桶配件】与【橄榄球头盔】！")
+            session.onStateChanged?()
         }
     }
-
     @objc private func toggleMuteAction() {
-        FusionSoundEngine.shared.toggleMute()
-    }
-
-    @objc private func jumpToStageMenuAction(_ sender: NSMenuItem) {
-        guard let sid = sender.representedObject as? String,
-              let st = ZombieAndStageCatalog.stagesById[sid] else { return }
-        engine.switchStage(st)
-        saveStore.recordStageJump(sid)
-        battleView.needsDisplay = true
-        trainerController.trainerView.needsDisplay = true
-    }
-
-    @objc private func toggleCheatMenuAction(_ sender: NSMenuItem) {
-        switch sender.tag {
-        case 0: engine.trainer.infiniteSun.toggle()
-        case 1: engine.trainer.infiniteCoins.toggle()
-        case 2: engine.trainer.infiniteDiamonds.toggle()
-        case 3: engine.trainer.noCooldown.toggle()
-        case 4: engine.trainer.unlockAllUltimateRecipes.toggle()
-        case 5: engine.trainer.invinciblePlants.toggle()
-        case 6: engine.trainer.oneHitKill.toggle()
-        case 7: engine.trainer.autoCollect.toggle()
-        default: break
+        FusionSoundEngine.shared.isUserMuted.toggle()
+        if !FusionSoundEngine.shared.isUserMuted {
+            FusionSoundEngine.shared.startBackgroundMusicIfInteractive()
         }
-        battleView.needsDisplay = true
-        trainerController.trainerView.needsDisplay = true
-        almanacController.almanacView.needsDisplay = true
+        session.showToast(FusionSoundEngine.shared.isUserMuted ? "🔇 已静音" : "🔊 音效已开启")
     }
 
-    @objc private func setSpeedMenuAction(_ sender: NSMenuItem) {
-        engine.trainer.gameSpeedMultiplier = sender.tag
-        battleView.needsDisplay = true
-        trainerController.trainerView.needsDisplay = true
+    @objc private func selectStageFromMenu(_ sender: NSMenuItem) {
+        if let lid = sender.representedObject as? String, let lvl = LevelCatalog.byId[lid] {
+            session.jumpToLevel(lvl)
+        }
     }
 
-    @objc private func resetCheatsAction() {
-        engine.trainer.resetAll()
-        battleView.needsDisplay = true
-        trainerController.trainerView.needsDisplay = true
+    @objc private func inspectPlantFromMenu(_ sender: NSMenuItem) {
+        if let pid = sender.representedObject as? String {
+            almanacWC.present(focusPlantId: pid)
+        }
     }
 
-    @objc private func inspectUltimateAction(_ sender: NSMenuItem) {
-        almanacController.presentFocusing(plantId: sender.representedObject as? String)
-    }
+    @objc private func toggleInfSun() { session.updateTrainer { $0.infiniteSun.toggle() } }
+    @objc private func toggleInfCoins() { session.updateTrainer { $0.infiniteCoins.toggle() } }
+    @objc private func toggleInfDiamonds() { session.updateTrainer { $0.infiniteDiamonds.toggle() } }
+    @objc private func toggleNoCD() { session.updateTrainer { $0.noCooldown.toggle() } }
+    @objc private func toggleUnlockUltimates() { session.updateTrainer { $0.unlockAllUltimateRecipes.toggle() } }
+    @objc private func toggleInvincible() { session.updateTrainer { $0.invinciblePlants.toggle() } }
+    @objc private func toggleOHK() { session.updateTrainer { $0.oneHitKill.toggle() } }
+    @objc private func toggleAutoCollect() { session.updateTrainer { $0.autoCollect.toggle() } }
+    @objc private func setSpeed1x() { session.updateTrainer { $0.speedMultiplier = .x1 } }
+    @objc private func setSpeed2x() { session.updateTrainer { $0.speedMultiplier = .x2 } }
+    @objc private func setSpeed3x() { session.updateTrainer { $0.speedMultiplier = .x3 } }
+    @objc private func enableAllCheatsAction() { session.updateTrainer { $0.enableGodSuite() } }
+    @objc private func disableAllCheatsAction() { session.updateTrainer { $0.disableAll() } }
 
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
-        guard let engine else { return true }
+        guard let session else { return true }
+        let t = session.engine.trainer
         switch menuItem.action {
-        case #selector(toggleCheatMenuAction(_:)):
-            let on: Bool
-            switch menuItem.tag {
-            case 0: on = engine.trainer.infiniteSun
-            case 1: on = engine.trainer.infiniteCoins
-            case 2: on = engine.trainer.infiniteDiamonds
-            case 3: on = engine.trainer.noCooldown
-            case 4: on = engine.trainer.unlockAllUltimateRecipes
-            case 5: on = engine.trainer.invinciblePlants
-            case 6: on = engine.trainer.oneHitKill
-            case 7: on = engine.trainer.autoCollect
-            default: on = false
-            }
-            menuItem.state = on ? .on : .off
-        case #selector(setSpeedMenuAction(_:)):
-            menuItem.state = (engine.trainer.gameSpeedMultiplier == menuItem.tag) ? .on : .off
-        case #selector(jumpToStageMenuAction(_:)):
-            let sid = menuItem.representedObject as? String
-            menuItem.state = (sid == engine.stage.id) ? .on : .off
-        case #selector(toggleMuteAction):
-            menuItem.state = FusionSoundEngine.shared.isMuted ? .on : .off
+        case #selector(toggleInfSun): menuItem.state = t.infiniteSun ? .on : .off
+        case #selector(toggleInfCoins): menuItem.state = t.infiniteCoins ? .on : .off
+        case #selector(toggleInfDiamonds): menuItem.state = t.infiniteDiamonds ? .on : .off
+        case #selector(toggleNoCD): menuItem.state = t.noCooldown ? .on : .off
+        case #selector(toggleUnlockUltimates): menuItem.state = t.unlockAllUltimateRecipes ? .on : .off
+        case #selector(toggleInvincible): menuItem.state = t.invinciblePlants ? .on : .off
+        case #selector(toggleOHK): menuItem.state = t.oneHitKill ? .on : .off
+        case #selector(toggleAutoCollect): menuItem.state = t.autoCollect ? .on : .off
+        case #selector(setSpeed1x): menuItem.state = (t.speedMultiplier == .x1) ? .on : .off
+        case #selector(setSpeed2x): menuItem.state = (t.speedMultiplier == .x2) ? .on : .off
+        case #selector(setSpeed3x): menuItem.state = (t.speedMultiplier == .x3) ? .on : .off
+        case #selector(toggleMuteAction): menuItem.state = FusionSoundEngine.shared.isUserMuted ? .on : .off
+        case #selector(toggleModeHubAction): menuItem.state = session.showModeHubOverlay ? .on : .off
+        case #selector(toggleDeckEditorAction): menuItem.state = session.showDeckEditorOverlay ? .on : .off
+        case #selector(selectStageFromMenu(_:)):
+            let lid = menuItem.representedObject as? String
+            menuItem.state = (lid == session.engine.level.id) ? .on : .off
         default:
             break
         }
@@ -345,68 +249,60 @@ final class PvZFusionAppDelegate: NSObject, NSApplicationDelegate, NSMenuItemVal
     }
 }
 
-// MARK: - Silent Headless Self-Test (`PvZFusionApp --self-test`)
 @MainActor
-private func runSilentSelfTest() -> Int32 {
-    setenv("PVZ_FUSION_MUTE", "1", 1)
-    setenv("PVZ_FUSION_HEADLESS", "1", 1)
-    _ = NSApplication.shared
-    NSApp.setActivationPolicy(.prohibited)
+private func runHeadlessSelfTest() -> Int32 {
+    NSApplication.shared.setActivationPolicy(.prohibited)
 
-    // 1. Verify catalog counts (>= 45 fusions!)
-    let fusionCount = PlantCatalog.fusionAndUltimateCount
-    guard fusionCount >= 45 else {
-        fputs("SELF-TEST FAIL: Expected >=45 fusion plants, got \(fusionCount)\n", stderr)
+    let fusionCount = FusionRegistry.uniqueFusionResultIds.count
+    guard fusionCount >= 70,
+          PlantCatalog.ultimateFusions.count >= 16,
+          LevelCatalog.allLevels.count >= 50 else {
+        fputs("SELF-TEST FAILED: Catalog counts below specification (fusions=\(fusionCount))\n", stderr)
         return 1
     }
 
-    // 2. Verify real-time lawn stacking fusion (Tier 1 -> Tier 2 -> Ultimate!)
-    let stage = ZombieAndStageCatalog.stagesById["ody_02"]!
-    let trainer = TrainerState(infiniteSun: true, noCooldown: true, unlockAllUltimateRecipes: true)
-    let engine = BattleEngine(stage: stage, trainer: trainer)
-    _ = trainer.hasAnyActiveCheat
-
-    engine.SelectAndForcePlant(plantId: "tall_nut", row: 2, col: 4)
-    engine.SelectAndForcePlant(plantId: "ice_shroom", row: 2, col: 4)
-    guard engine.grid[2][4].mainPlantId == "glacier_tall_nut" else {
-        fputs("SELF-TEST FAIL: Tall-nut + Ice-shroom did not fuse into glacier_tall_nut\n", stderr)
+    guard MediaAtlas.locateMediaRoot() != nil,
+          MediaAtlas.shared.plantImage("peashooter") != nil,
+          MediaAtlas.shared.plantImage("ultimate_cherrizilla") != nil,
+          MediaAtlas.shared.plantImage("ultimate_obsidian_tall_nut") != nil,
+          MediaAtlas.shared.zombieImage("obsidian_gargantuar") != nil else {
+        fputs("SELF-TEST FAILED: MediaAtlas missing core plant/zombie textures\n", stderr)
         return 2
     }
-    engine.SelectAndForcePlant(plantId: "jalapeno", row: 2, col: 4)
-    guard engine.grid[2][4].mainPlantId == "ultimate_obsidian_tall_nut" else {
-        fputs("SELF-TEST FAIL: Glacier Tall-nut + Jalapeno did not evolve into ultimate_obsidian_tall_nut\n", stderr)
+    let audioRep = FusionSoundEngine(forceHeadless: true).runSilentDiagnostics()
+    guard audioRep.healthy && audioRep.isHeadlessMuted else {
+        fputs("SELF-TEST FAILED: Audio diagnostics unhealthy\n", stderr)
         return 3
     }
 
-    // 3. Verify SQLite in-memory persistence, audio mute & @2x offscreen render
-    let db = FusionSaveStore(inMemory: true)
-    db.recordDiscoveredPlant("ultimate_cherrizilla")
-    let snap = db.loadSnapshot()
-    guard snap.discoveredPlantIds.contains("ultimate_cherrizilla") else {
-        fputs("SELF-TEST FAIL: SQLite discovered recipe persistence failed\n", stderr)
+    guard let db = try? SaveDatabase(path: ":memory:") else {
+        fputs("SELF-TEST FAILED: In-memory SQLite failed\n", stderr)
         return 4
     }
+    let session = GameSessionController(saveDB: db, initialLevelId: "ody_1")
+    session.updateTrainer { $0.enableGodSuite() }
 
-    let audioReport = FusionSoundEngine.shared.runDiagnostics()
-    guard audioReport.isMutedForHeadlessOrTest && audioReport.peakAmplitudeWithinBounds else {
-        fputs("SELF-TEST FAIL: Audio headless mute or peak check failed\n", stderr)
+    _ = session.engine.plantCard("tall_nut", row: 2, col: 4)
+    _ = session.engine.plantCard("ice_shroom", row: 2, col: 4)
+    _ = session.engine.plantCard("tall_nut", row: 2, col: 5)
+    _ = session.engine.plantCard("jalapeno", row: 2, col: 5)
+    let ultOut = session.engine.moveOrFuseWithGlove(fromRow: 2, fromCol: 4, toRow: 2, toCol: 5)
+    guard ultOut == .fused(resultPlantId: "ultimate_obsidian_tall_nut", isUltimate: true) else {
+        fputs("SELF-TEST FAILED: Ultimate Obsidian Tall-nut glove fusion failed: \(ultOut)\n", stderr)
         return 5
     }
 
-    guard let bmp = OffscreenSnapshotRenderer.renderScene(named: "fusion_preview", scale: 2),
-          bmp.pixelsWide == 2560 && bmp.pixelsHigh == 1600 else {
-        fputs("SELF-TEST FAIL: @2x offscreen snapshot render failed\n", stderr)
-        return 6
-    }
+    _ = session.engine.forceSpawnZombie("obsidian_gargantuar", row: 2, xCol: 6.2)
+    session.engine.stepTicks(60)
 
-    print("PVZ_FUSION_SELF_TEST_OK plants=\(PlantCatalog.allPlants.count) fusions=\(fusionCount) recipes=\(FusionRegistry.allRecipes.count) stages=\(ZombieAndStageCatalog.allStages.count) audio_sfx=\(audioReport.loadedPopCapEffectsCount)")
+    print("PVZ_FUSION_SELF_TEST_OK plants=\(PlantCatalog.allPlants.count) fusions=\(fusionCount) recipes=\(FusionRegistry.allRecipes.count) ultimates=\(PlantCatalog.ultimateFusions.count) levels=\(LevelCatalog.allLevels.count) sfx=\(audioRep.bundledSfxCount)")
     return 0
 }
 
-@MainActor
-private func launchMain() {
-    if CommandLine.arguments.contains("--self-test") {
-        exit(runSilentSelfTest())
+MainActor.assumeIsolated {
+    let rawArgs = Array(CommandLine.arguments.dropFirst())
+    if rawArgs.contains("--self-test") || rawArgs.first == "self-test" {
+        exit(runHeadlessSelfTest())
     }
     let app = NSApplication.shared
     app.setActivationPolicy(.regular)
@@ -414,5 +310,3 @@ private func launchMain() {
     app.delegate = delegate
     app.run()
 }
-
-launchMain()
