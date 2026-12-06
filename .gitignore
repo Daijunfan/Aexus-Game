@@ -1,0 +1,9 @@
+.DS_Store
+.build/
+.swiftpm/
+dist/
+Discussion/
+Discussion_V2/
+*.xcodeproj
+__pycache__/
+*.pyc

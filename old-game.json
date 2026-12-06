@@ -1,0 +1,79 @@
+{
+  "id": "pirate-legion-treasure",
+  "title": "Pirate Legion Treasure",
+  "subtitle": "Nitrome's Mutiny (2008 Original Flash · macOS)",
+  "tagline": "Fling pirates across tropical islands, unleash all 15 original weapons, and switch effortlessly between Classic Original and Invincible God Mode.",
+  "editorialSummary": "Play Nitrome's authentic 2008 tactical pirate artillery classic Mutiny (4399《海盗军团抢宝藏》) 100% offline on macOS. A native Swift 6 host runs the original Flash SWF and a verified invincible god-mode SWF variant inside WKWebView with bundled Ruffle WASM, native AVAudioEngine stereo output, GameController support, and an instant 15-weapon guide overlay — preserving all 15 single-player Treasure Map levels, 18 two-player hotseat arenas, original pixel art, and Dave Cowen's soundtrack.",
+  "releaseYear": 2008,
+  "version": "2.0.0",
+  "developer": "Nitrome",
+  "category": "arcadeAction",
+  "playersBadge": "1–2 Players Tactical",
+  "frameRateBadge": "Native Flash timing (25 fps)",
+  "engineBadge": "Original SWF · Ruffle · WebKit",
+  "controllerSupport": true,
+  "accentHex": "#D62E30",
+  "secondaryAccentHex": "#FFB703",
+  "heroPaletteHexes": [
+    "#14213D",
+    "#1D6FA5",
+    "#D62E30",
+    "#FFB703"
+  ],
+  "appBundleName": "Pirate Legion Treasure.app",
+  "bundleIdentifier": "com.oldgames.piratelegiontreasure",
+  "cliExecutableName": "pirate-legion-treasure",
+  "packageScript": "scripts/package_app.sh",
+  "coverImage": "assets/cover.png",
+  "heroImage": "assets/hero.png",
+  "screenshots": [
+    "assets/shot1.png",
+    "assets/shot2.png",
+    "assets/shot3.png",
+    "assets/shot4.png"
+  ],
+  "originalSHA256": "85e108e8bd5b14edc46963fc733f4f8f6175c9f9bd9ee70bd28dfc74fd8b3ba1",
+  "godSHA256": "c2da90fff761f7b4f75a32cdc03f502bbe743b91bf65bd3b9bc9e2a942d8d70b",
+  "architectureHighlights": [
+    "100% authentic 2008 Nitrome Mutiny Flash SWF (550×400, 25 fps, all 15 1P campaign levels, 18 2P arenas, all 15 weapons, and Dave Cowen's original soundtrack)",
+    "One-click toggle between Classic Original SWF and verified Invincible God Mode SWF (Player 1 takes zero HP damage and starts with all 15 weapons infinite)",
+    "Pure offline Ruffle WebAssembly runtime inside a Swift 6 WKWebView with custom mutiny-local:// scheme, spoofSwfUrl sitelock bypass, and strict zero-egress CSP",
+    "Original Web Audio stereo mix bridged to native AVAudioEngine for crisp macOS playback",
+    "Native macOS toolbar with instant mode switch, restart, mute, fullscreen scaling, GameController camera mapping, and built-in 15-weapon guide overlay"
+  ],
+  "controls": [
+    {
+      "action": "Select Pirate / Slingshot Jump",
+      "keyboard": "Left Click & Drag Pirate, Release to Jump",
+      "controller": "Mouse / Trackpad Aim + Launch"
+    },
+    {
+      "action": "Open 5×3 Weapon Drawer & Aim",
+      "keyboard": "Click Top-Right WEAPONS Box, Drag Above Pirate",
+      "controller": "Mouse / Trackpad"
+    },
+    {
+      "action": "Scroll Battlefield Camera",
+      "keyboard": "Arrow Keys / Minimap Click",
+      "controller": "Left / Right Stick or D-Pad"
+    },
+    {
+      "action": "Toggle Original / God Mode",
+      "keyboard": "⌘G or Top Bar Button",
+      "controller": "Top Bar"
+    },
+    {
+      "action": "Restart / Mute / 15-Weapon Guide",
+      "keyboard": "⌘R · ⌘⌥M · ⌘/",
+      "controller": "Top Bar"
+    }
+  ],
+  "cliExamples": [
+    "pirate-legion-treasure info --json",
+    "pirate-legion-treasure verify-game --json",
+    "pirate-legion-treasure self-test",
+    "pirate-legion-treasure audio-check --json",
+    "pirate-legion-treasure snapshot --mode original --out /tmp/mutiny.png",
+    "pirate-legion-treasure launch --god-mode"
+  ]
+}
