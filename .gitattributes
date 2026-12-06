@@ -1,0 +1,5 @@
+# Preserve offline release payloads and their published SHA-256 manifests byte for byte.
+OriginalPlayer/editions/** -text
+OriginalPlayer/player/** -text
+*.png -text
+*.icns -text

@@ -1,51 +1,38 @@
-# Fireboy & Watergirl: The Forest Temple
+# 森林冰火人 1–6 神庙典藏合集
 
-A pure native **Swift 6 + AppKit + Metal 120 Hz + CoreGraphics @2x Retina + AVAudioEngine Real-Time DSP + SQLite3 WAL + GameController** 1:1 remake of Oslo Albet's 2009 classic *Fireboy & Watergirl 1: The Forest Temple* (`1280×900` logical chamber, `2560×1800` @2x Retina pipeline, zero Electron/WebView/Flash dependencies).
+macOS 14 及以上。打开 Fireboy and Watergirl.app，从大厅选择一部作品。前四部在本地 Ruffle 中运行原版 Flash 内容，元素、童话两部由 WKWebView 加载发行版 HTML5 程序和资源。整个游戏从 App 包内读取。
 
-## Architecture
+| 作品 | 启动格式 |
+| --- | --- |
+| 1 森林神庙 · The Forest Temple | SWF |
+| 2 光明神庙 · The Light Temple | SWF |
+| 3 冰冻神庙 · The Ice Temple | SWF |
+| 4 水晶神庙 · The Crystal Temple | SWF |
+| 5 元素神庙 · Elements | HTML5 |
+| 6 童话神庙 · Fairy Tales | HTML5 |
 
-- **`TempleCore`**: Deterministic `120 Hz` (`dt = 1/120s`) dual-character physics engine (`80ms` coyote time, `100ms` jump buffer, variable short-hop cut, smooth `45°` & `26.57°` mossy stone slopes, rigid-body carved stone blocks, directional levers, parallel OR/AND pressure buttons, zero-slip moving platforms with anti-crush safety, rising wind shafts, RLE Ghost replay engine, and `TempleAutoSolver` cooperative planner).
-- **`TempleLevels`**: Complete **32-level** Forest Temple campaign across the authentic `1 → 2 → 3 → 4` five-branch Temple Map DAG — **Hexagon** (Standard Cooperative), **Triangle** (Simultaneous Mirrored), and **Cut-Diamond** (Green Emerald Vault) chambers, plus `TempleLevelVerifier`.
-- **`TempleRenderer`**: `120 Hz` @2x Retina procedural Forest Temple warm olive-ochre stone masonry, dark brick cavern walls, flickering torches, animated multi-wave lava/water/bubbling-mud basins, expressive chibi Fireboy & Watergirl rigs with animated flame crown & flowing water ponytail, interactive 32-node Temple Map, vine-wrapped carved stone timer HUD, Victory/Retry/Pause stone tablets, and multi-resolution macOS `AppIcon`.
-- **`TempleAudio`**: Thread-safe zero-allocation `AVAudioEngine` DSP synthesizer (`OSAllocatedUnfairLock`) featuring a 16-bar rosewood marimba, kalimba, bamboo flute, tribal Udu/hand-drum soundtrack with Schroeder stone cavern reverb, 14 procedural SFX cues, and silent offline waveform diagnostics.
-- **`TempleStorage`**: Native C `SQLite3` WAL database (`~/Library/Application Support/FireboyWatergirl/temple.sqlite3`) persisting 32-level progress, best clear times, gem counts, A/B/C ranks, settings, and deterministic Ghost replays.
-- **`TempleApp` (`FireboyWatergirlApp`)**: Native macOS `CADisplayLink` (`60..120 Hz` ProMotion) Metal window with 4-Rook RGSS scaling, zero-ghosting concurrent `WASD + Arrow Keys` (2IP SOCD) + dual `GCController` gamepad input, mouse hover/click hit-testing, and silent `--self-test` verification.
-- **`TempleCLI` (`fireboy-watergirl`)**: Scriptable headless Unix CLI for level auditing, deterministic 2-player simulation, @2x Retina snapshot export, icon/asset rendering, silent DSP audio checks, 120Hz benchmarking, and SQLite stats inspection.
-- **`TempleTests`**: Automated Swift Testing suite verifying 32-level solvability & topology, hazard matrices, slopes, rigid-body stone blocks, levers/buttons/anti-crush, deterministic Ghost replays, DSP audio bounds, and SQLite WAL persistence.
+## 操作
 
-## Controls
+火娃用 ← / → 移动、↑ 跳跃。冰娃用 A / D 移动、W 跳跃。连接两只扩展布局手柄后，第一只控制火娃，第二只控制冰娃，可使用方向键或左摇杆移动和 A 键跳跃。童话神庙的精灵需要按住鼠标拖动。游戏上方可随时切换无敌或解锁当前作品的整张地图。解锁进度会保存。⌘/ 显示独立键位窗，⌘1 返回大厅。
 
-- **Fireboy**: `←` / `→` Move, `↑` Jump
-- **Watergirl**: `A` / `D` Move, `W` Jump
-- **Instant Retry**: `R` (or `Space` on the Game Over stone tablet)
-- **Pause / Temple Map**: `Esc`
-- **Shortcuts**: `Cmd+M` Toggle Music, `Cmd+G` Toggle Ghost Run, `Cmd+F` Fullscreen
-- **Controllers**: Up to two `GCController` gamepads mapped automatically to Fireboy & Watergirl
+## 来源与运行结构
 
-## CLI Reference
+- `editions.json` 记录逐部原始入口的来源、SHA-256 和本地适配入口的 SHA-256。前四部保留未改写的 `original.swf` 与可运行的 `local.swf`。Flash 本地版本保留原作时间轴、图像、碰撞、地图与音乐，启动流程、运行时接口和危险液体判断经过适配。SWF 来源为按提交固定的游戏存档。
+- 第五、六部保留 GameDistribution 的 `original.js`、游戏数据、美术与声音。运行用的 `game.js` 接入本地存储、操作和危险液体开关。`publisher.sha256` 是原始文件逐项指纹清单，对清单本身做 SHA-256 得到 `packageSHA256`。本地适配程序不计入该指纹。
+- 原生壳由 AppKit、GameController 和 WKWebView 组成。专用 URL scheme 在 App 包内解析资源。外部赞助商跳转和在线广告服务不可用，原作标题画面中的标识予以保留。Ruffle 播放器与许可证在 `OriginalPlayer/player/`。
+- `assets/` 中的标题、地图、首关截图均由原版游戏静音离屏输出。大厅与键位窗取自原生视图，图标使用森林神庙的角色素材。CLI 的 snapshot 导出这些已验收的 2 倍分辨率画面。
 
-```bash
-# List all 32 Forest Temple chambers and metadata
-fireboy-watergirl list-levels [--json]
+## 编译与核验
 
-# Verify 32-level geometry, reachability, gem counts, and category contracts
-fireboy-watergirl verify-levels [--level <1..32>] [--json]
-
-# Run deterministic 120Hz 2-player clear simulations
-fireboy-watergirl simulate [--level <1..32|showcase|all-demos|all>] [--max-seconds 90] [--json]
-
-# Export headless @2x Retina (2560x1800) snapshots or Old Games Hub assets (never steals focus)
-fireboy-watergirl snapshot --scene <title|map|level|victory|gameover|pause|assets|all> [--level <1..32>] --out <path> [--json]
-
-# Render native squircle AppIcon PNG (1024px default)
-fireboy-watergirl render-icon --out /tmp/fbwg_icon.png --size 1024 [--json]
-
-# Run silent offline DSP audio diagnostics (RMS, peak, zero clipping)
-fireboy-watergirl audio-check [--json]
-
-# Benchmark 120Hz physics tick time and 2560x1800 Retina frame rendering
-fireboy-watergirl bench [--frames 600] [--render-frames 60] [--level <1..32>] [--json]
-
-# Inspect SQLite WAL player progress and A/B/C rank summary
-fireboy-watergirl stats [--db <sqlite_path>] [--json]
+```sh
+scripts/package_app.sh --stage-only
+scripts/package_app.sh
+~/.local/bin/fireboy-watergirl --self-test
+~/.local/bin/fireboy-watergirl list-editions --json
+~/.local/bin/fireboy-watergirl launch --edition 6
+~/.local/bin/fireboy-watergirl snapshot --edition 2 --scene map --scale 2 --out light-map.png
 ```
+
+打包使用 SwiftPM release 与本机 ad hoc 签名。安装脚本先验证候选包再替换既有安装，出现错误时恢复旧安装。`--self-test` 核对资源指纹，并以无窗口、静音的 WebKit 实例逐部验证标题、地图及首关双人移动。
+
+复跑浏览器验收需要本机 Chrome、Node.js 22.12 或更高版本。在 `scripts` 中运行 `npm ci`，再从项目根目录运行 `node scripts/verify.cjs`。可以用 `CHROME` 指定浏览器程序，`TEMPLE_RESOURCES` 指定已打包的 OriginalPlayer，`TEMPLE_REPORT` 指定输出目录。设置 `TEMPLE_FRESH_SAVE=1` 可从空白存档用实际画布点击进入第一间可玩房间。同时设置 `TEMPLE_FOUR_KEYS=1` 可用四键组合检查两名角色是否在同一采样内横移和起跳。浏览器验收覆盖地图解锁与保存、首关并发移动、手柄输入通道、无敌切换及后段地图选关。每种液体通过原作接触处理逻辑测试。测试记录可在 `audits/` 核对。实物手柄与键盘硬件 rollover 取决于玩家设备。

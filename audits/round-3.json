@@ -1,0 +1,1268 @@
+[
+  {
+    "edition": 1,
+    "errors": [],
+    "outside": [],
+    "title": {
+      "scene": "title",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 32,
+      "unlocked": 1
+    },
+    "map": {
+      "scene": "map",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 32,
+      "unlocked": 1
+    },
+    "unlocked": {
+      "scene": "map",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 32,
+      "unlocked": 32
+    },
+    "before": {
+      "dead": [
+        false,
+        false
+      ],
+      "scene": "level",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 32,
+      "unlocked": 32,
+      "xy": [
+        2,
+        26.70507098843361,
+        2,
+        22.70507098843361
+      ]
+    },
+    "after": {
+      "dead": [
+        false,
+        false
+      ],
+      "scene": "level",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 32,
+      "unlocked": 32,
+      "xy": [
+        3.977402810414052,
+        26.70512,
+        3.977402810414052,
+        22.70512
+      ]
+    },
+    "pads": {
+      "dead": [
+        false,
+        false
+      ],
+      "scene": "level",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 32,
+      "unlocked": 32,
+      "xy": [
+        3.317386151453988,
+        26.69752427968811,
+        3.317386151453988,
+        22.69752427968811
+      ]
+    },
+    "hazards": [
+      {
+        "shield": true,
+        "result": [
+          {
+            "fluid": "water",
+            "legs": "firelegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": true,
+            "water": false
+          },
+          {
+            "fluid": "fire",
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": true,
+            "water": false
+          },
+          {
+            "fluid": "black",
+            "legs": "firelegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": true,
+            "water": false
+          },
+          {
+            "fluid": "black",
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": true,
+            "water": false
+          }
+        ]
+      },
+      {
+        "shield": false,
+        "result": [
+          {
+            "fluid": "water",
+            "legs": "firelegs",
+            "available": true,
+            "fire": true,
+            "originalFixture": true,
+            "water": false
+          },
+          {
+            "fluid": "fire",
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": true,
+            "water": true
+          },
+          {
+            "fluid": "black",
+            "legs": "firelegs",
+            "available": true,
+            "fire": true,
+            "originalFixture": true,
+            "water": false
+          },
+          {
+            "fluid": "black",
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": true,
+            "water": true
+          }
+        ]
+      },
+      {
+        "shield": true,
+        "result": [
+          {
+            "fluid": "water",
+            "legs": "firelegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": true,
+            "water": false
+          },
+          {
+            "fluid": "fire",
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": true,
+            "water": false
+          },
+          {
+            "fluid": "black",
+            "legs": "firelegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": true,
+            "water": false
+          },
+          {
+            "fluid": "black",
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": true,
+            "water": false
+          }
+        ]
+      }
+    ],
+    "saved": {
+      "scene": "title",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 32,
+      "unlocked": 32
+    },
+    "late": {
+      "dead": [
+        false,
+        false
+      ],
+      "scene": "level",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 32,
+      "unlocked": 32,
+      "xy": [
+        25,
+        25.706033017668126,
+        27,
+        25.706033017668126
+      ]
+    },
+    "pass": true
+  },
+  {
+    "edition": 2,
+    "errors": [],
+    "outside": [],
+    "title": {
+      "scene": "title",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 41,
+      "unlocked": 2
+    },
+    "map": {
+      "scene": "map",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 41,
+      "unlocked": 2
+    },
+    "unlocked": {
+      "scene": "map",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 41,
+      "unlocked": 41
+    },
+    "before": {
+      "dead": [
+        false,
+        false
+      ],
+      "scene": "level",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 41,
+      "unlocked": 41,
+      "xy": [
+        8,
+        26.70507098843361,
+        17,
+        23.70507098843361
+      ]
+    },
+    "after": {
+      "dead": [
+        false,
+        false
+      ],
+      "scene": "level",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 41,
+      "unlocked": 41,
+      "xy": [
+        8.976866074501743,
+        26.69476454866709,
+        17.97686607450174,
+        23.69476454866709
+      ]
+    },
+    "pads": {
+      "dead": [
+        false,
+        false
+      ],
+      "scene": "level",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 41,
+      "unlocked": 41,
+      "xy": [
+        7.215591068501232,
+        26.70082080470495,
+        16.243273697941785,
+        23.690354798629595
+      ]
+    },
+    "hazards": [
+      {
+        "shield": true,
+        "result": [
+          {
+            "fluid": "water",
+            "legs": "firelegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": false,
+            "water": false
+          },
+          {
+            "fluid": "fire",
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": false,
+            "water": false
+          },
+          {
+            "fluid": "black",
+            "legs": "firelegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": false,
+            "water": false
+          },
+          {
+            "fluid": "black",
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": false,
+            "water": false
+          }
+        ]
+      },
+      {
+        "shield": false,
+        "result": [
+          {
+            "fluid": "water",
+            "legs": "firelegs",
+            "available": true,
+            "fire": true,
+            "originalFixture": false,
+            "water": false
+          },
+          {
+            "fluid": "fire",
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": false,
+            "water": true
+          },
+          {
+            "fluid": "black",
+            "legs": "firelegs",
+            "available": true,
+            "fire": true,
+            "originalFixture": false,
+            "water": false
+          },
+          {
+            "fluid": "black",
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": false,
+            "water": true
+          }
+        ]
+      },
+      {
+        "shield": true,
+        "result": [
+          {
+            "fluid": "water",
+            "legs": "firelegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": false,
+            "water": false
+          },
+          {
+            "fluid": "fire",
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": false,
+            "water": false
+          },
+          {
+            "fluid": "black",
+            "legs": "firelegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": false,
+            "water": false
+          },
+          {
+            "fluid": "black",
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": false,
+            "water": false
+          }
+        ]
+      }
+    ],
+    "saved": {
+      "scene": "title",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 41,
+      "unlocked": 41
+    },
+    "late": {
+      "dead": [
+        false,
+        false
+      ],
+      "scene": "level",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 41,
+      "unlocked": 41,
+      "xy": [
+        2,
+        4.706291272085159,
+        4,
+        4.706291272085159
+      ]
+    },
+    "pass": true
+  },
+  {
+    "edition": 3,
+    "errors": [],
+    "outside": [],
+    "title": {
+      "scene": "title",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 41,
+      "unlocked": 3
+    },
+    "map": {
+      "scene": "map",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 41,
+      "unlocked": 3
+    },
+    "unlocked": {
+      "scene": "map",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 41,
+      "unlocked": 41
+    },
+    "before": {
+      "dead": [
+        false,
+        false
+      ],
+      "scene": "level",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 41,
+      "unlocked": 41,
+      "xy": [
+        15.5,
+        6.705058523544571,
+        24,
+        26.7051733116055
+      ]
+    },
+    "after": {
+      "dead": [
+        false,
+        false
+      ],
+      "scene": "level",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 41,
+      "unlocked": 41,
+      "xy": [
+        16.496492890603122,
+        6.698304636155006,
+        24.979769102682205,
+        26.7051875
+      ]
+    },
+    "pads": {
+      "dead": [
+        false,
+        false
+      ],
+      "scene": "level",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 41,
+      "unlocked": 41,
+      "xy": [
+        15.132072089031212,
+        6.705039321600001,
+        23.671503493203506,
+        26.705025165824
+      ]
+    },
+    "hazards": [
+      {
+        "shield": true,
+        "result": [
+          {
+            "fluid": "water",
+            "legs": "firelegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": true,
+            "water": false
+          },
+          {
+            "fluid": "fire",
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": true,
+            "water": false
+          },
+          {
+            "fluid": "black",
+            "legs": "firelegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": false,
+            "water": false
+          },
+          {
+            "fluid": "black",
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": false,
+            "water": false
+          }
+        ]
+      },
+      {
+        "shield": false,
+        "result": [
+          {
+            "fluid": "water",
+            "legs": "firelegs",
+            "available": true,
+            "fire": true,
+            "originalFixture": true,
+            "water": false
+          },
+          {
+            "fluid": "fire",
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": true,
+            "water": true
+          },
+          {
+            "fluid": "black",
+            "legs": "firelegs",
+            "available": true,
+            "fire": true,
+            "originalFixture": false,
+            "water": false
+          },
+          {
+            "fluid": "black",
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": false,
+            "water": true
+          }
+        ]
+      },
+      {
+        "shield": true,
+        "result": [
+          {
+            "fluid": "water",
+            "legs": "firelegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": true,
+            "water": false
+          },
+          {
+            "fluid": "fire",
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": true,
+            "water": false
+          },
+          {
+            "fluid": "black",
+            "legs": "firelegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": false,
+            "water": false
+          },
+          {
+            "fluid": "black",
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": false,
+            "water": false
+          }
+        ]
+      }
+    ],
+    "saved": {
+      "scene": "title",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 41,
+      "unlocked": 41
+    },
+    "late": {
+      "dead": [
+        false,
+        false
+      ],
+      "scene": "level",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 41,
+      "unlocked": 41,
+      "xy": [
+        20,
+        2.7062912720851595,
+        18,
+        2.7062912720851595
+      ]
+    },
+    "pass": true
+  },
+  {
+    "edition": 4,
+    "errors": [],
+    "outside": [],
+    "title": {
+      "scene": "title",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 40,
+      "unlocked": 5
+    },
+    "map": {
+      "scene": "map",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 40,
+      "unlocked": 5
+    },
+    "unlocked": {
+      "scene": "map",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 40,
+      "unlocked": 40
+    },
+    "before": {
+      "dead": [
+        false,
+        false
+      ],
+      "scene": "level",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 40,
+      "unlocked": 40,
+      "xy": [
+        35,
+        26.705018687237512,
+        3,
+        26.705018687237512
+      ]
+    },
+    "after": {
+      "dead": [
+        false,
+        false
+      ],
+      "scene": "level",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 40,
+      "unlocked": 40,
+      "xy": [
+        33.56546647239723,
+        26.7051875,
+        4.434533527602764,
+        26.7051875
+      ]
+    },
+    "pads": {
+      "dead": [
+        false,
+        false
+      ],
+      "scene": "level",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 40,
+      "unlocked": 40,
+      "xy": [
+        34.65898289722865,
+        26.7055729214653,
+        3.3410171027713496,
+        26.7055729214653
+      ]
+    },
+    "hazards": [
+      {
+        "shield": true,
+        "result": [
+          {
+            "fluid": "water",
+            "legs": "firelegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": false,
+            "water": false
+          },
+          {
+            "fluid": "fire",
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": false,
+            "water": false
+          },
+          {
+            "fluid": "black",
+            "legs": "firelegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": false,
+            "water": false
+          },
+          {
+            "fluid": "black",
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": false,
+            "water": false
+          }
+        ]
+      },
+      {
+        "shield": false,
+        "result": [
+          {
+            "fluid": "water",
+            "legs": "firelegs",
+            "available": true,
+            "fire": true,
+            "originalFixture": false,
+            "water": false
+          },
+          {
+            "fluid": "fire",
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": false,
+            "water": true
+          },
+          {
+            "fluid": "black",
+            "legs": "firelegs",
+            "available": true,
+            "fire": true,
+            "originalFixture": false,
+            "water": false
+          },
+          {
+            "fluid": "black",
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": false,
+            "water": true
+          }
+        ]
+      },
+      {
+        "shield": true,
+        "result": [
+          {
+            "fluid": "water",
+            "legs": "firelegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": false,
+            "water": false
+          },
+          {
+            "fluid": "fire",
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": false,
+            "water": false
+          },
+          {
+            "fluid": "black",
+            "legs": "firelegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": false,
+            "water": false
+          },
+          {
+            "fluid": "black",
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "originalFixture": false,
+            "water": false
+          }
+        ]
+      }
+    ],
+    "saved": {
+      "scene": "title",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 40,
+      "unlocked": 40
+    },
+    "late": {
+      "dead": [
+        false,
+        false
+      ],
+      "scene": "level",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 40,
+      "unlocked": 40,
+      "xy": [
+        8.5,
+        26.705257962460443,
+        5.5,
+        26.705257962460443
+      ]
+    },
+    "pass": true
+  },
+  {
+    "edition": 5,
+    "errors": [],
+    "outside": [],
+    "title": {
+      "scene": "title",
+      "shield": false,
+      "state": "menu",
+      "total": 39,
+      "unlocked": 1
+    },
+    "map": {
+      "scene": "map",
+      "shield": false,
+      "state": "levelMenu",
+      "total": 39,
+      "unlocked": 39
+    },
+    "unlocked": {
+      "scene": "map",
+      "shield": false,
+      "state": "levelMenu",
+      "total": 39,
+      "unlocked": 39
+    },
+    "before": {
+      "scene": "level",
+      "shield": false,
+      "state": "level",
+      "xy": [
+        1136,
+        124.54492771293592,
+        112,
+        124.54492771293592
+      ],
+      "total": 39,
+      "unlocked": 39
+    },
+    "after": {
+      "scene": "level",
+      "shield": false,
+      "state": "level",
+      "xy": [
+        1153.4410385589965,
+        124.54424319437986,
+        129.44103855899678,
+        124.54424319437986
+      ],
+      "total": 39,
+      "unlocked": 39
+    },
+    "pads": {
+      "scene": "level",
+      "shield": false,
+      "state": "level",
+      "xy": [
+        1143.9170299219143,
+        124.54406375194749,
+        119.91702992191443,
+        124.54406375194749
+      ],
+      "total": 39,
+      "unlocked": 39
+    },
+    "hazards": [
+      {
+        "shield": true,
+        "result": [
+          {
+            "fluid": 5,
+            "legs": "firelegs",
+            "available": true,
+            "fire": false,
+            "water": false
+          },
+          {
+            "fluid": 7,
+            "legs": "firelegs",
+            "available": true,
+            "fire": false,
+            "water": false
+          },
+          {
+            "fluid": 6,
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "water": false
+          },
+          {
+            "fluid": 7,
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "water": false
+          }
+        ]
+      },
+      {
+        "shield": false,
+        "result": [
+          {
+            "fluid": 5,
+            "legs": "firelegs",
+            "available": true,
+            "fire": true,
+            "water": false
+          },
+          {
+            "fluid": 7,
+            "legs": "firelegs",
+            "available": true,
+            "fire": true,
+            "water": false
+          },
+          {
+            "fluid": 6,
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "water": true
+          },
+          {
+            "fluid": 7,
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "water": true
+          }
+        ]
+      },
+      {
+        "shield": true,
+        "result": [
+          {
+            "fluid": 5,
+            "legs": "firelegs",
+            "available": true,
+            "fire": false,
+            "water": false
+          },
+          {
+            "fluid": 7,
+            "legs": "firelegs",
+            "available": true,
+            "fire": false,
+            "water": false
+          },
+          {
+            "fluid": 6,
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "water": false
+          },
+          {
+            "fluid": 7,
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "water": false
+          }
+        ]
+      }
+    ],
+    "saved": {
+      "scene": "title",
+      "shield": false,
+      "state": "menu",
+      "total": 39,
+      "unlocked": 39
+    },
+    "late": {
+      "scene": "level",
+      "shield": false,
+      "state": "level",
+      "xy": [
+        416,
+        348.550912,
+        512,
+        348.550912
+      ],
+      "total": 39,
+      "unlocked": 39
+    },
+    "pass": true
+  },
+  {
+    "edition": 6,
+    "errors": [],
+    "outside": [],
+    "title": {
+      "scene": "title",
+      "shield": false,
+      "state": "menu",
+      "total": 32,
+      "unlocked": 2
+    },
+    "map": {
+      "scene": "map",
+      "shield": false,
+      "state": "levelMenu",
+      "total": 32,
+      "unlocked": 32
+    },
+    "unlocked": {
+      "scene": "map",
+      "shield": false,
+      "state": "levelMenu",
+      "total": 32,
+      "unlocked": 32
+    },
+    "before": {
+      "scene": "level",
+      "shield": false,
+      "state": "level",
+      "xy": [
+        944,
+        988.544051001558,
+        848,
+        988.544051001558
+      ],
+      "total": 32,
+      "unlocked": 32
+    },
+    "after": {
+      "scene": "level",
+      "shield": false,
+      "state": "level",
+      "xy": [
+        963.7496509336644,
+        988.5440106958021,
+        867.7496509336644,
+        988.5440106958021
+      ],
+      "total": 32,
+      "unlocked": 32
+    },
+    "pads": {
+      "scene": "level",
+      "shield": false,
+      "state": "level",
+      "xy": [
+        970.5873442061339,
+        988.5440035048005,
+        874.5873442061339,
+        988.5440035048005
+      ],
+      "total": 32,
+      "unlocked": 32
+    },
+    "hazards": [
+      {
+        "shield": true,
+        "result": [
+          {
+            "fluid": 5,
+            "legs": "firelegs",
+            "available": true,
+            "fire": false,
+            "water": false
+          },
+          {
+            "fluid": 7,
+            "legs": "firelegs",
+            "available": true,
+            "fire": false,
+            "water": false
+          },
+          {
+            "fluid": 6,
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "water": false
+          },
+          {
+            "fluid": 7,
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "water": false
+          }
+        ]
+      },
+      {
+        "shield": false,
+        "result": [
+          {
+            "fluid": 5,
+            "legs": "firelegs",
+            "available": true,
+            "fire": true,
+            "water": false
+          },
+          {
+            "fluid": 7,
+            "legs": "firelegs",
+            "available": true,
+            "fire": true,
+            "water": false
+          },
+          {
+            "fluid": 6,
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "water": true
+          },
+          {
+            "fluid": 7,
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "water": true
+          }
+        ]
+      },
+      {
+        "shield": true,
+        "result": [
+          {
+            "fluid": 5,
+            "legs": "firelegs",
+            "available": true,
+            "fire": false,
+            "water": false
+          },
+          {
+            "fluid": 7,
+            "legs": "firelegs",
+            "available": true,
+            "fire": false,
+            "water": false
+          },
+          {
+            "fluid": 6,
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "water": false
+          },
+          {
+            "fluid": 7,
+            "legs": "waterlegs",
+            "available": true,
+            "fire": false,
+            "water": false
+          }
+        ]
+      }
+    ],
+    "saved": {
+      "scene": "title",
+      "shield": false,
+      "state": "menu",
+      "total": 32,
+      "unlocked": 32
+    },
+    "late": {
+      "scene": "level",
+      "shield": false,
+      "state": "level",
+      "xy": [
+        800,
+        1116.5509120000002,
+        544,
+        1116.5509120000002
+      ],
+      "total": 32,
+      "unlocked": 32
+    },
+    "pass": true
+  }
+]
