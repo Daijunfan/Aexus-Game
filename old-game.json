@@ -1,0 +1,85 @@
+{
+  "id": "pvz-2",
+  "title": "Plants vs. Zombies 2",
+  "subtitle": "It's About Time — 纯单机无氪高清原生版",
+  "tagline": "穿越神秘埃及、海盗港湾、狂野西部、功夫世界、未来世界与黑暗时代，畅享能量豆必杀技与 5 阶植物觉醒！",
+  "editorialSummary": "基于纯原生 Swift 6、Metal 120Hz、CoreGraphics @2x Retina 与 AVAudioEngine 多时代实时 DSP 打造的《植物大战僵尸 2（Plants vs. Zombies 2: It's About Time）》纯单机零氪金版。完整收录 6 大标志性时空大地图与 36 个递进及僵王博士 Boss 关卡（狮身人面像、海盗甲板机甲、西部铁甲战车、功夫持刀大侠宗师、明日机甲、暗黑巨龙），100% 实装能量豆爆发大招、同色联动能量瓷砖、鼠标滑动轨道矿车、发光八卦太极阵、断层海面、小丑反弹与大法师变羊、42 种植物 1–5 阶单机升阶工坊、战术黄瓜等四大技能，以及不冻结战斗的独立浮窗免重启实时修改器。",
+  "releaseYear": 2013,
+  "version": "2.0.0",
+  "developer": "PopCap Games (Native macOS HD Remake)",
+  "category": "towerDefense",
+  "playersBadge": "1 Player Single-Player",
+  "frameRateBadge": "120 Hz",
+  "engineBadge": "Swift 6 · Metal · CoreAudio DSP",
+  "controllerSupport": false,
+  "accentHex": "#39FF14",
+  "secondaryAccentHex": "#00F5FF",
+  "heroPaletteHexes": [
+    "#10002B",
+    "#3A0CA3",
+    "#39FF14",
+    "#FFD60A"
+  ],
+  "appBundleName": "Plants vs. Zombies 2.app",
+  "bundleIdentifier": "com.oldgames.pvz2",
+  "cliExecutableName": "pvz2",
+  "packageScript": "scripts/package_app.sh",
+  "coverImage": "assets/cover.png",
+  "heroImage": "assets/hero.png",
+  "screenshots": [
+    "assets/shot1.png",
+    "assets/shot2.png",
+    "assets/shot3.png",
+    "assets/shot4.png",
+    "assets/shot5.png",
+    "assets/shot6.png"
+  ],
+  "architectureHighlights": [
+    "6 大时空时代（神秘埃及、海盗港湾、狂野西部、功夫世界、未来世界、黑暗时代）× 6 关递进与专属僵王博士 Boss 战（共 36 关）",
+    "全套 PvZ 2 标志机制：能量豆大招爆发、未来同色能量瓷砖联动、西部鼠标拖拽轨道矿车、功夫八卦太极产能量豆与兵器架、黑暗时代小丑反弹与法师变羊",
+    "42 种特色植物 + 1–5 阶纯单机碎片/金币升阶系统（4/5 阶落地自动爆发能量豆大招与 5 阶终极质变特效）+ 战术黄瓜/闪电手指/强力击退/冰霜冻结",
+    "原生菜单栏 + 独立不暂停战斗的 AppKit 实时作弊浮窗：无限阳光/金币/钻石/能量豆、无冷却、满 5 阶、植物无敌、一击必杀、1x/2x/3x 倍速与 36 关直达",
+    "120Hz ProMotion Metal 渲染管线 + 8 套时代专属实时 DSP 合成器配乐（弗里吉亚乌德琴、海盗手风琴、西部口琴、古筝五声、Synthwave、羽管键琴）+ SQLite3 WAL 持久化"
+  ],
+  "controls": [
+    {
+      "action": "选卡种植 / 拾取阳光与能量豆",
+      "keyboard": "鼠标左键点击 / 悬停自动拾取",
+      "controller": "-"
+    },
+    {
+      "action": "喂食能量豆爆发大招",
+      "keyboard": "拖拽能量豆至植物 或 Space / F + 点击植物",
+      "controller": "-"
+    },
+    {
+      "action": "滑动西部轨道矿车 / 点击椰子炮",
+      "keyboard": "鼠标按住矿车上下滑动 / 点击炮身发射",
+      "controller": "-"
+    },
+    {
+      "action": "战术技能栏 (击退/闪电/冰霜/战术黄瓜)",
+      "keyboard": "1 / 2 / 3 / 4 键 或 点击右下角图标",
+      "controller": "-"
+    },
+    {
+      "action": "铁铲挖除植物 (返还阳光)",
+      "keyboard": "S 键 或 鼠标右键点击植物",
+      "controller": "-"
+    },
+    {
+      "action": "打开独立实时作弊与选关浮窗",
+      "keyboard": "⌘K (F1–F9 快捷开关作弊项, ⌘1–⌘3 调倍速)",
+      "controller": "-"
+    }
+  ],
+  "cliExamples": [
+    "pvz2 verify-campaign",
+    "pvz2 verify-trainer",
+    "pvz2 simulate --all-36",
+    "pvz2 snapshot --scene all --out /tmp/pvz2-shots --scale 2",
+    "pvz2 render-icon --out /tmp/pvz2_icon.png --size 1024",
+    "pvz2 audio-check --json",
+    "pvz2 bench --frames 2400 --render-frames 60"
+  ]
+}
