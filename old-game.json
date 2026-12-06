@@ -1,1 +1,63 @@
-{"id":"mini-warriors","title":"Mini Warriors","subtitle":"2013 Triniti Fantasy Legion Strategy","tagline":"Command chibi medieval legions across Algers in a fully offline native campaign.","releaseYear":2013,"version":"1.0.0","developer":"Old Games Studio","category":"strategy","playersBadge":"Single Player · Offline","frameRateBadge":"Native AppKit","engineBadge":"Swift 6 · CoreGraphics · SQLite","controllerSupport":false,"accentHex":"#D7A94B","secondaryAccentHex":"#547A4C","appBundleName":"Mini Warriors.app","bundleIdentifier":"com.oldgames.miniwarriors","cliExecutableName":"mini-warriors","packageScript":"scripts/package_app.sh","coverImage":"assets/cover.png","heroImage":"assets/hero.png","screenshots":["assets/shot1.png","assets/shot2.png","assets/shot3.png","assets/shot4.png"],"controls":[{"action":"Navigate / pan","keyboard":"WASD / Drag","controller":"—"},{"action":"Pause / speed","keyboard":"Space / 1-3","controller":"—"}]}
+{
+  "id": "mini-warriors",
+  "title": "Mini Warriors",
+  "subtitle": "阿尔格斯军团志",
+  "tagline": "在六卷西幻战役中招募英雄、锻造军械，亲自指挥千人军团。",
+  "releaseYear": 2013,
+  "version": "2.0.0",
+  "developer": "Old Games Studio",
+  "series": "tankAndStrategy",
+  "playersBadge": "单人 · 离线",
+  "frameRateBadge": "60 Hz 模拟 · 最高 120 Hz 绘制",
+  "engineBadge": "Swift 6 · Metal · AVAudioEngine",
+  "controllerSupport": false,
+  "accentHex": "#E8C582",
+  "secondaryAccentHex": "#477C7E",
+  "appBundleName": "Mini Warriors.app",
+  "bundleIdentifier": "com.oldgames.miniwarriors",
+  "cliExecutableName": "mini-warriors",
+  "packageScript": "scripts/package_app.sh",
+  "coverImage": "assets/cover.png",
+  "heroImage": "assets/hero.png",
+  "screenshots": [
+    "assets/shot1.png",
+    "assets/shot2.png",
+    "assets/shot3.png",
+    "assets/shot4.png",
+    "assets/aftermath.png",
+    "assets/field-manual.png",
+    "assets/roster.png"
+  ],
+  "controls": [
+    {
+      "action": "施放流星 / 箭雨 / 圣光",
+      "keyboard": "Q / W / E",
+      "controller": "—"
+    },
+    {
+      "action": "暂停 / 倍速",
+      "keyboard": "空格 / 1–3",
+      "controller": "—"
+    },
+    {
+      "action": "图鉴 / 秘籍 / 声音",
+      "keyboard": "H / C / M",
+      "controller": "—"
+    },
+    {
+      "action": "交换阵位",
+      "keyboard": "拖动",
+      "controller": "—"
+    }
+  ],
+  "cliExamples": [
+    "mini-warriors --self-test",
+    "mini-warriors bench --units 1440 --scale 2",
+    "mini-warriors audio-check"
+  ],
+  "tags": [
+    "千人军团",
+    "单机战役",
+    "战术布阵"
+  ]
+}
