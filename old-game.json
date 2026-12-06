@@ -1,0 +1,71 @@
+{
+  "id": "pvz-fusion",
+  "title": "PvZ Fusion",
+  "subtitle": "植物大战僵尸：融合版 · 蓝飘飘fly风格原生重制",
+  "tagline": "草坪自由叠种实时合成引擎！涵盖 73 种融合与究极植物（共 112 种可交互植物与底材、116 条动态叠种配方）、树状配方图鉴、究极旅行词条、我是僵尸/解谜、无尽生存与免重启实时作弊选关窗。",
+  "releaseYear": 2024,
+  "version": "1.0.0",
+  "developer": "Old Games Studio",
+  "category": "arcadeAction",
+  "series": "pvzSeries",
+  "playersBadge": "1 Player",
+  "frameRateBadge": "120 Hz",
+  "engineBadge": "Swift 6 · AppKit · CoreGraphics · AVAudioEngine · SQLite3",
+  "controllerSupport": false,
+  "accentHex": "#FF3B30",
+  "secondaryAccentHex": "#32D74B",
+  "appBundleName": "PvZ Fusion.app",
+  "bundleIdentifier": "com.oldgames.pvz-fusion",
+  "cliExecutableName": "pvz-fusion",
+  "packageScript": "scripts/package_app.sh",
+  "coverImage": "assets/cover.png",
+  "heroImage": "assets/hero.png",
+  "screenshots": [
+    "assets/shot1.png",
+    "assets/shot2.png",
+    "assets/shot3.png",
+    "assets/shot4.png"
+  ],
+  "controls": [
+    {
+      "action": "种植底材 / 草坪叠种融合 / 拾取阳光与防具",
+      "keyboard": "Left Click",
+      "controller": "Mouse / Trackpad"
+    },
+    {
+      "action": "取消选卡或工具",
+      "keyboard": "Right Click / Esc",
+      "controller": "Secondary Click"
+    },
+    {
+      "action": "切换融合手套（抓起草坪植物跨格叠种融合）",
+      "keyboard": "G",
+      "controller": "HUD 手套槽"
+    },
+    {
+      "action": "切换铁铲（优先拆除外层南瓜护甲，再移除主株）",
+      "keyboard": "S",
+      "controller": "HUD 铁铲槽"
+    },
+    {
+      "action": "打开融合配方图鉴与树状查询窗",
+      "keyboard": "⌘B / B",
+      "controller": "HUD 图鉴按钮 / 菜单栏"
+    },
+    {
+      "action": "打开免重启实时作弊与自由选关控制窗",
+      "keyboard": "⌘K / K",
+      "controller": "HUD 作弊按钮 / 菜单栏"
+    },
+    {
+      "action": "快捷切换实时作弊开关",
+      "keyboard": "⌘⌥1 ~ ⌘⌥8 (恢复默认 ⌘⌥0)",
+      "controller": "实时作弊菜单"
+    },
+    {
+      "action": "实时切换 1x / 2x / 3x 战斗倍速",
+      "keyboard": "HUD 倍速键 / 作弊窗",
+      "controller": "菜单栏"
+    }
+  ]
+}
