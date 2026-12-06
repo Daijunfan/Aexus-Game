@@ -1,0 +1,80 @@
+{
+  "id": "plants-vs-zombies",
+  "title": "Plants vs. Zombies",
+  "subtitle": "2009 PopCap Classic · Game of the Year Edition",
+  "tagline": "100% authentic PopCap GOTY engine on native Apple Silicon with Reanim skeletal animation, Laura Shigihara's dynamic MO3 soundtrack, and all Adventure, Mini-Games, Puzzle, Survival Endless, and Zen Garden modes.",
+  "releaseYear": 2009,
+  "version": "1.0.0",
+  "developer": "Old Games Studio",
+  "category": "arcadeAction",
+  "playersBadge": "1 Player",
+  "frameRateBadge": "100 Hz Logic · 60/120 Hz",
+  "engineBadge": "C++20 · SDL3 · OpenGL ES 2.0 · libopenmpt",
+  "controllerSupport": false,
+  "accentHex": "#5CC93B",
+  "secondaryAccentHex": "#FFD23F",
+  "appBundleName": "Plants vs. Zombies.app",
+  "bundleIdentifier": "com.oldgames.plants-vs-zombies",
+  "cliExecutableName": "plants-vs-zombies",
+  "packageScript": "scripts/package_app.sh",
+  "coverImage": "assets/cover.png",
+  "heroImage": "assets/hero.png",
+  "screenshots": [
+    "assets/shot1.png",
+    "assets/shot2.png",
+    "assets/shot3.png",
+    "assets/shot4.png"
+  ],
+  "controls": [
+    {
+      "action": "Plant Seed / Collect Sun & Coins",
+      "keyboard": "Left Click",
+      "controller": "Mouse / Trackpad"
+    },
+    {
+      "action": "Cancel Held Seed or Shovel",
+      "keyboard": "Right Click / Esc",
+      "controller": "Secondary Click"
+    },
+    {
+      "action": "Pause / Resume Game",
+      "keyboard": "Space",
+      "controller": "—"
+    },
+    {
+      "action": "Open Options Menu",
+      "keyboard": "Esc",
+      "controller": "—"
+    },
+    {
+      "action": "Skip Intro / Advance Crazy Dave Dialog",
+      "keyboard": "Enter / Space",
+      "controller": "—"
+    },
+    {
+      "action": "Unlock All Modes & Levels",
+      "keyboard": "⌘⌥U (Game Menu)",
+      "controller": "Native macOS Menu"
+    },
+    {
+      "action": "Unlimited Sun & No Cooldown",
+      "keyboard": "⌘⌥S (Game Menu)",
+      "controller": "Native macOS Menu"
+    },
+    {
+      "action": "Toggle 1x / 2x Game Speed",
+      "keyboard": "⌘⌥F (Game Menu)",
+      "controller": "Native macOS Menu"
+    },
+    {
+      "action": "Mute / Unmute Audio",
+      "keyboard": "⌘⌥M (Game Menu)",
+      "controller": "Native macOS Menu"
+    },
+    {
+      "action": "Restore Classic Defaults",
+      "keyboard": "⌘⌥R (Game Menu)",
+      "controller": "Native macOS Menu"
+    }
+  ]
+}
