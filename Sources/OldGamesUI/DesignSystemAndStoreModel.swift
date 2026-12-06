@@ -3,7 +3,6 @@ import Observation
 import SwiftUI
 import AppKit
 import GameController
-import OldGamesArcade
 import OldGamesCore
 import OldGamesStorage
 import OldGamesDiscovery
@@ -205,6 +204,29 @@ private final class HubWatcherLifecycleBox: @unchecked Sendable {
     }
 }
 
+// MARK: - Series Group Bucket
+
+public struct CuratedSeriesSection: Identifiable, Sendable, Equatable {
+    public var id: String { series.rawValue }
+    public let series: GameSeries
+    public let games: [DiscoveredGame]
+    public let installedBytes: Int64
+
+    public init(series: GameSeries, games: [DiscoveredGame]) {
+        self.series = series
+        self.games = games
+        self.installedBytes = games.reduce(Int64(0)) { acc, g in
+            guard g.installState.isInstalled else { return acc }
+            return acc + max(0, g.installedAppSizeBytes ?? 0)
+        }
+    }
+
+    public var formattedInstalledFootprint: String {
+        guard installedBytes > 0 else { return "待构建" }
+        return DiskSpaceInspector.formatByteCount(installedBytes)
+    }
+}
+
 // MARK: - Central Store & Gamepad Navigation Model
 
 @MainActor
@@ -214,6 +236,19 @@ public final class HubStoreViewModel {
     public var selectedSidebar: SidebarDestination = .discover
     public var selectedGameID: String? = nil
     public var searchQuery: String = ""
+    public var selectedSeriesFilter: GameSeries? = nil {
+        didSet {
+            if case .series = selectedSidebar {
+                if let updatedSeries = selectedSeriesFilter {
+                    if selectedSidebar != .series(updatedSeries) {
+                        selectedSidebar = .series(updatedSeries)
+                    }
+                } else {
+                    selectedSidebar = .arcadeLibrary
+                }
+            }
+        }
+    }
     public var selectedCategoryFilter: GameCategory? = nil {
         didSet {
             if case .category = selectedSidebar {
@@ -227,10 +262,12 @@ public final class HubStoreViewModel {
             }
         }
     }
+    public var groupingMode: LibraryGroupingMode = .bySeries
     public var sortOrder: LibrarySortOrder = .featured
     public var themeMode: HubThemeMode = .system
     public var featuredHeroIndex: Int = 0
     public var recentSessions: [PlaySessionRecord] = []
+    public var diskOverview: HubDiskOverview = HubDiskOverview()
     public var buildLogsByGameID: [String: String] = [:]
     public var activeToastMessage: String? = nil
     public var isControllerConnected: Bool = false
@@ -266,6 +303,7 @@ public final class HubStoreViewModel {
         enableLiveWatchers: Bool = true
     ) {
         let resolvedDatabase = Self.openResilientDatabase(provided: database)
+        resolvedDatabase.purgeLegacyCartridgeArtifacts()
         self.database = resolvedDatabase
         self.scanner = scanner
         self.buildCoordinator = GameBuildCoordinator()
@@ -280,7 +318,7 @@ public final class HubStoreViewModel {
             guard let self else { return }
             self.refreshLibrary()
             if let game = self.games.first(where: { $0.id == endedGameID }) {
-                self.showToast("Session saved for \(game.title)")
+                self.showToast("已保存 \(game.title) 的游玩记录")
             }
         }
 
@@ -299,6 +337,8 @@ public final class HubStoreViewModel {
     // MARK: - Computed Selectors
 
     public var featuredGames: [DiscoveredGame] {
+        let installedFeatured = games.filter { $0.isFeaturedHero && $0.installState.isInstalled }
+        if !installedFeatured.isEmpty { return installedFeatured }
         let flagged = games.filter(\.isFeaturedHero)
         return flagged.isEmpty ? games : flagged
     }
@@ -310,46 +350,107 @@ public final class HubStoreViewModel {
         return pool[safeIndex]
     }
 
+    public func count(for series: GameSeries) -> Int {
+        games.filter { $0.belongsTo(series: series) }.count
+    }
+
+    public func count(for category: GameCategory) -> Int {
+        games.filter { $0.category == category }.count
+    }
+
+    public var activeCategories: [GameCategory] {
+        GameCategory.allCases.filter { count(for: $0) > 0 }
+    }
+
+    public var populatedDiscoverSeriesSections: [CuratedSeriesSection] {
+        GameSeries.allCases.compactMap { series in
+            let matches = games.filter {
+                series == .coopClassics ? $0.belongsTo(series: .coopClassics) : $0.primarySeries == series
+            }
+            guard !matches.isEmpty else { return nil }
+            return CuratedSeriesSection(series: series, games: matches)
+        }
+    }
+
+    public var groupedFilteredSeriesSections: [CuratedSeriesSection] {
+        let items = filteredGames
+        if case .series(let activeSeries) = selectedSidebar {
+            return items.isEmpty ? [] : [CuratedSeriesSection(series: activeSeries, games: items)]
+        }
+        if let explicitSeries = selectedSeriesFilter {
+            return items.isEmpty ? [] : [CuratedSeriesSection(series: explicitSeries, games: items)]
+        }
+        return GameSeries.allCases.compactMap { series in
+            let groupItems = items.filter { $0.primarySeries == series }
+            guard !groupItems.isEmpty else { return nil }
+            return CuratedSeriesSection(series: series, games: groupItems)
+        }
+    }
+
     public var filteredGames: [DiscoveredGame] {
         var list = games
 
-        // 1. Sidebar scoping & explicit category chip filter
+        // 1. Sidebar scoping & explicit series/category filter
         switch selectedSidebar {
-        case .discover, .arcadeLibrary:
+        case .discover, .arcadeLibrary, .storageAndSettings:
+            if let seriesFilter = selectedSeriesFilter {
+                list = list.filter { $0.belongsTo(series: seriesFilter) }
+            }
             if let categoryFilter = selectedCategoryFilter {
                 list = list.filter { $0.category == categoryFilter }
             }
         case .installed:
             list = list.filter { $0.installState.isInstalled }
+            if let seriesFilter = selectedSeriesFilter {
+                list = list.filter { $0.belongsTo(series: seriesFilter) }
+            }
             if let categoryFilter = selectedCategoryFilter {
                 list = list.filter { $0.category == categoryFilter }
             }
         case .readyToBuild:
             list = list.filter { !$0.installState.isInstalled }
+            if let seriesFilter = selectedSeriesFilter {
+                list = list.filter { $0.belongsTo(series: seriesFilter) }
+            }
             if let categoryFilter = selectedCategoryFilter {
                 list = list.filter { $0.category == categoryFilter }
             }
         case .favorites:
             list = list.filter(\.isFavorite)
+            if let seriesFilter = selectedSeriesFilter {
+                list = list.filter { $0.belongsTo(series: seriesFilter) }
+            }
+            if let categoryFilter = selectedCategoryFilter {
+                list = list.filter { $0.category == categoryFilter }
+            }
+        case .series(let sidebarSeries):
+            let effectiveSeries = selectedSeriesFilter ?? sidebarSeries
+            list = list.filter { $0.belongsTo(series: effectiveSeries) }
             if let categoryFilter = selectedCategoryFilter {
                 list = list.filter { $0.category == categoryFilter }
             }
         case .category(let sidebarCategory):
             let effectiveCategory = selectedCategoryFilter ?? sidebarCategory
             list = list.filter { $0.category == effectiveCategory }
+            if let seriesFilter = selectedSeriesFilter {
+                list = list.filter { $0.belongsTo(series: seriesFilter) }
+            }
         }
 
-        // 3. Search query filter across title, subtitle, tagline, id, tags, developer, engine
+        // 2. Search query filter across title, subtitle, tagline, id, tags, series, aliases
         let trimmedQuery = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         if !trimmedQuery.isEmpty {
             list = list.filter { $0.matchesLibraryQuery(trimmedQuery) }
         }
 
-        // 4. Deterministic sorting
+        // 3. Deterministic sorting
         let baseOrderIndex = Dictionary(uniqueKeysWithValues: games.enumerated().map { ($1.id, $0) })
         switch sortOrder {
         case .featured:
             list.sort { lhs, rhs in
+                if lhs.installState.isInstalled != rhs.installState.isInstalled {
+                    return lhs.installState.isInstalled && !rhs.installState.isInstalled
+                }
                 if lhs.isFeaturedHero != rhs.isFeaturedHero {
                     return lhs.isFeaturedHero && !rhs.isFeaturedHero
                 }
@@ -385,6 +486,16 @@ public final class HubStoreViewModel {
                 }
                 if lhs.launchCount != rhs.launchCount {
                     return lhs.launchCount > rhs.launchCount
+                }
+                return lhs.title.localizedStandardCompare(rhs.title) == .orderedAscending
+            }
+
+        case .appSize:
+            list.sort { lhs, rhs in
+                let lSize = lhs.installedAppSizeBytes ?? -1
+                let rSize = rhs.installedAppSizeBytes ?? -1
+                if lSize != rSize {
+                    return lSize > rSize
                 }
                 return lhs.title.localizedStandardCompare(rhs.title) == .orderedAscending
             }
@@ -433,7 +544,11 @@ public final class HubStoreViewModel {
 
     // MARK: - Actions
 
-    public func refreshLibrary() {
+    public func refreshLibrary(forceDiskRecalculate: Bool = false, announceToast: Bool = false) {
+        if forceDiskRecalculate {
+            DiskSpaceInspector.invalidateCache()
+        }
+
         let scanResult = scanner.scan(database: database)
         var mergedGames = scanResult.games
 
@@ -447,15 +562,17 @@ public final class HubStoreViewModel {
                 mergedGames[idx].installState = failedState
             }
 
-            if !mergedGames[idx].isEmbedded, buildLogsByGameID[gid] == nil,
+            if buildLogsByGameID[gid] == nil,
                let persistedLog = database.latestBuildLog(for: gid),
                !persistedLog.logTail.isEmpty {
                 buildLogsByGameID[gid] = persistedLog.logTail
             }
         }
 
+        let validIDs = Set(mergedGames.map(\.id))
         games = mergedGames
-        recentSessions = database.recentSessions(limit: 20)
+        diskOverview = DiskSpaceInspector.measureDiskOverview(for: mergedGames)
+        recentSessions = database.recentSessions(limit: 20).filter { validIDs.contains($0.gameID) }
         lastScannedAt = scanResult.scannedAt
 
         let heroCount = featuredGames.count
@@ -478,6 +595,10 @@ public final class HubStoreViewModel {
            !games.contains(where: { $0.id == currentSelected }) {
             selectedGameID = nil
         }
+
+        if announceToast {
+            showToast("目录与磁盘体积已刷新 · 共发现 \(mergedGames.count) 款精品（可用空间 \(diskOverview.formattedAvailableSpace)）")
+        }
     }
 
     public func openGameDetail(_ gameID: String) {
@@ -492,12 +613,20 @@ public final class HubStoreViewModel {
         selectedGameID = nil
     }
 
+    public func navigateToSeries(_ series: GameSeries) {
+        closeGameDetail()
+        searchQuery = ""
+        selectedCategoryFilter = nil
+        selectedSeriesFilter = series
+        selectedSidebar = .series(series)
+    }
+
     public func toggleFavorite(for gameID: String) {
         let updatedFavorite = database.toggleFavorite(for: gameID)
         if let index = games.firstIndex(where: { $0.id == gameID }) {
             games[index].isFavorite = updatedFavorite
             let title = games[index].title
-            showToast(updatedFavorite ? "Added \(title) to Favorites" : "Removed \(title) from Favorites")
+            showToast(updatedFavorite ? "已将 \(title) 加入收藏" : "已将 \(title) 移出收藏")
         }
     }
 
@@ -505,9 +634,7 @@ public final class HubStoreViewModel {
         let resolved = games.first(where: { $0.id == game.id }) ?? game
         switch resolved.installState {
         case .building:
-            showToast("\(resolved.title) is currently building…")
-        case .embedded:
-            if let item = ArcadeLibrary.game(resolved.id) { CartridgeWindows.shared.show(item,database:database) }
+            showToast("\(resolved.title) 正在后台编译打包…")
         case .installed:
             launchInstalledGame(resolved)
         case .sourceOnly, .buildFailed:
@@ -517,9 +644,8 @@ public final class HubStoreViewModel {
 
     public func triggerRebuild(for game: DiscoveredGame) {
         let resolved = games.first(where: { $0.id == game.id }) ?? game
-        guard !resolved.isEmbedded else { return }
         if resolved.installState.isBuilding {
-            showToast("\(resolved.title) is already building…")
+            showToast("\(resolved.title) 正在后台编译中…")
             return
         }
         runBuildPipeline(for: resolved, launchAfterBuild: false)
@@ -541,7 +667,6 @@ public final class HubStoreViewModel {
     }
 
     public func cycleHero(delta: Int) {
-        guard !CartridgeWindows.shared.hasKeyGame else { return }
         let count = featuredGames.count
         guard count > 0 else {
             featuredHeroIndex = 0
@@ -559,7 +684,7 @@ public final class HubStoreViewModel {
     // MARK: - Build & Launch Execution Helpers
 
     private func launchInstalledGame(_ game: DiscoveredGame) {
-        showToast("Launching \(game.title)…")
+        showToast("正在启动 \(game.title)…")
         Task { @MainActor [weak self] in
             guard let self else { return }
             do {
@@ -570,24 +695,24 @@ public final class HubStoreViewModel {
                 )
                 self.refreshLibrary()
                 if launched {
-                    self.showToast("Playing \(game.title)")
+                    self.showToast("正在运行 \(game.title)")
                 } else {
-                    self.showToast("Could not launch \(game.title)")
+                    self.showToast("无法启动 \(game.title)")
                 }
             } catch {
-                self.showToast("Launch failed: \(error.localizedDescription)")
+                self.showToast("启动失败：\(error.localizedDescription)")
             }
         }
     }
 
     private func runBuildPipeline(for game: DiscoveredGame, launchAfterBuild: Bool) {
         let gameID = game.id
-        let initialState = GameInstallState.building(stepDescription: "Preparing Swift 6 build…", progress: 0.04)
+        let initialState = GameInstallState.building(stepDescription: "Preparing release build…", progress: 0.04)
         inFlightBuildStates[gameID] = initialState
         recentFailedBuildStates.removeValue(forKey: gameID)
         updateGameInstallStateInMemory(gameID: gameID, state: initialState)
         buildLogsByGameID[gameID] = "[\(Self.shortClockString())] Starting package build for \(game.title)…\n"
-        showToast("Building \(game.title)…")
+        showToast("正在后台构建 \(game.title)…")
 
         Task { @MainActor [weak self] in
             guard let self else { return }
@@ -619,8 +744,8 @@ public final class HubStoreViewModel {
 
             if outcome.succeeded {
                 self.recentFailedBuildStates.removeValue(forKey: gameID)
-                self.refreshLibrary()
-                self.showToast("\(game.title) installed to /Applications")
+                self.refreshLibrary(forceDiskRecalculate: true)
+                self.showToast("\(game.title) 已安装至 /Applications")
                 if launchAfterBuild,
                    let updatedGame = self.games.first(where: { $0.id == gameID }),
                    updatedGame.installState.isInstalled {
@@ -631,7 +756,7 @@ public final class HubStoreViewModel {
                 let failedState = GameInstallState.buildFailed(reason: reason)
                 self.recentFailedBuildStates[gameID] = failedState
                 self.refreshLibrary()
-                self.showToast("Build failed for \(game.title)")
+                self.showToast("\(game.title) 构建失败")
             }
         }
     }
@@ -653,7 +778,6 @@ public final class HubStoreViewModel {
     }
 
     private func applySystemAppearanceIfInteractive(_ mode: HubThemeMode) {
-        // Never override window-specific appearance when running headless CLI / snapshot commands.
         guard NSApplication.shared.activationPolicy() != .prohibited else { return }
         switch mode {
         case .system:
@@ -677,7 +801,7 @@ public final class HubStoreViewModel {
 
         let watcher = FSEventsDirectoryWatcher(paths: watchedPaths, debounceInterval: 0.35) { [weak self] in
             Task { @MainActor [weak self] in
-                self?.refreshLibrary()
+                self?.refreshLibrary(forceDiskRecalculate: true)
             }
         }
         watcher.start()
@@ -728,7 +852,7 @@ public final class HubStoreViewModel {
         }
 
         if announceNewConnection, let vendor = newlyBoundVendor {
-            showToast("\(vendor) connected")
+            showToast("手柄已连接：\(vendor)")
         }
     }
 
@@ -784,7 +908,6 @@ public final class HubStoreViewModel {
     }
 
     private func handleDirectionalInput(x: Float, y: Float, isDPad: Bool) {
-        guard !CartridgeWindows.shared.hasKeyGame else { return }
         let highThreshold: Float = isDPad ? 0.5 : 0.62
         let lowThreshold: Float = 0.28
 
@@ -819,7 +942,6 @@ public final class HubStoreViewModel {
 
     private func stepControllerFocus(by delta: Int) {
         if selectedGameID == nil, selectedSidebar == .discover, abs(delta) == 1, searchQuery.isEmpty {
-            // Also keep hero banner responsive alongside grid focus
             let list = filteredGames
             guard !list.isEmpty else {
                 cycleHero(delta: delta)
@@ -840,7 +962,6 @@ public final class HubStoreViewModel {
     }
 
     private func handleGamepadPrimaryConfirm() {
-        guard !CartridgeWindows.shared.hasKeyGame else { return }
         if let detailGame = selectedGame {
             performPrimaryAction(for: detailGame)
             return
@@ -857,18 +978,17 @@ public final class HubStoreViewModel {
     }
 
     private func handleGamepadBack() {
-        guard !CartridgeWindows.shared.hasKeyGame else { return }
         if selectedGameID != nil {
             closeGameDetail()
         } else if !searchQuery.isEmpty {
             searchQuery = ""
-        } else if selectedCategoryFilter != nil {
+        } else if selectedSeriesFilter != nil || selectedCategoryFilter != nil {
+            selectedSeriesFilter = nil
             selectedCategoryFilter = nil
         }
     }
 
     private func handleGamepadToggleFavorite() {
-        guard !CartridgeWindows.shared.hasKeyGame else { return }
         if let detailGame = selectedGame {
             toggleFavorite(for: detailGame.id)
             return

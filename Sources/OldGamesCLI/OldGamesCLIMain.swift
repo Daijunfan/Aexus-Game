@@ -3,7 +3,6 @@ import Darwin
 import AppKit
 import CoreGraphics
 import ImageIO
-import OldGamesArcade
 import OldGamesCore
 import OldGamesStorage
 import OldGamesDiscovery
@@ -24,11 +23,13 @@ private struct CLIListPayload: Codable, Sendable {
     let installedCount: Int
     let readyToBuildCount: Int
     let favoritesCount: Int
+    let diskOverview: HubDiskOverview
     let games: [DiscoveredGame]
 }
 
 private struct CLIInspectPayload: Codable, Sendable {
     let game: DiscoveredGame
+    let diskOverview: HubDiskOverview
     let validation: SpecValidationReport
     let preference: GameUserPreference
     let latestBuildLog: BuildLogRecord?
@@ -57,7 +58,9 @@ private struct CLIFavoritePayload: Codable, Sendable {
 private struct CLIGamePlayStatRow: Codable, Sendable {
     let gameID: String
     let title: String
+    let primarySeries: String
     let installStateBadge: String
+    let formattedAppSize: String
     let isFavorite: Bool
     let totalPlaySeconds: Int
     let formattedPlaytime: String
@@ -74,6 +77,7 @@ private struct CLIStatsPayload: Codable, Sendable {
     let favoriteGames: Int
     let totalPlaySeconds: Int
     let totalLaunches: Int
+    let diskOverview: HubDiskOverview
     let games: [CLIGamePlayStatRow]
     let recentSessions: [PlaySessionRecord]
 }
@@ -107,7 +111,10 @@ private struct CLISnapshotPayload: Codable, Sendable {
 private struct CLIDoctorGameCheck: Codable, Sendable {
     let id: String
     let title: String
+    let series: String
     let installBadge: String
+    let appSizeBytes: Int64?
+    let formattedAppSize: String
     let installedAppPath: String?
     let packageScriptPath: String?
     let tier: String
@@ -132,6 +139,7 @@ private struct CLIDoctorPayload: Codable, Sendable {
     let discoveredCount: Int
     let installedGameCount: Int
     let readyToBuildCount: Int
+    let diskOverview: HubDiskOverview
     let games: [CLIDoctorGameCheck]
     let warnings: [String]
 }
@@ -254,13 +262,16 @@ private enum OldGamesCLIRunner {
 
         switch subcommand {
         case "search":
-            let query = args.positionals.joined(separator:" ")
-            guard !query.isEmpty else { return emitError(message:"Usage: old-games search <query>",code:"MISSING_QUERY",asJSON:args.hasFlag("json"),exitCode:2) }
-            return handleList(args,query:query)
-        case "playtest-all":
-            return await handlePlaytests(args)
-        case "snapshot-game":
-            return handleCartridgeSnapshot(args)
+            let query = args.positionals.joined(separator: " ")
+            guard !query.isEmpty else {
+                return emitError(
+                    message: "Usage: old-games search <query>",
+                    code: "MISSING_QUERY",
+                    asJSON: args.hasFlag("json"),
+                    exitCode: 2
+                )
+            }
+            return handleList(args, query: query)
         case "list", "ls":
             return handleList(args)
         case "inspect", "info", "show":
@@ -273,7 +284,7 @@ private enum OldGamesCLIRunner {
             return await handleLaunch(args)
         case "favorite", "fav":
             return handleFavorite(args)
-        case "stats", "telemetry":
+        case "stats", "telemetry", "disk":
             return handleStats(args)
         case "render-icon":
             return handleRenderIcon(args)
@@ -294,17 +305,19 @@ private enum OldGamesCLIRunner {
     // MARK: - Database & Lookup Helpers
 
     private static func openDatabase(customPath: String? = nil) -> HubDatabase? {
+        let opened: HubDatabase?
         if let customPath, !customPath.isEmpty {
-            return try? HubDatabase(databasePath: expandPath(customPath))
+            opened = try? HubDatabase(databasePath: expandPath(customPath))
+        } else if let envPath = ProcessInfo.processInfo.environment["OLD_GAMES_DB_PATH"],
+                  !envPath.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            opened = try? HubDatabase(databasePath: expandPath(envPath))
+        } else if let db = try? HubDatabase() {
+            opened = db
+        } else {
+            opened = try? HubDatabase(databasePath: ":memory:")
         }
-        if let envPath = ProcessInfo.processInfo.environment["OLD_GAMES_DB_PATH"],
-           !envPath.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            return try? HubDatabase(databasePath: expandPath(envPath))
-        }
-        if let db = try? HubDatabase() {
-            return db
-        }
-        return try? HubDatabase(databasePath: ":memory:")
+        opened?.purgeLegacyCartridgeArtifacts()
+        return opened
     }
 
     private static func makeScanner(rootOverride: String? = nil) -> GameLibraryScanner {
@@ -340,7 +353,8 @@ private enum OldGamesCLIRunner {
         }) {
             return exactApp
         }
-        return games.first(where: { $0.subtitle.lowercased() == lowered }) ?? games.first(where: { $0.matchesLibraryQuery(trimmed) })
+        return games.first(where: { $0.subtitle.lowercased() == lowered })
+            ?? games.first(where: { $0.matchesLibraryQuery(trimmed) })
     }
 
     private static func expandPath(_ rawPath: String) -> String {
@@ -358,6 +372,7 @@ private enum OldGamesCLIRunner {
         let db = openDatabase(customPath: args.string("db"))
         let scanner = makeScanner(rootOverride: args.string("path"))
         let scanResult = scanner.scan(database: db)
+        let diskOverview = DiskSpaceInspector.measureDiskOverview(for: scanResult.games)
 
         var games = query.isEmpty ? scanResult.games : scanResult.games.filter { $0.matchesLibraryQuery(query) }
         if args.hasFlag("installed") {
@@ -368,6 +383,10 @@ private enum OldGamesCLIRunner {
         }
         if args.hasFlag("favorites") {
             games = games.filter(\.isFavorite)
+        }
+        if let seriesStr = args.string("series"),
+           let matchedSeries = GameSeries.fromFlexibleString(seriesStr) {
+            games = games.filter { $0.belongsTo(series: matchedSeries) }
         }
         if let catStr = args.string("category")?.lowercased() {
             games = games.filter {
@@ -387,20 +406,21 @@ private enum OldGamesCLIRunner {
                 installedCount: installedCount,
                 readyToBuildCount: readyCount,
                 favoritesCount: favCount,
+                diskOverview: diskOverview,
                 games: games
             )
             printJSON(payload)
         } else {
-            print("OLD GAMES HUB — \(games.count) DISCOVERED (\(installedCount) INSTALLED, \(readyCount) SOURCE READY)")
-            print("ID                   STATUS          YEAR  FPS        FAV  PLAYTIME      TITLE")
+            print("OLD GAMES HUB — \(games.count) CURATED GAMES (\(installedCount) INSTALLED, \(readyCount) SOURCE READY)")
+            print("DISK FOOTPRINT: Installed Games \(diskOverview.formattedInstalledGamesTotal) | Free Disk Space \(diskOverview.formattedAvailableSpace)")
+            print("ID                       STATUS          SIZE       SERIES             YEAR  TITLE")
             for g in games {
-                let idCol = pad(g.id, 20)
+                let idCol = pad(g.id, 24)
                 let stCol = pad(g.installState.badgeText, 15)
+                let szCol = pad(g.formattedAppSize, 10)
+                let srCol = pad(g.primarySeries.displayTitle, 14)
                 let yrCol = pad(String(g.releaseYear), 5)
-                let fpsCol = pad(g.frameRateBadge, 10)
-                let favCol = pad(g.isFavorite ? "★" : "-", 4)
-                let playCol = pad(g.formattedPlaytime, 13)
-                print("\(idCol) \(stCol) \(yrCol) \(fpsCol) \(favCol) \(playCol) \(g.title)")
+                print("\(idCol) \(stCol) \(szCol) \(srCol) \(yrCol) \(g.title)")
             }
         }
         return 0
@@ -421,6 +441,7 @@ private enum OldGamesCLIRunner {
         let db = openDatabase(customPath: args.string("db"))
         let scanner = makeScanner(rootOverride: args.string("path"))
         let scanResult = scanner.scan(database: db)
+        let diskOverview = DiskSpaceInspector.measureDiskOverview(for: scanResult.games)
 
         guard let game = resolveTargetGame(query: targetQuery, in: scanResult.games) else {
             return emitError(
@@ -431,7 +452,7 @@ private enum OldGamesCLIRunner {
             )
         }
 
-        let validation = game.isEmbedded ? SpecValidationReport(gameID:game.id,directoryPath:game.sourceDirectoryPath,tier:"embedded-cartridge",isValidGameDirectory:true,issues:[]) : scanResult.validationReports.first(where: { $0.gameID == game.id })
+        let validation = scanResult.validationReports.first(where: { $0.gameID == game.id })
             ?? GameDirectoryInspector.validateDirectory(at: URL(fileURLWithPath: game.sourceDirectoryPath))
         let pref = db?.preference(for: game.id) ?? GameUserPreference(gameID: game.id, isFavorite: game.isFavorite)
         let latestBuild = db?.latestBuildLog(for: game.id)
@@ -439,6 +460,7 @@ private enum OldGamesCLIRunner {
         if args.hasFlag("json") {
             let payload = CLIInspectPayload(
                 game: game,
+                diskOverview: diskOverview,
                 validation: validation,
                 preference: pref,
                 latestBuildLog: latestBuild
@@ -447,9 +469,12 @@ private enum OldGamesCLIRunner {
         } else {
             print("\(game.title) (\(game.releaseYear)) — [\(game.installState.badgeText)]")
             print("  ID:              \(game.id)")
+            print("  Series:          \(game.primarySeries.displayTitle) (\(game.matchedSeries.map(\.displayTitle).joined(separator: ", ")))")
+            print("  Category:        \(game.category.displayTitle)")
             print("  Subtitle:        \(game.subtitle)")
             print("  Tagline:         \(game.tagline)")
-            print("  Category:        \(game.category.displayTitle)")
+            print("  App Size:        \(game.formattedAppSize)\(game.formattedSourceSize.map { " (Source: \($0))" } ?? "")")
+            print("  Disk Available:  \(diskOverview.formattedAvailableSpace) / \(diskOverview.formattedTotalVolumeSpace)")
             print("  Engine:          \(game.engineBadge) (\(game.frameRateBadge))")
             print("  Players:         \(game.playersBadge) | Controller: \(game.controllerSupport ? "Yes" : "No")")
             print("  Source Dir:      \(game.sourceDirectoryPath)")
@@ -489,7 +514,7 @@ private enum OldGamesCLIRunner {
                 let mark = report.isValidGameDirectory ? "VALID" : "SKIP"
                 let matched = result.games.first(where: { $0.id == report.gameID })
                 let stateLabel = matched?.installState.badgeText ?? "EXCLUDED"
-                print("  [\(mark)] \(pad(report.gameID, 20)) tier=\(pad(report.tier, 23)) state=\(pad(stateLabel, 14)) issues=\(report.issues.count)")
+                print("  [\(mark)] \(pad(report.gameID, 24)) tier=\(pad(report.tier, 23)) state=\(pad(stateLabel, 14)) issues=\(report.issues.count)")
             }
         }
         return 0
@@ -526,7 +551,6 @@ private enum OldGamesCLIRunner {
             fflush(nil)
         }
 
-        if game.isEmbedded { return emitError(message:"该卡带已内嵌至 Old Games。",code:"EMBEDDED_GAME",asJSON:asJSON,exitCode:2) }
         let coordinator = GameBuildCoordinator()
         let progressHandler: @Sendable (GameBuildUpdate) -> Void = { update in
             if !asJSON {
@@ -541,6 +565,7 @@ private enum OldGamesCLIRunner {
             onProgress: progressHandler
         )
 
+        DiskSpaceInspector.invalidateCache()
         let refreshedScan = scanner.scan(database: db)
         let updatedGame = refreshedScan.games.first(where: { $0.id == game.id })
 
@@ -583,20 +608,6 @@ private enum OldGamesCLIRunner {
             )
         }
 
-        if let cartridge = ArcadeLibrary.game(game.id) {
-            if selfTestOnly {
-                let report = ArcadePlaytest.run(cartridge)
-                printJSON(report); return report.passed ? 0 : 1
-            }
-            do {
-                let url = URL(string:"oldgames://play/"+cartridge.id)!
-                let bundle = URL(fileURLWithPath:"/Applications/Old Games.app")
-                _ = try await NSWorkspace.shared.open([url],withApplicationAt:bundle,configuration:NSWorkspace.OpenConfiguration())
-                if asJSON { printJSON(CLILaunchPayload(gameID:game.id,title:game.title,appPath:bundle.path,selfTestOnly:false,launched:true)) }
-                else { print(game.title) }
-                return 0
-            } catch { return emitError(message:error.localizedDescription,code:"LAUNCH_FAILED",asJSON:asJSON,exitCode:1) }
-        }
         guard game.installState.isInstalled else {
             return emitError(
                 message: "'\(game.title)' is not installed yet. Run 'old-games build \(game.id)' first.",
@@ -691,7 +702,9 @@ private enum OldGamesCLIRunner {
         let scanner = makeScanner(rootOverride: args.string("path"))
         let scanResult = scanner.scan(database: db)
         let games = scanResult.games
-        let recent = db?.recentSessions(limit: args.int("limit") ?? 20) ?? []
+        let diskOverview = DiskSpaceInspector.measureDiskOverview(for: games)
+        let validIDs = Set(games.map(\.id))
+        let recent = (db?.recentSessions(limit: args.int("limit") ?? 20) ?? []).filter { validIDs.contains($0.gameID) }
 
         let totalSeconds = games.reduce(0) { $0 + $1.totalPlaySeconds }
         let totalLaunches = games.reduce(0) { $0 + $1.launchCount }
@@ -703,7 +716,9 @@ private enum OldGamesCLIRunner {
             CLIGamePlayStatRow(
                 gameID: g.id,
                 title: g.title,
+                primarySeries: g.primarySeries.displayTitle,
                 installStateBadge: g.installState.badgeText,
+                formattedAppSize: g.formattedAppSize,
                 isFavorite: g.isFavorite,
                 totalPlaySeconds: g.totalPlaySeconds,
                 formattedPlaytime: g.formattedPlaytime,
@@ -721,6 +736,7 @@ private enum OldGamesCLIRunner {
             favoriteGames: favCount,
             totalPlaySeconds: totalSeconds,
             totalLaunches: totalLaunches,
+            diskOverview: diskOverview,
             games: rows,
             recentSessions: recent
         )
@@ -728,20 +744,16 @@ private enum OldGamesCLIRunner {
         if args.hasFlag("json") {
             printJSON(payload)
         } else {
-            print("OLD GAMES HUB TELEMETRY SUMMARY")
-            print("  Database:       \(payload.databasePath)")
-            print("  Library:        \(payload.totalGames) games (\(installedCount) installed, \(readyCount) source ready, \(favCount) favorites)")
-            print("  Total Playtime: \(totalSeconds)s across \(totalLaunches) launches")
+            print("OLD GAMES HUB TELEMETRY & DISK SUMMARY")
+            print("  Database:        \(payload.databasePath)")
+            print("  Library:         \(payload.totalGames) games (\(installedCount) installed, \(readyCount) source ready, \(favCount) favorites)")
+            print("  Installed Apps:  \(diskOverview.formattedInstalledGamesTotal) | Hub App: \(diskOverview.formattedHubAppSize)")
+            print("  Disk Available:  \(diskOverview.formattedAvailableSpace) / \(diskOverview.formattedTotalVolumeSpace)")
+            print("  Total Playtime:  \(totalSeconds)s across \(totalLaunches) launches")
             print("")
-            print("GAME                 LAUNCHES  PLAYTIME       ACHIEVEMENT SUMMARY")
+            print("GAME                     SIZE       LAUNCHES  PLAYTIME       SERIES")
             for row in rows {
-                let extStr: String
-                if let ext = row.externalStats {
-                    extStr = "\(ext.headlineMetricLabel): \(ext.headlineMetricValue) | \(ext.secondaryMetricLabel): \(ext.secondaryMetricValue)"
-                } else {
-                    extStr = "-"
-                }
-                print("\(pad(row.gameID, 20)) \(pad(String(row.launchCount), 9)) \(pad(row.formattedPlaytime, 14)) \(extStr)")
+                print("\(pad(row.gameID, 24)) \(pad(row.formattedAppSize, 10)) \(pad(String(row.launchCount), 9)) \(pad(row.formattedPlaytime, 14)) \(row.primarySeries)")
             }
         }
         return 0
@@ -823,7 +835,7 @@ private enum OldGamesCLIRunner {
     private static func handleUISnapshot(_ args: CLIArguments) -> Int32 {
         guard let outRaw = args.string("out") ?? args.positionals.first else {
             return emitError(
-                message: "Missing --out <file-or-dir>. Usage: old-games ui-snapshot --scene <discover|library|detail|search|favorites|build-queue|all> [--game <id>] [--query <text>] [--theme <light|dark|both>] --out <file-or-dir> [--scale 2] [--json]",
+                message: "Missing --out <file-or-dir>. Usage: old-games ui-snapshot --scene <discover|library|series|category|detail|search|favorites|build-queue|storage|all> [--series <name>] [--game <id>] [--query <text>] [--theme <light|dark|both>] --out <file-or-dir> [--scale 2] [--json]",
                 code: "MISSING_OUTPUT_PATH",
                 asJSON: args.hasFlag("json"),
                 exitCode: 2
@@ -855,17 +867,20 @@ private enum OldGamesCLIRunner {
         }()
         let searchQuery = args.string("query") ?? "Mario"
 
-        // Resolve requested scenes
         var scenesToRender: [(slug: String, scene: HubSnapshotScene)] = []
         switch sceneArg {
         case "discover", "home":
             scenesToRender.append(("discover", .discover))
         case "library", "all-games", "arcade":
             scenesToRender.append(("library", .library))
+        case "series":
+            let rawSeries = args.string("series") ?? "marioSeries"
+            let series = GameSeries.fromFlexibleString(rawSeries) ?? .marioSeries
+            scenesToRender.append(("series_\(series.rawValue)", .series(series)))
         case "category":
-            let raw = args.string("category") ?? "puzzle"
-            guard let genre = GameCategory.allCases.first(where:{ $0.rawValue == raw || $0.displayTitle == raw }) else { return 2 }
-            scenesToRender.append(("category_"+genre.rawValue,.category(genre)))
+            let raw = args.string("category") ?? "arcadeAction"
+            let genre = GameCategory.fromFlexibleString(raw)
+            scenesToRender.append(("category_\(genre.rawValue)", .category(genre)))
         case "detail":
             scenesToRender.append(("detail_\(requestedGameID)", .detail(gameID: requestedGameID)))
         case "search":
@@ -874,32 +889,27 @@ private enum OldGamesCLIRunner {
             scenesToRender.append(("favorites", .favorites))
         case "build-queue", "ready-to-build", "readytobuild", "queue":
             scenesToRender.append(("build_queue", .readyToBuild))
+        case "storage", "settings", "disk":
+            scenesToRender.append(("storage", .storage))
         case "all":
             scenesToRender.append(("discover", .discover))
             scenesToRender.append(("library", .library))
-            scenesToRender.append(("build_queue", .readyToBuild))
-            scenesToRender.append(("favorites", .favorites))
-            scenesToRender.append(("search", .search(query: searchQuery)))
+            scenesToRender.append(("storage", .storage))
             if let explicitGame = args.string("game") {
                 let gid = resolveTargetGame(query: explicitGame, in: store.games)?.id ?? explicitGame
                 scenesToRender.append(("detail_\(gid)", .detail(gameID: gid)))
-            } else if !store.games.isEmpty {
-                for g in store.games {
-                    scenesToRender.append(("detail_\(g.id)", .detail(gameID: g.id)))
-                }
-            } else {
-                scenesToRender.append(("detail_\(defaultGameID)", .detail(gameID: defaultGameID)))
+            } else if let firstGame = store.games.first {
+                scenesToRender.append(("detail_\(firstGame.id)", .detail(gameID: firstGame.id)))
             }
         default:
             return emitError(
-                message: "Unknown --scene '\(sceneArg)'. Expected discover, library, detail, search, favorites, build-queue, or all.",
+                message: "Unknown --scene '\(sceneArg)'. Expected discover, library, series, category, detail, search, favorites, build-queue, storage, or all.",
                 code: "INVALID_SCENE",
                 asJSON: args.hasFlag("json"),
                 exitCode: 2
             )
         }
 
-        // Resolve requested themes (false = light/.aqua, true = dark/.darkAqua)
         let darkModes: [Bool]
         switch themeArg {
         case "light", "aqua":
@@ -1016,12 +1026,12 @@ private enum OldGamesCLIRunner {
             warnings.append("Specification file missing at \(HubConstants.specFilePath)")
         }
 
-        // Verify SQLite WAL Database
         var dbHealthy = false
         var dbPath = HubDatabase.defaultDatabasePath()
         let activeDB: HubDatabase?
         do {
             let db = try HubDatabase()
+            db.purgeLegacyCartridgeArtifacts()
             dbPath = db.databasePath
             let prev = db.setting(forKey: "doctor_last_check")
             db.setSetting(Date().ISO8601Format(), forKey: "doctor_last_check")
@@ -1038,6 +1048,12 @@ private enum OldGamesCLIRunner {
         let games = scanResult.games
         let installedCount = games.filter { $0.installState.isInstalled }.count
         let readyCount = games.filter { !$0.installState.isInstalled }.count
+        let diskOverview = DiskSpaceInspector.measureDiskOverview(for: games)
+
+        let hasLegacyPack = games.contains { $0.id.hasPrefix("pack") }
+        if hasLegacyPack {
+            warnings.append("Unexpected legacy pack cartridge entry detected in scan result.")
+        }
 
         let iconCG = MasterAppIconRenderer.renderIconCGImage(size: 64)
         let iconHealthy = (iconCG.width == 64 && iconCG.height == 64)
@@ -1072,7 +1088,10 @@ private enum OldGamesCLIRunner {
             return CLIDoctorGameCheck(
                 id: g.id,
                 title: g.title,
+                series: g.primarySeries.displayTitle,
                 installBadge: g.installState.badgeText,
+                appSizeBytes: g.installedAppSizeBytes,
+                formattedAppSize: g.formattedAppSize,
                 installedAppPath: g.installedAppPath,
                 packageScriptPath: g.packageScriptPath,
                 tier: report.tier,
@@ -1081,11 +1100,7 @@ private enum OldGamesCLIRunner {
             )
         }
 
-        let expected = Set(ArcadeLibrary.catalog.map(\.id))
-        let actual = Set(games.filter(\.isEmbedded).map(\.id))
-        let inventoryOK = rootPath != HubConstants.defaultGamesRootPath || (actual == expected && ArcadeLibrary.all.count == expected.count)
-        if !inventoryOK { warnings.append("Embedded cartridge inventory differs from the catalog") }
-        let healthy = rootExists && dbHealthy && iconHealthy && artworkHealthy && !games.isEmpty && inventoryOK
+        let healthy = rootExists && dbHealthy && iconHealthy && artworkHealthy && !games.isEmpty && !hasLegacyPack
         let payload = CLIDoctorPayload(
             healthy: healthy,
             version: HubConstants.appVersion,
@@ -1103,6 +1118,7 @@ private enum OldGamesCLIRunner {
             discoveredCount: games.count,
             installedGameCount: installedCount,
             readyToBuildCount: readyCount,
+            diskOverview: diskOverview,
             games: gameChecks,
             warnings: warnings
         )
@@ -1117,11 +1133,12 @@ private enum OldGamesCLIRunner {
             print("  SQLite WAL DB:    \(payload.databasePath) [\(dbHealthy ? "OK" : "FAIL")]")
             print("  Icon Renderer:    \(iconHealthy ? "OK" : "FAIL")")
             print("  Artwork Engine:   \(artworkHealthy ? "OK" : "FAIL")")
-            print("  Hub App Bundle:   \(hubAppExists ? hubAppPath : "Not Installed Yet")")
+            print("  Hub App Bundle:   \(hubAppExists ? "\(hubAppPath) (\(diskOverview.formattedHubAppSize))" : "Not Installed Yet")")
             print("  Global CLI:       \(cliExists ? cliPath : "Not Installed Yet")")
+            print("  Disk Available:   \(diskOverview.formattedAvailableSpace) / \(diskOverview.formattedTotalVolumeSpace) (Games: \(diskOverview.formattedInstalledGamesTotal))")
             print("  Discovered Games: \(games.count) (\(installedCount) installed, \(readyCount) ready to build)")
             for chk in gameChecks {
-                print("    - [\(chk.installBadge)] \(chk.title) (\(chk.id)) — tier: \(chk.tier)")
+                print("    - [\(chk.installBadge)] \(chk.title) (\(chk.id)) · \(chk.series) · \(chk.formattedAppSize)")
             }
             if !warnings.isEmpty {
                 print("  Warnings:")
@@ -1136,85 +1153,22 @@ private enum OldGamesCLIRunner {
 
     // MARK: - Formatting & Output Utilities
 
-    private static func handleCartridgeSnapshot(_ args: CLIArguments) -> Int32 {
-        guard let id = args.positionals.first, let item = ArcadeLibrary.game(id), let out = args.string("out") else {
-            return emitError(message:"snapshot-game <id> --out file.png [--scale 2] [--level 1] [--tick 90]",code:"BAD_SNAPSHOT",asJSON:false,exitCode:2)
-        }
-        let scale = min(4,max(1,args.int("scale") ?? 2))
-        let level = min(3,max(1,args.int("level") ?? 1)), tick = min(120,max(0,args.int("tick") ?? 90))
-        let url = URL(fileURLWithPath:expandPath(out))
-        guard let frame = ArcadeImage.preview(item,tick:tick,level:level,width:960*scale,height:540*scale),
-              ArcadeImage.save(frame,url:url) else { return emitError(message:"无法生成 PNG",code:"SNAPSHOT_FAILED",asJSON:false,exitCode:1) }
-        print(url.path); return 0
-    }
-    private nonisolated static func isolatedPlaytest(_ id: String, executable: URL) -> PlaytestReport {
-        func failure(_ message: String) -> PlaytestReport {
-            PlaytestReport(id:id,issues:[message],inputDivergence:false,renderedChanges:0,frames:0)
-        }
-        let child = Process(), output = Pipe()
-        child.executableURL = executable; child.arguments = ["playtest-all","--game",id,"--json"]
-        child.standardOutput = output; child.standardError = FileHandle.nullDevice
-        do { try child.run() } catch { return failure(error.localizedDescription) }
-        let deadline = Date().addingTimeInterval(60)
-        while child.isRunning && Date()<deadline { Thread.sleep(forTimeInterval:0.025) }
-        if child.isRunning { child.terminate(); Thread.sleep(forTimeInterval:0.15); if child.isRunning { kill(child.processIdentifier,SIGKILL) } }
-        child.waitUntilExit()
-        guard let data = try? output.fileHandleForReading.readToEnd(),
-              let result = try? JSONDecoder().decode([PlaytestReport].self,from:data),result.count==1,
-              let first=result.first,first.id == id else { return failure("child exited \(child.terminationStatus) without a report") }
-        return first
-    }
-    private static func handlePlaytests(_ args: CLIArguments) async -> Int32 {
-        let selected = args.string("game")
-        let targets = ArcadeLibrary.catalog.filter { selected == nil || $0.id == selected }
-        guard !targets.isEmpty else { return emitError(message:"找不到测试卡带",code:"GAME_NOT_FOUND",asJSON:false,exitCode:2) }
-        var reports = [PlaytestReport]()
-        if selected == nil, let executable = Bundle.main.executableURL {
-            let ids = targets.map(\.id)
-            await withTaskGroup(of:PlaytestReport.self) { group in
-                var index = 0
-                func enqueue(_ id:String) { group.addTask { isolatedPlaytest(id,executable:executable) } }
-                while index < min(4,ids.count) { enqueue(ids[index]); index += 1 }
-                while let report = await group.next() {
-                    reports.append(report)
-                    if !args.hasFlag("json") { print(report.id, report.passed ? "PASS" : report.issues.joined(separator:", ")); fflush(nil) }
-                    if index < ids.count { enqueue(ids[index]); index += 1 }
-                }
-            }
-            reports.sort { $0.id < $1.id }
-        } else {
-        for entry in targets {
-            let matches = ArcadeLibrary.all.filter { $0.id == entry.id }
-            guard matches.count == 1, let item = matches.first else {
-                reports.append(PlaytestReport(id:entry.id,issues:["missing or duplicate registration"],inputDivergence:false,renderedChanges:0,frames:0)); continue
-            }
-            let report = autoreleasepool { ArcadePlaytest.run(item) }
-            reports.append(report)
-            if !args.hasFlag("json") { print(report.id, report.passed ? "PASS" : report.issues.joined(separator:", ")); fflush(nil) }
-        }
-        }
-        if args.hasFlag("json") { printJSON(reports) }
-        else { print("PASS",reports.filter(\.passed).count,"/",reports.count) }
-        return reports.allSatisfy(\.passed) && (selected != nil || ArcadeLibrary.all.count == targets.count) ? 0 : 1
-    }
-
     private static func printUsage() {
         let usage = """
-        old-games \(HubConstants.appVersion) — Native macOS Retro Game Hub CLI
+        old-games \(HubConstants.appVersion) — Curated Native macOS Retro Game Hub CLI
 
         USAGE:
           old-games <subcommand> [options]
 
         SUBCOMMANDS:
-          list [--installed|--ready|--favorites] [--json]
-              List all auto-discovered games under \(HubConstants.defaultGamesRootPath).
+          list [--installed|--ready|--favorites] [--series <name>] [--category <name>] [--json]
+              List curated standalone games discovered under \(HubConstants.defaultGamesRootPath).
 
-          search <中文、English 或别名> [--json]
-          playtest-all [--game <id>] [--json]
-          snapshot-game <id> --out <file.png> [--scale 2] [--level 1] [--tick 90]
+          search <query> [--json]
+              Search games by title, series, English/Chinese aliases, or engine keywords.
 
           inspect <game-id> [--json]
-              Inspect rich metadata, controls, spec validation, and stats for a game.
+              Inspect series classification, app size, disk space, controls, and spec validation.
 
           scan [--path <dir>] [--json]
               Scan a directory for compliant Tier A / Tier B retro game repositories.
@@ -1229,18 +1183,18 @@ private enum OldGamesCLIRunner {
               Toggle or explicitly set favorite status in SQLite WAL storage.
 
           stats [--json]
-              Show playtime, launch counts, recent sessions, and external game achievements.
+              Show playtime, per-app disk footprint, free disk space, and external game achievements.
 
           render-icon --out <path.png> [--size 1024] [--icns <path.icns>] [--json]
               Render the flagship macOS squircle AppIcon PNG and optional 10-size .icns bundle.
 
-          ui-snapshot --scene <discover|library|detail|search|favorites|build-queue|all>
-                      [--game <id>] [--query <text>] [--theme <light|dark|both>]
+          ui-snapshot --scene <discover|library|series|category|detail|search|favorites|build-queue|storage|all>
+                      [--series <name>] [--game <id>] [--query <text>] [--theme <light|dark|both>]
                       --out <file-or-dir> [--scale 2] [--json]
               Render silent offscreen @2x Retina Light/Dark window snapshots.
 
           doctor [--json]
-              Run end-to-end health diagnostics across storage, discovery, and art pipelines.
+              Run end-to-end health diagnostics across storage, discovery, disk space, and art pipelines.
         """
         print(usage)
     }

@@ -190,7 +190,22 @@ public enum GameDirectoryInspector {
             ?? nonEmpty(swiftMetadata.packageTitle)
             ?? humanizeSlug(gameID)
 
+        let seriesCategoryFallback: GameCategory? = {
+            guard let explicitSeries = manifest?.series else { return nil }
+            switch explicitSeries {
+            case .tankAndStrategy, .pvzSeries:
+                return .strategy
+            case .classicBrawlers:
+                return .fighting
+            case .marioSeries, .templeAndPlatformer:
+                return .platformer
+            case .coopClassics:
+                return .cooperativePuzzle
+            }
+        }()
+
         let resolvedCategory = manifest?.category
+            ?? seriesCategoryFallback
             ?? curated?.category
             ?? scriptMetadata.inferredCategory
             ?? readmeMetadata.inferredCategory
@@ -309,6 +324,9 @@ public enum GameDirectoryInspector {
 
         // Tags
         let resolvedTags: [String] = {
+            if let customTags = manifest?.tags, !customTags.isEmpty {
+                return customTags
+            }
             if let curatedTags = curated?.tags, !curatedTags.isEmpty {
                 return curatedTags
             }
@@ -320,16 +338,47 @@ public enum GameDirectoryInspector {
             return built.filter { seen.insert($0).inserted }
         }()
 
+        let seriesInference = GameSeriesClassifier.inferSeries(
+            id: gameID,
+            title: resolvedTitle,
+            subtitle: resolvedSubtitle,
+            category: resolvedCategory,
+            playersBadge: resolvedPlayersBadge,
+            tags: resolvedTags,
+            explicitSeries: manifest?.series ?? curated?.series
+        )
+
         // Artwork & Icon Paths on Disk (only set if file actually exists)
         let resolvedIconPath: String? = {
             if let installedIcon = installedBundle?.iconFilePath, fm.fileExists(atPath: installedIcon) {
                 return installedIcon
             }
-            for candidateRel in ["assets/icon.png", "assets/AppIcon.icns", "AppIcon.icns"] {
+            let iconCandidates = [
+                "assets/icon.png",
+                "assets/icon_1024.png",
+                "assets/icon-master.png",
+                "assets/AppIcon-1024.png",
+                "assets/AppIcon.png",
+                "assets/AppIcon.icns",
+                "AppIcon.icns"
+            ]
+            for candidateRel in iconCandidates {
                 let candidateURL = resolveRelativePath(candidateRel, base: stdURL)
                 if fm.fileExists(atPath: candidateURL.path) {
                     return candidateURL.path
                 }
+            }
+            return nil
+        }()
+
+        let resolvedCoverArtworkPath: String? = {
+            if let coverRel = nonEmpty(manifest?.coverImage) {
+                let url = resolveRelativePath(coverRel, base: stdURL)
+                if fm.fileExists(atPath: url.path) { return url.path }
+            }
+            for candidateRel in ["assets/cover.png", "assets/title.png", "assets/hero.png"] {
+                let url = resolveRelativePath(candidateRel, base: stdURL)
+                if fm.fileExists(atPath: url.path) { return url.path }
             }
             return nil
         }()
@@ -364,8 +413,28 @@ public enum GameDirectoryInspector {
                     autoShots.append(candidate)
                 }
             }
+            if autoShots.isEmpty {
+                let subDir = stdURL.appendingPathComponent("assets/screenshots", isDirectory: true)
+                if let items = try? fm.contentsOfDirectory(at: subDir, includingPropertiesForKeys: nil) {
+                    let pngs = items
+                        .filter { $0.pathExtension.lowercased() == "png" }
+                        .sorted { $0.lastPathComponent < $1.lastPathComponent }
+                        .prefix(4)
+                        .map(\.path)
+                    autoShots.append(contentsOf: pngs)
+                }
+            }
             return autoShots
         }()
+
+        let installedAppBytes = installedBundle.flatMap {
+            DiskSpaceInspector.directorySizeBytes(at: $0.appPath, useCache: true, skipBuildAndVCS: false)
+        }
+        let sourceDirBytes = DiskSpaceInspector.directorySizeBytes(
+            at: stdURL.path,
+            useCache: true,
+            skipBuildAndVCS: true
+        )
 
         let isFeatured = curated?.isFeaturedHero ?? true
 
@@ -381,6 +450,8 @@ public enum GameDirectoryInspector {
             developer: resolvedDeveloper,
             engineBadge: resolvedEngineBadge,
             category: resolvedCategory,
+            primarySeries: seriesInference.primary,
+            matchedSeries: seriesInference.all,
             tags: resolvedTags,
             playersBadge: resolvedPlayersBadge,
             controllerSupport: resolvedControllerSupport,
@@ -397,7 +468,10 @@ public enum GameDirectoryInspector {
             installedAppPath: installedBundle?.appPath,
             bundleIdentifier: resolvedBundleID,
             installState: installState,
+            installedAppSizeBytes: installedAppBytes,
+            sourceDirectorySizeBytes: sourceDirBytes,
             iconImagePath: resolvedIconPath,
+            coverArtworkPath: resolvedCoverArtworkPath,
             heroArtworkPath: resolvedHeroArtworkPath,
             screenshotPaths: resolvedScreenshots,
             controls: resolvedControls,
@@ -1276,6 +1350,7 @@ public enum GameDirectoryInspector {
         var developer: String
         var engineBadge: String
         var category: GameCategory
+        var series: GameSeries? = nil
         var tags: [String]
         var playersBadge: String
         var controllerSupport: Bool
@@ -1379,6 +1454,209 @@ public enum GameDirectoryInspector {
                     "fireboy-watergirl stats --json"
                 ],
                 isFeaturedHero: true
+            )
+        }
+
+        if key == "duo-zombie-heroes" || folderSlug == "duo-zombie-heroes" {
+            return CuratedClassicProfile(
+                title: "Duo Zombie Heroes",
+                subtitle: "双人打僵尸典藏 · Boxhead & Co-Op Survival",
+                tagline: "离线原版双人同屏合作生存射击，支持原版与无敌畅玩模式一键切换。",
+                editorialSummary: "收录 Boxhead 等经典双人合作打僵尸代表作，基于 Swift 6 与离线运行时构建，零联网、支持双人同屏键盘与双蓝牙手柄协作守御尸潮。",
+                releaseYear: 2007,
+                version: "1.0.0",
+                developer: "Sean Cooper · Native macOS Edition",
+                engineBadge: "Swift 6 · Ruffle · WebKit",
+                category: .shooting,
+                series: .coopClassics,
+                tags: ["双人合作", "Boxhead", "僵尸生存", "Gamepad"],
+                playersBadge: "1–2 Players Co-Op",
+                controllerSupport: true,
+                frameRateBadge: "60 Hz",
+                accentHex: "#FF453A",
+                secondaryAccentHex: "#00C7BE",
+                heroPaletteHexes: ["#1A0F12", "#34171D", "#FF453A"],
+                appBundleName: "Duo Zombie Heroes.app",
+                bundleIdentifier: "com.oldgames.duozombieheroes",
+                cliExecutableName: "duo-zombie-heroes",
+                architectureHighlights: [],
+                controls: [],
+                cliExamples: [],
+                isFeaturedHero: false
+            )
+        }
+
+        if key == "double-edged-game" || folderSlug == "double-edged-game" {
+            return CuratedClassicProfile(
+                title: "Double Edged",
+                subtitle: "双刃战士 · 2009 Nitrome Mythic Co-Op Brawler",
+                tagline: "古希腊神话双人同屏横版劈砍闯关，携手迎战米诺陶与美杜莎。",
+                editorialSummary: "Nitrome 经典古希腊像素风双人横版动作闯关原作离线复刻，保留全部武器拾取、坐骑与神话 Boss 战。",
+                releaseYear: 2009,
+                version: "1.0.0",
+                developer: "Nitrome · Native macOS Edition",
+                engineBadge: "Swift 6 · Ruffle · WebKit",
+                category: .fighting,
+                series: .classicBrawlers,
+                tags: ["双人合作", "横版打斗", "Nitrome", "Gamepad"],
+                playersBadge: "1–2 Players Co-Op",
+                controllerSupport: true,
+                frameRateBadge: "60 Hz",
+                accentHex: "#FF9F0A",
+                secondaryAccentHex: "#FF375F",
+                heroPaletteHexes: ["#24160B", "#472A12", "#FF9F0A"],
+                appBundleName: "Double Edged.app",
+                bundleIdentifier: "com.oldgames.doubleedged",
+                cliExecutableName: "double-edged-game",
+                architectureHighlights: [],
+                controls: [],
+                cliExamples: [],
+                isFeaturedHero: false
+            )
+        }
+
+        if key == "flash-brawlers" || folderSlug == "flash-brawlers" {
+            return CuratedClassicProfile(
+                title: "Flash Brawlers",
+                subtitle: "经典 Flash 横版动作打斗合集",
+                tagline: "集结黄金年代高口碑街头格斗与动作闯关原版典藏。",
+                editorialSummary: "原生 macOS 离线运行的经典 Flash 横版动作格斗精选合集，支持原版与畅玩模式即时切换。",
+                releaseYear: 2008,
+                version: "1.0.0",
+                developer: "Classic Flash Anthology",
+                engineBadge: "Swift 6 · Ruffle · WebKit",
+                category: .fighting,
+                series: .classicBrawlers,
+                tags: ["横版打斗", "动作格斗", "离线原版", "Gamepad"],
+                playersBadge: "1–2 Players",
+                controllerSupport: true,
+                frameRateBadge: "60 Hz",
+                accentHex: "#FF6B2C",
+                secondaryAccentHex: "#FFD60A",
+                heroPaletteHexes: ["#1F120E", "#3D2118", "#FF6B2C"],
+                appBundleName: "Flash Brawlers.app",
+                bundleIdentifier: "com.oldgames.flashbrawlers",
+                cliExecutableName: "flash-brawlers",
+                architectureHighlights: [],
+                controls: [],
+                cliExamples: [],
+                isFeaturedHero: false
+            )
+        }
+
+        if key == "run-and-gun-classics" || folderSlug == "run-and-gun-classics" {
+            return CuratedClassicProfile(
+                title: "Run & Gun Classics",
+                subtitle: "经典横版射击闯关典藏合集",
+                tagline: "硬核横版弹幕突击与双人并肩火力闯关，离线零延迟畅玩。",
+                editorialSummary: "收录经典 FC 与街机/Flash 横版射击闯关名作，提供原版难度与无敌火力模式切换及双柄支持。",
+                releaseYear: 1987,
+                version: "1.0.0",
+                developer: "Retro Arcade Anthology",
+                engineBadge: "Swift 6 · JSNES · Ruffle",
+                category: .shooting,
+                series: .templeAndPlatformer,
+                tags: ["横版射击", "双人合作", "FC 经典", "Gamepad"],
+                playersBadge: "1–2 Players Co-Op",
+                controllerSupport: true,
+                frameRateBadge: "60 Hz",
+                accentHex: "#0A84FF",
+                secondaryAccentHex: "#FF453A",
+                heroPaletteHexes: ["#0D1829", "#182F4F", "#0A84FF"],
+                appBundleName: "Run and Gun Classics.app",
+                bundleIdentifier: "com.oldgames.runandgunclassics",
+                cliExecutableName: "run-and-gun-classics",
+                architectureHighlights: [],
+                controls: [],
+                cliExamples: [],
+                isFeaturedHero: false
+            )
+        }
+
+        if key == "pvz-hybrid" || folderSlug == "pvz-hybrid" {
+            return CuratedClassicProfile(
+                title: "Plants vs. Zombies: Hybrid",
+                subtitle: "植物大战僵尸杂交版 · 创意融合塔防",
+                tagline: "双亲植物技能融合、高密度僵尸波次与爽快阵容构筑。",
+                editorialSummary: "植物大战僵尸高人气杂交改版原生 macOS 移植，支持豌豆向日葵、汉堡射手等标志性杂交植物与挑战关卡。",
+                releaseYear: 2024,
+                version: "1.0.0",
+                developer: "PvZ Hybrid Edition · Native macOS",
+                engineBadge: "Swift 6 · Metal · CoreAudio",
+                category: .strategy,
+                series: .pvzSeries,
+                tags: ["植物大战僵尸", "杂交版", "策略塔防"],
+                playersBadge: "1 Player",
+                controllerSupport: false,
+                frameRateBadge: "120 Hz",
+                accentHex: "#30D158",
+                secondaryAccentHex: "#FFD60A",
+                heroPaletteHexes: ["#0E2114", "#1C3F26", "#30D158"],
+                appBundleName: "PvZ Hybrid.app",
+                bundleIdentifier: "com.oldgames.pvzhybrid",
+                cliExecutableName: "pvz-hybrid",
+                architectureHighlights: [],
+                controls: [],
+                cliExamples: [],
+                isFeaturedHero: false
+            )
+        }
+
+        if key == "pvz-fusion" || folderSlug == "pvz-fusion" {
+            return CuratedClassicProfile(
+                title: "Plants vs. Zombies: Fusion",
+                subtitle: "植物大战僵尸融合版 · 实时叠种进化",
+                tagline: "格内自由叠种实时合成高阶融合植物，迎战高阶融合僵尸军团。",
+                editorialSummary: "支持草坪同格叠种合成进化的植物大战僵尸融合版原生 macOS 实现，兼具策略深度与视觉表现。",
+                releaseYear: 2024,
+                version: "1.0.0",
+                developer: "PvZ Fusion Edition · Native macOS",
+                engineBadge: "Swift 6 · Metal · CoreAudio",
+                category: .strategy,
+                series: .pvzSeries,
+                tags: ["植物大战僵尸", "融合版", "策略塔防"],
+                playersBadge: "1 Player",
+                controllerSupport: false,
+                frameRateBadge: "120 Hz",
+                accentHex: "#34C759",
+                secondaryAccentHex: "#00C7BE",
+                heroPaletteHexes: ["#0B1F1B", "#163D34", "#34C759"],
+                appBundleName: "PvZ Fusion.app",
+                bundleIdentifier: "com.oldgames.pvzfusion",
+                cliExecutableName: "pvz-fusion",
+                architectureHighlights: [],
+                controls: [],
+                cliExamples: [],
+                isFeaturedHero: false
+            )
+        }
+
+        if key == "pvz-2" || folderSlug == "pvz-2" {
+            return CuratedClassicProfile(
+                title: "Plants vs. Zombies 2",
+                subtitle: "植物大战僵尸 2 · 奇妙时空之旅单机纯净版",
+                tagline: "穿越古埃及、海盗港湾与狂野西部，畅享能量豆大招与零内购单机塔防。",
+                editorialSummary: "零内购、零联网的植物大战僵尸 2 原生 macOS 单机纯净重制版，完整呈现多时空地图与能量豆战术系统。",
+                releaseYear: 2013,
+                version: "1.0.0",
+                developer: "PopCap · Native macOS Edition",
+                engineBadge: "Swift 6 · Metal · CoreAudio",
+                category: .strategy,
+                series: .pvzSeries,
+                tags: ["植物大战僵尸2", "能量豆", "时空塔防"],
+                playersBadge: "1 Player",
+                controllerSupport: false,
+                frameRateBadge: "120 Hz",
+                accentHex: "#28CD41",
+                secondaryAccentHex: "#5AC8FA",
+                heroPaletteHexes: ["#0E2219", "#19402E", "#28CD41"],
+                appBundleName: "Plants vs. Zombies 2.app",
+                bundleIdentifier: "com.oldgames.pvz2",
+                cliExecutableName: "pvz-2",
+                architectureHighlights: [],
+                controls: [],
+                cliExamples: [],
+                isFeaturedHero: false
             )
         }
 

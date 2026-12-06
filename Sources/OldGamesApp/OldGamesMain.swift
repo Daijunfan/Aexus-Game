@@ -3,7 +3,6 @@ import Darwin
 import AppKit
 import SwiftUI
 import GameController
-import OldGamesArcade
 import OldGamesCore
 import OldGamesStorage
 import OldGamesDiscovery
@@ -24,6 +23,9 @@ private struct AppSelfTestSummary: Codable, Sendable {
     let installedGameCount: Int
     let readyToBuildCount: Int
     let discoveredGameIDs: [String]
+    let seriesCounts: [String: Int]
+    let installedGamesTotalBytes: Int64
+    let diskAvailableBytes: Int64
     let iconWidth: Int
     let iconHeight: Int
     let artworkWidth: Int
@@ -45,7 +47,6 @@ private final class HubMainWindow: NSWindow {
 @MainActor
 private final class HubApplicationDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuItemValidation {
     let store: HubStoreViewModel
-    private var pendingGames = [URL]()
     private var mainWindow: HubMainWindow?
 
     private weak var discoverMenuItem: NSMenuItem?
@@ -53,6 +54,7 @@ private final class HubApplicationDelegate: NSObject, NSApplicationDelegate, NSW
     private weak var installedMenuItem: NSMenuItem?
     private weak var buildQueueMenuItem: NSMenuItem?
     private weak var favoritesMenuItem: NSMenuItem?
+    private weak var storageMenuItem: NSMenuItem?
 
     private weak var themeSystemMenuItem: NSMenuItem?
     private weak var themeLightMenuItem: NSMenuItem?
@@ -90,23 +92,15 @@ private final class HubApplicationDelegate: NSObject, NSApplicationDelegate, NSW
         buildMainMenu()
         createAndShowMainWindow()
         syncMenuState()
-        let pending = pendingGames; pendingGames.removeAll(); application(NSApplication.shared,open:pending)
     }
 
-    func application(_ application: NSApplication, open urls: [URL]) {
-        guard mainWindow != nil else { pendingGames.append(contentsOf:urls); return }
-        for url in urls where url.scheme == "oldgames" && url.host == "play" {
-            if let item = ArcadeLibrary.game(url.lastPathComponent) {
-                CartridgeWindows.shared.show(item,database:store.database)
-            }
-        }
-    }
-
-    func applicationWillTerminate(_ notification: Notification) { CartridgeWindows.shared.closeAll() }
     func validateMenuItem(_ item: NSMenuItem) -> Bool {
-        if item.action == #selector(closeDetailAction(_:)) { return !CartridgeWindows.shared.hasKeyGame && store.selectedGameID != nil }
+        if item.action == #selector(closeDetailAction(_:)) {
+            return store.selectedGameID != nil
+        }
         return true
     }
+
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         false
     }
@@ -201,6 +195,7 @@ private final class HubApplicationDelegate: NSObject, NSApplicationDelegate, NSW
         installedMenuItem?.state = (activeDest == .installed) ? .on : .off
         buildQueueMenuItem?.state = (activeDest == .readyToBuild) ? .on : .off
         favoritesMenuItem?.state = (activeDest == .favorites) ? .on : .off
+        storageMenuItem?.state = (activeDest == .storageAndSettings) ? .on : .off
 
         themeSystemMenuItem?.state = (store.themeMode == .system) ? .on : .off
         themeLightMenuItem?.state = (store.themeMode == .light) ? .on : .off
@@ -223,6 +218,15 @@ private final class HubApplicationDelegate: NSObject, NSApplicationDelegate, NSW
         )
         aboutItem.target = self
         appMenu.addItem(aboutItem)
+        appMenu.addItem(.separator())
+
+        let settingsItem = NSMenuItem(
+            title: "Settings & Storage…",
+            action: #selector(selectStorageAction(_:)),
+            keyEquivalent: ","
+        )
+        settingsItem.target = self
+        appMenu.addItem(settingsItem)
         appMenu.addItem(.separator())
 
         let servicesItem = NSMenuItem(title: "Services", action: nil, keyEquivalent: "")
@@ -316,7 +320,7 @@ private final class HubApplicationDelegate: NSObject, NSApplicationDelegate, NSW
         fileMenuItem.submenu = fileMenu
         mainMenu.addItem(fileMenuItem)
 
-        // 3. Edit Menu (Enables Cmd+C/V/X/A inside Search TextField)
+        // 3. Edit Menu
         let editMenuItem = NSMenuItem()
         let editMenu = NSMenu(title: "Edit")
         editMenu.addItem(withTitle: "Undo", action: Selector(("undo:")), keyEquivalent: "z")
@@ -359,6 +363,11 @@ private final class HubApplicationDelegate: NSObject, NSApplicationDelegate, NSW
         nav5.target = self
         viewMenu.addItem(nav5)
         self.favoritesMenuItem = nav5
+
+        let nav6 = NSMenuItem(title: "Storage & Settings", action: #selector(selectStorageAction(_:)), keyEquivalent: "6")
+        nav6.target = self
+        viewMenu.addItem(nav6)
+        self.storageMenuItem = nav6
 
         viewMenu.addItem(.separator())
 
@@ -428,7 +437,7 @@ private final class HubApplicationDelegate: NSObject, NSApplicationDelegate, NSW
         let libraryMenu = NSMenu(title: "Library")
 
         let refreshItem = NSMenuItem(
-            title: "Refresh Game Library",
+            title: "Refresh Game Library & Disk Sizes",
             action: #selector(refreshLibraryAction(_:)),
             keyEquivalent: "r"
         )
@@ -537,7 +546,7 @@ private final class HubApplicationDelegate: NSObject, NSApplicationDelegate, NSW
             .version: HubConstants.buildNumber,
             .applicationIcon: icon,
             .credits: NSAttributedString(
-                string: "Native macOS Swift 6 · Metal · Apple Arcade Retro Game Container\nZero Accounts · Zero Cloud Bloat · Real-Time FSEvents Hot Discovery",
+                string: "Native macOS Swift 6 · Curated Retro Game Launcher\nSeries Aggregation · Disk Space Inspector · Real-Time FSEvents Hot Discovery",
                 attributes: [
                     .font: NSFont.systemFont(ofSize: 11.5, weight: .medium),
                     .foregroundColor: NSColor.secondaryLabelColor
@@ -625,6 +634,12 @@ private final class HubApplicationDelegate: NSObject, NSApplicationDelegate, NSW
         syncMenuState()
     }
 
+    @objc private func selectStorageAction(_ sender: Any?) {
+        store.closeGameDetail()
+        store.selectedSidebar = .storageAndSettings
+        syncMenuState()
+    }
+
     @objc private func closeDetailAction(_ sender: Any?) {
         if store.selectedGameID != nil {
             store.closeGameDetail()
@@ -658,7 +673,7 @@ private final class HubApplicationDelegate: NSObject, NSApplicationDelegate, NSW
     }
 
     @objc private func refreshLibraryAction(_ sender: Any?) {
-        store.refreshLibrary()
+        store.refreshLibrary(forceDiskRecalculate: true, announceToast: true)
     }
 
     @objc private func playOrBuildSelectedAction(_ sender: Any?) {
@@ -726,7 +741,6 @@ struct OldGamesAppMain {
         var issues: [String] = []
         var dbHealthy = false
 
-        // 1. Ephemeral in-memory HubDatabase round-trip + default path check
         let memDB: HubDatabase?
         do {
             let db = try HubDatabase(databasePath: ":memory:")
@@ -748,25 +762,33 @@ struct OldGamesAppMain {
             memDB = nil
         }
 
-        // 2. Real GameLibraryScanner check
         let scanner = GameLibraryScanner()
         let scanResult = scanner.scan(database: memDB)
         let games = scanResult.games
         let installedCount = games.filter { $0.installState.isInstalled }.count
         let readyCount = games.filter { !$0.installState.isInstalled }.count
 
-        // 3. Flagship MasterAppIconRenderer check
+        if games.contains(where: { $0.id.hasPrefix("pack") }) {
+            issues.append("Unexpected legacy embedded pack cartridge detected in scan output.")
+        }
+
+        var seriesCounts: [String: Int] = [:]
+        for s in GameSeries.allCases {
+            seriesCounts[s.rawValue] = games.filter { $0.belongsTo(series: s) }.count
+        }
+
+        let diskOverview = DiskSpaceInspector.measureDiskOverview(for: games)
+
         let iconCG = MasterAppIconRenderer.renderIconCGImage(size: 128)
         let iconOK = (iconCG.width == 128 && iconCG.height == 128)
         if !iconOK {
             issues.append("MasterAppIconRenderer returned invalid dimensions \(iconCG.width)x\(iconCG.height).")
         }
 
-        // 4. EditorialArtworkRenderer check
         let sampleGame = games.first ?? DiscoveredGame(
             id: "sample-arcade",
             title: "Sample Arcade",
-            subtitle: "Headless Verification Cartridge",
+            subtitle: "Headless Verification Fixture",
             tagline: "Pure Swift 6 procedural verification target.",
             editorialSummary: "Synthetic fallback game used when workspace has zero game directories.",
             sourceDirectoryPath: HubConstants.defaultGamesRootPath,
@@ -780,7 +802,6 @@ struct OldGamesAppMain {
             issues.append("EditorialArtworkRenderer returned empty image dimensions.")
         }
 
-        // 5. SwiftUI Root View Hosting Layout Pass (Offscreen, Zero Visible Window)
         let store = HubStoreViewModel(
             database: memDB,
             scanner: scanner,
@@ -808,6 +829,9 @@ struct OldGamesAppMain {
             installedGameCount: installedCount,
             readyToBuildCount: readyCount,
             discoveredGameIDs: games.map(\.id),
+            seriesCounts: seriesCounts,
+            installedGamesTotalBytes: diskOverview.installedGamesTotalBytes,
+            diskAvailableBytes: diskOverview.volumeAvailableBytes,
             iconWidth: iconCG.width,
             iconHeight: iconCG.height,
             artworkWidth: coverCG.width,

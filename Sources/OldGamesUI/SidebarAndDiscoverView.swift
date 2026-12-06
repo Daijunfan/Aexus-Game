@@ -11,9 +11,8 @@ private enum HubBrandAssets {
     static let appIcon64: NSImage = MasterAppIconRenderer.renderIconNSImage(size: 64)
 }
 
-// MARK: - Root Container View (T08)
+// MARK: - Root Container View
 
-/// Root container view used by both OldGamesApp window and OffscreenSnapshotRenderer.
 public struct OldGamesRootView: View {
     public var store: HubStoreViewModel
 
@@ -38,7 +37,7 @@ public struct OldGamesRootView: View {
         ZStack(alignment: .bottom) {
             HStack(spacing: 0) {
                 HubSidebarView(store: store)
-                    .frame(width: 252)
+                    .frame(width: 260)
 
                 Rectangle()
                     .fill(ArcadeTheme.cardBorder)
@@ -52,7 +51,7 @@ public struct OldGamesRootView: View {
                 }
                 .frame(minWidth: 640, maxWidth: .infinity, minHeight: 480, maxHeight: .infinity)
             }
-            .frame(minWidth: 893, maxWidth: .infinity, minHeight: 480, maxHeight: .infinity)
+            .frame(minWidth: 901, maxWidth: .infinity, minHeight: 480, maxHeight: .infinity)
             .ignoresSafeArea(.container, edges: .top)
 
             if let toast = store.activeToastMessage,
@@ -80,8 +79,8 @@ public struct OldGamesRootView: View {
         } else if !trimmedQuery.isEmpty {
             ArcadeLibraryGridView(
                 store: store,
-                headingTitle: "Search Results",
-                headingSubtitle: "Matching \"\(trimmedQuery)\" across your local Apple Silicon arcade library"
+                headingTitle: "搜索结果",
+                headingSubtitle: "在本地精品游戏库中匹配 “\(trimmedQuery)”"
             )
         } else {
             switch store.selectedSidebar {
@@ -90,39 +89,47 @@ public struct OldGamesRootView: View {
             case .arcadeLibrary:
                 ArcadeLibraryGridView(
                     store: store,
-                    headingTitle: "All Games",
-                    headingSubtitle: "Complete native Swift 6 & Metal collection discovered in \(HubConstants.defaultGamesRootPath)"
+                    headingTitle: "全部精品",
+                    headingSubtitle: "自动发现自 \(HubConstants.defaultGamesRootPath) 的原生独立精品游戏库，按同类系列井然聚合"
                 )
             case .installed:
                 ArcadeLibraryGridView(
                     store: store,
-                    headingTitle: "Installed",
-                    headingSubtitle: "Compiled native macOS .app bundles ready for instant launch from /Applications"
+                    headingTitle: "已安装",
+                    headingSubtitle: "已编译安装至 /Applications 的原生 macOS .app 应用包，点击即刻满帧畅玩"
                 )
             case .readyToBuild:
                 ArcadeLibraryGridView(
                     store: store,
-                    headingTitle: "Build Queue",
-                    headingSubtitle: "Local source repositories with scripts/package_app.sh ready for one-click background build"
+                    headingTitle: "构建队列",
+                    headingSubtitle: "检测到本地源码与 scripts/package_app.sh，支持一键后台无感编译安装"
                 )
             case .favorites:
                 ArcadeLibraryGridView(
                     store: store,
-                    headingTitle: "Favorites",
-                    headingSubtitle: "Your pinned classics and cooperative arcade essentials"
+                    headingTitle: "收藏夹",
+                    headingSubtitle: "你置顶珍藏的经典单机与双人合作游戏"
+                )
+            case .storageAndSettings:
+                StorageAndSettingsView(store: store)
+            case .series(let series):
+                ArcadeLibraryGridView(
+                    store: store,
+                    headingTitle: series.displayTitle,
+                    headingSubtitle: "\(series.englishSubtitle) — \(series.editorialDescription)"
                 )
             case .category(let category):
                 ArcadeLibraryGridView(
                     store: store,
                     headingTitle: category.displayTitle,
-                    headingSubtitle: "浏览此类别的本地游戏"
+                    headingSubtitle: "按玩法类型筛选本地精品复刻游戏"
                 )
             }
         }
     }
 }
 
-// MARK: - Native macOS App Store Translucent Sidebar (T08)
+// MARK: - Native macOS App Store Translucent Sidebar
 
 public struct HubSidebarView: View {
     public var store: HubStoreViewModel
@@ -143,22 +150,25 @@ public struct HubSidebarView: View {
                 .opacity(0.92)
 
             VStack(alignment: .leading, spacing: 0) {
-                // Dedicated 52pt clearance for macOS red/yellow/green window traffic lights
+                // Dedicated 48pt clearance for macOS window traffic lights
                 Color.clear
-                    .frame(height: 52)
+                    .frame(height: 48)
 
                 sidebarBrandHeader
                     .padding(.horizontal, 16)
-                    .padding(.bottom, 12)
+                    .padding(.bottom, 10)
 
                 sidebarSearchBar(query: $bindableStore.searchQuery)
                     .padding(.horizontal, 14)
-                    .padding(.bottom, 14)
+                    .padding(.bottom, 12)
 
                 if NSApplication.shared.activationPolicy() == .prohibited {
                     GeometryReader { space in
-                        sidebarNavigationSections.frame(width:space.size.width,alignment:.topLeading).fixedSize(horizontal:false,vertical:true)
-                    }.clipped()
+                        sidebarNavigationSections
+                            .frame(width: space.size.width, alignment: .topLeading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .clipped()
                 } else {
                     ScrollView(.vertical, showsIndicators: false) {
                         sidebarNavigationSections
@@ -173,7 +183,7 @@ public struct HubSidebarView: View {
 
                 sidebarStatusFooter
                     .padding(.horizontal, 14)
-                    .padding(.vertical, 12)
+                    .padding(.vertical, 10)
             }
         }
         .onChange(of: store.searchQuery) { _, newValue in
@@ -198,7 +208,7 @@ public struct HubSidebarView: View {
                     .foregroundStyle(ArcadeTheme.primaryText)
                     .lineLimit(1)
 
-                Text("LOCAL ARCADE")
+                Text("CURATED ARCADE")
                     .font(.system(size: 9.0, weight: .bold, design: .rounded))
                     .tracking(0.8)
                     .foregroundStyle(ArcadeTheme.secondaryText)
@@ -208,7 +218,7 @@ public struct HubSidebarView: View {
             Spacer(minLength: 4)
 
             Button {
-                store.refreshLibrary()
+                store.refreshLibrary(forceDiskRecalculate: true, announceToast: true)
             } label: {
                 Image(systemName: "arrow.clockwise")
                     .font(.system(size: 11.5, weight: .semibold))
@@ -224,7 +234,7 @@ public struct HubSidebarView: View {
                     )
             }
             .buttonStyle(.plain)
-            .help("Rescan /Users/djf/develop/CS/old-games (⌘R)")
+            .help("刷新游戏目录与磁盘体积统计 (⌘R)")
         }
     }
 
@@ -234,7 +244,7 @@ public struct HubSidebarView: View {
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(ArcadeTheme.secondaryText)
 
-            TextField("Search games, engines…", text: query)
+            TextField("搜索游戏、系列、双人…", text: query)
                 .textFieldStyle(.plain)
                 .font(.system(size: 12.5, weight: .medium))
                 .foregroundStyle(ArcadeTheme.primaryText)
@@ -248,7 +258,7 @@ public struct HubSidebarView: View {
                         .foregroundStyle(ArcadeTheme.tertiaryText)
                 }
                 .buttonStyle(.plain)
-                .help("Clear search")
+                .help("清除搜索")
             } else {
                 Text("⌘F")
                     .font(.system(size: 9.5, weight: .semibold, design: .monospaced))
@@ -262,7 +272,7 @@ public struct HubSidebarView: View {
             }
         }
         .padding(.horizontal, 10)
-        .frame(height: 32)
+        .frame(height: 31)
         .background(
             RoundedRectangle(cornerRadius: 8.5, style: .continuous)
                 .fill(colorScheme == .dark ? Color.white.opacity(0.08) : Color.black.opacity(0.055))
@@ -274,17 +284,20 @@ public struct HubSidebarView: View {
     }
 
     private var sidebarNavigationSections: some View {
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: 11) {
             arcadePrimarySection
-            categoriesSection
+            seriesSection
+            if !store.activeCategories.isEmpty {
+                categoriesSection
+            }
         }
         .padding(.horizontal, 12)
-        .padding(.bottom, 16)
+        .padding(.bottom, 10)
     }
 
     private var arcadePrimarySection: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            sidebarSectionLabel("ARCADE")
+        VStack(alignment: .leading, spacing: 2.5) {
+            sidebarSectionLabel("游戏库 · LIBRARY")
 
             SidebarNavRow(
                 destination: .discover,
@@ -313,14 +326,16 @@ public struct HubSidebarView: View {
                 action: { selectDestination(.installed) }
             )
 
-            SidebarNavRow(
-                destination: .readyToBuild,
-                iconTint: Color(red: 0.98, green: 0.60, blue: 0.08),
-                badgeText: "\(store.readyToBuildCount)",
-                badgeProminent: store.readyToBuildCount > 0,
-                isSelected: isDestinationSelected(.readyToBuild),
-                action: { selectDestination(.readyToBuild) }
-            )
+            if store.readyToBuildCount > 0 || store.selectedSidebar == .readyToBuild {
+                SidebarNavRow(
+                    destination: .readyToBuild,
+                    iconTint: Color(red: 0.98, green: 0.60, blue: 0.08),
+                    badgeText: "\(store.readyToBuildCount)",
+                    badgeProminent: store.readyToBuildCount > 0,
+                    isSelected: isDestinationSelected(.readyToBuild),
+                    action: { selectDestination(.readyToBuild) }
+                )
+            }
 
             SidebarNavRow(
                 destination: .favorites,
@@ -330,19 +345,46 @@ public struct HubSidebarView: View {
                 isSelected: isDestinationSelected(.favorites),
                 action: { selectDestination(.favorites) }
             )
+
+            SidebarNavRow(
+                destination: .storageAndSettings,
+                iconTint: Color(red: 0.36, green: 0.60, blue: 0.98),
+                badgeText: store.diskOverview.installedGamesTotalBytes > 0 ? store.diskOverview.formattedInstalledGamesTotal : nil,
+                badgeProminent: false,
+                isSelected: isDestinationSelected(.storageAndSettings),
+                action: { selectDestination(.storageAndSettings) }
+            )
+        }
+    }
+
+    private var seriesSection: some View {
+        VStack(alignment: .leading, spacing: 2.5) {
+            sidebarSectionLabel("精品系列 · SERIES")
+
+            ForEach(GameSeries.allCases) { series in
+                let count = store.count(for: series)
+                SidebarNavRow(
+                    destination: .series(series),
+                    iconTint: ArcadeTheme.color(fromHex: series.accentHex, fallback: ArcadeTheme.accentBlue),
+                    badgeText: count > 0 ? "\(count)" : nil,
+                    badgeProminent: false,
+                    isSelected: isDestinationSelected(.series(series)),
+                    action: { selectDestination(.series(series)) }
+                )
+            }
         }
     }
 
     private var categoriesSection: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            sidebarSectionLabel("CATEGORIES")
+        VStack(alignment: .leading, spacing: 2.5) {
+            sidebarSectionLabel("玩法分类 · GENRES")
 
-            ForEach(GameCategory.allCases, id: \.self) { category in
-                let count = store.games.filter { $0.category == category }.count
+            ForEach(store.activeCategories, id: \.self) { category in
+                let count = store.count(for: category)
                 SidebarNavRow(
                     destination: .category(category),
                     iconTint: categoryTint(for: category),
-                    badgeText: count > 0 ? "\(count)" : nil,
+                    badgeText: "\(count)",
                     badgeProminent: false,
                     isSelected: isDestinationSelected(.category(category)),
                     action: { selectDestination(.category(category)) }
@@ -353,15 +395,15 @@ public struct HubSidebarView: View {
 
     private func sidebarSectionLabel(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 10.5, weight: .bold, design: .rounded))
+            .font(.system(size: 10.0, weight: .bold, design: .rounded))
             .tracking(0.8)
             .foregroundStyle(ArcadeTheme.tertiaryText)
             .padding(.horizontal, 10)
-            .padding(.bottom, 4)
+            .padding(.bottom, 3)
     }
 
     private var sidebarStatusFooter: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 8) {
             // Theme Mode Segmented Pill Bar
             HStack(spacing: 4) {
                 ForEach(HubThemeMode.allCases, id: \.self) { mode in
@@ -377,14 +419,10 @@ public struct HubSidebarView: View {
                         }
                         .foregroundStyle(active ? ArcadeTheme.primaryText : ArcadeTheme.secondaryText)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 5)
+                        .padding(.vertical, 4.5)
                         .background(
                             RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                .fill(
-                                    active
-                                        ? ArcadeTheme.elevatedCardBackground
-                                        : Color.clear
-                                )
+                                .fill(active ? ArcadeTheme.elevatedCardBackground : Color.clear)
                         )
                         .overlay(
                             RoundedRectangle(cornerRadius: 6, style: .continuous)
@@ -400,61 +438,63 @@ public struct HubSidebarView: View {
                     .fill(colorScheme == .dark ? Color.white.opacity(0.06) : Color.black.opacity(0.045))
             )
 
-            // Live FSEvents & Gamepad Status Telemetry Card
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 6) {
-                    Circle()
-                        .fill(
-                            store.isWatcherActive
-                                ? Color(red: 0.19, green: 0.82, blue: 0.36)
-                                : Color.orange
-                        )
-                        .frame(width: 7, height: 7)
+            // Live Disk Space & FSEvents Telemetry Card
+            Button {
+                selectDestination(.storageAndSettings)
+            } label: {
+                VStack(alignment: .leading, spacing: 5) {
+                    HStack(spacing: 6) {
+                        Circle()
+                            .fill(
+                                store.isWatcherActive
+                                    ? Color(red: 0.19, green: 0.82, blue: 0.36)
+                                    : Color(red: 0.16, green: 0.62, blue: 0.98)
+                            )
+                            .frame(width: 6.5, height: 6.5)
 
-                    Text(store.isWatcherActive ? "FSEvents Live" : "Manual Scan")
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(ArcadeTheme.primaryText)
+                        Text("磁盘剩余 \(store.diskOverview.formattedAvailableSpace)")
+                            .font(.system(size: 11, weight: .semibold, design: .rounded))
+                            .foregroundStyle(ArcadeTheme.primaryText)
+                            .lineLimit(1)
 
-                    Spacer(minLength: 4)
+                        Spacer(minLength: 4)
 
-                    Text("old-games/")
-                        .font(.system(size: 10, weight: .medium, design: .monospaced))
-                        .foregroundStyle(ArcadeTheme.tertiaryText)
-                        .lineLimit(1)
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 9, weight: .bold))
+                            .foregroundStyle(ArcadeTheme.tertiaryText)
+                    }
+
+                    HStack(spacing: 6) {
+                        Image(systemName: "internaldrive")
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(ArcadeTheme.accentBlue)
+
+                        Text("游戏占用 \(store.diskOverview.formattedInstalledGamesTotal)")
+                            .font(.system(size: 10.5, weight: .medium))
+                            .foregroundStyle(ArcadeTheme.secondaryText)
+                            .lineLimit(1)
+
+                        Spacer(minLength: 4)
+
+                        Text("\(store.installedCount) 款已装")
+                            .font(.system(size: 10, weight: .semibold, design: .rounded))
+                            .foregroundStyle(ArcadeTheme.tertiaryText)
+                            .lineLimit(1)
+                    }
                 }
-
-                HStack(spacing: 6) {
-                    Image(systemName: store.isControllerConnected ? "gamecontroller.fill" : "keyboard")
-                        .font(.system(size: 10.5, weight: .semibold))
-                        .foregroundStyle(
-                            store.isControllerConnected
-                                ? ArcadeTheme.accentBlue
-                                : ArcadeTheme.secondaryText
-                        )
-
-                    Text(store.isControllerConnected ? "Gamepad Connected" : "Keyboard Ready")
-                        .font(.system(size: 10.5, weight: .medium))
-                        .foregroundStyle(ArcadeTheme.secondaryText)
-                        .lineLimit(1)
-
-                    Spacer(minLength: 4)
-
-                    Text(formattedTotalPlaytime(store.totalLibraryPlaySeconds))
-                        .font(.system(size: 10, weight: .semibold, design: .rounded))
-                        .foregroundStyle(ArcadeTheme.tertiaryText)
-                        .lineLimit(1)
-                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 7.5)
+                .background(
+                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        .fill(colorScheme == .dark ? Color.white.opacity(0.05) : Color.black.opacity(0.035))
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        .strokeBorder(ArcadeTheme.cardBorder, lineWidth: 0.75)
+                )
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 8)
-            .background(
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .fill(colorScheme == .dark ? Color.white.opacity(0.05) : Color.black.opacity(0.035))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .strokeBorder(ArcadeTheme.cardBorder, lineWidth: 0.75)
-            )
+            .buttonStyle(.plain)
+            .help("查看单款 App 体积与全局磁盘空间管理")
         }
     }
 
@@ -469,9 +509,15 @@ public struct HubSidebarView: View {
         if !store.searchQuery.isEmpty {
             store.searchQuery = ""
         }
-        if case .category(let cat) = destination {
+        switch destination {
+        case .series(let s):
+            store.selectedCategoryFilter = nil
+            store.selectedSeriesFilter = s
+        case .category(let cat):
+            store.selectedSeriesFilter = nil
             store.selectedCategoryFilter = cat
-        } else {
+        default:
+            store.selectedSeriesFilter = nil
             store.selectedCategoryFilter = nil
         }
         store.selectedSidebar = destination
@@ -485,7 +531,13 @@ public struct HubSidebarView: View {
             return Color(red: 0.16, green: 0.72, blue: 0.96)
         case .platformer:
             return Color(red: 0.96, green: 0.26, blue: 0.30)
-        default:
+        case .strategy:
+            return Color(red: 0.95, green: 0.65, blue: 0.08)
+        case .fighting:
+            return Color(red: 1.00, green: 0.42, blue: 0.18)
+        case .shooting:
+            return Color(red: 0.22, green: 0.56, blue: 0.98)
+        case .retroClassics:
             return Color(red: 0.68, green: 0.42, blue: 0.98)
         }
     }
@@ -496,17 +548,6 @@ public struct HubSidebarView: View {
         case .light: return "sun.max.fill"
         case .dark: return "moon.stars.fill"
         }
-    }
-
-    private func formattedTotalPlaytime(_ seconds: Int) -> String {
-        guard seconds > 0 else { return "0m played" }
-        if seconds < 60 { return "\(seconds)s played" }
-        let hours = seconds / 3600
-        let mins = (seconds % 3600) / 60
-        if hours > 0 {
-            return mins > 0 ? "\(hours)h \(mins)m" : "\(hours)h played"
-        }
-        return "\(mins)m played"
     }
 }
 
@@ -523,7 +564,7 @@ private struct SidebarNavRow: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 10) {
+            HStack(spacing: 9) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 6, style: .continuous)
                         .fill(
@@ -531,15 +572,15 @@ private struct SidebarNavRow: View {
                                 ? iconTint
                                 : iconTint.opacity(colorScheme == .dark ? 0.18 : 0.13)
                         )
-                        .frame(width: 24, height: 24)
+                        .frame(width: 22, height: 22)
 
                     Image(systemName: destination.sfSymbolName)
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.system(size: 11.5, weight: .semibold))
                         .foregroundStyle(isSelected ? Color.white : iconTint)
                 }
 
                 Text(destination.title)
-                    .font(.system(size: 13, weight: isSelected ? .semibold : .medium))
+                    .font(.system(size: 12.5, weight: isSelected ? .semibold : .medium))
                     .foregroundStyle(isSelected ? ArcadeTheme.primaryText : ArcadeTheme.secondaryText)
                     .lineLimit(1)
 
@@ -547,14 +588,14 @@ private struct SidebarNavRow: View {
 
                 if let badgeText {
                     Text(badgeText)
-                        .font(.system(size: 10.5, weight: .bold, design: .rounded))
+                        .font(.system(size: 10.0, weight: .bold, design: .rounded))
                         .foregroundStyle(
                             badgeProminent
                                 ? Color.white
                                 : (isSelected ? ArcadeTheme.primaryText : ArcadeTheme.secondaryText)
                         )
-                        .padding(.horizontal, 6.5)
-                        .padding(.vertical, 2)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 1.5)
                         .background(
                             Capsule()
                                 .fill(
@@ -568,7 +609,7 @@ private struct SidebarNavRow: View {
                 }
             }
             .padding(.horizontal, 8)
-            .padding(.vertical, 5.5)
+            .padding(.vertical, 3.5)
             .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             .background(
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -601,7 +642,7 @@ private struct SidebarNavRow: View {
     }
 }
 
-// MARK: - Flagship Discover Home View (T08)
+// MARK: - Flagship Discover Home View
 
 public struct DiscoverHomeView: View {
     public var store: HubStoreViewModel
@@ -627,14 +668,9 @@ public struct DiscoverHomeView: View {
                 }
 
                 if !store.games.isEmpty {
-                    HStack(spacing:12) {
-                        ForEach(["4399 经典","双人同屏","红白机","经营模拟"],id:\.self) { topic in
-                            Button(topic) {
-                                store.selectedCategoryFilter = nil; store.selectedSidebar = .arcadeLibrary; store.searchQuery = topic
-                            }.buttonStyle(.bordered)
-                        }
-                    }
+                    curatedSeriesNavigatorStrip
                     mustPlayEditorialSection
+                    curatedSeriesShelvesSection
                 }
 
                 plugAndPlayStatusShelf
@@ -643,7 +679,7 @@ public struct DiscoverHomeView: View {
             }
             .padding(.horizontal, 28)
             .padding(.top, 24)
-            .padding(.bottom, 34)
+            .padding(.bottom, 36)
         }
         .background(ArcadeTheme.canvasBackground)
     }
@@ -686,13 +722,13 @@ public struct DiscoverHomeView: View {
     private var discoverMastheadBar: some View {
         HStack(alignment: .bottom, spacing: 16) {
             VStack(alignment: .leading, spacing: 3) {
-                Text("APPLE ARCADE · LOCAL EDITION")
+                Text("APPLE ARCADE · CURATED LOCAL VAULT")
                     .font(.system(size: 11, weight: .bold, design: .rounded))
                     .tracking(1.1)
                     .foregroundStyle(ArcadeTheme.accentBlue)
 
-                Text("Discover")
-                    .font(.system(size: 31, weight: .bold, design: .rounded))
+                Text("精选大厅")
+                    .font(.system(size: 30, weight: .bold, design: .rounded))
                     .foregroundStyle(ArcadeTheme.primaryText)
             }
 
@@ -702,22 +738,29 @@ public struct DiscoverHomeView: View {
                 mastheadMetricPill(
                     icon: "checkmark.seal.fill",
                     iconColor: Color(red: 0.18, green: 0.78, blue: 0.36),
-                    label: "\(store.installedCount) Installed"
+                    label: "\(store.installedCount) 款已安装"
                 )
 
                 if store.readyToBuildCount > 0 {
                     mastheadMetricPill(
                         icon: "hammer.fill",
                         iconColor: Color(red: 0.96, green: 0.56, blue: 0.08),
-                        label: "\(store.readyToBuildCount) Source Ready"
+                        label: "\(store.readyToBuildCount) 款待构建"
                     )
                 }
 
-                mastheadMetricPill(
-                    icon: "lock.open.desktopcomputer",
-                    iconColor: ArcadeTheme.accentBlue,
-                    label: "Pure Local · Zero DRM"
-                )
+                Button {
+                    store.closeGameDetail()
+                    store.selectedSidebar = .storageAndSettings
+                } label: {
+                    mastheadMetricPill(
+                        icon: "internaldrive.fill",
+                        iconColor: ArcadeTheme.accentBlue,
+                        label: "可用空间 \(store.diskOverview.formattedAvailableSpace)"
+                    )
+                }
+                .buttonStyle(.plain)
+                .help("查看应用体积明细与磁盘剩余空间")
             }
         }
     }
@@ -745,17 +788,87 @@ public struct DiscoverHomeView: View {
         )
     }
 
-    // MARK: 2. Must-Play Two-Column Editorial Story Cards
+    // MARK: 2. Curated Series Quick Strip
+
+    private var curatedSeriesNavigatorStrip: some View {
+        VStack(alignment: .leading, spacing: 11) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("精品系列与合作专区")
+                    .font(.system(size: 18, weight: .bold, design: .rounded))
+                    .foregroundStyle(ArcadeTheme.primaryText)
+
+                Spacer(minLength: 8)
+
+                Text("同类系列自动聚合 · 点击直达系列")
+                    .font(.system(size: 11.5, weight: .medium))
+                    .foregroundStyle(ArcadeTheme.tertiaryText)
+            }
+
+            let columns = Array(repeating: GridItem(.flexible(minimum: 150, maximum: 420), spacing: 12), count: 3)
+            LazyVGrid(columns: columns, alignment: .leading, spacing: 12) {
+                ForEach(GameSeries.allCases) { series in
+                    let count = store.count(for: series)
+                    let tint = ArcadeTheme.color(fromHex: series.accentHex, fallback: ArcadeTheme.accentBlue)
+                    Button {
+                        store.navigateToSeries(series)
+                    } label: {
+                        HStack(spacing: 11) {
+                            ZStack {
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .fill(tint.opacity(colorScheme == .dark ? 0.20 : 0.13))
+                                    .frame(width: 36, height: 36)
+
+                                Image(systemName: series.sfSymbolName)
+                                    .font(.system(size: 15, weight: .bold))
+                                    .foregroundStyle(tint)
+                            }
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(series.displayTitle)
+                                    .font(.system(size: 13.5, weight: .bold, design: .rounded))
+                                    .foregroundStyle(ArcadeTheme.primaryText)
+                                    .lineLimit(1)
+
+                                Text(count > 0 ? "\(count) 部作品 · \(series.englishSubtitle)" : "即将入库 · \(series.englishSubtitle)")
+                                    .font(.system(size: 11, weight: .medium))
+                                    .foregroundStyle(ArcadeTheme.secondaryText)
+                                    .lineLimit(1)
+                            }
+
+                            Spacer(minLength: 4)
+
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 10, weight: .bold))
+                                .foregroundStyle(ArcadeTheme.tertiaryText)
+                        }
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 10)
+                        .background(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .fill(ArcadeTheme.elevatedCardBackground)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .strokeBorder(ArcadeTheme.cardBorder, lineWidth: 0.9)
+                        )
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    // MARK: 3. Must-Play Two-Column Editorial Story Cards
 
     private var mustPlayEditorialSection: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Must-Play Native Originals")
+                    Text("镇馆必玩代表作")
                         .font(.system(size: 20, weight: .bold, design: .rounded))
                         .foregroundStyle(ArcadeTheme.primaryText)
 
-                    Text("Hand-crafted Swift 6, Metal & CoreGraphics remakes with deterministic physics and real-time audio synthesis")
+                    Text("100% 本地原生运行，支持原版体验、无敌/训练增强、双柄同屏与毫秒级响应")
                         .font(.system(size: 12.5, weight: .medium))
                         .foregroundStyle(ArcadeTheme.secondaryText)
                         .lineLimit(1)
@@ -768,7 +881,7 @@ public struct DiscoverHomeView: View {
                     store.selectedSidebar = .arcadeLibrary
                 } label: {
                     HStack(spacing: 4) {
-                        Text("See All (\(store.games.count))")
+                        Text("查看全部 (\(store.games.count))")
                             .font(.system(size: 12.5, weight: .semibold))
                         Image(systemName: "chevron.right")
                             .font(.system(size: 10.5, weight: .bold))
@@ -778,8 +891,8 @@ public struct DiscoverHomeView: View {
                 .buttonStyle(.plain)
             }
 
-            let picks = ["pack09-03","pack06-01","pack01-01","pack11-04"].compactMap { id in store.games.first { $0.id == id } }
-            let mustPlayItems = Array((picks.isEmpty ? Array(store.games.prefix(4)):picks).enumerated())
+            let installedFirst = store.games.filter { $0.installState.isInstalled } + store.games.filter { !$0.installState.isInstalled }
+            let mustPlayItems = Array(installedFirst.prefix(4).enumerated())
             VStack(spacing: 18) {
                 ForEach(stride(from: 0, to: mustPlayItems.count, by: 2).map { $0 }, id: \.self) { rowStart in
                     HStack(alignment: .top, spacing: 18) {
@@ -809,153 +922,160 @@ public struct DiscoverHomeView: View {
         }
     }
 
-    // MARK: 3. Plug-and-Play Container Status Shelf
+    // MARK: 4. Curated Series Shelves
 
-    private var plugAndPlayStatusShelf: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Plug-and-Play Container Pipeline")
-                        .font(.system(size: 18.5, weight: .bold, design: .rounded))
-                        .foregroundStyle(ArcadeTheme.primaryText)
+    private var curatedSeriesShelvesSection: some View {
+        let sections = store.populatedDiscoverSeriesSections
+        return VStack(alignment: .leading, spacing: 20) {
+            ForEach(sections) { section in
+                VStack(alignment: .leading, spacing: 10) {
+                    let tint = ArcadeTheme.color(fromHex: section.series.accentHex, fallback: ArcadeTheme.accentBlue)
+                    HStack(alignment: .center, spacing: 10) {
+                        Image(systemName: section.series.sfSymbolName)
+                            .font(.system(size: 14, weight: .bold))
+                            .foregroundStyle(tint)
 
-                    Text("Zero-configuration discovery & one-click release builder governed by OLD_GAMES_SPEC.md")
-                        .font(.system(size: 12.5, weight: .medium))
-                        .foregroundStyle(ArcadeTheme.secondaryText)
-                        .lineLimit(1)
-                }
+                        Text(section.series.displayTitle)
+                            .font(.system(size: 17.5, weight: .bold, design: .rounded))
+                            .foregroundStyle(ArcadeTheme.primaryText)
 
-                Spacer(minLength: 12)
-
-                HStack(spacing: 8) {
-                    Button {
-                        store.revealInFinder(HubConstants.specFilePath)
-                    } label: {
-                        Label("OLD_GAMES_SPEC.md", systemImage: "doc.text.magnifyingglass")
-                            .font(.system(size: 11.5, weight: .semibold))
+                        Text("· \(section.games.count) 款")
+                            .font(.system(size: 12.5, weight: .semibold, design: .rounded))
                             .foregroundStyle(ArcadeTheme.secondaryText)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 5.5)
-                            .background(
-                                Capsule()
-                                    .fill(ArcadeTheme.elevatedCardBackground)
-                            )
-                            .overlay(
-                                Capsule()
-                                    .strokeBorder(ArcadeTheme.cardBorder, lineWidth: 0.8)
-                            )
-                    }
-                    .buttonStyle(.plain)
 
-                    Button {
-                        store.revealInFinder(HubConstants.defaultGamesRootPath)
-                    } label: {
-                        Label("Open Games Folder", systemImage: "folder")
-                            .font(.system(size: 11.5, weight: .semibold))
-                            .foregroundStyle(ArcadeTheme.accentBlue)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 5.5)
-                            .background(
-                                Capsule()
-                                    .fill(ArcadeTheme.accentBlue.opacity(colorScheme == .dark ? 0.16 : 0.10))
-                            )
-                            .overlay(
-                                Capsule()
-                                    .strokeBorder(ArcadeTheme.accentBlue.opacity(0.30), lineWidth: 0.8)
-                            )
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-
-            VStack(spacing: 10) {
-                ForEach(store.games.filter { !$0.isEmbedded }) { game in
-                    PlugAndPlayGameRow(store: store, game: game)
-                }
-
-                // Architectural Drop-Zone Explainer Row
-                HStack(spacing: 14) {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 11, style: .continuous)
-                            .fill(ArcadeTheme.accentBlue.opacity(colorScheme == .dark ? 0.16 : 0.10))
-                            .frame(width: 42, height: 42)
-
-                        Image(systemName: "plus.square.dashed")
-                            .font(.system(size: 18, weight: .semibold))
-                            .foregroundStyle(ArcadeTheme.accentBlue)
-                    }
-
-                    VStack(alignment: .leading, spacing: 2.5) {
-                        HStack(spacing: 6) {
-                            Text("Drop Any New Game Folder Into old-games/")
-                                .font(.system(size: 13.5, weight: .semibold))
-                                .foregroundStyle(ArcadeTheme.primaryText)
-
-                            Text("HOT-RELOAD")
-                                .font(.system(size: 9.5, weight: .bold, design: .rounded))
-                                .tracking(0.6)
-                                .foregroundStyle(ArcadeTheme.accentBlue)
-                                .padding(.horizontal, 6)
+                        if section.installedBytes > 0 {
+                            Text("已装 \(section.formattedInstalledFootprint)")
+                                .font(.system(size: 10.5, weight: .semibold, design: .monospaced))
+                                .foregroundStyle(ArcadeTheme.tertiaryText)
+                                .padding(.horizontal, 7)
                                 .padding(.vertical, 2)
-                                .background(
-                                    Capsule()
-                                        .fill(ArcadeTheme.accentBlue.opacity(colorScheme == .dark ? 0.18 : 0.12))
-                                )
+                                .background(ArcadeTheme.secondaryGroupBackground, in: Capsule())
                         }
 
-                        Text("Recognizes scripts/package_app.sh + Package.swift or optional old-game.json automatically with zero core source edits.")
-                            .font(.system(size: 12, weight: .regular))
-                            .foregroundStyle(ArcadeTheme.secondaryText)
-                            .lineLimit(1)
+                        Spacer(minLength: 8)
+
+                        Button {
+                            store.navigateToSeries(section.series)
+                        } label: {
+                            HStack(spacing: 3) {
+                                Text("进入专区")
+                                    .font(.system(size: 12, weight: .semibold))
+                                Image(systemName: "chevron.right")
+                                    .font(.system(size: 10, weight: .bold))
+                            }
+                            .foregroundStyle(ArcadeTheme.accentBlue)
+                        }
+                        .buttonStyle(.plain)
                     }
 
-                    Spacer(minLength: 8)
-
-                    Button {
-                        store.refreshLibrary()
-                    } label: {
-                        Text("Scan Now")
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(ArcadeTheme.primaryText)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .background(
-                                Capsule()
-                                    .fill(ArcadeTheme.secondaryGroupBackground)
-                            )
-                            .overlay(
-                                Capsule()
-                                    .strokeBorder(ArcadeTheme.cardBorder, lineWidth: 0.85)
-                            )
+                    VStack(spacing: 8) {
+                        ForEach(section.games) { game in
+                            PlugAndPlayGameRow(store: store, game: game)
+                        }
                     }
-                    .buttonStyle(.plain)
                 }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 11)
-                .background(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(ArcadeTheme.elevatedCardBackground.opacity(0.75))
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .strokeBorder(ArcadeTheme.cardBorder, style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
-                )
             }
         }
     }
 
-    // MARK: 4. Recent Activity & Telemetry Strip
+    // MARK: 5. Plug-and-Play Drop-Zone Shelf
+
+    private var plugAndPlayStatusShelf: some View {
+        HStack(spacing: 14) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 11, style: .continuous)
+                    .fill(ArcadeTheme.accentBlue.opacity(colorScheme == .dark ? 0.16 : 0.10))
+                    .frame(width: 42, height: 42)
+
+                Image(systemName: "plus.square.dashed")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(ArcadeTheme.accentBlue)
+            }
+
+            VStack(alignment: .leading, spacing: 2.5) {
+                HStack(spacing: 6) {
+                    Text("即插即用自动发现协议 · OLD_GAMES_SPEC.md")
+                        .font(.system(size: 13.5, weight: .semibold))
+                        .foregroundStyle(ArcadeTheme.primaryText)
+
+                    Text("FSEvents 热加载")
+                        .font(.system(size: 9.5, weight: .bold, design: .rounded))
+                        .tracking(0.6)
+                        .foregroundStyle(ArcadeTheme.accentBlue)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(
+                            Capsule()
+                                .fill(ArcadeTheme.accentBlue.opacity(colorScheme == .dark ? 0.18 : 0.12))
+                        )
+                }
+
+                Text("将任意包含 scripts/package_app.sh 或 old-game.json 的新游戏目录放入 old-games/，自动归入对应系列专区。")
+                    .font(.system(size: 12, weight: .regular))
+                    .foregroundStyle(ArcadeTheme.secondaryText)
+                    .lineLimit(1)
+            }
+
+            Spacer(minLength: 8)
+
+            Button {
+                store.revealInFinder(HubConstants.defaultGamesRootPath)
+            } label: {
+                Label("打开源码目录", systemImage: "folder")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(ArcadeTheme.accentBlue)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(
+                        Capsule()
+                            .fill(ArcadeTheme.accentBlue.opacity(colorScheme == .dark ? 0.16 : 0.10))
+                    )
+            }
+            .buttonStyle(.plain)
+
+            Button {
+                store.refreshLibrary(forceDiskRecalculate: true, announceToast: true)
+            } label: {
+                Label("刷新目录", systemImage: "arrow.clockwise")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(ArcadeTheme.primaryText)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(
+                        Capsule()
+                            .fill(ArcadeTheme.secondaryGroupBackground)
+                    )
+                    .overlay(
+                        Capsule()
+                            .strokeBorder(ArcadeTheme.cardBorder, lineWidth: 0.85)
+                    )
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .background(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(ArcadeTheme.elevatedCardBackground.opacity(0.85))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(ArcadeTheme.cardBorder, style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
+        )
+    }
+
+    // MARK: 6. Recent Activity & Telemetry Strip
 
     private var recentActivitySection: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Recent Activity & Vault Telemetry")
-                    .font(.system(size: 18.5, weight: .bold, design: .rounded))
+                Text("近期游玩与存储概览")
+                    .font(.system(size: 18, weight: .bold, design: .rounded))
                     .foregroundStyle(ArcadeTheme.primaryText)
 
                 Spacer(minLength: 8)
 
-                Text("SQLite3 WAL · Local Only")
+                Text("SQLite3 WAL · 纯本地零联网")
                     .font(.system(size: 11, weight: .semibold, design: .monospaced))
                     .foregroundStyle(ArcadeTheme.tertiaryText)
             }
@@ -965,31 +1085,30 @@ public struct DiscoverHomeView: View {
                     telemetrySummaryTile(
                         icon: "arcade.stick.console.fill",
                         tint: ArcadeTheme.accentBlue,
-                        value: "\(store.games.count)",
-                        label: "Discovered Classics",
-                        detail: "Auto-indexed from old-games/"
+                        value: "\(store.games.count) 款",
+                        label: "本地精品游戏",
+                        detail: "自动聚合 \(store.populatedDiscoverSeriesSections.count) 大系列专区"
                     )
 
                     telemetrySummaryTile(
                         icon: "app.badge.checkmark.fill",
                         tint: Color(red: 0.18, green: 0.80, blue: 0.36),
-                        value: "\(store.installedCount) / \(max(1, store.games.count))",
-                        label: "Native .app Bundles",
-                        detail: store.readyToBuildCount > 0 ? "\(store.readyToBuildCount) awaiting 1-click build" : "All bundles installed"
+                        value: store.diskOverview.formattedInstalledGamesTotal,
+                        label: "已安装游戏总占用",
+                        detail: "/Applications 共 \(store.installedCount) 款原生应用"
                     )
 
-                    let linkedStatsCount = store.games.filter { $0.externalStats != nil }.count
                     telemetrySummaryTile(
-                        icon: "trophy.fill",
+                        icon: "internaldrive.fill",
                         tint: Color(red: 0.96, green: 0.64, blue: 0.10),
-                        value: "\(linkedStatsCount)",
-                        label: "Live Save Databases",
-                        detail: "Read-only SQLite achievements"
+                        value: store.diskOverview.formattedAvailableSpace,
+                        label: "系统磁盘剩余可用",
+                        detail: "总容量 \(store.diskOverview.formattedTotalVolumeSpace)"
                     )
                 }
             } else if NSApplication.shared.activationPolicy() == .prohibited {
                 HStack(spacing: 12) {
-                    ForEach(store.recentSessions.prefix(3)) { session in
+                    ForEach(store.recentSessions.prefix(4)) { session in
                         RecentSessionStripCard(
                             store: store,
                             session: session,
@@ -1001,7 +1120,7 @@ public struct DiscoverHomeView: View {
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 12) {
-                        ForEach(store.recentSessions.prefix(6)) { session in
+                        ForEach(store.recentSessions.prefix(8)) { session in
                             RecentSessionStripCard(
                                 store: store,
                                 session: session,
@@ -1034,7 +1153,7 @@ public struct DiscoverHomeView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(value)
-                    .font(.system(size: 18, weight: .bold, design: .rounded))
+                    .font(.system(size: 17.5, weight: .bold, design: .rounded))
                     .foregroundStyle(ArcadeTheme.primaryText)
                     .lineLimit(1)
 
@@ -1069,20 +1188,20 @@ public struct DiscoverHomeView: View {
                 .font(.system(size: 36, weight: .medium))
                 .foregroundStyle(ArcadeTheme.accentBlue)
 
-            Text("No Games Discovered Yet")
+            Text("暂未发现本地游戏")
                 .font(.system(size: 20, weight: .bold, design: .rounded))
                 .foregroundStyle(ArcadeTheme.primaryText)
 
-            Text("Place any game folder containing scripts/package_app.sh or old-game.json inside \(HubConstants.defaultGamesRootPath).")
+            Text("将包含 scripts/package_app.sh 或 old-game.json 的游戏目录放入 \(HubConstants.defaultGamesRootPath) 即可自动发现。")
                 .font(.system(size: 13))
                 .foregroundStyle(ArcadeTheme.secondaryText)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 460)
 
             Button {
-                store.refreshLibrary()
+                store.refreshLibrary(forceDiskRecalculate: true, announceToast: true)
             } label: {
-                Text("Rescan Directory")
+                Text("重新扫描目录")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Color.white)
                     .padding(.horizontal, 16)
@@ -1092,7 +1211,7 @@ public struct DiscoverHomeView: View {
             .buttonStyle(.plain)
         }
         .frame(maxWidth: .infinity)
-        .frame(height: 260)
+        .frame(height: 240)
         .background(
             RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .fill(ArcadeTheme.elevatedCardBackground)
@@ -1101,6 +1220,349 @@ public struct DiscoverHomeView: View {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .strokeBorder(ArcadeTheme.cardBorder, lineWidth: 1)
         )
+    }
+}
+
+// MARK: - Storage & Settings Management View (设置与磁盘空间管理页)
+
+public struct StorageAndSettingsView: View {
+    public var store: HubStoreViewModel
+    @Environment(\.colorScheme) private var colorScheme
+
+    public init(store: HubStoreViewModel) {
+        self.store = store
+    }
+
+    private var sortedBySizeGames: [DiscoveredGame] {
+        store.games.sorted { lhs, rhs in
+            let lBytes = lhs.installedAppSizeBytes ?? -1
+            let rBytes = rhs.installedAppSizeBytes ?? -1
+            if lBytes != rBytes {
+                return lBytes > rBytes
+            }
+            return lhs.title.localizedStandardCompare(rhs.title) == .orderedAscending
+        }
+    }
+
+    public var body: some View {
+        stageWrapper {
+            VStack(alignment: .leading, spacing: 22) {
+                headerBar
+                diskSummaryCardsRow
+                preferencesAndPathsCard
+                perGameFootprintSection
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 28)
+            .padding(.top, 26)
+            .padding(.bottom, 38)
+        }
+        .background(ArcadeTheme.canvasBackground)
+    }
+
+    @ViewBuilder
+    private func stageWrapper<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        if NSApplication.shared.activationPolicy() == .prohibited {
+            Color.clear
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .overlay(alignment: .topLeading) {
+                    content()
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .clipped()
+        } else {
+            ScrollView(.vertical, showsIndicators: true) {
+                content()
+            }
+        }
+    }
+
+    private var headerBar: some View {
+        HStack(alignment: .bottom, spacing: 16) {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 6) {
+                    Image(systemName: "internaldrive.fill")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(ArcadeTheme.accentBlue)
+                    Text("STORAGE & HUB SETTINGS")
+                        .font(.system(size: 11, weight: .heavy, design: .rounded))
+                        .tracking(1.0)
+                        .foregroundStyle(ArcadeTheme.secondaryText)
+                }
+
+                Text("空间与设置")
+                    .font(.system(size: 29, weight: .heavy, design: .rounded))
+                    .foregroundStyle(ArcadeTheme.primaryText)
+
+                Text("直观检视单款 .app 应用包体积、全局磁盘剩余可用空间，并支持一键干净刷新目录状态")
+                    .font(.system(size: 13.5, weight: .regular))
+                    .foregroundStyle(ArcadeTheme.secondaryText)
+            }
+
+            Spacer(minLength: 12)
+
+            HStack(spacing: 10) {
+                Button {
+                    store.revealInFinder(HubConstants.applicationsPath)
+                } label: {
+                    Label("打开 /Applications", systemImage: "folder")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(ArcadeTheme.primaryText)
+                        .padding(.horizontal, 13)
+                        .padding(.vertical, 8)
+                        .background(ArcadeTheme.elevatedCardBackground, in: Capsule())
+                        .overlay(Capsule().strokeBorder(ArcadeTheme.cardBorder, lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+
+                Button {
+                    store.refreshLibrary(forceDiskRecalculate: true, announceToast: true)
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "arrow.clockwise")
+                            .font(.system(size: 12, weight: .bold))
+                        Text("干净刷新目录与体积")
+                            .font(.system(size: 12.5, weight: .bold, design: .rounded))
+                    }
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 15)
+                    .padding(.vertical, 8)
+                    .background(ArcadeTheme.accentBlue, in: Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private var diskSummaryCardsRow: some View {
+        let overview = store.diskOverview
+        return HStack(alignment: .top, spacing: 16) {
+            // Card 1: Global Disk Free Space
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Label("系统磁盘剩余可用", systemImage: "internaldrive.fill")
+                        .font(.system(size: 12.5, weight: .bold))
+                        .foregroundStyle(Color(red: 0.18, green: 0.78, blue: 0.36))
+                    Spacer()
+                    Text("APFS")
+                        .font(.system(size: 10.5, weight: .bold, design: .monospaced))
+                        .foregroundStyle(ArcadeTheme.tertiaryText)
+                }
+
+                Text(overview.formattedAvailableSpace)
+                    .font(.system(size: 28, weight: .heavy, design: .rounded))
+                    .foregroundStyle(ArcadeTheme.primaryText)
+
+                ProgressView(value: overview.usedFraction)
+                    .tint(ArcadeTheme.accentBlue)
+
+                Text("总容量 \(overview.formattedTotalVolumeSpace) · 充足健康")
+                    .font(.system(size: 11.5, weight: .medium))
+                    .foregroundStyle(ArcadeTheme.secondaryText)
+            }
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(ArcadeTheme.elevatedCardBackground, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(ArcadeTheme.cardBorder, lineWidth: 1))
+
+            // Card 2: Installed Boutique Games Total
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Label("已安装精品游戏总占用", systemImage: "app.badge.checkmark.fill")
+                        .font(.system(size: 12.5, weight: .bold))
+                        .foregroundStyle(ArcadeTheme.accentBlue)
+                    Spacer()
+                    Text("\(store.installedCount) / \(store.games.count) 款")
+                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .foregroundStyle(ArcadeTheme.secondaryText)
+                }
+
+                Text(overview.formattedInstalledGamesTotal)
+                    .font(.system(size: 28, weight: .heavy, design: .rounded))
+                    .foregroundStyle(ArcadeTheme.primaryText)
+
+                Text("全部为独立 .app 应用包，零内嵌冗余小游戏卡带")
+                    .font(.system(size: 11.5, weight: .medium))
+                    .foregroundStyle(ArcadeTheme.secondaryText)
+                    .lineLimit(2)
+            }
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(ArcadeTheme.elevatedCardBackground, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(ArcadeTheme.cardBorder, lineWidth: 1))
+
+            // Card 3: Old Games.app Launcher Footprint
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Label("Old Games.app 启动台体积", systemImage: "sparkles.rectangle.stack.fill")
+                        .font(.system(size: 12.5, weight: .bold))
+                        .foregroundStyle(Color(red: 0.96, green: 0.56, blue: 0.12))
+                    Spacer()
+                    Text("v\(HubConstants.appVersion)")
+                        .font(.system(size: 11, weight: .bold, design: .monospaced))
+                        .foregroundStyle(ArcadeTheme.tertiaryText)
+                }
+
+                Text(overview.formattedHubAppSize)
+                    .font(.system(size: 28, weight: .heavy, design: .rounded))
+                    .foregroundStyle(ArcadeTheme.primaryText)
+
+                Text("轻量原生 Swift 6 容器 · FSEvents 热监听已开启")
+                    .font(.system(size: 11.5, weight: .medium))
+                    .foregroundStyle(ArcadeTheme.secondaryText)
+                    .lineLimit(2)
+            }
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(ArcadeTheme.elevatedCardBackground, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(ArcadeTheme.cardBorder, lineWidth: 1))
+        }
+    }
+
+    private var preferencesAndPathsCard: some View {
+        HStack(spacing: 20) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("外观模式与容器路径")
+                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                    .foregroundStyle(ArcadeTheme.primaryText)
+
+                Text("游戏根目录：\(store.scanner.gamesRootURL.path)  ·  数据库：\(store.database.databasePath)")
+                    .font(.system(size: 11.5, weight: .regular, design: .monospaced))
+                    .foregroundStyle(ArcadeTheme.tertiaryText)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+            }
+
+            Spacer(minLength: 12)
+
+            HStack(spacing: 6) {
+                ForEach(HubThemeMode.allCases, id: \.self) { mode in
+                    let selected = store.themeMode == mode
+                    Button {
+                        store.setTheme(mode)
+                    } label: {
+                        Text(mode.displayTitle)
+                            .font(.system(size: 12, weight: selected ? .bold : .medium, design: .rounded))
+                            .foregroundStyle(selected ? .white : ArcadeTheme.primaryText)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(selected ? ArcadeTheme.accentBlue : ArcadeTheme.secondaryGroupBackground, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .padding(18)
+        .background(ArcadeTheme.elevatedCardBackground, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(ArcadeTheme.cardBorder, lineWidth: 1))
+    }
+
+    private var perGameFootprintSection: some View {
+        let maxAppBytes = max(1, sortedBySizeGames.compactMap(\.installedAppSizeBytes).max() ?? 1)
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("单款游戏体积明细（按已安装 .app 体积从大到小排序）")
+                    .font(.system(size: 17.5, weight: .bold, design: .rounded))
+                    .foregroundStyle(ArcadeTheme.primaryText)
+
+                Spacer()
+
+                Text("共 \(sortedBySizeGames.count) 款发现项")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(ArcadeTheme.tertiaryText)
+            }
+
+            VStack(spacing: 9) {
+                ForEach(sortedBySizeGames) { game in
+                    let appBytes = max(0, game.installedAppSizeBytes ?? 0)
+                    let ratio = game.installState.isInstalled ? min(1.0, max(0.04, Double(appBytes) / Double(maxAppBytes))) : 0.0
+                    let seriesTint = ArcadeTheme.color(fromHex: game.primarySeries.accentHex, fallback: ArcadeTheme.accentBlue)
+
+                    HStack(spacing: 14) {
+                        Image(nsImage: EditorialArtworkRenderer.resolveGameIcon(for: game, size: 96))
+                            .resizable()
+                            .interpolation(.high)
+                            .frame(width: 40, height: 40)
+                            .clipShape(RoundedRectangle(cornerRadius: 9.5, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 9.5, style: .continuous).strokeBorder(ArcadeTheme.cardBorder, lineWidth: 0.8))
+
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(spacing: 8) {
+                                Text(game.title)
+                                    .font(.system(size: 13.5, weight: .bold, design: .rounded))
+                                    .foregroundStyle(ArcadeTheme.primaryText)
+                                    .lineLimit(1)
+
+                                Text(game.primarySeries.displayTitle)
+                                    .font(.system(size: 10, weight: .bold, design: .rounded))
+                                    .foregroundStyle(seriesTint)
+                                    .padding(.horizontal, 7)
+                                    .padding(.vertical, 2)
+                                    .background(seriesTint.opacity(colorScheme == .dark ? 0.18 : 0.12), in: Capsule())
+
+                                if let srcText = game.formattedSourceSize {
+                                    Text("源码 \(srcText)")
+                                        .font(.system(size: 10.5, weight: .medium, design: .monospaced))
+                                        .foregroundStyle(ArcadeTheme.tertiaryText)
+                                }
+                            }
+
+                            GeometryReader { geo in
+                                ZStack(alignment: .leading) {
+                                    Capsule()
+                                        .fill(ArcadeTheme.secondaryGroupBackground)
+                                        .frame(height: 5)
+                                    if ratio > 0 {
+                                        Capsule()
+                                            .fill(seriesTint)
+                                            .frame(width: geo.size.width * ratio, height: 5)
+                                    }
+                                }
+                            }
+                            .frame(height: 5)
+                        }
+
+                        Spacer(minLength: 12)
+
+                        Text(game.formattedAppSize)
+                            .font(.system(size: 13, weight: .bold, design: .monospaced))
+                            .foregroundStyle(game.installState.isInstalled ? ArcadeTheme.primaryText : ArcadeTheme.tertiaryText)
+                            .frame(width: 82, alignment: .trailing)
+
+                        if let appPath = game.installedAppPath {
+                            Button {
+                                store.revealInFinder(appPath)
+                            } label: {
+                                Image(systemName: "folder")
+                                    .font(.system(size: 11.5, weight: .semibold))
+                                    .foregroundStyle(ArcadeTheme.secondaryText)
+                                    .frame(width: 28, height: 28)
+                                    .background(ArcadeTheme.secondaryGroupBackground, in: Circle())
+                            }
+                            .buttonStyle(.plain)
+                            .help("在 Finder 中定位 \(game.appBundleName)")
+                        }
+
+                        Button {
+                            store.openGameDetail(game.id)
+                        } label: {
+                            Text("详情")
+                                .font(.system(size: 11.5, weight: .semibold))
+                                .foregroundStyle(ArcadeTheme.primaryText)
+                                .padding(.horizontal, 11)
+                                .padding(.vertical, 5.5)
+                                .background(ArcadeTheme.secondaryGroupBackground, in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
+                    .background(ArcadeTheme.elevatedCardBackground, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).strokeBorder(ArcadeTheme.cardBorder, lineWidth: 0.9))
+                }
+            }
+        }
     }
 }
 
@@ -1119,7 +1581,6 @@ private struct HeroSpotlightStageCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // Top Badges Row (ViewThatFits ensures crisp single-line layout from 1040pt compact up to 5K)
             ViewThatFits(in: .horizontal) {
                 heroTopBadgesRow(includeExtendedSpecs: true)
                 heroTopBadgesRow(includeExtendedSpecs: false)
@@ -1127,7 +1588,6 @@ private struct HeroSpotlightStageCard: View {
 
             Spacer(minLength: 16)
 
-            // Hero Icon + Title + Editorial Blurb
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 14) {
                     Image(nsImage: EditorialArtworkRenderer.resolveGameIcon(for: heroGame, size: 128))
@@ -1166,7 +1626,6 @@ private struct HeroSpotlightStageCard: View {
 
             Spacer(minLength: 18)
 
-            // Bottom Action Bar & Hero Switcher Pills
             HStack(alignment: .center, spacing: 12) {
                 Button {
                     store.performPrimaryAction(for: heroGame, launchAfterBuild: true)
@@ -1190,10 +1649,7 @@ private struct HeroSpotlightStageCard: View {
                     .foregroundStyle(Color(red: 0.06, green: 0.07, blue: 0.11))
                     .padding(.horizontal, 22)
                     .frame(height: 38)
-                    .background(
-                        Capsule()
-                            .fill(Color.white)
-                    )
+                    .background(Capsule().fill(Color.white))
                     .shadow(color: Color.black.opacity(0.32), radius: 8, x: 0, y: 4)
                 }
                 .buttonStyle(.plain)
@@ -1205,20 +1661,14 @@ private struct HeroSpotlightStageCard: View {
                     HStack(spacing: 6) {
                         Image(systemName: "info.circle")
                             .font(.system(size: 13, weight: .semibold))
-                        Text("Game Details")
+                        Text("游戏详情")
                             .font(.system(size: 13, weight: .semibold))
                     }
                     .foregroundStyle(Color.white)
                     .padding(.horizontal, 16)
                     .frame(height: 38)
-                    .background(
-                        Capsule()
-                            .fill(Color.white.opacity(0.16))
-                    )
-                    .overlay(
-                        Capsule()
-                            .strokeBorder(Color.white.opacity(0.26), lineWidth: 0.9)
-                    )
+                    .background(Capsule().fill(Color.white.opacity(0.16)))
+                    .overlay(Capsule().strokeBorder(Color.white.opacity(0.26), lineWidth: 0.9))
                 }
                 .buttonStyle(.plain)
 
@@ -1233,17 +1683,10 @@ private struct HeroSpotlightStageCard: View {
                                 : Color.white.opacity(0.92)
                         )
                         .frame(width: 38, height: 38)
-                        .background(
-                            Circle()
-                                .fill(Color.white.opacity(0.14))
-                        )
-                        .overlay(
-                            Circle()
-                                .strokeBorder(Color.white.opacity(0.24), lineWidth: 0.85)
-                        )
+                        .background(Circle().fill(Color.white.opacity(0.14)))
+                        .overlay(Circle().strokeBorder(Color.white.opacity(0.24), lineWidth: 0.85))
                 }
                 .buttonStyle(.plain)
-                .help(heroGame.isFavorite ? "Remove from Favorites" : "Add to Favorites")
 
                 Spacer(minLength: 12)
 
@@ -1253,7 +1696,7 @@ private struct HeroSpotlightStageCard: View {
             }
         }
         .padding(26)
-        .frame(maxWidth: .infinity, minHeight: 360, maxHeight: 360, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 350, maxHeight: 350, alignment: .leading)
         .background {
             ZStack {
                 Image(nsImage: EditorialArtworkRenderer.cachedArtwork(for: heroGame, style: .heroBanner))
@@ -1261,25 +1704,23 @@ private struct HeroSpotlightStageCard: View {
                     .interpolation(.high)
                     .scaledToFill()
 
-                // Multi-stop left-to-right editorial contrast scrim
                 LinearGradient(
                     stops: [
                         .init(color: Color(red: 0.04, green: 0.05, blue: 0.10).opacity(0.95), location: 0.0),
-                        .init(color: Color(red: 0.05, green: 0.06, blue: 0.12).opacity(0.86), location: 0.38),
-                        .init(color: Color(red: 0.05, green: 0.06, blue: 0.12).opacity(0.46), location: 0.66),
+                        .init(color: Color(red: 0.05, green: 0.06, blue: 0.12).opacity(0.84), location: 0.40),
+                        .init(color: Color(red: 0.05, green: 0.06, blue: 0.12).opacity(0.42), location: 0.68),
                         .init(color: Color(red: 0.05, green: 0.06, blue: 0.12).opacity(0.14), location: 1.0)
                     ],
                     startPoint: .leading,
                     endPoint: .trailing
                 )
 
-                // Bottom & top subtle stage vignette
                 LinearGradient(
                     stops: [
-                        .init(color: Color.black.opacity(0.34), location: 0.0),
+                        .init(color: Color.black.opacity(0.32), location: 0.0),
                         .init(color: Color.clear, location: 0.28),
                         .init(color: Color.clear, location: 0.60),
-                        .init(color: Color.black.opacity(0.76), location: 1.0)
+                        .init(color: Color.black.opacity(0.74), location: 1.0)
                     ],
                     startPoint: .top,
                     endPoint: .bottom
@@ -1307,21 +1748,22 @@ private struct HeroSpotlightStageCard: View {
     private func heroTopBadgesRow(includeExtendedSpecs: Bool) -> some View {
         HStack(spacing: 8) {
             HStack(spacing: 5) {
-                Image(systemName: "sparkles")
+                Image(systemName: heroGame.primarySeries.sfSymbolName)
                     .font(.system(size: 10, weight: .bold))
-                Text("FEATURED PREMIERE")
-                    .font(.system(size: 10, weight: .heavy, design: .rounded))
-                    .tracking(0.9)
+                Text(heroGame.primarySeries.displayTitle)
+                    .font(.system(size: 10.5, weight: .heavy, design: .rounded))
+                    .tracking(0.6)
             }
             .foregroundStyle(Color.white)
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
-            .background(
-                Capsule()
-                    .fill(gameAccent.opacity(0.92))
-            )
+            .background(Capsule().fill(gameAccent.opacity(0.92)))
 
             heroStatusBadge
+
+            if heroGame.installState.isInstalled {
+                heroGlassSpecPill(heroGame.formattedAppSize)
+            }
 
             heroGlassSpecPill(heroGame.frameRateBadge)
 
@@ -1344,14 +1786,8 @@ private struct HeroSpotlightStageCard: View {
                 }
                 .padding(.horizontal, 10)
                 .padding(.vertical, 5)
-                .background(
-                    Capsule()
-                        .fill(Color.black.opacity(0.55))
-                )
-                .overlay(
-                    Capsule()
-                        .strokeBorder(Color.white.opacity(0.18), lineWidth: 0.75)
-                )
+                .background(Capsule().fill(Color.black.opacity(0.55)))
+                .overlay(Capsule().strokeBorder(Color.white.opacity(0.18), lineWidth: 0.75))
             }
         }
     }
@@ -1374,14 +1810,8 @@ private struct HeroSpotlightStageCard: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
-        .background(
-            Capsule()
-                .fill(Color.black.opacity(0.56))
-        )
-        .overlay(
-            Capsule()
-                .strokeBorder(Color.white.opacity(0.20), lineWidth: 0.75)
-        )
+        .background(Capsule().fill(Color.black.opacity(0.56)))
+        .overlay(Capsule().strokeBorder(Color.white.opacity(0.20), lineWidth: 0.75))
     }
 
     private func heroGlassSpecPill(_ text: String) -> some View {
@@ -1390,14 +1820,8 @@ private struct HeroSpotlightStageCard: View {
             .foregroundStyle(Color.white.opacity(0.90))
             .padding(.horizontal, 9)
             .padding(.vertical, 4.5)
-            .background(
-                Capsule()
-                    .fill(Color.white.opacity(0.12))
-            )
-            .overlay(
-                Capsule()
-                    .strokeBorder(Color.white.opacity(0.18), lineWidth: 0.7)
-            )
+            .background(Capsule().fill(Color.white.opacity(0.12)))
+            .overlay(Capsule().strokeBorder(Color.white.opacity(0.18), lineWidth: 0.7))
     }
 
     private var heroSwitcherCluster: some View {
@@ -1436,16 +1860,12 @@ private struct HeroSpotlightStageCard: View {
                     }
                     .padding(.horizontal, 9)
                     .frame(height: 28)
-                    .background(
-                        Capsule()
-                            .fill(isCurrent ? Color.white.opacity(0.24) : Color.black.opacity(0.42))
-                    )
+                    .background(Capsule().fill(isCurrent ? Color.white.opacity(0.24) : Color.black.opacity(0.42)))
                     .overlay(
-                        Capsule()
-                            .strokeBorder(
-                                isCurrent ? Color.white.opacity(0.55) : Color.white.opacity(0.14),
-                                lineWidth: 0.85
-                            )
+                        Capsule().strokeBorder(
+                            isCurrent ? Color.white.opacity(0.55) : Color.white.opacity(0.14),
+                            lineWidth: 0.85
+                        )
                     )
                 }
                 .buttonStyle(.plain)
@@ -1465,21 +1885,16 @@ private struct HeroSpotlightStageCard: View {
             .buttonStyle(.plain)
         }
         .padding(4)
-        .background(
-            Capsule()
-                .fill(Color.black.opacity(0.36))
-        )
-        .overlay(
-            Capsule()
-                .strokeBorder(Color.white.opacity(0.16), lineWidth: 0.75)
-        )
+        .background(Capsule().fill(Color.black.opacity(0.36)))
+        .overlay(Capsule().strokeBorder(Color.white.opacity(0.16), lineWidth: 0.75))
     }
 
     private func shortSwitcherTitle(for game: DiscoveredGame) -> String {
-        if game.title.count <= 18 { return game.title }
+        if game.title.count <= 16 { return game.title }
         if game.id == "super-mario" { return "Super Mario" }
+        if game.id == "plants-vs-zombies" { return "Plants vs. Zombies" }
         if game.id == "fireboy-watergirl" { return "Fireboy & Watergirl" }
-        return String(game.title.prefix(16)) + "…"
+        return String(game.title.prefix(15)) + "…"
     }
 }
 
@@ -1499,16 +1914,14 @@ private struct EditorialStoryCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // Top 16:10 Editorial Artwork Header
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    Text(game.category.displayTitle.uppercased())
-                        .font(.system(size: 9.5, weight: .heavy, design: .rounded))
-                        .tracking(0.8)
+                    Text(game.primarySeries.displayTitle)
+                        .font(.system(size: 10, weight: .bold, design: .rounded))
                         .foregroundStyle(Color.white)
                         .padding(.horizontal, 9)
                         .padding(.vertical, 4)
-                        .background(Capsule().fill(Color.black.opacity(0.62)))
+                        .background(Capsule().fill(Color.black.opacity(0.64)))
                         .overlay(Capsule().strokeBorder(Color.white.opacity(0.18), lineWidth: 0.7))
 
                     Spacer(minLength: 8)
@@ -1522,9 +1935,8 @@ private struct EditorialStoryCard: View {
                             )
                             .frame(width: 6, height: 6)
 
-                        Text(game.installState.badgeText)
-                            .font(.system(size: 9.5, weight: .bold, design: .rounded))
-                            .tracking(0.5)
+                        Text(game.installState.isInstalled ? game.formattedAppSize : game.installState.badgeText)
+                            .font(.system(size: 9.5, weight: .bold, design: .monospaced))
                             .foregroundStyle(Color.white)
                     }
                     .padding(.horizontal, 9)
@@ -1559,7 +1971,6 @@ private struct EditorialStoryCard: View {
             }
             .clipped()
 
-            // Adaptive Card Content Body
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 12) {
                     Image(nsImage: EditorialArtworkRenderer.resolveGameIcon(for: game, size: 128))
@@ -1605,16 +2016,13 @@ private struct EditorialStoryCard: View {
                         .foregroundStyle(Color.white)
                         .padding(.horizontal, 14)
                         .frame(height: 30)
-                        .background(
-                            Capsule()
-                                .fill(game.installState.isInstalled ? ArcadeTheme.accentBlue : accentColor)
-                        )
+                        .background(Capsule().fill(game.installState.isInstalled ? ArcadeTheme.accentBlue : accentColor))
                     }
                     .buttonStyle(.plain)
                     .disabled(game.installState.isBuilding)
                 }
 
-                Text(game.editorialSummary)
+                Text(game.tagline.isEmpty ? game.editorialSummary : game.tagline)
                     .font(.system(size: 12.5, weight: .regular))
                     .foregroundStyle(ArcadeTheme.secondaryText)
                     .lineSpacing(2)
@@ -1634,16 +2042,9 @@ private struct EditorialStoryCard: View {
                     HStack(spacing: 6) {
                         storySpecChip(icon: "gauge.with.needle", text: game.frameRateBadge)
                         storySpecChip(icon: "person.2.fill", text: game.playersBadge)
-
-                        if let ext = game.externalStats {
-                            storySpecChip(
-                                icon: "trophy.fill",
-                                text: "\(ext.headlineMetricLabel): \(ext.headlineMetricValue)"
-                            )
-                        } else if game.controllerSupport {
+                        if game.controllerSupport {
                             storySpecChip(icon: "gamecontroller.fill", text: "Gamepad")
                         }
-
                         Spacer(minLength: 0)
                     }
                 }
@@ -1690,18 +2091,12 @@ private struct EditorialStoryCard: View {
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
-        .background(
-            Capsule()
-                .fill(ArcadeTheme.secondaryGroupBackground)
-        )
-        .overlay(
-            Capsule()
-                .strokeBorder(ArcadeTheme.cardBorder, lineWidth: 0.65)
-        )
+        .background(Capsule().fill(ArcadeTheme.secondaryGroupBackground))
+        .overlay(Capsule().strokeBorder(ArcadeTheme.cardBorder, lineWidth: 0.65))
     }
 }
 
-// MARK: - Plug-and-Play Shelf Row
+// MARK: - Series Shelf Row
 
 private struct PlugAndPlayGameRow: View {
     let store: HubStoreViewModel
@@ -1729,21 +2124,29 @@ private struct PlugAndPlayGameRow: View {
                         .lineLimit(1)
 
                     statusCapsule
+
+                    if game.isLocalMultiplayerOrCoop {
+                        Text("双人/多柄")
+                            .font(.system(size: 9.5, weight: .bold, design: .rounded))
+                            .foregroundStyle(Color(red: 0.0, green: 0.68, blue: 0.65))
+                            .padding(.horizontal, 6.5)
+                            .padding(.vertical, 2)
+                            .background(Color(red: 0.0, green: 0.78, blue: 0.74).opacity(0.14), in: Capsule())
+                    }
                 }
 
-                Text(resolvedPathCaption)
-                    .font(.system(size: 11, weight: .regular, design: .monospaced))
-                    .foregroundStyle(ArcadeTheme.tertiaryText)
+                Text("\(game.subtitle)  ·  \(game.engineBadge)")
+                    .font(.system(size: 11.5, weight: .regular))
+                    .foregroundStyle(ArcadeTheme.secondaryText)
                     .lineLimit(1)
-                    .truncationMode(.middle)
             }
 
             Spacer(minLength: 12)
 
-            if let cli = game.cliExecutableName {
-                Text(cli)
-                    .font(.system(size: 10.5, weight: .semibold, design: .monospaced))
-                    .foregroundStyle(ArcadeTheme.secondaryText)
+            if game.installState.isInstalled {
+                Text(game.formattedAppSize)
+                    .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                    .foregroundStyle(ArcadeTheme.tertiaryText)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
                     .background(
@@ -1755,19 +2158,13 @@ private struct PlugAndPlayGameRow: View {
             Button {
                 store.openGameDetail(game.id)
             } label: {
-                Text("Inspect")
+                Text("详情")
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(ArcadeTheme.secondaryText)
                     .padding(.horizontal, 11)
                     .padding(.vertical, 6)
-                    .background(
-                        Capsule()
-                            .fill(ArcadeTheme.secondaryGroupBackground)
-                    )
-                    .overlay(
-                        Capsule()
-                            .strokeBorder(ArcadeTheme.cardBorder, lineWidth: 0.8)
-                    )
+                    .background(Capsule().fill(ArcadeTheme.secondaryGroupBackground))
+                    .overlay(Capsule().strokeBorder(ArcadeTheme.cardBorder, lineWidth: 0.8))
             }
             .buttonStyle(.plain)
 
@@ -1820,16 +2217,6 @@ private struct PlugAndPlayGameRow: View {
                     .fill(tint.opacity(colorScheme == .dark ? 0.18 : 0.12))
             )
     }
-
-    private var resolvedPathCaption: String {
-        if let appPath = game.installedAppPath {
-            return "App: \(appPath)"
-        }
-        if let scriptPath = game.packageScriptPath {
-            return "Build Script: \(scriptPath)"
-        }
-        return "Source: \(game.sourceDirectoryPath)"
-    }
 }
 
 // MARK: - Recent Session Strip Card
@@ -1872,18 +2259,19 @@ private struct RecentSessionStripCard: View {
                             .font(.system(size: 11, weight: .semibold, design: .rounded))
                             .foregroundStyle(ArcadeTheme.accentBlue)
 
-                        Text("·")
-                            .foregroundStyle(ArcadeTheme.tertiaryText)
-
-                        Text(session.launchMode.uppercased())
-                            .font(.system(size: 10, weight: .semibold, design: .monospaced))
-                            .foregroundStyle(ArcadeTheme.tertiaryText)
+                        if let appSize = matchedGame?.formattedAppSize, matchedGame?.installState.isInstalled == true {
+                            Text("·")
+                                .foregroundStyle(ArcadeTheme.tertiaryText)
+                            Text(appSize)
+                                .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                                .foregroundStyle(ArcadeTheme.tertiaryText)
+                        }
                     }
                 }
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
-            .frame(minWidth: 210, alignment: .leading)
+            .frame(minWidth: 205, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .fill(ArcadeTheme.elevatedCardBackground)
@@ -1897,11 +2285,11 @@ private struct RecentSessionStripCard: View {
     }
 
     private func formatDuration(_ seconds: Int) -> String {
-        if seconds <= 0 { return "Just launched" }
-        if seconds < 60 { return "\(seconds)s session" }
+        if seconds <= 0 { return "刚刚启动" }
+        if seconds < 60 { return "游玩 \(seconds)s" }
         let m = seconds / 60
         let s = seconds % 60
-        return s > 0 ? "\(m)m \(s)s" : "\(m)m session"
+        return s > 0 ? "\(m)m \(s)s" : "\(m)m"
     }
 }
 

@@ -1,6 +1,5 @@
 import Foundation
 import CoreServices
-import OldGamesArcade
 import OldGamesCore
 import OldGamesStorage
 
@@ -71,7 +70,7 @@ public final class GameLibraryScanner: Sendable {
             return GameScanResult(
                 gamesRootPath: gamesRootURL.path,
                 scannedAt: now,
-                games: gamesRootURL.standardizedFileURL.path == HubConstants.defaultGamesRootPath ? EmbeddedDiscovery.games : [],
+                games: [],
                 validationReports: []
             )
         }
@@ -142,18 +141,6 @@ public final class GameLibraryScanner: Sendable {
             }
         }
 
-        if gamesRootURL.standardizedFileURL.path == HubConstants.defaultGamesRootPath {
-            for var game in EmbeddedDiscovery.games {
-                game.isFavorite = preferencesByGameID[game.id]?.isFavorite ?? false
-                if let stats = playStatsByGameID[game.id] {
-                    game.totalPlaySeconds = max(0,stats.totalSeconds); game.launchCount = max(0,stats.launchCount)
-                    game.lastPlayedAt = stats.lastPlayedAt
-                }
-                discoveredByID[game.id] = game
-                reportsByGameID[game.id] = SpecValidationReport(gameID:game.id,directoryPath:game.sourceDirectoryPath,tier:"embedded-cartridge",isValidGameDirectory:true,issues:[])
-            }
-        }
-
         let sortedGames = discoveredByID.values.sorted { lhs, rhs in
             Self.compareGamesDeterministically(lhs, rhs, preferencesByGameID: preferencesByGameID)
         }
@@ -215,8 +202,24 @@ public final class GameLibraryScanner: Sendable {
         switch gameID.lowercased() {
         case "super-mario", "supermariobros":
             return 0
-        case "fireboy-watergirl", "fireboyandwatergirl":
+        case "plants-vs-zombies":
             return 1
+        case "fireboy-watergirl", "fireboyandwatergirl":
+            return 2
+        case "tank-classics":
+            return 3
+        case "hobo-brawl":
+            return 4
+        case "dad-n-me":
+            return 5
+        case "mario-combat":
+            return 6
+        case "pirate-legion-treasure":
+            return 7
+        case "mini-warriors":
+            return 8
+        case "hammer-of-thor":
+            return 9
         default:
             return 100
         }

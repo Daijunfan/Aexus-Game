@@ -4,7 +4,6 @@ import CoreGraphics
 import CoreText
 import ImageIO
 import Darwin
-import OldGamesArcade
 import OldGamesCore
 
 public enum EditorialArtworkStyle: String, Sendable, CaseIterable, Codable {
@@ -67,14 +66,6 @@ public enum EditorialArtworkRenderer {
     // MARK: - Public Contract APIs
 
     public static func renderArtworkCGImage(for game: DiscoveredGame, style: EditorialArtworkStyle) -> CGImage {
-        if let cartridge = ArcadeLibrary.game(game.id) {
-            let dims = style.pixelDimensions
-            let tick = style == .showcaseScene2 ? 108 : style == .showcaseScene1 ? 24 : 68
-            if let frame = ArcadeImage.preview(cartridge,tick:tick,level:style == .showcaseScene2 ? 2 : 1,width:dims.width,height:dims.height) {
-                if style == .cardCover { return cartridgeSleeve(frame,game:game) ?? frame }
-                return frame
-            }
-        }
         if let customOverride = loadCustomOverrideCGImage(for: game, style: style) {
             return customOverride
         }
@@ -120,27 +111,6 @@ public enum EditorialArtworkRenderer {
         return ctx.makeImage() ?? makeFallbackSinglePixelCGImage()
     }
 
-    private static func cartridgeSleeve(_ frame:CGImage,game:DiscoveredGame) -> CGImage? {
-        let w=960, h=600
-        guard let ctx=CGContext(data:nil,width:w,height:h,bitsPerComponent:8,bytesPerRow:w*4,space:CGColorSpaceCreateDeviceRGB(),bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
-        let board = ["pack08","pack11","pack13","pack14","pack15","pack18"].contains(String(game.id.prefix(6)))
-        let crop = CGRect(x:board ? 22:30,y:52,width:board ? 565:900,height:board ? 465:475)
-        let scene = frame.cropping(to:crop) ?? frame
-        let scale = max(CGFloat(w)/CGFloat(scene.width),CGFloat(h)/CGFloat(scene.height))
-        let sw=CGFloat(scene.width)*scale, sh=CGFloat(scene.height)*scale
-        ctx.draw(scene,in:CGRect(x:(CGFloat(w)-sw)/2,y:(CGFloat(h)-sh)/2,width:sw,height:sh))
-        let colors = [CGColor(gray:0.025,alpha:0.86),CGColor(gray:0.045,alpha:0.0)] as CFArray
-        if let gradient=CGGradient(colorsSpace:CGColorSpaceCreateDeviceRGB(),colors:colors,locations:[0,1]) {
-            ctx.drawLinearGradient(gradient,start:CGPoint(x:0,y:80),end:CGPoint(x:0,y:345),options:[.drawsBeforeStartLocation])
-        }
-        ctx.translateBy(x:0,y:CGFloat(h)); ctx.scaleBy(x:1,y:-1)
-        let c=Canvas(ctx), rgb=UInt32(game.accentHex.dropFirst(),radix:16) ?? 0x66D8BB
-        c.rect(40,405,52,6,rgb)
-        let title=game.subtitle.uppercased()
-        let size = min(47.0,1300.0/Double(max(1,title.count)))
-        c.text(title,39,418,size,0xFFF5DD)
-        return ctx.makeImage()
-    }
     public static func renderArtworkNSImage(for game: DiscoveredGame, style: EditorialArtworkStyle) -> NSImage {
         let cg = renderArtworkCGImage(for: game, style: style)
         return NSImage(cgImage: cg, size: style.logicalPointSize)
@@ -162,12 +132,6 @@ public enum EditorialArtworkRenderer {
             return NSImage(cgImage: cachedCG, size: NSSize(width: clampedPointSize, height: clampedPointSize))
         }
 
-        if let cartridge = ArcadeLibrary.game(game.id),
-           let frame = ArcadeImage.preview(cartridge,tick:24,width:targetPixels * 16/9,height:targetPixels),
-           let square = frame.cropping(to:CGRect(x:(frame.width-targetPixels)/2,y:0,width:targetPixels,height:targetPixels)) {
-            cacheBox.store(square,forKey:cacheKey)
-            return NSImage(cgImage:square,size:NSSize(width:clampedPointSize,height:clampedPointSize))
-        }
         if let iconPath = game.iconImagePath,
            !iconPath.isEmpty,
            let diskCG = loadCGImageFromDisk(path: iconPath, preferredPixelSize: targetPixels) {
@@ -188,7 +152,15 @@ public enum EditorialArtworkRenderer {
     }
 
     public static func cachedArtwork(for game: DiscoveredGame, style: EditorialArtworkStyle) -> NSImage {
-        let cacheKey = "\(game.id)|\(style.rawValue)|\(game.installState.isInstalled)|\(game.accentHex)|\(game.secondaryAccentHex)"
+        let cacheKey = [
+            game.id,
+            style.rawValue,
+            "\(game.installState.isInstalled)",
+            game.coverArtworkPath ?? "",
+            game.heroArtworkPath ?? "",
+            game.accentHex,
+            game.secondaryAccentHex
+        ].joined(separator: "|")
         if let cachedCG = cacheBox.image(forKey: cacheKey) {
             return NSImage(cgImage: cachedCG, size: style.logicalPointSize)
         }
@@ -204,7 +176,7 @@ public enum EditorialArtworkRenderer {
         let title = game.title.lowercased()
         let bundle = (game.bundleIdentifier ?? "").lowercased()
 
-        if slug.contains("mario") || bundle.contains("supermariobros") || title.contains("mario") {
+        if slug == "super-mario" || slug == "supermariobros" || bundle.contains("supermariobros") || title == "super mario bros." {
             return .superMario
         }
         if slug.contains("fireboy") || slug.contains("watergirl") || bundle.contains("fireboywatergirl")
@@ -218,9 +190,9 @@ public enum EditorialArtworkRenderer {
         let candidatePath: String?
         switch style {
         case .heroBanner:
-            candidatePath = game.heroArtworkPath
+            candidatePath = game.heroArtworkPath ?? game.coverArtworkPath
         case .cardCover:
-            candidatePath = nil
+            candidatePath = game.coverArtworkPath ?? game.heroArtworkPath ?? game.screenshotPaths.first
         case .showcaseScene1:
             candidatePath = game.screenshotPaths.first
         case .showcaseScene2:
