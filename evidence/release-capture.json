@@ -1,0 +1,76 @@
+{
+  "mode": "original",
+  "viewport": [
+    640,
+    480
+  ],
+  "scale": 2,
+  "metadata": {
+    "width": 640,
+    "height": 480,
+    "frameRate": 45,
+    "numFrames": 6,
+    "swfVersion": 6,
+    "backgroundColor": "#CCCCCC",
+    "isActionScript3": false,
+    "uncompressedLength": 3523686
+  },
+  "requests": [
+    {
+      "url": "/original.swf",
+      "sha256": "7c53c5df5da6908d402b3b31f361fd6e96ce5ed621f8b9ce13232df3183788d0"
+    }
+  ],
+  "external": [],
+  "errors": [],
+  "inputs": [
+    {
+      "step": 124,
+      "click": [
+        175,
+        180
+      ]
+    },
+    {
+      "step": 1124,
+      "keys": [
+        "a"
+      ]
+    },
+    {
+      "step": 1127,
+      "keys": []
+    },
+    {
+      "step": 1527,
+      "keys": [
+        "ArrowRight"
+      ]
+    },
+    {
+      "step": 1639,
+      "keys": []
+    },
+    {
+      "step": 1643,
+      "keys": [
+        "ArrowDown"
+      ]
+    },
+    {
+      "step": 1647,
+      "keys": []
+    },
+    {
+      "step": 1649,
+      "keys": [
+        "a",
+        "s"
+      ]
+    },
+    {
+      "step": 1654,
+      "keys": []
+    }
+  ]
+}

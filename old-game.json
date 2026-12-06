@@ -1,0 +1,55 @@
+{
+  "id": "dad-n-me",
+  "title": "Dad 'n Me",
+  "subtitle": "狂扁小豆丁 · 2005 Newgrounds",
+  "tagline": "穿过 Almond Hands 公园，一路打到街区尽头。原版战斗与无限生命随时切换。",
+  "releaseYear": 2005,
+  "version": "1.0.0",
+  "developer": "Dan Paladin · Tom Fulp · Dustball",
+  "category": "arcadeAction",
+  "playersBadge": "1 Player",
+  "frameRateBadge": "45 Hz · Original",
+  "engineBadge": "Swift 6 · Ruffle · AVAudioEngine",
+  "controllerSupport": true,
+  "accentHex": "#A665FF",
+  "secondaryAccentHex": "#F7D34F",
+  "appBundleName": "Dad n Me.app",
+  "bundleIdentifier": "com.oldgames.dadnme",
+  "cliExecutableName": "dad-n-me",
+  "packageScript": "scripts/package_app.sh",
+  "coverImage": "assets/cover.png",
+  "heroImage": "assets/hero.png",
+  "screenshots": [
+    "assets/shot1.png",
+    "assets/shot2.png",
+    "assets/shot3.png",
+    "assets/shot4.png"
+  ],
+  "controls": [
+    {
+      "action": "移动 / 跑动",
+      "keyboard": "方向键 / 双击左右",
+      "controller": "十字键 / 左摇杆"
+    },
+    {
+      "action": "轻攻 / 重攻",
+      "keyboard": "A / S",
+      "controller": "X / Y 或 B"
+    },
+    {
+      "action": "升龙拳",
+      "keyboard": "A + S",
+      "controller": "X + Y"
+    },
+    {
+      "action": "重开 / 静音",
+      "keyboard": "⌘R / ⌘M",
+      "controller": "工具栏"
+    },
+    {
+      "action": "暂停",
+      "keyboard": "Esc / Space",
+      "controller": "Menu"
+    }
+  ]
+}

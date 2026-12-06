@@ -1,0 +1,128 @@
+{
+  "ok": true,
+  "reviewed": "2026-12-06T10:15:33+08:00",
+  "installedBundle": "/Applications/Dad n Me.app",
+  "cli": "/Users/djf/.local/bin/dad-n-me",
+  "signed": "codesign --verify --deep --strict: exit 0",
+  "bundleSize": "39M",
+  "binaryBytes": 384576,
+  "binaryModified": "2026-12-06T10:13:42+08:00",
+  "hub": "dad-n-me             INSTALLED       2005  45 Hz · Or -    Never Played  Dad 'n Me",
+  "headless": {
+    "original": {
+      "frameRate": 45,
+      "game": "Dad 'n Me",
+      "godSHA256": "5e7d4fe402340d5085c33c9c4006c0bb640f0639af6798b30cdb1e2722c58476",
+      "offline": true,
+      "offlineAudio": true,
+      "ok": true,
+      "originalSHA256": "7c53c5df5da6908d402b3b31f361fd6e96ce5ed621f8b9ce13232df3183788d0",
+      "player": {
+        "canvasHeight": 480,
+        "canvasWidth": 640,
+        "colors": 182,
+        "frameRate": 45,
+        "height": 480,
+        "mode": "original",
+        "source": "./original.swf",
+        "volume": 0,
+        "width": 640
+      },
+      "resources": "/Applications/Dad n Me.app/Contents/Resources",
+      "stage": [
+        640,
+        480
+      ],
+      "version": "1.0.0",
+      "visibleWindows": 0
+    },
+    "god": {
+      "frameRate": 45,
+      "game": "Dad 'n Me",
+      "godSHA256": "5e7d4fe402340d5085c33c9c4006c0bb640f0639af6798b30cdb1e2722c58476",
+      "offline": true,
+      "offlineAudio": true,
+      "ok": true,
+      "originalSHA256": "7c53c5df5da6908d402b3b31f361fd6e96ce5ed621f8b9ce13232df3183788d0",
+      "player": {
+        "canvasHeight": 480,
+        "canvasWidth": 640,
+        "colors": 181,
+        "frameRate": 45,
+        "height": 480,
+        "mode": "god",
+        "source": "./god.swf",
+        "volume": 0,
+        "width": 640
+      },
+      "resources": "/Applications/Dad n Me.app/Contents/Resources",
+      "stage": [
+        640,
+        480
+      ],
+      "version": "1.0.0",
+      "visibleWindows": 0
+    }
+  },
+  "play": {
+    "initial": "original",
+    "muteToggled": true,
+    "ok": true,
+    "pausedAndResumed": true,
+    "restart": true,
+    "switchedTo": "god",
+    "visibleWindows": 0
+  },
+  "snapshots": {
+    "playground": [
+      1280,
+      960
+    ],
+    "title": [
+      1280,
+      960
+    ],
+    "street": [
+      1280,
+      960
+    ],
+    "boss": [
+      1280,
+      960
+    ]
+  },
+  "icon": [
+    1024,
+    1024
+  ],
+  "nativeWindow": [
+    2000,
+    1660
+  ],
+  "moves": [
+    980,
+    1380
+  ],
+  "gallery": [
+    "assets/cover.png",
+    "assets/hero.png",
+    "assets/shot1.png",
+    "assets/shot2.png",
+    "assets/shot3.png",
+    "assets/shot4.png"
+  ],
+  "gamepad": "Native-to-Ruffle input mask exercised; no physical controller",
+  "testAudio": "Offline stereo PCM render only; no speaker output",
+  "commands": [
+    "play --headless",
+    "status",
+    "self-test",
+    "--self-test",
+    "help",
+    "version",
+    "controls",
+    "snapshot",
+    "render-icon",
+    "render-ui"
+  ]
+}
