@@ -1,0 +1,13 @@
+Boxhead: 2Play Rooms (2007)
+Game by Sean Cooper. Published by Crazy Monkey Games. Distribution mirror: Armor Games.
+https://armorgames.com/play/158/boxhead-2play
+
+Fombies (2010)
+Game by FlashGameMaker. Developer's listing and distribution mirror:
+https://www.newgrounds.com/portal/view/552210
+https://www.y8.com/games/fombies
+
+The original SWFs in editions/*/original.swf are preserved intact. Each playable live.swf is a local adaptation for two input devices, optional assists, room selection and offline operation. Original games, illustrations and music retain their respective credits.
+
+Ruffle web runtime 0.8.0. Its MIT and Apache licenses are included under player/.
+https://ruffle.rs/

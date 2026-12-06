@@ -1,0 +1,92 @@
+{
+  "id": "duo-zombie-heroes",
+  "title": "双人英雄 · 僵尸街机",
+  "subtitle": "余烬港 · Fombies · Boxhead: 2Play Rooms",
+  "tagline": "两人同屏守住阵地，关间配枪、升级，再一起出发。",
+  "releaseYear": 2007,
+  "version": "1.0.0",
+  "developer": "Sean Cooper · FlashGameMaker · 本地原生战役",
+  "category": "arcadeAction",
+  "playersBadge": "1–2 人同屏合作",
+  "frameRateBadge": "原生 120 Hz",
+  "engineBadge": "Swift 6 · AppKit · Ruffle",
+  "controllerSupport": true,
+  "accentHex": "#FF9B58",
+  "secondaryAccentHex": "#8AE0C7",
+  "appBundleName": "Duo Zombie Heroes.app",
+  "bundleIdentifier": "com.oldgames.duozombieheroes",
+  "cliExecutableName": "duo-zombie-heroes",
+  "packageScript": "scripts/package_app.sh",
+  "coverImage": "assets/cover.png",
+  "heroImage": "assets/hero.png",
+  "screenshots": [
+    "assets/shot1.png",
+    "assets/shot2.png",
+    "assets/fombies.png",
+    "assets/fombies-shop.png",
+    "assets/boxhead.png",
+    "assets/shot3.png",
+    "assets/shot4.png"
+  ],
+  "controls": [
+    {
+      "action": "P1 移动 / 瞄准",
+      "keyboard": "W A S D",
+      "controller": "手柄 1 左摇杆 / 十字键"
+    },
+    {
+      "action": "P2 移动 / 瞄准",
+      "keyboard": "方向键",
+      "controller": "手柄 2 左摇杆 / 十字键"
+    },
+    {
+      "action": "攻击",
+      "keyboard": "P1 F · P2 Return",
+      "controller": "A / RT"
+    },
+    {
+      "action": "前后切换武器",
+      "keyboard": "P1 Q/E · P2 [/]",
+      "controller": "LB / RB"
+    },
+    {
+      "action": "辅助 / 键位 / 暂停 / 声音",
+      "keyboard": "C / K / P / M",
+      "controller": "Menu 暂停"
+    }
+  ],
+  "editions": [
+    {
+      "id": "harbor",
+      "title": "余烬港",
+      "year": 2026,
+      "format": "原生 Swift 战役",
+      "stages": 6
+    },
+    {
+      "id": "fombies",
+      "title": "Fombies",
+      "year": 2010,
+      "author": "FlashGameMaker",
+      "format": "Flash AVM2",
+      "stages": 40,
+      "sourcePage": "https://www.newgrounds.com/portal/view/552210",
+      "distributionPage": "https://www.y8.com/games/fombies",
+      "sourceSWF": "https://img.y8.com/cloud/y8-flash-game/contents/item_versions/flash_games/82976/original/fombies.swf",
+      "originalSHA256": "c40e72ba121f5eaed9b40fd60a6c5da94d5ce76e807ed2cc9a275af74fbaa310",
+      "liveSHA256": "0dd4775b5a67abf7fa713087115028978fe325e3e7f17aefbb899eb8403eb0ad"
+    },
+    {
+      "id": "boxhead",
+      "title": "Boxhead: 2Play Rooms",
+      "year": 2007,
+      "author": "Sean Cooper",
+      "format": "Flash AVM1",
+      "quickSelectCoopRooms": 4,
+      "sourcePage": "https://armorgames.com/play/158/boxhead-2play",
+      "sourceSWF": "https://cache.armorgames.com/files/games/boxhead-2play-158.swf?v=1373587520",
+      "originalSHA256": "34ff145d96891ddea20278700c8b1fb6fd6273ca0e71b73d8bdf0df183fdbece",
+      "liveSHA256": "0cd7ea0994a2a6483cf3b43ffe5c9d8c108579f344bcde0c81f9b644da3ff42a"
+    }
+  ]
+}
