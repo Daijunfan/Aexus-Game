@@ -1,26 +1,73 @@
-# Hammer of Thor — Native macOS reconstruction
+# Hammer of Thor · 野蛮人大战僵尸
 
-A native Swift 6 / SwiftUI / CoreGraphics adaptation of **Barbarian Warrior vs Zombie Defense ACT TD – Hammer of Thor** (App Store ID 678249911, 1.46). This is an original implementation, not a binary or asset redistribution.
+在横向战线上操纵野蛮人英雄，投掷雷锤、指挥军团，守住左侧的魔法宝石。macOS 原生重制版 **2.0.0** 支持离线单人战役和无尽生存。启动后点击「进入战役」，用 A / D 移动，J 挥锤，数字 1–6 招募当前编队，鼠标瞄准后按 E 释放连锁闪电。
 
-## Verified historical identity
+![北境战记主菜单](assets/cover.png)
 
-Archived catalogues identify Liang Yuan as developer, release 2013-09-23, update 2014-02-02, version 1.46, 49.07 MB, iOS 4.3+, universal iPhone/iPad, and final release note “Fixed minor bugs.” The original description says the player leads a fantasy army to defend a magic gem against zombie hordes, earns gold, recruits allies, upgrades hero/skills/soldiers, and collects equipment. Screenshots show a retro pixel-art battle roster, equipment and skill pages, wave progression, 6 scenes / 50 stages, and a wave counter exceeding 100 in the later survival-like flow. The app's own archive pages do not substantiate the requested hammer-throw / rage / dodge / boss catalogue, so those were not presented as original mechanics.
+## 原作考证
 
-## Architecture
+原版由 Liang Yuan 开发，App ID 为 678249911，2013 年 9 月 23 日发布，最后一个存档版本为 2014 年 2 月 2 日的 1.46。归档产品页记载了魔法宝石防守、金币招募、英雄与士兵成长、装备收集。四张 iPad 档案图中，两张为战线实机画面，可见高于士兵的角盔锤手、横向推进的骷髅军、队列快捷栏、受击反馈、金币以及雨天。另两张展示装备、兵种和技能页面，并列出六场景、50 关、100+ 波、40+ 兵种与 20+ 技能。部分宣传画面可见较早的 1.31 版本标记。
 
-- Swift 6, SwiftUI, CoreGraphics Canvas; SQLite3 persistence with WAL.
-- 50-stage wave-defense campaign model, defenders (vanguard / archer / mage), enemy archetypes, gold recruitment, army upgrades, gem health, thunder ability, progression save.
-- Mouse and menu-command keyboard controls (1–3 recruit, E thunder, Space pause); GameController integration is not yet implemented. AVAudioEngine playback is not implemented; headless checks remain silent.
-- Local runtime toggles: infinite gold, infinite gem, cooldown bypass, rage and direct wave selection; no cloud, accounts, IAP or network dependency. The present build does not yet include synthesized BGM or AVAudioEngine sound effects.
+原作的逐关敌表、完整装备表与伤害曲线缺少可核验的公开数据。本版据以上资料重建核心循环，另行创作地图、首领、数值、像素画和配乐。原作参照图不随应用分发。考证来源为 [AppsHunter 产品档案](https://appshunter.io/ios/app/barbarian-warrior-vs-zombie-defense-act-td-hammer-of-thor/id678249911) 与 [AppStorio 的四张 iPad 截图和归档说明](https://barbarian-warrior-vs-zombie-defense-act-td-hammer-thor.appstor.io/)。
+
+## 战役与军团
+
+| 关卡 | 地域 | 天候 | 区域首领及能力 |
+| --- | --- | --- | --- |
+| 1–8 | 林间村落 | 金叶 | 苔角巨灵震退近身士兵 |
+| 9–16 | 荒芜墓地 | 冷雨 | 挽钟女王以钟声恢复生命 |
+| 17–25 | 焦土战场 | 余烬 | 熔炉暴君灼击附近军团 |
+| 26–33 | 寒冰要塞 | 飞雪 | 霜冠守望者延缓军团攻击 |
+| 34–41 | 幽暗沼泽 | 流萤 | 泥沼猎骑突进撕开战线 |
+| 42–50 | 末日魔城 | 血灰 | 灰烬大君隔空侵蚀宝石 |
+
+战役与无尽分别保存战斗现场，共享金币、军团训练和装备。主线在第 50 关结算。无尽每 8 波出现首领，六境循环，波数和敌军生命持续增长。英雄倒下后会在宝石旁复起。宝石耗尽可重整当前关卡。
+
+42 个兵种由 14 个战斗职业及各自的基础、精锐、传奇形态组成。七组招募栏均可直接翻页，每种士兵另有五级晋升。重盾承伤、穿阵长枪、吸引火力的近战部队、治疗、冰冻、持续灼烧、骑兵冲击与攻城武器各有作用。高阶兵种拥有按攻击次数触发的职业招式。
+
+12 个主动符文涵盖飞锤、闪电、战吼、冰环、护盾、陨火、疗愈、震击、冲锋、齐射、收割和援军。12 个被动铭文可提升护甲、射程、金币收入、移动速度和冷却恢复等属性。工坊同时提供符文研习、士兵晋升、购买、穿戴、替换、出售和九级装备强化。战锤、护甲、符石、军旗分别作用于英雄、减伤、施法和军团伤害。
 
 ## Controls
 
-Recruit via on-screen buttons; defenders attack automatically. Thunder button casts area damage. Pause via button. Command menu exposes controls and cheats.
+| 操作 | 键鼠 | 扩展手柄 |
+| --- | --- | --- |
+| 移动、挥锤、冲锋 | A / D 或左右方向键，J 或右键，Shift | 左摇杆，A，B |
+| 选兵与招募 | 1–6，方括号换组 | 十字键左右选兵，X 招募，LB 换组 |
+| 符文与落点 | Q / E / R，Tab 换页，鼠标点按或从符文栏拖放 | RB 切换符文，右摇杆移动落点，Y 施放 |
+| 暂停 | 空格 | 菜单键 |
+| 界面导航 | 方向键、回车、Esc | 十字键、A、B |
+| 工坊、独立手册 | B，G。菜单快捷键为 ⌘B、⌘G | 界面按钮 |
+
+顶部「即时作弊」可热切换无限金币、宝石满血无敌、无冷却、英雄无敌及一击必杀。「前往关卡」按六境排列全部 50 关。作弊默认关闭。切换无限金币期间的招募或消费不扣除原有余额。正常战果仍会入账。即时开关不重建战斗。主动跳关会重新部署该关的军团。打开战地手册后，主战场继续推进，工坊则允许在整备时停下战斗。
+
+## Architecture
+
+- Swift 6、AppKit、Core Graphics、GameController 与 AVAudioEngine。运行最低要求为 macOS 14。Apple 显示链路按屏幕刷新节奏驱动，目标上限为 120 Hz。
+- 六套像素场景包含按英雄位置移动的远近景、天气粒子和地域标志建筑。57 组五姿态角色图像覆盖军团、英雄、敌兵与六名首领。画面尺寸或设备像素倍率变化时重新采样，平时复用缓存。
+- AVAudioSourceNode 实时生成鼓、低音持续音、拨弦声部与战斗音效。离线验收只启用 AVAudioEngine 的手动渲染，检查音符和音效实际产生的采样、峰值与能量。
+- SQLite WAL 存档位于 `~/Library/Application Support/HammerOfThor/progress.sqlite3`。交易与模式切换即时保存，战斗中定时保存，正常退出保存。旧雏形存档可迁移关卡、余额、英雄成长与三类旧兵的晋升等级，然后在重制地图重新部署该关。
+- 所有运行资源随包提供。Python 与 Pillow 仅用于重绘源美术，编译、安装、正常游玩和测试不依赖它们。
 
 ## CLI Reference
 
-`hammer-of-thor launch | snapshot --scene <menu|battle|shop|boss|result> --out <path> --scale 2 | verify-levels | simulate | audio-check | bench | render-icon --out <path> --size 1024`
+```sh
+scripts/package_app.sh
+hammer-of-thor launch
+hammer-of-thor --self-test
+hammer-of-thor verify-levels
+hammer-of-thor simulate
+hammer-of-thor audio-check
+hammer-of-thor bench --scale 2
+hammer-of-thor snapshot --scene thunder --scale 2 --out "$HOME/Pictures/hammer-thunder.png"
+hammer-of-thor render-icon --size 1024 --out "$HOME/Pictures/hammer-icon.png"
+```
 
-## Reconstruction boundary (important)
+`snapshot` 支持 menu、battle、realm1–realm6、thunder、boss、shop、equipment、guide、controls 和 result。游戏导出为 1152 × 720 逻辑点乘指定倍率，手册导出包含真实 NSPanel 标题栏。普通截图、模拟与性能测试均使用独立内存存档。
 
-This release is a playable native reconstruction, **not a verified 1:1 port** of the original binary. Public archives confirm the original's advertised 6 scenes, 50 stages, 40+ soldiers and 20+ abilities, but do not expose the full level data, roster or progression tables. This build currently implements three defender classes, six generic enemy archetypes, a wave progression model, one thunder area skill and a global soldier upgrade. It does not yet recreate the complete 40+ unit / 20+ skill catalogue, original six authored scenes, full equipment/shop economy, named boss roster, GameController support, or AVAudioEngine soundtrack and effects. The supplied screenshots are original local renders of this implementation, not original-app screenshots. The 120 Hz benchmark measures game-logic tick cost, not end-to-end GPU frame presentation.
+## 验收
+
+`scripts/review.sh` 运行 Swift 测试、正常经济下的全 50 关实战、使用实时开关的连续 105 波压力模拟、原生输入与图鉴检查、静默音频渲染、一倍和二倍帧预算，以及 14 张互异场景及图标的尺寸校验。帧测试包含 1200 个有效帧的逻辑更新与 Core Graphics 完整离屏绘制，以 8.333 ms 为第 95 百分位门槛。实体屏幕呈现和实体手柄手感需要在设备上体验。
+
+本机 Release 连续三轮均通过 8 项 Swift 测试、50 关和 105 波模拟。2304 × 1440 完整离屏绘制的 P95 分别为 1.927、4.355、2.358 ms。安装包独立复测为 2.250 ms，P99 为 2.688 ms，最大 3.636 ms。每轮包含最多 27 名友军与 15 名敌军。安装版导出的首领战与 1024 像素图标，已同仓库发布图逐像素比对。
+
+![寒冰要塞的连锁闪电](assets/hero.png)

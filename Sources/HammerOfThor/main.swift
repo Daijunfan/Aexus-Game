@@ -1,52 +1,63 @@
-import SwiftUI
 import AppKit
 import GameCore
+import ImageIO
 
-@main struct HammerOfThorApp: App {
-    @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
-    var body: some Scene { WindowGroup { GameView() }.windowStyle(.hiddenTitleBar).commands { CommandMenu("War Council") { Button("Controls") { NotificationCenter.default.post(name:.showControls,object:nil) }.keyboardShortcut("/",modifiers:[.command]); Button("Recruit Vanguard") { NotificationCenter.default.post(name:.recruitVanguard,object:nil) }.keyboardShortcut("1",modifiers:[]); Button("Recruit Archer") { NotificationCenter.default.post(name:.recruitArcher,object:nil) }.keyboardShortcut("2",modifiers:[]); Button("Recruit Mage") { NotificationCenter.default.post(name:.recruitMage,object:nil) }.keyboardShortcut("3",modifiers:[]); Button("Thunder") { NotificationCenter.default.post(name:.thunder,object:nil) }.keyboardShortcut("e",modifiers:[]); Button("Pause") { NotificationCenter.default.post(name:.pause,object:nil) }.keyboardShortcut(.space,modifiers:[]); Button("Upgrade Army") { NotificationCenter.default.post(name:.upgrade,object:nil) }.keyboardShortcut("u",modifiers:[]); Divider(); Button("Infinite Gold") { NotificationCenter.default.post(name:.cheatGold,object:nil) }; Button("Infinite Gem") { NotificationCenter.default.post(name:.cheatHealth,object:nil) }; Button("No Cooldown") { NotificationCenter.default.post(name:.cheatCooldown,object:nil) } } } }
-}
-extension Notification.Name { static let showControls=Notification.Name("showControls"); static let cheatGold=Notification.Name("cheatGold"); static let cheatHealth=Notification.Name("cheatHealth"); static let cheatCooldown=Notification.Name("cheatCooldown"); static let recruitVanguard=Notification.Name("recruitVanguard"); static let recruitArcher=Notification.Name("recruitArcher"); static let recruitMage=Notification.Name("recruitMage"); static let thunder=Notification.Name("thunder"); static let pause=Notification.Name("pause"); static let upgrade=Notification.Name("upgrade") }
-final class AppDelegate:NSObject,NSApplicationDelegate { func applicationDidFinishLaunching(_ n:Notification) { if CommandLine.arguments.contains("--self-test") || CommandLine.arguments.contains("--snapshot") || CommandLine.arguments.contains("--bench") { NSApp.setActivationPolicy(.prohibited) }; if CommandLine.arguments.contains("--self-test") { let e=GameEngine(path:"/tmp/hammer-selftest-\(UUID().uuidString).sqlite3"); let ok=e.verifyLevels() && e.simulate(); exit(ok ? 0:1) }; if CommandLine.arguments.contains("--bench") { let e=GameEngine(path:"/tmp/hammer-bench-\(UUID().uuidString).sqlite3"); let m=e.benchmark(); print(String(format:"120Hz game-logic tick: mean %.4f ms, max %.4f ms, budget 8.333 ms",m.0,m.1)); exit(m.1 < 8.333 ? 0:1) }
-        if let i=CommandLine.arguments.firstIndex(of:"--snapshot"), CommandLine.arguments.count>i+1 { let out=CommandLine.arguments[i+1]; let scene=(CommandLine.arguments.firstIndex(of:"--scene").flatMap{CommandLine.arguments.indices.contains($0+1) ? CommandLine.arguments[$0+1] : nil}) ?? "battle"; let e=GameEngine(path:"/tmp/hammer-snapshot.sqlite3"); e.prepareSnapshot(scene); let host=NSHostingView(rootView:GameView(snapshotScene:scene).frame(width:1600,height:900)); host.frame=CGRect(x:0,y:0,width:1600,height:900); let rep=host.bitmapImageRepForCachingDisplay(in:host.bounds)!; host.cacheDisplay(in:host.bounds,to:rep); if let data=rep.representation(using:.png,properties:[:]) { try? data.write(to:URL(fileURLWithPath:out)) }; exit(FileManager.default.fileExists(atPath:out) ? 0:2) } } }
-struct GameView:View {
-    @State private var engine:GameEngine; @State private var refresh=0; @State private var last=Date(); @State private var showControls=false; @State private var cheatGold=false; @State private var cheatHealth=false; @State private var cheatCooldown=false; @State private var selectedWave=1
-    init(snapshotScene:String?=nil) { let e=GameEngine(); if let snapshotScene { e.prepareSnapshot(snapshotScene) }; _engine=State(initialValue:e) }
-    private let timer=Timer.publish(every:1.0/120, on:.main,in:.common).autoconnect()
-    var body:some View { GeometryReader { geo in ZStack { Text("\(refresh)").hidden().frame(width:0,height:0); LinearGradient(colors:[Color(red:0.10,green:0.075,blue:0.055),Color(red:0.015,green:0.02,blue:0.035)],startPoint:.top,endPoint:.bottom); Canvas { ctx,size in GamePainter.draw(ctx:&ctx,size:size,state:engine.state) }.padding(12); VStack(spacing:0) { header; Spacer(); footer }.padding(24); if engine.state.won || engine.state.lost { resultPanel } ; if showControls { controlsPanel } }.frame(width:geo.size.width,height:geo.size.height).clipped() }.frame(minWidth:960,minHeight:600).onReceive(timer) { now in let dt=min(now.timeIntervalSince(last),0.05);last=now;engine.tick(dt);refresh += 1 }.onAppear { if engine.state.enemies.isEmpty {engine.spawnWave()} }.onReceive(NotificationCenter.default.publisher(for:.showControls)) {_ in showControls.toggle()}.onReceive(NotificationCenter.default.publisher(for:.recruitVanguard)){_ in engine.recruit("VANGUARD")}.onReceive(NotificationCenter.default.publisher(for:.recruitArcher)){_ in engine.recruit("ARCHER")}.onReceive(NotificationCenter.default.publisher(for:.recruitMage)){_ in engine.recruit("MAGE")}.onReceive(NotificationCenter.default.publisher(for:.thunder)){_ in engine.castStorm()}.onReceive(NotificationCenter.default.publisher(for:.pause)){_ in engine.togglePause()}.onReceive(NotificationCenter.default.publisher(for:.upgrade)){_ in engine.upgrade()}.onReceive(NotificationCenter.default.publisher(for:.cheatGold)){_ in cheatGold.toggle();engine.cheat("gold",cheatGold)}.onReceive(NotificationCenter.default.publisher(for:.cheatHealth)){_ in cheatHealth.toggle();engine.cheat("health",cheatHealth)}.onReceive(NotificationCenter.default.publisher(for:.cheatCooldown)){_ in cheatCooldown.toggle();engine.cheat("cooldown",cheatCooldown)}.background(Color.black).onDisappear { engine.save() } }
-    var header:some View { HStack(alignment:.center) { VStack(alignment:.leading,spacing:2) { Text("HAMMER OF THOR").font(.system(size:28,weight:.black,design:.serif)).foregroundStyle(Color(red:1,green:0.79,blue:0.24)); Text("BARBARIAN WARRIOR VS ZOMBIE DEFENSE").font(.system(size:10,weight:.bold,design:.rounded)).tracking(2).foregroundStyle(.white.opacity(0.55)) }; Spacer(); stat("WAVE",String(format:"%02d",engine.state.wave));stat("GOLD",engine.state.gold.formatted());stat("MAGIC GEMS",String(repeating:"◆",count:engine.state.gems)+String(repeating:"◇",count:3-engine.state.gems)); Button(engine.state.paused ? "RESUME" : "PAUSE") {engine.togglePause()}.buttonStyle(GoldButton()) }.padding(15).background(.black.opacity(0.68),in:RoundedRectangle(cornerRadius:12)).overlay(RoundedRectangle(cornerRadius:12).stroke(Color.yellow.opacity(0.45),lineWidth:1)) }
-    func stat(_ label:String,_ value:String)->some View { VStack(spacing:3){Text(label).font(.system(size:9,weight:.heavy)).foregroundStyle(.white.opacity(0.55));Text(value).font(.system(size:16,weight:.black,design:.rounded)).foregroundStyle(.yellow)}.frame(minWidth:90) }
-    var footer:some View { HStack(alignment:.bottom,spacing:12) { VStack(alignment:.leading,spacing:8) { Text("RECRUIT YOUR DEFENDERS").font(.system(size:11,weight:.black,design:.rounded)).foregroundStyle(.white.opacity(0.7)); HStack { action("VANGUARD","110 G") {engine.recruit("VANGUARD")}; action("ARCHER","150 G") {engine.recruit("ARCHER")}; action("MAGE","190 G") {engine.recruit("MAGE")}; action("UPGRADE ALL","100 G") {engine.upgrade()} } }; Spacer(); VStack(spacing:8) { Button {engine.castStorm()} label:{ VStack(spacing:2){Text("⚡ THUNDER").font(.system(size:13,weight:.black,design:.serif));Text(engine.state.skillCooldown>0 ? "RECHARGING" : "CALL THE STORM").font(.system(size:8,weight:.bold))}.frame(width:132,height:52) }.buttonStyle(GoldButton()).disabled(engine.state.skillCooldown>0 && !engine.state.noCooldown); Text("RAGE \(Int(engine.state.rage))%").font(.system(size:9,weight:.bold)).foregroundStyle(.yellow) } }.padding(14).background(.black.opacity(0.75),in:RoundedRectangle(cornerRadius:12)).overlay(RoundedRectangle(cornerRadius:12).stroke(Color.yellow.opacity(0.4),lineWidth:1)) }
-    func action(_ name:String,_ price:String,_ run:@escaping()->Void)->some View { Button(action:run){VStack(spacing:4){Text(name).font(.system(size:10,weight:.black,design:.serif));Text(price).font(.system(size:9,weight:.bold)).foregroundStyle(.yellow)}.frame(width:100,height:48)}.buttonStyle(GoldButton()) }
-    var resultPanel:some View { VStack(spacing:15){Text(engine.state.won ? "VICTORY" : "THE GEM HAS FALLEN").font(.system(size:38,weight:.black,design:.serif)).foregroundStyle(.yellow);Text("WAVE \(engine.state.wave)  ·  SCORE \(engine.state.score)").foregroundStyle(.white);Button("FIGHT AGAIN") {engine.reset();engine.spawnWave()}.buttonStyle(GoldButton())}.padding(35).background(.black.opacity(0.94),in:RoundedRectangle(cornerRadius:16)).overlay(RoundedRectangle(cornerRadius:16).stroke(.yellow,lineWidth:2)) }
-    var controlsPanel:some View { VStack(alignment:.leading,spacing:12){HStack{Text("BATTLE CONTROLS").font(.title2.bold());Spacer();Button("✕"){showControls=false}};Text("Recruit units with the buttons below. Defenders automatically attack incoming undead. Thunder clears weakened ranks.");Text("SPACE  Pause / Resume     1 / 2 / 3  Recruit units");Text("U  Upgrade army     E  Thunder     ESC  Close this panel"); Stepper("Direct to wave \(selectedWave)",value:$selectedWave,in:1...50); Button("ENTER SELECTED WAVE") { engine.jump(selectedWave) }.buttonStyle(GoldButton()); Button("FULL RAGE") { engine.cheat("rage",true) }.buttonStyle(GoldButton()); Toggle("Infinite gold",isOn:$cheatGold).onChange(of:cheatGold){_,v in engine.cheat("gold",v)};Toggle("Infinite gems",isOn:$cheatHealth).onChange(of:cheatHealth){_,v in engine.cheat("health",v)};Toggle("No skill cooldown",isOn:$cheatCooldown).onChange(of:cheatCooldown){_,v in engine.cheat("cooldown",v)} }.padding(24).frame(width:440).background(.black,in:RoundedRectangle(cornerRadius:16)).overlay(RoundedRectangle(cornerRadius:16).stroke(.yellow,lineWidth:1)) }
-}
-struct GoldButton:ButtonStyle { func makeBody(configuration:Configuration)->some View {configuration.label.foregroundStyle(Color(red:1,green:0.83,blue:0.42)).padding(.horizontal,9).background(LinearGradient(colors:[Color(red:0.23,green:0.16,blue:0.08),Color(red:0.07,green:0.055,blue:0.035)],startPoint:.top,endPoint:.bottom),in:RoundedRectangle(cornerRadius:7)).overlay(RoundedRectangle(cornerRadius:7).stroke(Color(red:0.72,green:0.51,blue:0.18),lineWidth:configuration.isPressed ? 2:1)).scaleEffect(configuration.isPressed ? 0.97:1) } }
-struct GamePainter {
- static func draw(ctx:inout GraphicsContext,size:CGSize,state:GameState) {
-  let w=size.width,h=size.height; func rect(_ x:CGFloat,_ y:CGFloat,_ a:CGFloat,_ b:CGFloat,_ c:Color,_ r:CGFloat=0){let p=Path(roundedRect:CGRect(x:x,y:y,width:a,height:b),cornerRadius:r);ctx.fill(p,with:.color(c))}
-  let bg=Path(CGRect(origin:.zero,size:size));ctx.fill(bg,with:.linearGradient(Gradient(colors:[Color(red:0.20,green:0.12,blue:0.075),Color(red:0.065,green:0.08,blue:0.09),Color(red:0.12,green:0.075,blue:0.05)]),startPoint:.zero,endPoint:CGPoint(x:w,y:h)))
-  for i in 0..<22 { let x=CGFloat(i)*w/21; var p=Path();p.move(to:CGPoint(x:x,y:0));p.addLine(to:CGPoint(x:x+CGFloat((i%3)*22-20),y:h*0.79));ctx.stroke(p,with:.color(.white.opacity(0.035)),lineWidth:1) }
-  // distant citadel and mountain silhouettes
-  for i in 0..<7 { let x=CGFloat(i)*w/6; let bh=CGFloat(65+(i*37)%100); rect(x,h*0.30-bh,CGFloat(35+i%3*18),bh,Color(red:0.12,green:0.10,blue:0.09));rect(x+8,h*0.30-bh-14,8,18,Color(red:0.23,green:0.17,blue:0.12)) }
-  // firelit horizon
-  let horizon=h*0.72; var fire=Path();fire.move(to:CGPoint(x:0,y:horizon));for i in 0...80 {let x=CGFloat(i)/80*w;let y=horizon+sin(x*0.035)*7+cos(x*0.09)*3;fire.addLine(to:CGPoint(x:x,y:y))};fire.addLine(to:CGPoint(x:w,y:h));fire.addLine(to:CGPoint(x:0,y:h));fire.closeSubpath();ctx.fill(fire,with:.linearGradient(Gradient(colors:[Color(red:0.34,green:0.16,blue:0.07),Color(red:0.11,green:0.08,blue:0.07)]),startPoint:CGPoint(x:0,y:horizon),endPoint:CGPoint(x:0,y:h)))
-  for i in 0..<34 {let x=CGFloat((i*97)%Int(max(1,w)));let y=horizon+CGFloat((i*43)%Int(max(1,h-horizon)));rect(x,y,CGFloat(2+i%3),CGFloat(2+i%3),Color.orange.opacity(0.35),4)}
-  // protected magic crystal pedestal
-  let gemX=w*0.105, gemY=h*0.54
-  rect(gemX-35,gemY+28,72,15,Color(red:0.27,green:0.22,blue:0.16),5);var crystal=Path();crystal.move(to:CGPoint(x:gemX,y:gemY-31));crystal.addLine(to:CGPoint(x:gemX+19,y:gemY-4));crystal.addLine(to:CGPoint(x:gemX+7,y:gemY+25));crystal.addLine(to:CGPoint(x:gemX-12,y:gemY+25));crystal.addLine(to:CGPoint(x:gemX-21,y:gemY-4));crystal.closeSubpath();ctx.fill(crystal,with:.linearGradient(Gradient(colors:[.cyan,.blue,.purple]),startPoint:CGPoint(x:gemX-15,y:gemY-20),endPoint:CGPoint(x:gemX+15,y:gemY+20)));ctx.stroke(crystal,with:.color(.white.opacity(0.8)),lineWidth:1.5)
-  // lane guides
-  for lane in 0..<3 { let y=h*0.47+CGFloat(lane)*h*0.105; var line=Path();line.move(to:CGPoint(x:w*0.16,y:y+30));line.addLine(to:CGPoint(x:w*0.94,y:y+30));ctx.stroke(line,with:.color(.white.opacity(0.12)),style:StrokeStyle(lineWidth:1,dash:[5,8])) }
-  // soldiers: miniature armored warriors with distinct bows/staffs
-  for (i,s) in state.soldiers.enumerated() { let x=w*(0.24+Double(i%5)*0.10), y=h*(0.48+Double(s.lane)*0.105); drawWarrior(ctx:&ctx,x:x,y:y,scale:0.75,kind:s.name) }
-  // undead advancing from the right
-  for e in state.enemies { let x=w*e.x, y=h*(0.48+Double((Int(e.id.uuidString.prefix(2),radix:16) ?? 0)%3)*0.105); drawZombie(ctx:&ctx,x:x,y:y,scale:e.kind == .brute || e.kind == .lich ? 1.22:0.82,kind:e.kind); rect(x-19,y-39,38,4,.black,2);rect(x-19,y-39,38*max(0,e.hp/e.maxHP),4,.red,2) }
-  // ornate frame and captions
-  rect(2,2,w-4,3,Color.yellow.opacity(0.7)); rect(2,h-5,w-4,3,Color.yellow.opacity(0.45))
-  ctx.draw(Text("THE CRYSTAL KEEP").font(.system(size:11,weight:.black,design:.serif)).tracking(3).foregroundColor(.white.opacity(0.55)),at:CGPoint(x:w*0.5,y:h*0.31))
-  ctx.draw(Text("WAVE \(state.wave)  ·  \(state.enemies.count) UNDEAD APPROACH").font(.system(size:11,weight:.black,design:.serif)).foregroundColor(Color(red:1,green:0.78,blue:0.28)),at:CGPoint(x:w*0.78,y:h*0.39))
-  if state.enemies.isEmpty {ctx.draw(Text("THE BATTLEFIELD IS QUIET — REINFORCEMENTS INBOUND").font(.system(size:11,weight:.bold,design:.serif)).foregroundColor(.white.opacity(0.7)),at:CGPoint(x:w*0.54,y:h*0.83))}
- }
- static func drawWarrior(ctx:inout GraphicsContext,x:CGFloat,y:CGFloat,scale:CGFloat,kind:String) { let s=scale; func r(_ a:CGFloat,_ b:CGFloat,_ c:CGFloat,_ d:CGFloat,_ color:Color){ctx.fill(Path(roundedRect:CGRect(x:x+a*s,y:y+b*s,width:c*s,height:d*s),cornerRadius:3*s),with:.color(color))}; let steel=Color(red:0.52,green:0.55,blue:0.58),leather=Color(red:0.29,green:0.16,blue:0.09);r(-10,0,20,24,steel);r(-8,-15,16,17,Color(red:0.77,green:0.65,blue:0.46));r(-9,-20,18,8,Color(red:0.28,green:0.20,blue:0.13));r(-5,-11,3,3,.black);r(3,-11,3,3,.black);r(-12,22,8,14,leather);r(4,22,8,14,leather);r(-17,3,7,19,steel);r(10,4,7,19,leather); if kind=="ARCHER" {var bow=Path();bow.addEllipse(in:CGRect(x:x+12*s,y:y-4*s,width:16*s,height:31*s));ctx.stroke(bow,with:.color(.brown),lineWidth:2*s)} else if kind=="MAGE" {r(14,-20,5,45,Color(red:0.38,green:0.25,blue:0.15));r(11,-25,11,9,.cyan)} else {r(14,0,5,33,steel);r(12,-5,9,9,Color(red:0.7,green:0.7,blue:0.72))} }
- static func drawZombie(ctx:inout GraphicsContext,x:CGFloat,y:CGFloat,scale:CGFloat,kind:EnemyKind) { let s=scale; let skin=kind == .wraith ? Color(red:0.48,green:0.72,blue:0.62):Color(red:0.39,green:0.48,blue:0.29); func r(_ a:CGFloat,_ b:CGFloat,_ c:CGFloat,_ d:CGFloat,_ color:Color){ctx.fill(Path(roundedRect:CGRect(x:x+a*s,y:y+b*s,width:c*s,height:d*s),cornerRadius:3*s),with:.color(color))};r(-10,0,20,27,Color(red:0.22,green:0.24,blue:0.19));r(-9,-15,18,18,skin);r(-7,-9,4,4,.red);r(3,-9,4,4,.red);r(-9,26,7,13,skin);r(3,26,7,13,skin);r(-16,4,7,19,skin);r(9,4,7,19,skin);if kind == .brute || kind == .lich {r(-16,-23,32,9,Color(red:0.25,green:0.19,blue:0.16))} }
+let args = Array(CommandLine.arguments.dropFirst())
+let headless = args.first.map { $0.hasPrefix("--") && !$0.hasPrefix("-psn") } ?? false
+if headless {
+  NSApplication.shared.setActivationPolicy(.prohibited)
+  do {
+    func value(_ flag: String) -> String? {
+      guard let i = args.firstIndex(of: flag), args.indices.contains(i + 1) else { return nil }
+      return args[i + 1]
+    }
+    switch args.first {
+    case "--self-test":
+      print(try Trials.verifyLevels())
+      print(try Offscreen.smoke())
+      print(try Sound.check())
+    case "--verify-levels": print(try Trials.verifyLevels())
+    case "--simulate": print(try Trials.simulate())
+    case "--audio-check": print(try Sound.check())
+    case "--bench":
+      guard let scale = Int(value("--scale") ?? "1") else { throw Failure("invalid scale") }
+      print(try Offscreen.bench(scale))
+    case "--snapshot":
+      guard let out = value("--snapshot"), let scale = Int(value("--scale") ?? "2") else {
+        throw Failure("snapshot requires output and integer scale")
+      }
+      try Offscreen.snapshot(value("--scene") ?? "battle", out, scale)
+    case "--render-icon":
+      guard let out = value("--render-icon"), let size = Int(value("--size") ?? "1024"),
+        (16...2048).contains(size)
+      else { throw Failure("icon size 16…2048") }
+      let direct = Bundle.main.resourceURL?.appendingPathComponent("Art/icon.png")
+      let file: URL
+      if let direct, FileManager.default.fileExists(atPath: direct.path) {
+        file = direct
+      } else {
+        file = Bundle.module.resourceURL!.appendingPathComponent("Art/icon.png")
+      }
+      guard let src = CGImageSourceCreateWithURL(file as CFURL, nil),
+        let img = CGImageSourceCreateImageAtIndex(src, 0, nil),
+        let cg = CGContext(
+          data: nil, width: size, height: size, bitsPerComponent: 8, bytesPerRow: 0,
+          space: CGColorSpace(name: CGColorSpace.sRGB)!,
+          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+      else { throw Failure("图标资源不可读") }
+      cg.interpolationQuality = .high
+      cg.draw(img, in: CGRect(x: 0, y: 0, width: size, height: size))
+      try Offscreen.png(cg.makeImage()!, out)
+    default: throw Failure("unknown command \(args.first ?? "")")
+    }
+  } catch {
+    FileHandle.standardError.write(Data("FAIL · \(error)\n".utf8))
+    exit(1)
+  }
+} else {
+  let app = NSApplication.shared
+  let delegate = GameApplication()
+  app.setActivationPolicy(.regular)
+  app.delegate = delegate
+  app.run()
 }
