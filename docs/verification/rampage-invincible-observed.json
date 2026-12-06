@@ -1,0 +1,3243 @@
+{
+  "edition": "super-mario-rampage",
+  "mode": "invincible",
+  "observer": true,
+  "source": "/Users/djf/develop/CS/old-games/mario-combat/Discussion/snapshots/super-mario-rampage-invincible-observed.swf",
+  "sha256": "aa259a995759f6a2ca497c6a7548dff32e9525c269fd0ae36f70ca48a450cf97",
+  "canonicalSha256": "89f1470d740a919818f416aa2e24e54bdf279d237974f330cfee492ad9b90d64",
+  "binding": {
+    "fps": 12,
+    "edition": "super-mario-rampage",
+    "mode": "invincible",
+    "source": "./games/super-mario-rampage/invincible.swf",
+    "volume": 0,
+    "metadata": {
+      "width": 500,
+      "height": 300,
+      "frameRate": 12,
+      "numFrames": 4,
+      "swfVersion": 5,
+      "backgroundColor": "#000000",
+      "isActionScript3": false,
+      "uncompressedLength": 461729
+    }
+  },
+  "tick": 603,
+  "last": {
+    "source": "ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c",
+    "scene": 3,
+    "playerFrame": 1,
+    "x": 137.95,
+    "y": 213.95,
+    "killed": 6,
+    "points": 220,
+    "coins": 13
+  },
+  "errors": [],
+  "external": [],
+  "sourceBinding": {
+    "file": "/Users/djf/develop/CS/old-games/mario-combat/Discussion/snapshots/super-mario-rampage-invincible-observed.swf",
+    "sha256": "aa259a995759f6a2ca497c6a7548dff32e9525c269fd0ae36f70ca48a450cf97",
+    "bytes": 461729
+  },
+  "inputs": [
+    {
+      "tick": 18,
+      "op": "click",
+      "x": 259,
+      "y": 147
+    },
+    {
+      "tick": 28,
+      "op": "click",
+      "x": 243,
+      "y": 148
+    },
+    {
+      "tick": 531,
+      "op": "keys",
+      "keys": [
+        "Space"
+      ]
+    },
+    {
+      "tick": 602,
+      "op": "keys",
+      "keys": []
+    }
+  ],
+  "trace": [
+    {
+      "tick": 4,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=1 playerFrame= x= y= killed= points= coins="
+    },
+    {
+      "tick": 4,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=1 playerFrame= x= y= killed= points= coins="
+    },
+    {
+      "tick": 4,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=1 playerFrame= x= y= killed= points= coins="
+    },
+    {
+      "tick": 4,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=1 playerFrame= x= y= killed= points= coins="
+    },
+    {
+      "tick": 5,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=1 playerFrame= x= y= killed= points= coins="
+    },
+    {
+      "tick": 6,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=1 playerFrame= x= y= killed= points= coins="
+    },
+    {
+      "tick": 7,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=1 playerFrame= x= y= killed= points= coins="
+    },
+    {
+      "tick": 8,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=1 playerFrame= x= y= killed= points= coins="
+    },
+    {
+      "tick": 9,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=1 playerFrame= x= y= killed= points= coins="
+    },
+    {
+      "tick": 10,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=1 playerFrame= x= y= killed= points= coins="
+    },
+    {
+      "tick": 11,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=1 playerFrame= x= y= killed= points= coins="
+    },
+    {
+      "tick": 12,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=1 playerFrame= x= y= killed= points= coins="
+    },
+    {
+      "tick": 13,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=1 playerFrame= x= y= killed= points= coins="
+    },
+    {
+      "tick": 14,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=1 playerFrame= x= y= killed= points= coins="
+    },
+    {
+      "tick": 15,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=1 playerFrame= x= y= killed= points= coins="
+    },
+    {
+      "tick": 16,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=1 playerFrame= x= y= killed= points= coins="
+    },
+    {
+      "tick": 18,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=1 playerFrame= x= y= killed= points= coins="
+    },
+    {
+      "tick": 18,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=1 playerFrame= x= y= killed= points= coins="
+    },
+    {
+      "tick": 21,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=2 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 21,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=2 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 21,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=2 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 26,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=2 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 26,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=2 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 26,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=2 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 26,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=2 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 26,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=2 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 28,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=2 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 28,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=2 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 31,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=2 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 31,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=2 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 31,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=2 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=2 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=2 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=2 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=2 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=5 coins=1"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=10 coins=2"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=10 coins=2"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=10 coins=2"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=10 coins=2"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=10 coins=2"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=10 coins=2"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=10 coins=2"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=10 coins=2"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=10 coins=2"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=10 coins=2"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=15 coins=3"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=15 coins=3"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=15 coins=3"
+    },
+    {
+      "tick": 151,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/spiny playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=15 coins=3"
+    },
+    {
+      "tick": 151,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/spiny playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=15 coins=3"
+    },
+    {
+      "tick": 151,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/spiny playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=15 coins=3"
+    },
+    {
+      "tick": 151,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/spiny playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=15 coins=3"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=15 coins=3"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=15 coins=3"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=15 coins=3"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=15 coins=3"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=15 coins=3"
+    },
+    {
+      "tick": 151,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/bomb playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=15 coins=3"
+    },
+    {
+      "tick": 151,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/bomb playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=15 coins=3"
+    },
+    {
+      "tick": 151,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/bomb playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=15 coins=3"
+    },
+    {
+      "tick": 151,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/bomb playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=15 coins=3"
+    },
+    {
+      "tick": 151,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/bomb playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=15 coins=3"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=15 coins=3"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=15 coins=3"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=15 coins=3"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=20 coins=4"
+    },
+    {
+      "tick": 151,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=20 coins=4"
+    },
+    {
+      "tick": 151,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=20 coins=4"
+    },
+    {
+      "tick": 151,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=20 coins=4"
+    },
+    {
+      "tick": 151,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=20 coins=4"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=20 coins=4"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=20 coins=4"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=20 coins=4"
+    },
+    {
+      "tick": 151,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=20 coins=4"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=20 coins=4"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=20 coins=4"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=20 coins=4"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=20 coins=4"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=20 coins=4"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=20 coins=4"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=20 coins=4"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=20 coins=4"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=20 coins=4"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=20 coins=4"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/spiny playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=20 coins=4"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/spiny playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=25 coins=5"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/spiny playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=25 coins=5"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/spiny playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=25 coins=5"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=25 coins=5"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=25 coins=5"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=25 coins=5"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=25 coins=5"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=25 coins=5"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=25 coins=5"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=25 coins=5"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=30 coins=6"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=30 coins=6"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=30 coins=6"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=30 coins=6"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=30 coins=6"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=30 coins=6"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=30 coins=6"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=30 coins=6"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=30 coins=6"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=30 coins=6"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=30 coins=6"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=30 coins=6"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=30 coins=6"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=30 coins=6"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=30 coins=6"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=30 coins=6"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=30 coins=6"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=30 coins=6"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=30 coins=6"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=30 coins=6"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=30 coins=6"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=30 coins=6"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=30 coins=6"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=30 coins=6"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=30 coins=6"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=30 coins=6"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=30 coins=6"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=30 coins=6"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=30 coins=6"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=30 coins=6"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=35 coins=7"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=35 coins=7"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=35 coins=7"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=35 coins=7"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=35 coins=7"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=35 coins=7"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=35 coins=7"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=35 coins=7"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=35 coins=7"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=35 coins=7"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=35 coins=7"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=35 coins=7"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=35 coins=7"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=35 coins=7"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=35 coins=7"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=35 coins=7"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=35 coins=7"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=35 coins=7"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=35 coins=7"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=35 coins=7"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/bomb playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/bomb playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/bomb playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/bomb playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/bomb playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/spiny playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/spiny playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/spiny playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/spiny playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 271,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/gturtle playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/gturtle playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/gturtle playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/gturtle playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/gturtle playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/gturtle playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/gturtle playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/gturtle playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/gturtle playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/gturtle playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/gturtle playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/gturtle playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/gturtle playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/gturtle playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/gturtle playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/bomb playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/bomb playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/bomb playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/bomb playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/bomb playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/gturtle playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/gturtle playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/gturtle playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/gturtle playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/gturtle playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 391,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/bomb playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/bomb playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/bomb playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/bomb playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/bomb playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/bomb playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/bomb playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/bomb playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/bomb playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/bomb playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/gturtle playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/gturtle playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/gturtle playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/gturtle playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/gturtle playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=40 coins=8"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=45 coins=9"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=45 coins=9"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=45 coins=9"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=45 coins=9"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=45 coins=9"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=45 coins=9"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=45 coins=9"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/spiny playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=45 coins=9"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/spiny playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=45 coins=9"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/spiny playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=45 coins=9"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/spiny playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=45 coins=9"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=45 coins=9"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=45 coins=9"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=45 coins=9"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=45 coins=9"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=45 coins=9"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/gturtle playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=45 coins=9"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/gturtle playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=45 coins=9"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/gturtle playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=45 coins=9"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/gturtle playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=45 coins=9"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/gturtle playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/wiggler playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/spiny playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/spiny playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/spiny playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/spiny playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/spiny playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/spiny playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/spiny playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/spiny playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=50 coins=10"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=55 coins=11"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=55 coins=11"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=55 coins=11"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=55 coins=11"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=55 coins=11"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=55 coins=11"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=55 coins=11"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=55 coins=11"
+    },
+    {
+      "tick": 511,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=55 coins=11"
+    },
+    {
+      "tick": 531,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=55 coins=11"
+    },
+    {
+      "tick": 531,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 531,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=55 coins=11"
+    },
+    {
+      "tick": 531,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 531,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=55 coins=11"
+    },
+    {
+      "tick": 531,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 531,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=55 coins=11"
+    },
+    {
+      "tick": 531,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/goomba playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 531,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=55 coins=11"
+    },
+    {
+      "tick": 531,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=55 coins=11"
+    },
+    {
+      "tick": 531,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=55 coins=11"
+    },
+    {
+      "tick": 531,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=55 coins=11"
+    },
+    {
+      "tick": 531,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=55 coins=11"
+    },
+    {
+      "tick": 531,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=55 coins=11"
+    },
+    {
+      "tick": 531,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/spiny playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 531,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=55 coins=11"
+    },
+    {
+      "tick": 531,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/spiny playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 531,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=55 coins=11"
+    },
+    {
+      "tick": 531,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/spiny playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 531,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=55 coins=11"
+    },
+    {
+      "tick": 531,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/spiny playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 531,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=55 coins=11"
+    },
+    {
+      "tick": 531,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=55 coins=11"
+    },
+    {
+      "tick": 531,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=55 coins=11"
+    },
+    {
+      "tick": 531,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=55 coins=11"
+    },
+    {
+      "tick": 531,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=55 coins=11"
+    },
+    {
+      "tick": 531,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=55 coins=11"
+    },
+    {
+      "tick": 531,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/bomb playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 531,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=55 coins=11"
+    },
+    {
+      "tick": 532,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/bomb playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 532,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=55 coins=11"
+    },
+    {
+      "tick": 602,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/bomb playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=55 coins=11"
+    },
+    {
+      "tick": 602,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/bomb playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=55 coins=11"
+    },
+    {
+      "tick": 602,
+      "line": "QA_HIT game=super-mario-rampage mode=invincible collision=true site=s139f1/bomb playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=1"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=1 points=80 coins=11"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=1 points=80 coins=11"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=1 points=80 coins=11"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=2 points=120 coins=11"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=2 points=120 coins=11"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=2 points=120 coins=11"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=2 points=120 coins=11"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=2 points=120 coins=11"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=2 points=120 coins=11"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=2 points=120 coins=11"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=2 points=120 coins=11"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=2 points=120 coins=11"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=2 points=120 coins=11"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=2 points=120 coins=11"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=2 points=120 coins=11"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=2 points=120 coins=11"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=2 points=120 coins=11"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=3 points=145 coins=11"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=3 points=150 coins=12"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=3 points=150 coins=12"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=3 points=150 coins=12"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=3 points=150 coins=12"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=3 points=150 coins=12"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=3 points=150 coins=12"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=3 points=150 coins=12"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=3 points=150 coins=12"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=3 points=150 coins=12"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=3 points=150 coins=12"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=3 points=150 coins=12"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=3 points=150 coins=12"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=3 points=150 coins=12"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=4 points=170 coins=12"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=4 points=170 coins=12"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=4 points=170 coins=12"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=4 points=170 coins=12"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=4 points=170 coins=12"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=4 points=170 coins=12"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=4 points=170 coins=12"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=4 points=175 coins=13"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=4 points=175 coins=13"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=4 points=175 coins=13"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=4 points=175 coins=13"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=4 points=175 coins=13"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=5 points=195 coins=13"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=5 points=195 coins=13"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=6 points=220 coins=13"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=6 points=220 coins=13"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=6 points=220 coins=13"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=6 points=220 coins=13"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=6 points=220 coins=13"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=6 points=220 coins=13"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=6 points=220 coins=13"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=6 points=220 coins=13"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=6 points=220 coins=13"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=6 points=220 coins=13"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=6 points=220 coins=13"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=6 points=220 coins=13"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=6 points=220 coins=13"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=6 points=220 coins=13"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=6 points=220 coins=13"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=6 points=220 coins=13"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=6 points=220 coins=13"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=6 points=220 coins=13"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=6 points=220 coins=13"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=6 points=220 coins=13"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=6 points=220 coins=13"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=6 points=220 coins=13"
+    },
+    {
+      "tick": 602,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=6 points=220 coins=13"
+    },
+    {
+      "tick": 603,
+      "line": "QA_STATE source=ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c scene=3 playerFrame=1 x=137.95 y=213.95 killed=6 points=220 coins=13"
+    }
+  ]
+}

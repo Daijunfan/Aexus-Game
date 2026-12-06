@@ -1,0 +1,92 @@
+{
+  "id": "super-mario-rampage",
+  "title": "Super Mario Rampage!",
+  "titleZh": "超级马里奥霰弹枪狂暴",
+  "year": 2003,
+  "creator": "BurstFilms / Dan Fleming",
+  "description": "马里奥扛起霰弹枪，在自动卷轴的蘑菇王国击退不断来袭的敌人。调整枪口角度、抓准穿透射击时机，挑战击杀与积分纪录。",
+  "tags": [
+    "霰弹枪",
+    "街机生存",
+    "横向卷轴"
+  ],
+  "players": 1,
+  "width": 500,
+  "height": 300,
+  "fps": 12,
+  "accent": "#FFA33A",
+  "sourceURL": "https://www.albinoblacksheep.com/games/supermariorampage",
+  "originalSHA256": "4342bcbdebac45b81d120194dde314bfb242a7949e23ebe60aa319552fd63df3",
+  "invincibleSHA256": "89f1470d740a919818f416aa2e24e54bdf279d237974f330cfee492ad9b90d64",
+  "original": "games/super-mario-rampage/original.swf",
+  "invincible": "games/super-mario-rampage/invincible.swf",
+  "cover": "frames/super-mario-rampage.png",
+  "controls": [
+    {
+      "action": "前后移动",
+      "key": "← / →"
+    },
+    {
+      "action": "抬高 / 压低枪口",
+      "key": "↑ / ↓"
+    },
+    {
+      "action": "开火",
+      "key": "Space"
+    },
+    {
+      "action": "开始 / 重玩",
+      "key": "鼠标点击画面按钮"
+    }
+  ],
+  "combos": [
+    "按住 Space 连续射击",
+    "↑ / ↓ 调整枪口角度",
+    "优先击退贴地敌人；一枪可以贯穿多个敌人"
+  ],
+  "gamepad": [
+    "ArrowLeft",
+    "ArrowRight",
+    "ArrowUp",
+    "ArrowDown",
+    "Space",
+    "Space",
+    "Enter",
+    "Space",
+    "ArrowDown",
+    "ArrowUp",
+    "Space",
+    "Space"
+  ],
+  "gamepadP2": [],
+  "provenance": {
+    "downloadURL": "https://ser.in.ua/files/super-mario-rampage-flash-game.swf",
+    "originalPortalURL": "https://www.newgrounds.com/portal/view/86294",
+    "references": [
+      "https://www.albinoblacksheep.com/games/supermariorampage",
+      "https://newgrounds.wiki.gg/wiki/Super_Mario_Rampage%21",
+      "https://www.webdesignmuseum.org/flash-game-exhibitions/mario-flash-games"
+    ],
+    "retrieved": "2026-12-06",
+    "bytes": 457944,
+    "swfVersion": 5,
+    "notes": "Archival mirror with intact BurstFilms title/credits. Do not confuse with Newgrounds 308121, a 2006 movie by Casualty."
+  },
+  "patchSummary": "七处敌人接触判定保留真实碰撞计算，跳过玩家死亡分支；射击、敌人死亡、卷轴与积分保持原版。",
+  "verificationStatus": "manager-verified: canonical original + invincible, muted headless combat and actual damage differential",
+  "automation": {
+    "battleRootFrame": 3,
+    "aliveMarioFrame": 1,
+    "fields": [
+      "_currentframe",
+      "mario._currentframe",
+      "mario._x",
+      "mario._y",
+      "killed",
+      "points",
+      "coins"
+    ],
+    "entry": "Loading menu play button enters root frame2; click title/instructions to animate black overlay and enter root frame3."
+  },
+  "runtimeVerified": true
+}

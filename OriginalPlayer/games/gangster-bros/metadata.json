@@ -1,0 +1,103 @@
+{
+  "id": "gangster-bros",
+  "title": "Gangster Bros. 1.1",
+  "titleZh": "马里奥黑帮兄弟",
+  "year": 2009,
+  "creator": "Dagio / ArcticRaccoon",
+  "description": "马里奥、路易吉和 Mr. T 带着枪械闯过九个战斗区域。鼠标瞄准、边跳边射击，穿越地形并挑战最终首领；附带原版关卡编辑器。",
+  "tags": [
+    "持械闯关",
+    "九个区域",
+    "角色选择"
+  ],
+  "players": 1,
+  "width": 720,
+  "height": 480,
+  "fps": 60,
+  "accent": "#50C995",
+  "sourceURL": "https://www.newgrounds.com/portal/view/487380",
+  "originalSHA256": "d687709c95987afbb2d20a7eb2eae786b71cb9a6ef30dc8d27d964a5e616b454",
+  "invincibleSHA256": "0c56e569a99a60eed2dac9a4ab0fb819fe905a3421e50777c9e6282e8d028910",
+  "original": "games/gangster-bros/original.swf",
+  "invincible": "games/gangster-bros/invincible.swf",
+  "cover": "frames/gangster-bros.png",
+  "controls": [
+    {
+      "action": "移动",
+      "key": "← / → 或 A / D"
+    },
+    {
+      "action": "跳跃",
+      "key": "↑ 或 W"
+    },
+    {
+      "action": "蹲下 / 进入出口管道",
+      "key": "↓ 或 S"
+    },
+    {
+      "action": "瞄准与开火",
+      "key": "鼠标移动 + 左键"
+    },
+    {
+      "action": "音乐开关",
+      "key": "M"
+    },
+    {
+      "action": "菜单与角色选择",
+      "key": "鼠标点击"
+    }
+  ],
+  "combos": [
+    "移动中按 ↑ / W 跳跃，同时鼠标瞄准射击",
+    "站在出口管道中央按 ↓ / S 进入下一关",
+    "无敌版坠落后回到最近站稳的位置；原版弹药规则保留"
+  ],
+  "gamepad": [
+    "ArrowLeft",
+    "ArrowRight",
+    "ArrowUp",
+    "ArrowDown",
+    "MouseLeft",
+    "MouseLeft",
+    "Enter",
+    "ArrowUp",
+    "KeyM",
+    "MouseLeft",
+    "MouseLeft",
+    "ArrowDown"
+  ],
+  "gamepadP2": [],
+  "provenance": {
+    "downloadURL": "https://uploads.ungrounded.net/487000/487380_Gangster_Bros_1.1.swf",
+    "references": [
+      "https://www.newgrounds.com/portal/view/487380"
+    ],
+    "retrieved": "2026-12-06",
+    "bytes": 1519346,
+    "swfVersion": 6,
+    "published": "2009-03-16",
+    "notes": "Original Newgrounds CDN file. Version 1.1 adds simultaneous jump/shoot, larger shooting radius, improved hit detection, more health/ammo, and enemies no longer shooting through walls."
+  },
+  "patchSummary": "281 处玩家扣血值归零；九个战斗区域和可玩编辑器共 10 处死亡处理改为按地形世界坐标回到最近安全落脚点。敌人、首领、得分、出口和弹药保留。",
+  "verificationStatus": "manager-verified: canonical original + invincible, muted headless combat and actual damage differential",
+  "automation": {
+    "battleRootFrame": 516,
+    "menuRootFrame": 514,
+    "fields": [
+      "_currentframe",
+      "health",
+      "lives",
+      "currentLevel",
+      "kills",
+      "ammo",
+      "player._x",
+      "player._y",
+      "player.isDead",
+      "player._mcSafeX",
+      "player._mcSafeY"
+    ],
+    "entry": "Wait first intro to frame513, click clickStart to frame514. Play button1 -> story intro frame541 -> HUD515 -> level1 frame516. Authored password lake provides direct normal campaign entry at515. Password boss starts final stage539.",
+    "controllerRequirement": "MouseLeft fire + virtual cursor driven by right stick are required for complete GameController support."
+  },
+  "runtimeVerified": true
+}

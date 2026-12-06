@@ -1,0 +1,28 @@
+{
+  "version": "1.0.0",
+  "app": "/Applications/Mario Combat.app",
+  "mtimeShanghai": "2026-12-06T10:44:37+08:00",
+  "executableListing": [
+    "-rwxr-xr-x@ 1 djf  staff  665840 Dec  6 10:44 /Applications/Mario Combat.app/Contents/MacOS/MarioCombatApp",
+    "-rwxr-xr-x@ 1 djf  staff  316976 Dec  6 10:44 /Applications/Mario Combat.app/Contents/MacOS/mario-combat"
+  ],
+  "diskSize": "87M",
+  "cli": "/Users/djf/.local/bin/mario-combat",
+  "installedBundleMatches": [
+    "/Applications/Mario Combat.app"
+  ],
+  "matchingResourceFiles": 44,
+  "signature": [
+    "--prepared:/Applications/Mario Combat.app/Contents/MacOS/mario-combat",
+    "--validated:/Applications/Mario Combat.app/Contents/MacOS/mario-combat",
+    "/Applications/Mario Combat.app: valid on disk",
+    "/Applications/Mario Combat.app: satisfies its Designated Requirement"
+  ],
+  "hashes": 12,
+  "webKitRoutes": 12,
+  "singleSelfTest": true,
+  "offlineAudio": true,
+  "hub": [
+    "mario-combat         INSTALLED       2008  原作帧率 · 12– -    Never Played  Mario Combat"
+  ]
+}

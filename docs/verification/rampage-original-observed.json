@@ -1,0 +1,555 @@
+{
+  "edition": "super-mario-rampage",
+  "mode": "original",
+  "observer": true,
+  "source": "/Users/djf/develop/CS/old-games/mario-combat/Discussion/snapshots/super-mario-rampage-original-observed.swf",
+  "sha256": "f6c5b1c23959900e1a4552479ecce862ad83accbb3f98f26f9ff41b62cdf6000",
+  "canonicalSha256": "4342bcbdebac45b81d120194dde314bfb242a7949e23ebe60aa319552fd63df3",
+  "binding": {
+    "fps": 12,
+    "edition": "super-mario-rampage",
+    "mode": "original",
+    "source": "./games/super-mario-rampage/original.swf",
+    "volume": 0,
+    "metadata": {
+      "width": 500,
+      "height": 300,
+      "frameRate": 12,
+      "numFrames": 4,
+      "swfVersion": 5,
+      "backgroundColor": "#000000",
+      "isActionScript3": false,
+      "uncompressedLength": 461715
+    }
+  },
+  "tick": 124,
+  "last": {
+    "source": "73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968",
+    "scene": 4,
+    "playerFrame": "",
+    "x": "",
+    "y": "",
+    "killed": 0,
+    "points": 0,
+    "coins": 0
+  },
+  "errors": [],
+  "external": [],
+  "sourceBinding": {
+    "file": "/Users/djf/develop/CS/old-games/mario-combat/Discussion/snapshots/super-mario-rampage-original-observed.swf",
+    "sha256": "f6c5b1c23959900e1a4552479ecce862ad83accbb3f98f26f9ff41b62cdf6000",
+    "bytes": 461715
+  },
+  "inputs": [
+    {
+      "tick": 11,
+      "op": "click",
+      "x": 259,
+      "y": 147
+    },
+    {
+      "tick": 21,
+      "op": "click",
+      "x": 243,
+      "y": 148
+    }
+  ],
+  "trace": [
+    {
+      "tick": 4,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=1 playerFrame= x= y= killed= points= coins="
+    },
+    {
+      "tick": 4,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=1 playerFrame= x= y= killed= points= coins="
+    },
+    {
+      "tick": 4,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=1 playerFrame= x= y= killed= points= coins="
+    },
+    {
+      "tick": 9,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=1 playerFrame= x= y= killed= points= coins="
+    },
+    {
+      "tick": 9,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=1 playerFrame= x= y= killed= points= coins="
+    },
+    {
+      "tick": 9,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=1 playerFrame= x= y= killed= points= coins="
+    },
+    {
+      "tick": 9,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=1 playerFrame= x= y= killed= points= coins="
+    },
+    {
+      "tick": 9,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=1 playerFrame= x= y= killed= points= coins="
+    },
+    {
+      "tick": 11,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=1 playerFrame= x= y= killed= points= coins="
+    },
+    {
+      "tick": 11,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=1 playerFrame= x= y= killed= points= coins="
+    },
+    {
+      "tick": 14,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=2 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 14,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=2 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 14,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=2 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 19,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=2 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 19,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=2 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 19,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=2 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 19,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=2 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 19,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=2 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 21,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=2 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 21,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=2 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 24,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=2 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 24,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=2 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 24,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=2 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=2 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=2 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=2 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=2 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=1 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_HIT game=super-mario-rampage mode=original collision=true site=s139f1/bomb playerFrame=1 x=137.95 y=213.95 rootFrame=3 kills=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=2 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=3 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=4 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=5 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=6 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=7 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=8 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=9 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=10 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=11 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=12 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=13 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=14 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=15 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=16 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=17 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=18 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=19 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=20 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=21 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=22 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=23 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=24 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=25 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=26 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=27 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=28 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=29 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=30 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=31 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=32 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=33 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=34 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=35 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=36 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=37 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=38 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=39 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=40 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=40 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=40 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=40 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=40 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=40 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=40 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=40 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=40 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=3 playerFrame=40 x=137.95 y=213.95 killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=4 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=4 playerFrame= x= y= killed=0 points=0 coins=0"
+    },
+    {
+      "tick": 124,
+      "line": "QA_STATE source=73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968 scene=4 playerFrame= x= y= killed=0 points=0 coins=0"
+    }
+  ]
+}

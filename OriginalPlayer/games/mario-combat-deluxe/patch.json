@@ -1,0 +1,65 @@
+{
+  "game": "mario-combat-deluxe",
+  "mode": "invincible",
+  "originalSHA256": "4c8b036e033bf74c1023d43a77a099b18903b3672371be948155899c99b75e41",
+  "invincibleSHA256": "9ef41137c8d1811c200699a02dfa406685b512313484d0699f7b3435f860b8e5",
+  "swf": {
+    "width": 800,
+    "height": 450,
+    "fps": 60.0,
+    "frames": 290,
+    "version": 10
+  },
+  "changes": [
+    {
+      "kind": "damage",
+      "site": "sprite-850-6831",
+      "opcodeOffset": 6831,
+      "from": "Subtract",
+      "to": "Pop",
+      "healthStackPreserved": true
+    },
+    {
+      "kind": "damage",
+      "site": "sprite-875-6787",
+      "opcodeOffset": 6787,
+      "from": "Subtract",
+      "to": "Pop",
+      "healthStackPreserved": true
+    },
+    {
+      "kind": "damage",
+      "site": "sprite-912-6787",
+      "opcodeOffset": 6787,
+      "from": "Subtract",
+      "to": "Pop",
+      "healthStackPreserved": true
+    },
+    {
+      "kind": "damage",
+      "site": "clip-958-1305",
+      "opcodeOffset": 1305,
+      "from": "Subtract",
+      "to": "Pop",
+      "healthStackPreserved": true
+    },
+    {
+      "kind": "damage",
+      "site": "clip-961-519",
+      "opcodeOffset": 519,
+      "from": "Subtract",
+      "to": "Pop",
+      "healthStackPreserved": true
+    },
+    {
+      "kind": "pitRecovery",
+      "hazardScripts": 4,
+      "spawnScripts": 6,
+      "behavior": "Teleport to authored current-stage spawn; no HP loss or enemy reset"
+    }
+  ],
+  "observed": false,
+  "runtimeStatus": "manager-verified: selected real combat collision and protection; full path coverage not asserted",
+  "runtimeVerified": true,
+  "verificationEvidence": "See docs/verification/README.md and source-bound gameplay traces"
+}

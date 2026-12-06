@@ -1,0 +1,31 @@
+{
+  "ok": true,
+  "id": "com.oldgames.mario-combat",
+  "version": "1.0.0",
+  "signature": [
+    "/Users/djf/develop/CS/old-games/mario-combat/dist/Mario Combat-20261206T024135Z-66331.app: valid on disk",
+    "/Users/djf/develop/CS/old-games/mario-combat/dist/Mario Combat-20261206T024135Z-66331.app: satisfies its Designated Requirement"
+  ],
+  "cwd": "/",
+  "resourceOverrides": false,
+  "editions": [
+    "gangster-bros",
+    "mario-combat",
+    "mario-combat-deluxe",
+    "mario-remix-boss",
+    "super-mario-rampage",
+    "super-smash-flash"
+  ],
+  "infoRoutes": 12,
+  "checkedHashes": 12,
+  "nativeRoutes": 12,
+  "offlineAudio": true,
+  "lobbySize": [
+    2480,
+    1720
+  ],
+  "iconSize": [
+    1024,
+    1024
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "edition": "mario-combat",
+  "mode": "original",
+  "observer": false,
+  "source": "/Users/djf/develop/CS/old-games/mario-combat/OriginalPlayer/games/mario-combat/original.swf",
+  "sha256": "c84f6d2ded7e4481253dbf199c0de5428055e4554be6362fc9774c0294a04647",
+  "canonicalSha256": "c84f6d2ded7e4481253dbf199c0de5428055e4554be6362fc9774c0294a04647",
+  "binding": {
+    "fps": 50,
+    "edition": "mario-combat",
+    "mode": "original",
+    "source": "./games/mario-combat/original.swf",
+    "volume": 0,
+    "metadata": {
+      "width": 700,
+      "height": 400,
+      "frameRate": 50,
+      "numFrames": 499,
+      "swfVersion": 10,
+      "backgroundColor": "#999999",
+      "isActionScript3": false,
+      "uncompressedLength": 5559220
+    }
+  },
+  "tick": 891,
+  "last": {},
+  "errors": [
+    "Failed to load resource: net::ERR_FAILED"
+  ],
+  "external": [
+    "http://www.ngads.com/gateway.php?&id=4222&host=127%2E0%2E0%2E1%3A19382&stat=1"
+  ],
+  "sourceBinding": {
+    "file": "/Users/djf/develop/CS/old-games/mario-combat/OriginalPlayer/games/mario-combat/original.swf",
+    "sha256": "c84f6d2ded7e4481253dbf199c0de5428055e4554be6362fc9774c0294a04647",
+    "bytes": 3934211
+  },
+  "inputs": [
+    {
+      "tick": 51,
+      "op": "click",
+      "x": 350,
+      "y": 358
+    },
+    {
+      "tick": 606,
+      "op": "click",
+      "x": 130,
+      "y": 162
+    },
+    {
+      "tick": 649,
+      "op": "keys",
+      "keys": [
+        "ArrowRight"
+      ]
+    },
+    {
+      "tick": 710,
+      "op": "keys",
+      "keys": [
+        "ArrowRight",
+        "ArrowUp"
+      ]
+    },
+    {
+      "tick": 773,
+      "op": "keys",
+      "keys": []
+    },
+    {
+      "tick": 809,
+      "op": "keys",
+      "keys": [
+        "ArrowRight",
+        "ArrowUp"
+      ]
+    },
+    {
+      "tick": 840,
+      "op": "keys",
+      "keys": []
+    },
+    {
+      "tick": 871,
+      "op": "keys",
+      "keys": [
+        "a"
+      ]
+    },
+    {
+      "tick": 890,
+      "op": "keys",
+      "keys": []
+    }
+  ],
+  "trace": [
+    {
+      "tick": 4,
+      "line": "[NEWGROUNDS API] :: Connecting to API gateway..."
+    },
+    {
+      "tick": 4,
+      "line": "http://www.ngads.com/gateway.php?&id=4222&host=127%2E0%2E0%2E1%3A19382&stat=1"
+    },
+    {
+      "tick": 5,
+      "line": "[NEWGROUNDS API ERROR] :: Could not establish connection to the API gateway."
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "edition": "mario-remix-boss",
+  "mode": "invincible",
+  "observer": false,
+  "source": "/Users/djf/develop/CS/old-games/mario-combat/OriginalPlayer/games/mario-remix-boss/invincible.swf",
+  "sha256": "6122f3eeedb764eb228191e0617a68edd1be9bd9f2f79a5d8ce0f64fe601939d",
+  "canonicalSha256": "6122f3eeedb764eb228191e0617a68edd1be9bd9f2f79a5d8ce0f64fe601939d",
+  "binding": {
+    "fps": 25,
+    "edition": "mario-remix-boss",
+    "mode": "invincible",
+    "source": "./games/mario-remix-boss/invincible.swf",
+    "volume": 0,
+    "metadata": {
+      "width": 725,
+      "height": 550,
+      "frameRate": 25,
+      "numFrames": 428,
+      "swfVersion": 8,
+      "backgroundColor": "#000000",
+      "isActionScript3": false,
+      "uncompressedLength": 11884114
+    }
+  },
+  "tick": 473,
+  "last": {},
+  "errors": [],
+  "external": [],
+  "sourceBinding": {
+    "file": "/Users/djf/develop/CS/old-games/mario-combat/OriginalPlayer/games/mario-remix-boss/invincible.swf",
+    "sha256": "6122f3eeedb764eb228191e0617a68edd1be9bd9f2f79a5d8ce0f64fe601939d",
+    "bytes": 9281936
+  },
+  "inputs": [
+    {
+      "tick": 41,
+      "op": "click",
+      "x": 362,
+      "y": 339
+    },
+    {
+      "tick": 176,
+      "op": "click",
+      "x": 362,
+      "y": 455
+    },
+    {
+      "tick": 261,
+      "op": "click",
+      "x": 183,
+      "y": 457
+    },
+    {
+      "tick": 346,
+      "op": "click",
+      "x": 202,
+      "y": 312
+    },
+    {
+      "tick": 429,
+      "op": "keys",
+      "keys": [
+        "ArrowRight"
+      ]
+    },
+    {
+      "tick": 458,
+      "op": "keys",
+      "keys": []
+    },
+    {
+      "tick": 465,
+      "op": "keys",
+      "keys": [
+        "s"
+      ]
+    },
+    {
+      "tick": 471,
+      "op": "keys",
+      "keys": []
+    }
+  ],
+  "trace": []
+}

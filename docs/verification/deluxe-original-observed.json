@@ -1,0 +1,2813 @@
+{
+  "edition": "mario-combat-deluxe",
+  "mode": "original",
+  "observer": true,
+  "source": "/Users/djf/develop/CS/old-games/mario-combat/Discussion/.seats/M4/deluxe-observed-original.swf",
+  "sha256": "4e7017e648bcf0ec6ca5bd2fdb8216d65957ff4c0a5819f6b517b67005a01267",
+  "canonicalSha256": "4c8b036e033bf74c1023d43a77a099b18903b3672371be948155899c99b75e41",
+  "binding": {
+    "fps": 60,
+    "edition": "mario-combat-deluxe",
+    "mode": "original",
+    "source": "./games/mario-combat-deluxe/original.swf",
+    "volume": 0,
+    "metadata": {
+      "width": 800,
+      "height": 450,
+      "frameRate": 60,
+      "numFrames": 290,
+      "swfVersion": 10,
+      "backgroundColor": "#999999",
+      "isActionScript3": false,
+      "uncompressedLength": 5187511
+    }
+  },
+  "tick": 916,
+  "last": {
+    "game": "mario-combat-deluxe",
+    "mode": "original",
+    "scene": 278,
+    "hp": 8.5,
+    "x": -2019.05,
+    "y": 475.75,
+    "pose": 1,
+    "activated": "undefined",
+    "ground": true,
+    "bossHP": "undefined"
+  },
+  "errors": [
+    "Failed to load resource: net::ERR_FAILED"
+  ],
+  "external": [
+    "http://www.ngads.com/gateway.php?&id=7726&host=127%2E0%2E0%2E1%3A19383&stat=1"
+  ],
+  "sourceBinding": {
+    "file": "/Users/djf/develop/CS/old-games/mario-combat/Discussion/.seats/M4/deluxe-observed-original.swf",
+    "sha256": "4e7017e648bcf0ec6ca5bd2fdb8216d65957ff4c0a5819f6b517b67005a01267",
+    "bytes": 4886342
+  },
+  "inputs": [
+    {
+      "tick": 16,
+      "op": "click",
+      "x": 163,
+      "y": 351
+    },
+    {
+      "tick": 281,
+      "op": "click",
+      "x": 180,
+      "y": 282
+    },
+    {
+      "tick": 584,
+      "op": "keys",
+      "keys": [
+        "ArrowRight"
+      ]
+    },
+    {
+      "tick": 665,
+      "op": "keys",
+      "keys": []
+    }
+  ],
+  "trace": [
+    {
+      "tick": 4,
+      "line": "[NEWGROUNDS API] :: Connecting to API gateway..."
+    },
+    {
+      "tick": 4,
+      "line": "http://www.ngads.com/gateway.php?&id=7726&host=127%2E0%2E0%2E1%3A19383&stat=1"
+    },
+    {
+      "tick": 4,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=1"
+    },
+    {
+      "tick": 14,
+      "line": "[NEWGROUNDS API ERROR] :: Could not establish connection to the API gateway."
+    },
+    {
+      "tick": 16,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=2"
+    },
+    {
+      "tick": 16,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=3"
+    },
+    {
+      "tick": 19,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=4"
+    },
+    {
+      "tick": 19,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=5"
+    },
+    {
+      "tick": 19,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=6"
+    },
+    {
+      "tick": 20,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=7"
+    },
+    {
+      "tick": 21,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=8"
+    },
+    {
+      "tick": 22,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=9"
+    },
+    {
+      "tick": 23,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=10"
+    },
+    {
+      "tick": 24,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=11"
+    },
+    {
+      "tick": 25,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=12"
+    },
+    {
+      "tick": 26,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=13"
+    },
+    {
+      "tick": 27,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=14"
+    },
+    {
+      "tick": 28,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=15"
+    },
+    {
+      "tick": 29,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=16"
+    },
+    {
+      "tick": 30,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=17"
+    },
+    {
+      "tick": 31,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=18"
+    },
+    {
+      "tick": 32,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=19"
+    },
+    {
+      "tick": 33,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=20"
+    },
+    {
+      "tick": 34,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=21"
+    },
+    {
+      "tick": 35,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=22"
+    },
+    {
+      "tick": 36,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=23"
+    },
+    {
+      "tick": 37,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=24"
+    },
+    {
+      "tick": 38,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=25"
+    },
+    {
+      "tick": 39,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=26"
+    },
+    {
+      "tick": 40,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=27"
+    },
+    {
+      "tick": 41,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=28"
+    },
+    {
+      "tick": 42,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=29"
+    },
+    {
+      "tick": 43,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=30"
+    },
+    {
+      "tick": 44,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=31"
+    },
+    {
+      "tick": 45,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=32"
+    },
+    {
+      "tick": 46,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=33"
+    },
+    {
+      "tick": 47,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=34"
+    },
+    {
+      "tick": 48,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=35"
+    },
+    {
+      "tick": 49,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=36"
+    },
+    {
+      "tick": 284,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=37"
+    },
+    {
+      "tick": 284,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=38"
+    },
+    {
+      "tick": 284,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=39"
+    },
+    {
+      "tick": 285,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=40"
+    },
+    {
+      "tick": 286,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=41"
+    },
+    {
+      "tick": 287,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=42"
+    },
+    {
+      "tick": 288,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=43"
+    },
+    {
+      "tick": 289,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=44"
+    },
+    {
+      "tick": 290,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=45"
+    },
+    {
+      "tick": 291,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=46"
+    },
+    {
+      "tick": 292,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=47"
+    },
+    {
+      "tick": 293,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=48"
+    },
+    {
+      "tick": 294,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=49"
+    },
+    {
+      "tick": 295,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=50"
+    },
+    {
+      "tick": 296,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=51"
+    },
+    {
+      "tick": 297,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=52"
+    },
+    {
+      "tick": 298,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=53"
+    },
+    {
+      "tick": 299,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=54"
+    },
+    {
+      "tick": 300,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=55"
+    },
+    {
+      "tick": 301,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=56"
+    },
+    {
+      "tick": 302,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=57"
+    },
+    {
+      "tick": 303,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=58"
+    },
+    {
+      "tick": 304,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=59"
+    },
+    {
+      "tick": 305,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=60"
+    },
+    {
+      "tick": 306,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=61"
+    },
+    {
+      "tick": 307,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=62"
+    },
+    {
+      "tick": 308,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=63"
+    },
+    {
+      "tick": 309,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=64"
+    },
+    {
+      "tick": 310,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=65"
+    },
+    {
+      "tick": 311,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=66"
+    },
+    {
+      "tick": 312,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=67"
+    },
+    {
+      "tick": 313,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=68"
+    },
+    {
+      "tick": 314,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=69"
+    },
+    {
+      "tick": 315,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=70"
+    },
+    {
+      "tick": 316,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=71"
+    },
+    {
+      "tick": 317,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=72"
+    },
+    {
+      "tick": 318,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=73"
+    },
+    {
+      "tick": 319,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=74"
+    },
+    {
+      "tick": 320,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=75"
+    },
+    {
+      "tick": 321,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=76"
+    },
+    {
+      "tick": 322,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=77"
+    },
+    {
+      "tick": 323,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=78"
+    },
+    {
+      "tick": 324,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=79"
+    },
+    {
+      "tick": 325,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=80"
+    },
+    {
+      "tick": 326,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=81"
+    },
+    {
+      "tick": 327,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=82"
+    },
+    {
+      "tick": 328,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=83"
+    },
+    {
+      "tick": 329,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=84"
+    },
+    {
+      "tick": 330,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=85"
+    },
+    {
+      "tick": 331,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=86"
+    },
+    {
+      "tick": 332,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=87"
+    },
+    {
+      "tick": 333,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=88"
+    },
+    {
+      "tick": 334,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=89"
+    },
+    {
+      "tick": 335,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=90"
+    },
+    {
+      "tick": 336,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=91"
+    },
+    {
+      "tick": 337,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=92"
+    },
+    {
+      "tick": 338,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=93"
+    },
+    {
+      "tick": 339,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=94"
+    },
+    {
+      "tick": 340,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=95"
+    },
+    {
+      "tick": 341,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=96"
+    },
+    {
+      "tick": 342,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=97"
+    },
+    {
+      "tick": 343,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=98"
+    },
+    {
+      "tick": 344,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=99"
+    },
+    {
+      "tick": 345,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=100"
+    },
+    {
+      "tick": 346,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=101"
+    },
+    {
+      "tick": 347,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=102"
+    },
+    {
+      "tick": 348,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=103"
+    },
+    {
+      "tick": 349,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=104"
+    },
+    {
+      "tick": 350,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=105"
+    },
+    {
+      "tick": 351,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=106"
+    },
+    {
+      "tick": 352,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=107"
+    },
+    {
+      "tick": 353,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=108"
+    },
+    {
+      "tick": 354,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=109"
+    },
+    {
+      "tick": 355,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=110"
+    },
+    {
+      "tick": 356,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=111"
+    },
+    {
+      "tick": 357,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=112"
+    },
+    {
+      "tick": 358,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=113"
+    },
+    {
+      "tick": 359,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=114"
+    },
+    {
+      "tick": 360,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=115"
+    },
+    {
+      "tick": 361,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=116"
+    },
+    {
+      "tick": 362,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=117"
+    },
+    {
+      "tick": 363,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=118"
+    },
+    {
+      "tick": 364,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=119"
+    },
+    {
+      "tick": 365,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=120"
+    },
+    {
+      "tick": 366,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=121"
+    },
+    {
+      "tick": 367,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=122"
+    },
+    {
+      "tick": 368,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=123"
+    },
+    {
+      "tick": 369,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=124"
+    },
+    {
+      "tick": 370,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=125"
+    },
+    {
+      "tick": 371,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=126"
+    },
+    {
+      "tick": 372,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=127"
+    },
+    {
+      "tick": 373,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=128"
+    },
+    {
+      "tick": 374,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=129"
+    },
+    {
+      "tick": 375,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=130"
+    },
+    {
+      "tick": 376,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=131"
+    },
+    {
+      "tick": 377,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=132"
+    },
+    {
+      "tick": 378,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=133"
+    },
+    {
+      "tick": 379,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=134"
+    },
+    {
+      "tick": 380,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=135"
+    },
+    {
+      "tick": 381,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=136"
+    },
+    {
+      "tick": 382,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=137"
+    },
+    {
+      "tick": 383,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=138"
+    },
+    {
+      "tick": 384,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=139"
+    },
+    {
+      "tick": 385,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=140"
+    },
+    {
+      "tick": 386,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=141"
+    },
+    {
+      "tick": 387,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=142"
+    },
+    {
+      "tick": 388,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=143"
+    },
+    {
+      "tick": 389,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=144"
+    },
+    {
+      "tick": 390,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=145"
+    },
+    {
+      "tick": 391,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=146"
+    },
+    {
+      "tick": 392,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=147"
+    },
+    {
+      "tick": 393,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=148"
+    },
+    {
+      "tick": 394,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=149"
+    },
+    {
+      "tick": 395,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=150"
+    },
+    {
+      "tick": 396,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=151"
+    },
+    {
+      "tick": 397,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=152"
+    },
+    {
+      "tick": 398,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=153"
+    },
+    {
+      "tick": 399,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=154"
+    },
+    {
+      "tick": 400,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=155"
+    },
+    {
+      "tick": 401,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=156"
+    },
+    {
+      "tick": 402,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=157"
+    },
+    {
+      "tick": 403,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=158"
+    },
+    {
+      "tick": 404,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=159"
+    },
+    {
+      "tick": 405,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=160"
+    },
+    {
+      "tick": 406,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=161"
+    },
+    {
+      "tick": 407,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=162"
+    },
+    {
+      "tick": 408,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=163"
+    },
+    {
+      "tick": 409,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=164"
+    },
+    {
+      "tick": 410,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=165"
+    },
+    {
+      "tick": 411,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=166"
+    },
+    {
+      "tick": 412,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=167"
+    },
+    {
+      "tick": 413,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=168"
+    },
+    {
+      "tick": 414,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=169"
+    },
+    {
+      "tick": 415,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=170"
+    },
+    {
+      "tick": 416,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=171"
+    },
+    {
+      "tick": 417,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=172"
+    },
+    {
+      "tick": 418,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=173"
+    },
+    {
+      "tick": 419,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=174"
+    },
+    {
+      "tick": 420,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=175"
+    },
+    {
+      "tick": 421,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=176"
+    },
+    {
+      "tick": 422,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=177"
+    },
+    {
+      "tick": 423,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=178"
+    },
+    {
+      "tick": 424,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=179"
+    },
+    {
+      "tick": 425,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=180"
+    },
+    {
+      "tick": 426,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=181"
+    },
+    {
+      "tick": 427,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=182"
+    },
+    {
+      "tick": 428,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=183"
+    },
+    {
+      "tick": 429,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=184"
+    },
+    {
+      "tick": 430,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=185"
+    },
+    {
+      "tick": 431,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=186"
+    },
+    {
+      "tick": 432,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=187"
+    },
+    {
+      "tick": 433,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=188"
+    },
+    {
+      "tick": 434,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=189"
+    },
+    {
+      "tick": 435,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=190"
+    },
+    {
+      "tick": 436,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=191"
+    },
+    {
+      "tick": 437,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=192"
+    },
+    {
+      "tick": 438,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=193"
+    },
+    {
+      "tick": 439,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=194"
+    },
+    {
+      "tick": 440,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=195"
+    },
+    {
+      "tick": 441,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=196"
+    },
+    {
+      "tick": 442,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=197"
+    },
+    {
+      "tick": 443,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=198"
+    },
+    {
+      "tick": 444,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=199"
+    },
+    {
+      "tick": 445,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=200"
+    },
+    {
+      "tick": 446,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=201"
+    },
+    {
+      "tick": 447,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=202"
+    },
+    {
+      "tick": 448,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=203"
+    },
+    {
+      "tick": 449,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=204"
+    },
+    {
+      "tick": 450,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=205"
+    },
+    {
+      "tick": 451,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=206"
+    },
+    {
+      "tick": 452,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=207"
+    },
+    {
+      "tick": 453,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=208"
+    },
+    {
+      "tick": 454,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=209"
+    },
+    {
+      "tick": 455,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=210"
+    },
+    {
+      "tick": 456,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=211"
+    },
+    {
+      "tick": 457,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=212"
+    },
+    {
+      "tick": 458,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=213"
+    },
+    {
+      "tick": 459,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=214"
+    },
+    {
+      "tick": 460,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=215"
+    },
+    {
+      "tick": 461,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=216"
+    },
+    {
+      "tick": 462,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=217"
+    },
+    {
+      "tick": 463,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=218"
+    },
+    {
+      "tick": 464,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=219"
+    },
+    {
+      "tick": 465,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=220"
+    },
+    {
+      "tick": 466,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=221"
+    },
+    {
+      "tick": 467,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=222"
+    },
+    {
+      "tick": 468,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=223"
+    },
+    {
+      "tick": 469,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=224"
+    },
+    {
+      "tick": 470,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=225"
+    },
+    {
+      "tick": 471,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=226"
+    },
+    {
+      "tick": 472,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=227"
+    },
+    {
+      "tick": 473,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=228"
+    },
+    {
+      "tick": 474,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=229"
+    },
+    {
+      "tick": 475,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=230"
+    },
+    {
+      "tick": 476,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=231"
+    },
+    {
+      "tick": 477,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=232"
+    },
+    {
+      "tick": 478,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=233"
+    },
+    {
+      "tick": 479,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=234"
+    },
+    {
+      "tick": 480,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=235"
+    },
+    {
+      "tick": 481,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=236"
+    },
+    {
+      "tick": 482,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=237"
+    },
+    {
+      "tick": 483,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=238"
+    },
+    {
+      "tick": 484,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=239"
+    },
+    {
+      "tick": 485,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=240"
+    },
+    {
+      "tick": 486,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=241"
+    },
+    {
+      "tick": 487,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=242"
+    },
+    {
+      "tick": 488,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=243"
+    },
+    {
+      "tick": 489,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=244"
+    },
+    {
+      "tick": 490,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=245"
+    },
+    {
+      "tick": 491,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=246"
+    },
+    {
+      "tick": 492,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=247"
+    },
+    {
+      "tick": 493,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=248"
+    },
+    {
+      "tick": 494,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=249"
+    },
+    {
+      "tick": 495,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=250"
+    },
+    {
+      "tick": 496,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=251"
+    },
+    {
+      "tick": 497,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=252"
+    },
+    {
+      "tick": 498,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=253"
+    },
+    {
+      "tick": 499,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=254"
+    },
+    {
+      "tick": 500,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=255"
+    },
+    {
+      "tick": 501,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=256"
+    },
+    {
+      "tick": 502,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=257"
+    },
+    {
+      "tick": 503,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=258"
+    },
+    {
+      "tick": 504,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=259"
+    },
+    {
+      "tick": 505,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=260"
+    },
+    {
+      "tick": 506,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=261"
+    },
+    {
+      "tick": 507,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=262"
+    },
+    {
+      "tick": 508,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=263"
+    },
+    {
+      "tick": 509,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=264"
+    },
+    {
+      "tick": 510,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=265"
+    },
+    {
+      "tick": 511,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=266"
+    },
+    {
+      "tick": 512,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=267"
+    },
+    {
+      "tick": 513,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=268"
+    },
+    {
+      "tick": 514,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=269"
+    },
+    {
+      "tick": 515,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=270"
+    },
+    {
+      "tick": 516,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=271"
+    },
+    {
+      "tick": 517,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=272"
+    },
+    {
+      "tick": 518,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=273"
+    },
+    {
+      "tick": 519,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=274"
+    },
+    {
+      "tick": 520,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=275"
+    },
+    {
+      "tick": 521,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=276"
+    },
+    {
+      "tick": 522,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=277"
+    },
+    {
+      "tick": 523,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1858.45 y=334.25 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 523,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=278"
+    },
+    {
+      "tick": 524,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=391.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 525,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=393.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 526,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=396.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 527,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=400.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 528,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=405.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 529,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=411.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 530,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=418.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 531,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=426.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 532,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=435.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 533,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=445.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 534,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=456.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 535,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=468.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 536,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 537,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 538,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 539,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 540,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 541,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 542,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 543,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 544,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 545,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 546,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 547,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 548,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 549,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 550,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 551,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 552,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 553,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 554,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 555,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 556,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 557,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 558,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 559,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 560,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 561,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 562,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 563,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 564,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 565,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 566,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 567,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 568,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 569,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 570,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 571,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 572,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 573,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 574,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 575,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 576,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 577,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 578,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 579,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 580,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 581,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 582,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 583,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 584,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 585,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 586,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1924.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 587,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1922.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 588,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1919.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 589,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1915.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 590,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1910.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 591,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1904.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 592,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1897.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 594,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1889.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 595,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1880.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 596,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1870.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 597,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1860.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 598,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1850.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 599,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1840.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 600,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1830.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 601,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1820.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 602,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1810.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 603,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1800.05 y=475.75 pose=2 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 604,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1790.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 605,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1780.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 606,
+      "line": "MARIO_ATTEMPT_V1 game=mario-combat-deluxe mode=original site=sprite-850-6831 amount=0.5"
+    },
+    {
+      "tick": 606,
+      "line": "MARIO_DAMAGE_V1 game=mario-combat-deluxe mode=original site=sprite-850-6831 hp=9.5"
+    },
+    {
+      "tick": 606,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1770.05 y=475.75 pose=13 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 607,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1757.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 608,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1744.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 609,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1731.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 610,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1718.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 611,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1705.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 612,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1692.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 613,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1679.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 614,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1666.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 615,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1653.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 616,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1640.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 617,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1627.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 618,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1614.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 619,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1601.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 620,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1588.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 621,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1575.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 622,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1562.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 623,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1549.05 y=475.75 pose=2 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 624,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1536.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 625,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1523.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 626,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1510.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 627,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1497.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 628,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1484.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 629,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1471.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 630,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1458.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 631,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1445.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 632,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1432.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 633,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1419.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 634,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1406.05 y=475.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 635,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1393.05 y=474.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 636,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1380.05 y=471.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 637,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1367.05 y=468.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 638,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1354.05 y=465.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 639,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1341.05 y=462.75 pose=2 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 640,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1328.05 y=459.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 641,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1315.05 y=455.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 642,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1302.05 y=452.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 643,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1289.05 y=449.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 644,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1276.05 y=446.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 645,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1263.05 y=443.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 646,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1250.05 y=440.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 647,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1237.05 y=437.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 648,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1224.05 y=434.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 649,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1211.05 y=434.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 650,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1198.05 y=434.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 651,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1185.05 y=434.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 652,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1172.05 y=434.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 653,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1159.05 y=434.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 654,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1146.05 y=434.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 655,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1133.05 y=434.75 pose=2 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 656,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1120.05 y=434.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 657,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1107.05 y=434.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 658,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1094.05 y=434.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 659,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1081.05 y=434.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 660,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1068.05 y=434.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 661,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1055.05 y=434.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 662,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1042.05 y=434.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 663,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1029.05 y=434.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 664,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1016.05 y=434.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 665,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1003.05 y=434.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 666,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-990.05 y=434.75 pose=3 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 667,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-977.05 y=434.75 pose=4 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 668,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-965.05 y=434.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 669,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-955.05 y=434.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 670,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-946.05 y=435.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 671,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-937.55 y=437.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 672,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-929.55 y=440.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 673,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-922.05 y=444.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 674,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-915.05 y=449.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 675,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-908.55 y=455.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 676,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-902.55 y=462.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 677,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-897.05 y=470.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 678,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-892.05 y=479.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 679,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-887.55 y=489.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 680,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-883.55 y=500.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 681,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-880.05 y=512.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 682,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-877.05 y=525.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 683,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-874.55 y=539.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 684,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-872.55 y=554.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 685,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-871.05 y=570.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 686,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-870.05 y=586.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 687,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-869.55 y=602.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 688,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-869.55 y=618.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 689,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-869.55 y=634.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 690,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-869.55 y=650.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 691,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=666.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 692,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=667.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 693,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=668.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 694,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=669.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 695,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=670.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 696,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=671.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 697,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=672.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 698,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=673.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 699,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=674.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 700,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=675.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 701,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=676.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 702,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=677.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 703,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=678.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 704,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=679.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 705,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=680.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 706,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=681.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 707,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=682.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 708,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=683.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 709,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=684.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 710,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=685.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 711,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=686.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 712,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=687.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 713,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=688.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 714,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=689.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 715,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=690.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 716,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=691.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 717,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=692.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 718,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=693.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 719,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=694.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 720,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=695.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 721,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=696.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 722,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=697.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 723,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=698.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 724,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=699.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 725,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=700.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 726,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=701.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 727,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=702.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 728,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=703.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 729,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=704.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 730,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=705.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 731,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=706.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 732,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=707.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 733,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=708.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 734,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=709.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 735,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=710.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 736,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=711.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 737,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=712.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 738,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=713.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 739,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=714.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 740,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=715.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 741,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=716.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 742,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=717.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 743,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=718.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 744,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=719.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 745,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=720.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 746,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=721.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 747,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=722.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 748,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=723.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 749,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=724.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 750,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=725.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 751,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=726.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 752,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=727.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 753,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=728.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 754,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=729.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 755,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=0 x=-869.55 y=730.75 pose=14 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 756,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=277 hp=10 x=-869.55 y=731.75 pose=1 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 756,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=277"
+    },
+    {
+      "tick": 757,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-869.55 y=733.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 757,
+      "line": "MARIO_SCENE_V1 game=mario-combat-deluxe mode=original scene=278"
+    },
+    {
+      "tick": 758,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=391.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 759,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=395.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 760,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=400.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 761,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=406.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 762,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=413.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 763,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=421.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 764,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=430.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 765,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=440.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 766,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=451.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 767,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=463.75 pose=5 activated=undefined ground=false bossHP=undefined"
+    },
+    {
+      "tick": 768,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 769,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 770,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 771,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 772,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 773,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 774,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 775,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 776,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 777,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 778,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 779,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 780,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 781,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 782,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 783,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 784,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 785,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 786,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 787,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 788,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 789,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 790,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 791,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 792,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 793,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 794,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 795,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 796,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 797,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 798,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 799,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 800,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 801,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 802,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 803,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 804,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 805,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 806,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 807,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 808,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 809,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 810,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 811,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 812,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 813,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 814,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 815,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 816,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 817,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 818,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 819,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 820,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 821,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 822,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 823,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 824,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 825,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 826,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 827,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 828,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 829,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 830,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 831,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 832,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 833,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 834,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 835,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 836,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 837,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 838,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 839,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 840,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 841,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 842,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 843,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 844,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 845,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 846,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 847,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=10 x=-1925.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 848,
+      "line": "MARIO_ATTEMPT_V1 game=mario-combat-deluxe mode=original site=sprite-850-6831 amount=0.5"
+    },
+    {
+      "tick": 848,
+      "line": "MARIO_DAMAGE_V1 game=mario-combat-deluxe mode=original site=sprite-850-6831 hp=9.5"
+    },
+    {
+      "tick": 848,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1925.05 y=475.75 pose=13 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 849,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1935.05 y=475.75 pose=13 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 850,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1944.05 y=475.75 pose=13 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 851,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1952.05 y=475.75 pose=13 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 852,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1959.05 y=475.75 pose=13 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 853,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1965.05 y=475.75 pose=13 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 854,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1970.05 y=475.75 pose=13 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 855,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1974.05 y=475.75 pose=13 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 856,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1977.05 y=475.75 pose=13 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 857,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1979.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 858,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1980.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 859,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1980.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 860,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1980.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 861,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1980.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 862,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1980.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 863,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1980.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 864,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1980.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 865,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1980.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 866,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1980.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 867,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1980.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 868,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1980.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 869,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1980.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 870,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1980.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 871,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1980.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 872,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1980.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 873,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1980.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 874,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9.5 x=-1980.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 875,
+      "line": "MARIO_ATTEMPT_V1 game=mario-combat-deluxe mode=original site=sprite-850-6831 amount=0.5"
+    },
+    {
+      "tick": 875,
+      "line": "MARIO_DAMAGE_V1 game=mario-combat-deluxe mode=original site=sprite-850-6831 hp=9"
+    },
+    {
+      "tick": 875,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9 x=-1980.05 y=475.75 pose=13 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 876,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9 x=-1986.05 y=475.75 pose=13 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 877,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9 x=-1991.05 y=475.75 pose=13 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 878,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9 x=-1995.05 y=475.75 pose=13 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 879,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9 x=-1998.05 y=475.75 pose=13 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 880,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9 x=-2000.05 y=475.75 pose=13 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 881,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9 x=-2001.05 y=475.75 pose=13 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 882,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9 x=-2001.05 y=475.75 pose=13 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 883,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9 x=-2001.05 y=475.75 pose=13 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 884,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9 x=-2001.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 885,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9 x=-2001.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 886,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9 x=-2001.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 887,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9 x=-2001.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 888,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9 x=-2001.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 889,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9 x=-2001.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 890,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9 x=-2001.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 891,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9 x=-2001.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 892,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9 x=-2001.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 893,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9 x=-2001.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 894,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9 x=-2001.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 895,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9 x=-2001.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 896,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9 x=-2001.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 897,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9 x=-2001.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 898,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9 x=-2001.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 899,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9 x=-2001.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 900,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9 x=-2001.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 901,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=9 x=-2001.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 902,
+      "line": "MARIO_ATTEMPT_V1 game=mario-combat-deluxe mode=original site=sprite-850-6831 amount=0.5"
+    },
+    {
+      "tick": 902,
+      "line": "MARIO_DAMAGE_V1 game=mario-combat-deluxe mode=original site=sprite-850-6831 hp=8.5"
+    },
+    {
+      "tick": 902,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=8.5 x=-2001.05 y=475.75 pose=13 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 903,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=8.5 x=-2014.05 y=475.75 pose=13 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 904,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=8.5 x=-2026.05 y=475.75 pose=13 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 905,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=8.5 x=-2019.05 y=475.75 pose=13 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 906,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=8.5 x=-2019.05 y=475.75 pose=13 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 907,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=8.5 x=-2019.05 y=475.75 pose=13 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 908,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=8.5 x=-2019.05 y=475.75 pose=13 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 909,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=8.5 x=-2019.05 y=475.75 pose=13 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 910,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=8.5 x=-2019.05 y=475.75 pose=13 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 911,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=8.5 x=-2019.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 912,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=8.5 x=-2019.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 913,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=8.5 x=-2019.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 914,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=8.5 x=-2019.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 915,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=8.5 x=-2019.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    },
+    {
+      "tick": 916,
+      "line": "MARIO_OBS_V1 game=mario-combat-deluxe mode=original scene=278 hp=8.5 x=-2019.05 y=475.75 pose=1 activated=undefined ground=true bossHP=undefined"
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "edition": "gangster-bros",
+  "mode": "original",
+  "observer": false,
+  "source": "/Users/djf/develop/CS/old-games/mario-combat/OriginalPlayer/games/gangster-bros/original.swf",
+  "sha256": "d687709c95987afbb2d20a7eb2eae786b71cb9a6ef30dc8d27d964a5e616b454",
+  "canonicalSha256": "d687709c95987afbb2d20a7eb2eae786b71cb9a6ef30dc8d27d964a5e616b454",
+  "binding": {
+    "fps": 60,
+    "edition": "gangster-bros",
+    "mode": "original",
+    "source": "./games/gangster-bros/original.swf",
+    "volume": 0,
+    "metadata": {
+      "width": 720,
+      "height": 480,
+      "frameRate": 60,
+      "numFrames": 1974,
+      "swfVersion": 6,
+      "backgroundColor": "#000000",
+      "isActionScript3": false,
+      "uncompressedLength": 2468222
+    }
+  },
+  "tick": 969,
+  "last": {},
+  "errors": [],
+  "external": [],
+  "sourceBinding": {
+    "file": "/Users/djf/develop/CS/old-games/mario-combat/OriginalPlayer/games/gangster-bros/original.swf",
+    "sha256": "d687709c95987afbb2d20a7eb2eae786b71cb9a6ef30dc8d27d964a5e616b454",
+    "bytes": 1519346
+  },
+  "inputs": [
+    {
+      "tick": 566,
+      "op": "click",
+      "x": 360,
+      "y": 240
+    },
+    {
+      "tick": 591,
+      "op": "click",
+      "x": 224,
+      "y": 260
+    },
+    {
+      "tick": 606,
+      "op": "click",
+      "x": 360,
+      "y": 240
+    },
+    {
+      "tick": 839,
+      "op": "keys",
+      "keys": [
+        "ArrowRight"
+      ]
+    },
+    {
+      "tick": 856,
+      "op": "keys",
+      "keys": [
+        "ArrowRight",
+        "ArrowUp"
+      ]
+    },
+    {
+      "tick": 902,
+      "op": "keys",
+      "keys": [
+        "ArrowRight"
+      ]
+    },
+    {
+      "tick": 948,
+      "op": "keys",
+      "keys": []
+    },
+    {
+      "tick": 961,
+      "op": "click",
+      "x": 590,
+      "y": 350
+    }
+  ],
+  "trace": []
+}

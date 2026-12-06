@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "name": "mario-combat-headless-audit",
+  "version": "1.0.0",
+  "description": "Development-only muted Chrome verification. Not shipped in the app.",
+  "dependencies": {
+    "puppeteer-core": "^24.0.0",
+    "pngjs": "^7.0.0"
+  }
+}

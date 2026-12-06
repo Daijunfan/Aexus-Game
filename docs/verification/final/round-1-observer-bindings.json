@@ -1,0 +1,363 @@
+{
+  "schemaVersion": 1,
+  "catalogSHA256": "56c3053aded0a02566e24bfff62f6fc7751d101fe7a9bd5fb13be158ec6b0b3c",
+  "workspace": "/Users/djf/develop/CS/old-games/mario-combat/Discussion/snapshots/round-1-rebuild",
+  "bindings": [
+    {
+      "edition": "mario-combat",
+      "mode": "original",
+      "canonicalSHA256": "c84f6d2ded7e4481253dbf199c0de5428055e4554be6362fc9774c0294a04647",
+      "observerSHA256": "afeb12a09177b831611104d11ebe896b80c1b728a0dd08a5e93fa44529c03204",
+      "movie": ".seats/M4/combat-observed-original.swf",
+      "chain": [
+        {
+          "stage": "canonical",
+          "path": "OriginalPlayer/games/mario-combat/original.swf",
+          "sha256": "c84f6d2ded7e4481253dbf199c0de5428055e4554be6362fc9774c0294a04647"
+        },
+        {
+          "stage": "contact-and-frame",
+          "path": ".seats/M4/combat-observed-original.swf",
+          "sha256": "afeb12a09177b831611104d11ebe896b80c1b728a0dd08a5e93fa44529c03204",
+          "generator": "scripts/swf/mario-combat-patches.py",
+          "generatorSHA256": "91e49c847fe00b3da598b25f610a94777545d9ec5da30568d6dbe9433faf8bcd",
+          "inputOriginalSHA256": "c84f6d2ded7e4481253dbf199c0de5428055e4554be6362fc9774c0294a04647",
+          "mode": "original"
+        }
+      ]
+    },
+    {
+      "edition": "mario-combat",
+      "mode": "invincible",
+      "canonicalSHA256": "8313ab267f9636f5942facd284a30a010ec81f361868f7f490b8fdab43da4ee2",
+      "observerSHA256": "28e0b799a9b15352ef47b423d92026e9a55ab89e5f631834dbc650a6296e792c",
+      "movie": ".seats/M4/combat-observed-invincible.swf",
+      "chain": [
+        {
+          "stage": "canonical",
+          "path": "OriginalPlayer/games/mario-combat/invincible.swf",
+          "sha256": "8313ab267f9636f5942facd284a30a010ec81f361868f7f490b8fdab43da4ee2"
+        },
+        {
+          "stage": "contact-and-frame",
+          "path": ".seats/M4/combat-observed-invincible.swf",
+          "sha256": "28e0b799a9b15352ef47b423d92026e9a55ab89e5f631834dbc650a6296e792c",
+          "generator": "scripts/swf/mario-combat-patches.py",
+          "generatorSHA256": "91e49c847fe00b3da598b25f610a94777545d9ec5da30568d6dbe9433faf8bcd",
+          "inputOriginalSHA256": "c84f6d2ded7e4481253dbf199c0de5428055e4554be6362fc9774c0294a04647",
+          "mode": "invincible"
+        }
+      ]
+    },
+    {
+      "edition": "mario-combat-deluxe",
+      "mode": "original",
+      "canonicalSHA256": "4c8b036e033bf74c1023d43a77a099b18903b3672371be948155899c99b75e41",
+      "observerSHA256": "4e7017e648bcf0ec6ca5bd2fdb8216d65957ff4c0a5819f6b517b67005a01267",
+      "movie": ".seats/M4/deluxe-observed-original.swf",
+      "chain": [
+        {
+          "stage": "canonical",
+          "path": "OriginalPlayer/games/mario-combat-deluxe/original.swf",
+          "sha256": "4c8b036e033bf74c1023d43a77a099b18903b3672371be948155899c99b75e41"
+        },
+        {
+          "stage": "contact-and-frame",
+          "path": ".seats/M4/deluxe-observed-original.swf",
+          "sha256": "4e7017e648bcf0ec6ca5bd2fdb8216d65957ff4c0a5819f6b517b67005a01267",
+          "generator": "scripts/swf/mario-combat-patches.py",
+          "generatorSHA256": "91e49c847fe00b3da598b25f610a94777545d9ec5da30568d6dbe9433faf8bcd",
+          "inputOriginalSHA256": "4c8b036e033bf74c1023d43a77a099b18903b3672371be948155899c99b75e41",
+          "mode": "original"
+        }
+      ]
+    },
+    {
+      "edition": "mario-combat-deluxe",
+      "mode": "invincible",
+      "canonicalSHA256": "9ef41137c8d1811c200699a02dfa406685b512313484d0699f7b3435f860b8e5",
+      "observerSHA256": "85c7a89c3a21240548272e6c5730b5a20f9e6614a92f38576edcc78712ab7e9c",
+      "movie": ".seats/M4/deluxe-observed-invincible.swf",
+      "chain": [
+        {
+          "stage": "canonical",
+          "path": "OriginalPlayer/games/mario-combat-deluxe/invincible.swf",
+          "sha256": "9ef41137c8d1811c200699a02dfa406685b512313484d0699f7b3435f860b8e5"
+        },
+        {
+          "stage": "contact-and-frame",
+          "path": ".seats/M4/deluxe-observed-invincible.swf",
+          "sha256": "85c7a89c3a21240548272e6c5730b5a20f9e6614a92f38576edcc78712ab7e9c",
+          "generator": "scripts/swf/mario-combat-patches.py",
+          "generatorSHA256": "91e49c847fe00b3da598b25f610a94777545d9ec5da30568d6dbe9433faf8bcd",
+          "inputOriginalSHA256": "4c8b036e033bf74c1023d43a77a099b18903b3672371be948155899c99b75e41",
+          "mode": "invincible"
+        }
+      ]
+    },
+    {
+      "edition": "super-smash-flash",
+      "mode": "original",
+      "canonicalSHA256": "395d8a67da92d6f7f5ab84a229da671a94086f9c672453f1d073f73cc6c43731",
+      "observerSHA256": "1bbfcee30528ff68cb26be0984e72038e4cae45bd9a16ccc07f26f6e12497611",
+      "movie": "snapshots/super-smash-flash-original-observed.swf",
+      "chain": [
+        {
+          "stage": "canonical",
+          "path": "OriginalPlayer/games/super-smash-flash/original.swf",
+          "sha256": "395d8a67da92d6f7f5ab84a229da671a94086f9c672453f1d073f73cc6c43731"
+        },
+        {
+          "stage": "contact",
+          "path": ".seats/M6/contact-observers/super-smash-flash-original.swf",
+          "sha256": "c9d90db4140ef15557621ef625a6cd1128f0cd099e296370116b38501f4d1219",
+          "generator": "scripts/swf/super-smash-flash.py",
+          "generatorSHA256": "28b567d83a0308aef6fc94ed21efbe43d27cccc4a116b1c005395eb7ac668f2a",
+          "inputOriginalSHA256": "395d8a67da92d6f7f5ab84a229da671a94086f9c672453f1d073f73cc6c43731",
+          "mode": "original"
+        },
+        {
+          "stage": "frame",
+          "path": "snapshots/super-smash-flash-original-observed.swf",
+          "sha256": "1bbfcee30528ff68cb26be0984e72038e4cae45bd9a16ccc07f26f6e12497611",
+          "generator": "scripts/qa/frame_observer.py",
+          "generatorSHA256": "35bc5f69e7027466f222c6b14015477b458f767f9701d97d0a62fbb9a137a648",
+          "inputSHA256": "c9d90db4140ef15557621ef625a6cd1128f0cd099e296370116b38501f4d1219",
+          "fields": "scripts/qa/fields/super-smash-flash.json",
+          "fieldsSHA256": "cf85230d734a52102f4e58ecd44b73feeb434194ba94bd2eea596c1d139f5208"
+        }
+      ]
+    },
+    {
+      "edition": "super-smash-flash",
+      "mode": "invincible",
+      "canonicalSHA256": "aaae15f359a4ad1a9968a88b0ee6a78757f92723e6fee931c9023ddb623c747f",
+      "observerSHA256": "3bb6529fd9fdcb4a226bd99099adbf84e7ae0ee28bc043777a3835a6fa3ef1c2",
+      "movie": "snapshots/super-smash-flash-invincible-observed.swf",
+      "chain": [
+        {
+          "stage": "canonical",
+          "path": "OriginalPlayer/games/super-smash-flash/invincible.swf",
+          "sha256": "aaae15f359a4ad1a9968a88b0ee6a78757f92723e6fee931c9023ddb623c747f"
+        },
+        {
+          "stage": "contact",
+          "path": ".seats/M6/contact-observers/super-smash-flash-invincible.swf",
+          "sha256": "6d62404a1630749a8098dcee8fe7cd9f39b71468cd6915394b951c56bba8009f",
+          "generator": "scripts/swf/super-smash-flash.py",
+          "generatorSHA256": "28b567d83a0308aef6fc94ed21efbe43d27cccc4a116b1c005395eb7ac668f2a",
+          "inputOriginalSHA256": "395d8a67da92d6f7f5ab84a229da671a94086f9c672453f1d073f73cc6c43731",
+          "mode": "invincible"
+        },
+        {
+          "stage": "frame",
+          "path": "snapshots/super-smash-flash-invincible-observed.swf",
+          "sha256": "3bb6529fd9fdcb4a226bd99099adbf84e7ae0ee28bc043777a3835a6fa3ef1c2",
+          "generator": "scripts/qa/frame_observer.py",
+          "generatorSHA256": "35bc5f69e7027466f222c6b14015477b458f767f9701d97d0a62fbb9a137a648",
+          "inputSHA256": "6d62404a1630749a8098dcee8fe7cd9f39b71468cd6915394b951c56bba8009f",
+          "fields": "scripts/qa/fields/super-smash-flash.json",
+          "fieldsSHA256": "cf85230d734a52102f4e58ecd44b73feeb434194ba94bd2eea596c1d139f5208"
+        }
+      ]
+    },
+    {
+      "edition": "mario-remix-boss",
+      "mode": "original",
+      "canonicalSHA256": "6634efeed0767e0ef6554577044e802e08347c91f5c704543a00d55bd35e6100",
+      "observerSHA256": "a2bfcaaffd95202af9f941b7391920d3c42209a535df064ae731ca99d9507dd4",
+      "movie": "snapshots/mario-remix-boss-original-observed.swf",
+      "chain": [
+        {
+          "stage": "canonical",
+          "path": "OriginalPlayer/games/mario-remix-boss/original.swf",
+          "sha256": "6634efeed0767e0ef6554577044e802e08347c91f5c704543a00d55bd35e6100"
+        },
+        {
+          "stage": "contact",
+          "path": ".seats/M6/contact-observers/mario-remix-boss-original.swf",
+          "sha256": "948470d88971f029c6314f017860fee4d4d30100e4cbef50952ec230daf57840",
+          "generator": "scripts/swf/mario-remix-boss.py",
+          "generatorSHA256": "7b93e2096fe0b20908c895c62b3efc10ec7c0e7ad2418d0291b296bf91daea23",
+          "inputOriginalSHA256": "6634efeed0767e0ef6554577044e802e08347c91f5c704543a00d55bd35e6100",
+          "mode": "original"
+        },
+        {
+          "stage": "frame",
+          "path": "snapshots/mario-remix-boss-original-observed.swf",
+          "sha256": "a2bfcaaffd95202af9f941b7391920d3c42209a535df064ae731ca99d9507dd4",
+          "generator": "scripts/qa/frame_observer.py",
+          "generatorSHA256": "35bc5f69e7027466f222c6b14015477b458f767f9701d97d0a62fbb9a137a648",
+          "inputSHA256": "948470d88971f029c6314f017860fee4d4d30100e4cbef50952ec230daf57840",
+          "fields": "scripts/qa/fields/mario-remix-boss.json",
+          "fieldsSHA256": "4faf4d5ebb18e0962781c6ad7feb77d55a25d3cf5d6ac5732db27e4683f6fa7a"
+        }
+      ]
+    },
+    {
+      "edition": "mario-remix-boss",
+      "mode": "invincible",
+      "canonicalSHA256": "6122f3eeedb764eb228191e0617a68edd1be9bd9f2f79a5d8ce0f64fe601939d",
+      "observerSHA256": "42195d83e107e41e15e52d85c09d805c803351bd93172b3987e1bc9643431078",
+      "movie": "snapshots/mario-remix-boss-invincible-observed.swf",
+      "chain": [
+        {
+          "stage": "canonical",
+          "path": "OriginalPlayer/games/mario-remix-boss/invincible.swf",
+          "sha256": "6122f3eeedb764eb228191e0617a68edd1be9bd9f2f79a5d8ce0f64fe601939d"
+        },
+        {
+          "stage": "contact",
+          "path": ".seats/M6/contact-observers/mario-remix-boss-invincible.swf",
+          "sha256": "be11bc2096a5a289bd0ca17ee0fb7a5c1e6875ea0e53b83300de93e9aebdb235",
+          "generator": "scripts/swf/mario-remix-boss.py",
+          "generatorSHA256": "7b93e2096fe0b20908c895c62b3efc10ec7c0e7ad2418d0291b296bf91daea23",
+          "inputOriginalSHA256": "6634efeed0767e0ef6554577044e802e08347c91f5c704543a00d55bd35e6100",
+          "mode": "invincible"
+        },
+        {
+          "stage": "frame",
+          "path": "snapshots/mario-remix-boss-invincible-observed.swf",
+          "sha256": "42195d83e107e41e15e52d85c09d805c803351bd93172b3987e1bc9643431078",
+          "generator": "scripts/qa/frame_observer.py",
+          "generatorSHA256": "35bc5f69e7027466f222c6b14015477b458f767f9701d97d0a62fbb9a137a648",
+          "inputSHA256": "be11bc2096a5a289bd0ca17ee0fb7a5c1e6875ea0e53b83300de93e9aebdb235",
+          "fields": "scripts/qa/fields/mario-remix-boss.json",
+          "fieldsSHA256": "4faf4d5ebb18e0962781c6ad7feb77d55a25d3cf5d6ac5732db27e4683f6fa7a"
+        }
+      ]
+    },
+    {
+      "edition": "super-mario-rampage",
+      "mode": "original",
+      "canonicalSHA256": "4342bcbdebac45b81d120194dde314bfb242a7949e23ebe60aa319552fd63df3",
+      "observerSHA256": "f6c5b1c23959900e1a4552479ecce862ad83accbb3f98f26f9ff41b62cdf6000",
+      "movie": "snapshots/super-mario-rampage-original-observed.swf",
+      "chain": [
+        {
+          "stage": "canonical",
+          "path": "OriginalPlayer/games/super-mario-rampage/original.swf",
+          "sha256": "4342bcbdebac45b81d120194dde314bfb242a7949e23ebe60aa319552fd63df3"
+        },
+        {
+          "stage": "contact",
+          "path": ".seats/M8/super-mario-rampage-original-observed.swf",
+          "sha256": "73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968",
+          "generator": "scripts/swf/super-mario-rampage.py",
+          "generatorSHA256": "571c06a45b55ba45f0fbcb1850dada0a68437bf1a08adbf96171b00838287614",
+          "inputOriginalSHA256": "4342bcbdebac45b81d120194dde314bfb242a7949e23ebe60aa319552fd63df3",
+          "mode": "original"
+        },
+        {
+          "stage": "frame",
+          "path": "snapshots/super-mario-rampage-original-observed.swf",
+          "sha256": "f6c5b1c23959900e1a4552479ecce862ad83accbb3f98f26f9ff41b62cdf6000",
+          "generator": "scripts/qa/frame_observer.py",
+          "generatorSHA256": "35bc5f69e7027466f222c6b14015477b458f767f9701d97d0a62fbb9a137a648",
+          "inputSHA256": "73b5f5191d8c7fad4113c6c4b63445b54ef435fa663ba9e9998b4a643eb44968",
+          "fields": "scripts/qa/fields/super-mario-rampage.json",
+          "fieldsSHA256": "93bad434c8a6e1a02bbb473d860ae5fb97262de0a6a77eca460d8b60f883ffe7"
+        }
+      ]
+    },
+    {
+      "edition": "super-mario-rampage",
+      "mode": "invincible",
+      "canonicalSHA256": "89f1470d740a919818f416aa2e24e54bdf279d237974f330cfee492ad9b90d64",
+      "observerSHA256": "aa259a995759f6a2ca497c6a7548dff32e9525c269fd0ae36f70ca48a450cf97",
+      "movie": "snapshots/super-mario-rampage-invincible-observed.swf",
+      "chain": [
+        {
+          "stage": "canonical",
+          "path": "OriginalPlayer/games/super-mario-rampage/invincible.swf",
+          "sha256": "89f1470d740a919818f416aa2e24e54bdf279d237974f330cfee492ad9b90d64"
+        },
+        {
+          "stage": "contact",
+          "path": ".seats/M8/super-mario-rampage-invincible-observed.swf",
+          "sha256": "ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c",
+          "generator": "scripts/swf/super-mario-rampage.py",
+          "generatorSHA256": "571c06a45b55ba45f0fbcb1850dada0a68437bf1a08adbf96171b00838287614",
+          "inputOriginalSHA256": "4342bcbdebac45b81d120194dde314bfb242a7949e23ebe60aa319552fd63df3",
+          "mode": "invincible"
+        },
+        {
+          "stage": "frame",
+          "path": "snapshots/super-mario-rampage-invincible-observed.swf",
+          "sha256": "aa259a995759f6a2ca497c6a7548dff32e9525c269fd0ae36f70ca48a450cf97",
+          "generator": "scripts/qa/frame_observer.py",
+          "generatorSHA256": "35bc5f69e7027466f222c6b14015477b458f767f9701d97d0a62fbb9a137a648",
+          "inputSHA256": "ec94bfc3c58d7320bca3cd53274d932f8a239a79e5d62062213883b7f0fb079c",
+          "fields": "scripts/qa/fields/super-mario-rampage.json",
+          "fieldsSHA256": "93bad434c8a6e1a02bbb473d860ae5fb97262de0a6a77eca460d8b60f883ffe7"
+        }
+      ]
+    },
+    {
+      "edition": "gangster-bros",
+      "mode": "original",
+      "canonicalSHA256": "d687709c95987afbb2d20a7eb2eae786b71cb9a6ef30dc8d27d964a5e616b454",
+      "observerSHA256": "3a15de8debff0694cad3c1e3121eb7868a98e6635c00b133883f2247db292725",
+      "movie": "snapshots/gangster-bros-original-observed.swf",
+      "chain": [
+        {
+          "stage": "canonical",
+          "path": "OriginalPlayer/games/gangster-bros/original.swf",
+          "sha256": "d687709c95987afbb2d20a7eb2eae786b71cb9a6ef30dc8d27d964a5e616b454"
+        },
+        {
+          "stage": "contact",
+          "path": ".seats/M8/gangster-bros-original-observed.swf",
+          "sha256": "abe0db466987eb2644059f68c3ce92e7b812064746fdc601a9e58e6ef4dc5d95",
+          "generator": "scripts/swf/gangster-bros.py",
+          "generatorSHA256": "518fcf41a3488e08757472faefeba99f6876b0adc9d029387c1ef07356a48127",
+          "inputOriginalSHA256": "d687709c95987afbb2d20a7eb2eae786b71cb9a6ef30dc8d27d964a5e616b454",
+          "mode": "original"
+        },
+        {
+          "stage": "frame",
+          "path": "snapshots/gangster-bros-original-observed.swf",
+          "sha256": "3a15de8debff0694cad3c1e3121eb7868a98e6635c00b133883f2247db292725",
+          "generator": "scripts/qa/frame_observer.py",
+          "generatorSHA256": "35bc5f69e7027466f222c6b14015477b458f767f9701d97d0a62fbb9a137a648",
+          "inputSHA256": "abe0db466987eb2644059f68c3ce92e7b812064746fdc601a9e58e6ef4dc5d95",
+          "fields": "scripts/qa/fields/gangster-bros.json",
+          "fieldsSHA256": "f6e7e1bc4f175a0096ea0e937ba713623e6d780a17a4af120c947b8b6c23679f"
+        }
+      ]
+    },
+    {
+      "edition": "gangster-bros",
+      "mode": "invincible",
+      "canonicalSHA256": "0c56e569a99a60eed2dac9a4ab0fb819fe905a3421e50777c9e6282e8d028910",
+      "observerSHA256": "5e03755aa67ddc2c086164820d4ee6b1deff58771f840817fd6ba2483ae406f4",
+      "movie": "snapshots/gangster-bros-invincible-observed.swf",
+      "chain": [
+        {
+          "stage": "canonical",
+          "path": "OriginalPlayer/games/gangster-bros/invincible.swf",
+          "sha256": "0c56e569a99a60eed2dac9a4ab0fb819fe905a3421e50777c9e6282e8d028910"
+        },
+        {
+          "stage": "contact",
+          "path": ".seats/M8/gangster-bros-invincible-observed.swf",
+          "sha256": "4e0bb566b401a27ab7dd5394af20065c0625669e82fcb11db23235062c38fb3a",
+          "generator": "scripts/swf/gangster-bros.py",
+          "generatorSHA256": "518fcf41a3488e08757472faefeba99f6876b0adc9d029387c1ef07356a48127",
+          "inputOriginalSHA256": "d687709c95987afbb2d20a7eb2eae786b71cb9a6ef30dc8d27d964a5e616b454",
+          "mode": "invincible"
+        },
+        {
+          "stage": "frame",
+          "path": "snapshots/gangster-bros-invincible-observed.swf",
+          "sha256": "5e03755aa67ddc2c086164820d4ee6b1deff58771f840817fd6ba2483ae406f4",
+          "generator": "scripts/qa/frame_observer.py",
+          "generatorSHA256": "35bc5f69e7027466f222c6b14015477b458f767f9701d97d0a62fbb9a137a648",
+          "inputSHA256": "4e0bb566b401a27ab7dd5394af20065c0625669e82fcb11db23235062c38fb3a",
+          "fields": "scripts/qa/fields/gangster-bros.json",
+          "fieldsSHA256": "f6e7e1bc4f175a0096ea0e937ba713623e6d780a17a4af120c947b8b6c23679f"
+        }
+      ]
+    }
+  ]
+}

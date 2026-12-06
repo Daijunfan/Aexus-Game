@@ -1,0 +1,9 @@
+{
+  "scene": "_root._currentframe",
+  "playerFrame": "_root.mario._currentframe",
+  "x": "_root.mario._x",
+  "y": "_root.mario._y",
+  "killed": "_root.killed",
+  "points": "_root.points",
+  "coins": "_root.coins"
+}

@@ -1,0 +1,73 @@
+{
+  "edition": "mario-combat-deluxe",
+  "mode": "original",
+  "observer": false,
+  "source": "/Users/djf/develop/CS/old-games/mario-combat/OriginalPlayer/games/mario-combat-deluxe/original.swf",
+  "sha256": "4c8b036e033bf74c1023d43a77a099b18903b3672371be948155899c99b75e41",
+  "canonicalSha256": "4c8b036e033bf74c1023d43a77a099b18903b3672371be948155899c99b75e41",
+  "binding": {
+    "fps": 60,
+    "edition": "mario-combat-deluxe",
+    "mode": "original",
+    "source": "./games/mario-combat-deluxe/original.swf",
+    "volume": 0,
+    "metadata": {
+      "width": 800,
+      "height": 450,
+      "frameRate": 60,
+      "numFrames": 290,
+      "swfVersion": 10,
+      "backgroundColor": "#999999",
+      "isActionScript3": false,
+      "uncompressedLength": 5164072
+    }
+  },
+  "tick": 742,
+  "last": {},
+  "errors": [
+    "Failed to load resource: net::ERR_FAILED"
+  ],
+  "external": [
+    "http://www.ngads.com/gateway.php?&id=7726&host=127%2E0%2E0%2E1%3A19383&stat=1"
+  ],
+  "sourceBinding": {
+    "file": "/Users/djf/develop/CS/old-games/mario-combat/OriginalPlayer/games/mario-combat-deluxe/original.swf",
+    "sha256": "4c8b036e033bf74c1023d43a77a099b18903b3672371be948155899c99b75e41",
+    "bytes": 4884921
+  },
+  "inputs": [
+    {
+      "tick": 51,
+      "op": "click",
+      "x": 163,
+      "y": 351
+    },
+    {
+      "tick": 356,
+      "op": "click",
+      "x": 180,
+      "y": 282
+    },
+    {
+      "tick": 659,
+      "op": "keys",
+      "keys": [
+        "ArrowRight",
+        "s"
+      ]
+    },
+    {
+      "tick": 725,
+      "op": "keys",
+      "keys": [
+        "s"
+      ]
+    },
+    {
+      "tick": 741,
+      "op": "keys",
+      "keys": []
+    }
+  ],
+  "trace": []
+}
