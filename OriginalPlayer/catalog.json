@@ -1,0 +1,921 @@
+{
+  "version": "1.0.0",
+  "games": [
+    {
+      "id": "battle-city-1985",
+      "title": "坦克大战 1985",
+      "englishTitle": "Battle City",
+      "category": "fc",
+      "runtime": "nes",
+      "year": 1985,
+      "developer": "Namco",
+      "playersBadge": "1–2P 合作",
+      "summary": "红白机时代绝对图腾：砖墙钢板、守卫老鹰、双人同屏协作、经典道具体系与自带关卡编辑器。",
+      "aspectRatio": [
+        4,
+        3
+      ],
+      "stageSize": [
+        256,
+        240
+      ],
+      "originalFile": "editions/battle-city-1985/original.nes",
+      "godFile": null,
+      "originalSHA256": "a869aead5b6957fc62002ff9636e048cc34baf0100d629b07dc51aa18f220c0c",
+      "godSHA256": null,
+      "sourceNote": "Original Namco 1985 Famicom iNES ROM (Mapper 0 NROM, 16KB PRG / 8KB CHR, CRC32 f599a07e)",
+      "godModeDescription": "P1/P2 无限生命（锁定 9 命，单人模式不误刷 P2）+ 永久头盔无敌护盾 + 满级三星穿钢炮 + 吃铁锹老家永久钢板加固",
+      "nesCheats": [
+        {
+          "address": "0x0051",
+          "value": 9,
+          "label": "P1 无限生命",
+          "mode": "ifNonZero",
+          "condition": {
+            "address": "0x0068",
+            "equals": 128
+          }
+        },
+        {
+          "address": "0x0052",
+          "value": 9,
+          "label": "P2 无限生命",
+          "mode": "ifNonZero",
+          "condition": {
+            "address": "0x0068",
+            "equals": 128
+          }
+        },
+        {
+          "address": "0x0089",
+          "value": 10,
+          "label": "P1 永久无敌护盾",
+          "mode": "min",
+          "condition": {
+            "address": "0x0068",
+            "equals": 128
+          }
+        },
+        {
+          "address": "0x008A",
+          "value": 10,
+          "label": "P2 永久无敌护盾",
+          "mode": "min",
+          "condition": {
+            "address": "0x0052",
+            "min": 1
+          }
+        },
+        {
+          "address": "0x0045",
+          "value": 20,
+          "label": "老家钢板永久加固（触发铁锹后永不褪回砖墙）",
+          "mode": "ifNonZero",
+          "condition": {
+            "address": "0x0068",
+            "equals": 128
+          }
+        },
+        {
+          "address": "0x0101",
+          "value": 96,
+          "label": "P1 满级三星穿钢火力",
+          "mode": "min",
+          "condition": {
+            "address": "0x0068",
+            "equals": 128
+          }
+        },
+        {
+          "address": "0x0102",
+          "value": 96,
+          "label": "P2 满级三星穿钢火力",
+          "mode": "min",
+          "condition": {
+            "address": "0x0052",
+            "min": 1
+          }
+        }
+      ],
+      "controls": [
+        {
+          "player": "1P",
+          "move": "WASD（单人时方向键亦可）",
+          "fire": "J / K / 空格",
+          "extra": "Enter 开始 / Left Shift 选择"
+        },
+        {
+          "player": "2P",
+          "move": "方向键",
+          "fire": "右Shift / / / . / Numpad 1·2",
+          "extra": "支持双蓝牙手柄即插即用"
+        }
+      ],
+      "tips": "标题页按 Left Shift 切换 1P / 2P / Construction 自建关卡；按 Enter 进入选关后可用 J/K 键自由跳关（1–35 关）。"
+    },
+    {
+      "id": "tank-1990",
+      "title": "90 坦克",
+      "englishTitle": "Tank 1990",
+      "category": "fc",
+      "runtime": "nes",
+      "year": 1990,
+      "developer": "Yanshan / Classic FC",
+      "playersBadge": "1–2P 合作",
+      "summary": "童年红白机合卡最火神作：新增手枪直接满星、轮船渡河、敌军抢吃道具与 14 套可自选强化开局配置。",
+      "aspectRatio": [
+        4,
+        3
+      ],
+      "stageSize": [
+        256,
+        240
+      ],
+      "originalFile": "editions/tank-1990/original.nes",
+      "godFile": null,
+      "originalSHA256": "ec453e7e3cc1d49d11d5860ced7f9e1235e2c7d33927bd6073b631754dc08dbb",
+      "godSHA256": null,
+      "sourceNote": "Original Tank 1990 (Ch) iNES ROM (Mapper 0 NROM, 32KB PRG / 8KB CHR, CRC32 86d9aa5d)",
+      "godModeDescription": "P1/P2 无限生命（锁定 9 命，单人模式不误刷 P2）+ 永久头盔无敌护盾 + 满级三星穿钢炮 + 吃铁锹老家永久钢板加固",
+      "nesCheats": [
+        {
+          "address": "0x0051",
+          "value": 9,
+          "label": "P1 无限生命",
+          "mode": "ifNonZero",
+          "condition": {
+            "address": "0x0068",
+            "equals": 128
+          }
+        },
+        {
+          "address": "0x0052",
+          "value": 9,
+          "label": "P2 无限生命",
+          "mode": "ifNonZero",
+          "condition": {
+            "address": "0x0068",
+            "equals": 128
+          }
+        },
+        {
+          "address": "0x0089",
+          "value": 10,
+          "label": "P1 永久无敌护盾",
+          "mode": "min",
+          "condition": {
+            "address": "0x0068",
+            "equals": 128
+          }
+        },
+        {
+          "address": "0x008A",
+          "value": 10,
+          "label": "P2 永久无敌护盾",
+          "mode": "min",
+          "condition": {
+            "address": "0x0052",
+            "min": 1
+          }
+        },
+        {
+          "address": "0x0045",
+          "value": 20,
+          "label": "老家钢板永久加固（触发铁锹后永不褪回砖墙）",
+          "mode": "ifNonZero",
+          "condition": {
+            "address": "0x0068",
+            "equals": 128
+          }
+        },
+        {
+          "address": "0x0101",
+          "value": 96,
+          "label": "P1 满级三星穿钢火力",
+          "mode": "min",
+          "condition": {
+            "address": "0x0068",
+            "equals": 128
+          }
+        },
+        {
+          "address": "0x0102",
+          "value": 96,
+          "label": "P2 满级三星穿钢火力",
+          "mode": "min",
+          "condition": {
+            "address": "0x0052",
+            "min": 1
+          }
+        }
+      ],
+      "controls": [
+        {
+          "player": "1P",
+          "move": "WASD（单人时方向键亦可）",
+          "fire": "J / K / 空格",
+          "extra": "Enter 开始 / Left Shift 选择"
+        },
+        {
+          "player": "2P",
+          "move": "方向键",
+          "fire": "右Shift / / / . / Numpad 1·2",
+          "extra": "支持双蓝牙手柄即插即用"
+        }
+      ],
+      "tips": "相比 1985 原版新增手枪（一键升满星）与轮船（水上通行+多挡一发炮弹），敌军也会抢吃道具破坏老家，务必优先抢占！"
+    },
+    {
+      "id": "fc-extra-missile-tank",
+      "title": "导弹坦克",
+      "englishTitle": "Missile Tank",
+      "category": "fc",
+      "runtime": "nes",
+      "year": 1990,
+      "developer": "Classic FC Enhanced",
+      "playersBadge": "1–2P 合作",
+      "summary": "红白机经典 90 坦克火力魔改版：高速连发导弹炮弹、重构地形布局与高密度敌军攻势，爽感拉满。",
+      "aspectRatio": [
+        4,
+        3
+      ],
+      "stageSize": [
+        256,
+        240
+      ],
+      "originalFile": "editions/fc-extra-missile-tank/original.nes",
+      "godFile": null,
+      "originalSHA256": "97556d5969b859f4229c96f8b5c88f01f5bdfd4306df713f99f81cfc808f06c4",
+      "godSHA256": null,
+      "sourceNote": "Original Missile Tank (Ch) iNES ROM (Mapper 0 NROM, 32KB PRG / 8KB CHR, CRC32 c0cfa0cc)",
+      "godModeDescription": "P1/P2 无限生命（锁定 9 命，单人模式不误刷 P2）+ 永久头盔无敌护盾 + 满级三星穿钢炮 + 吃铁锹老家永久钢板加固",
+      "nesCheats": [
+        {
+          "address": "0x0051",
+          "value": 9,
+          "label": "P1 无限生命",
+          "mode": "ifNonZero",
+          "condition": {
+            "address": "0x0068",
+            "equals": 128
+          }
+        },
+        {
+          "address": "0x0052",
+          "value": 9,
+          "label": "P2 无限生命",
+          "mode": "ifNonZero",
+          "condition": {
+            "address": "0x0068",
+            "equals": 128
+          }
+        },
+        {
+          "address": "0x0089",
+          "value": 10,
+          "label": "P1 永久无敌护盾",
+          "mode": "min",
+          "condition": {
+            "address": "0x0068",
+            "equals": 128
+          }
+        },
+        {
+          "address": "0x008A",
+          "value": 10,
+          "label": "P2 永久无敌护盾",
+          "mode": "min",
+          "condition": {
+            "address": "0x0052",
+            "min": 1
+          }
+        },
+        {
+          "address": "0x0045",
+          "value": 20,
+          "label": "老家钢板永久加固（触发铁锹后永不褪回砖墙）",
+          "mode": "ifNonZero",
+          "condition": {
+            "address": "0x0068",
+            "equals": 128
+          }
+        },
+        {
+          "address": "0x0101",
+          "value": 96,
+          "label": "P1 满级三星穿钢火力",
+          "mode": "min",
+          "condition": {
+            "address": "0x0068",
+            "equals": 128
+          }
+        },
+        {
+          "address": "0x0102",
+          "value": 96,
+          "label": "P2 满级三星穿钢火力",
+          "mode": "min",
+          "condition": {
+            "address": "0x0052",
+            "min": 1
+          }
+        }
+      ],
+      "controls": [
+        {
+          "player": "1P",
+          "move": "WASD（单人时方向键亦可）",
+          "fire": "J / K / 空格",
+          "extra": "Enter 开始 / Left Shift 选择"
+        },
+        {
+          "player": "2P",
+          "move": "方向键",
+          "fire": "右Shift / / / . / Numpad 1·2",
+          "extra": "支持双蓝牙手柄即插即用"
+        }
+      ],
+      "tips": "继承 90 坦克全部强化道具并大幅提升炮弹初速，双人配合左右包抄防守老鹰体验极佳。"
+    },
+    {
+      "id": "fc-extra-iron-tank",
+      "title": "钢铁坦克：诺曼底登陆",
+      "englishTitle": "Iron Tank: The Invasion of Normandy",
+      "category": "fc",
+      "runtime": "nes",
+      "year": 1988,
+      "developer": "SNK",
+      "playersBadge": "1P 战役",
+      "summary": "SNK 1988 年 FC 俯视角重装坦克战争名作：八向炮塔旋转、多路线战略推进、特殊炮弹切换与巨型 Boss 战。",
+      "aspectRatio": [
+        4,
+        3
+      ],
+      "stageSize": [
+        256,
+        240
+      ],
+      "originalFile": "editions/fc-extra-iron-tank/original.nes",
+      "godFile": null,
+      "originalSHA256": "e219538626a929b5b6c570b9b2d9843afba171d3032de0bd3122f38077a71184",
+      "godSHA256": null,
+      "sourceNote": "Original SNK 1988 Iron Tank (USA) iNES ROM (Mapper 1 MMC1, 128KB PRG / 128KB CHR, CRC32 4dd76f54)",
+      "godModeDescription": "无限生命（锁定 9 命）+ 满装甲血量不死 + 全套 V/F/B/L 特种穿甲与爆破弹无限弹药",
+      "nesCheats": [
+        {
+          "address": "0x01D1",
+          "value": 9,
+          "label": "P1 无限生命",
+          "mode": "min"
+        },
+        {
+          "address": "0x0306",
+          "value": 32,
+          "label": "P1 满装甲无敌血量",
+          "mode": "min"
+        },
+        {
+          "address": "0x0039",
+          "value": 37,
+          "label": "无限 V 型特种炮弹",
+          "mode": "min"
+        },
+        {
+          "address": "0x003A",
+          "value": 37,
+          "label": "无限 F 型特种炮弹",
+          "mode": "min"
+        },
+        {
+          "address": "0x003B",
+          "value": 37,
+          "label": "无限 B 型特种炮弹",
+          "mode": "min"
+        },
+        {
+          "address": "0x003C",
+          "value": 37,
+          "label": "无限 L 型特种炮弹",
+          "mode": "min"
+        }
+      ],
+      "controls": [
+        {
+          "player": "1P",
+          "move": "WASD / 方向键",
+          "fire": "J (机枪) / K (主炮)",
+          "extra": "Enter 暂停与切换特种炮弹 / Left Shift 地图"
+        }
+      ],
+      "tips": "游戏中按 Enter 打开装备界面，可自由切换标准弹与 V/F/B/L 四种特种重炮，并选择诺曼底多条进攻路线。"
+    },
+    {
+      "id": "tank-2010",
+      "title": "坦克大战 2010",
+      "englishTitle": "Tank 2010",
+      "category": "campaign",
+      "runtime": "swf",
+      "year": 2010,
+      "developer": "4399 / Classic Flash Studio",
+      "playersBadge": "1–2P 合作",
+      "summary": "4399 时代人气最高的经典红白机高清重制坦克闯关大作，保留守卫老鹰与双人同屏协作，加入护甲耐久、蓄力巨炮与丰富道具升级。",
+      "aspectRatio": [
+        67,
+        45
+      ],
+      "stageSize": [
+        670,
+        450
+      ],
+      "originalFile": "editions/tank-2010/original.swf",
+      "godFile": "editions/tank-2010/god.swf",
+      "originalSHA256": "228c0034f7fa8d0c213f07026113a9dca1e5d66b751f3cdba98e04784be59bde",
+      "godSHA256": "f64cf9e484bedad7a1e0dcef3867ff5301e5c463ee9e5f0f382b27732424f390",
+      "sourceNote": "Original Flash 8 AVM1 SWF (670x450 @ 30fps, 376 KB); god.swf patches 4 exact AVM1 bytes in Sprite(339) tag 253 (zeroes tank0.armor -= p_damage[i], tank0.armor--, and reg1/reg2 lives--).",
+      "godModeDescription": "无限护甲 + 无限生命（精准修补玩家坦克护甲与生命扣减字节码，敌方坦克与砖墙受击判定 100% 保持原版）",
+      "nesCheats": [],
+      "controls": [
+        {
+          "player": "1P",
+          "move": "WASD 或 方向键",
+          "fire": "空格 / J",
+          "extra": "按住开火键可触发蓄力炮"
+        },
+        {
+          "player": "2P",
+          "move": "方向键 (双人模式)",
+          "fire": "Enter / 小键盘 0",
+          "extra": "支持双蓝牙手柄映射"
+        }
+      ],
+      "tips": "优先守住底部老鹰基地，拾取战场掉落的护盾、生命与火力升级道具可快速清场。"
+    },
+    {
+      "id": "awesome-tanks-2",
+      "title": "绝地坦克 2",
+      "englishTitle": "Awesome Tanks 2",
+      "category": "campaign",
+      "runtime": "swf",
+      "year": 2012,
+      "developer": "Alexander Gette (Emit)",
+      "playersBadge": "1P 闯关升级",
+      "summary": "全面进化的续作旗舰：新增电磁炮、等离子炮、地雷、火焰灼烧与全新敌方坦克兵种，更爽快的打击感与 15 关高能战役外加自定义关卡编辑器。",
+      "aspectRatio": [
+        1,
+        1
+      ],
+      "stageSize": [
+        600,
+        600
+      ],
+      "originalFile": "editions/awesome-tanks-2/original.swf",
+      "godFile": "editions/awesome-tanks-2/god.swf",
+      "originalSHA256": "1b14a3c0f7b5f4879cde78df09dd33ed49c7d907640af46c6273720f3c736de5",
+      "godSHA256": "463ddeb72a9c6058637c6bb8873df5b3c593e5056bc410a31bc15bf2170f72c1",
+      "sourceNote": "Original Flash 12 AVM2 SWF (Kongregate unlocked release, 600x600 @ 59fps, 7.0 MB); god.swf patches 8 exact AVM2 bytes in playerJeepController.BulletHit and playerJeepController.processOnFire.",
+      "godModeDescription": "全免疫无敌装甲（同时将炮弹受击 BulletHit 与喷火灼烧 processOnFire 伤害归零，完整保留特效音效与敌方受击判定）",
+      "nesCheats": [],
+      "controls": [
+        {
+          "player": "1P",
+          "move": "WASD 或 方向键",
+          "fire": "鼠标瞄准 + 左键射击",
+          "extra": "数字键 1–9 / 滚轮切武器，空格布雷，P 暂停"
+        }
+      ],
+      "tips": "2 代敌方新增喷火坦克与追踪导弹炮塔，无敌版已同步免疫火焰持续灼烧；原版建议尽早解锁火焰喷射器或激光炮穿墙清敌。"
+    },
+    {
+      "id": "bubble-tanks-1",
+      "title": "泡泡坦克 1",
+      "englishTitle": "Bubble Tanks",
+      "category": "campaign",
+      "runtime": "swf",
+      "year": 2007,
+      "developer": "Hero Interactive",
+      "playersBadge": "1P 进化闯关",
+      "summary": "泡泡坦克开山之作：在纯白气泡世界中自由探索、吞噬泡泡不断进化炮塔与装甲，迎战巨型泡泡 Boss。",
+      "aspectRatio": [
+        5,
+        4
+      ],
+      "stageSize": [
+        500,
+        400
+      ],
+      "originalFile": "editions/bubble-tanks-1/original.swf",
+      "godFile": "editions/bubble-tanks-1/god.swf",
+      "originalSHA256": "533db191718656a05ccb63853e507e4614d0cfd574f21974378ca4b99009c3ee",
+      "godSHA256": "88a0ebc8f0617ecbb5e57a5116994c15afe82c933f7bef639538232773eb93b8",
+      "sourceNote": "Original Flash 8 AVM1 SWF (500x400 @ 60fps, Hero Interactive / Newgrounds release)",
+      "godModeDescription": "绝对无敌装甲（AVM1 字节码补丁：AvatarHit 撞击扣血倍率 3→0，CheckBulletCollision 子弹扣血 Subtract→Pop，完整保留吞噬进化与敌人伤害）",
+      "nesCheats": [],
+      "controls": [
+        {
+          "player": "1P",
+          "move": "WASD 或 方向键",
+          "fire": "鼠标瞄准 + 左键射击",
+          "extra": "空格键 暂停 / 查看进化状态"
+        }
+      ],
+      "tips": "击败敌人后迅速吞噬散落的能量泡泡可升级进化形态；越往气泡世界外围敌人越强，善用环形走位风筝敌群。"
+    },
+    {
+      "id": "bubble-tanks-2",
+      "title": "泡泡坦克 2",
+      "englishTitle": "Bubble Tanks 2",
+      "category": "campaign",
+      "runtime": "swf",
+      "year": 2008,
+      "developer": "Hero Interactive",
+      "playersBadge": "1P 分支进化",
+      "summary": "系列人气巅峰：引入多分支自由进化树、无人机/护盾/地雷/吸血炮等特色武装，以及史诗级气泡空间探索。",
+      "aspectRatio": [
+        5,
+        4
+      ],
+      "stageSize": [
+        500,
+        400
+      ],
+      "originalFile": "editions/bubble-tanks-2/original.swf",
+      "godFile": "editions/bubble-tanks-2/god.swf",
+      "originalSHA256": "927f6cb37d92c3b5e528e06a39ae5956bb815faf57ec6ccbec180078ee32919a",
+      "godSHA256": "f1008c9fb03e36f95f1ac39944e52d0f9cf768ae21a088f0dfccdca1d6448e6f",
+      "sourceNote": "Original Flash 8 AVM1 SWF (500x400 @ 55fps, Hero Interactive / Armor Games release)",
+      "godModeDescription": "绝对无敌装甲（AVM1 字节码补丁：AvatarHit 扣血倍率 3→0，CheckBulletCollision 子弹扣血 Subtract→Pop，完整保留全部分支进化路线）",
+      "nesCheats": [],
+      "controls": [
+        {
+          "player": "1P",
+          "move": "WASD 或 方向键",
+          "fire": "鼠标左键 主武器 / 右键或空格 副武器技能",
+          "extra": "P 暂停 / E 进化菜单"
+        }
+      ],
+      "tips": "每次集满泡泡可从两条以上分支中自由选择进化方向（重炮、速射、无人机、护盾或吸血系），随时可回退重组流派。"
+    },
+    {
+      "id": "bubble-tanks-arenas",
+      "title": "泡泡坦克竞技场",
+      "englishTitle": "Bubble Tanks Arenas",
+      "category": "campaign",
+      "runtime": "swf",
+      "year": 2010,
+      "developer": "Hero Interactive",
+      "playersBadge": "1P 竞技场自定义",
+      "summary": "AS3 引擎全面进化：支持自由拼装自定义战车与海量竞技场波次挑战，爽快弹幕与 Boss 战全面升级。",
+      "aspectRatio": [
+        11,
+        9
+      ],
+      "stageSize": [
+        550,
+        450
+      ],
+      "originalFile": "editions/bubble-tanks-arenas/original.swf",
+      "godFile": "editions/bubble-tanks-arenas/god.swf",
+      "originalSHA256": "31429e44a3d47ef74cd2fd55cfe0a311e0280504c1f349761d12d529a82a70f0",
+      "godSHA256": "1e25170fae577fb049a836ba8db55fa0ccb0f81e17ce64f38b57e79961e0acb8",
+      "sourceNote": "Original Flash 10 AVM2/AS3 SWF (550x450 @ 50fps, Hero Interactive / Armor Games release)",
+      "godModeDescription": "绝对无敌装甲（AVM2 ABC 尾部跳板补丁：_-Qo.Damage 检测 objData.intType == 1 时直接 returnvoid，玩家零伤而敌军正常受击）",
+      "nesCheats": [],
+      "controls": [
+        {
+          "player": "1P",
+          "move": "WASD 或 方向键",
+          "fire": "鼠标左键 主武器 / 空格键 特殊技能",
+          "extra": "P 暂停 / 战车编辑器支持鼠标拖拽拼装"
+        }
+      ],
+      "tips": "在 Arena 模式下完成每波挑战可解锁高阶武器部件；利用自定义战车编辑器打造专属泡泡战舰。"
+    },
+    {
+      "id": "tank-trouble",
+      "title": "坦克动荡",
+      "englishTitle": "Tank Trouble",
+      "category": "maze",
+      "runtime": "swf",
+      "year": 2007,
+      "developer": "Mads Purup (Subterranean)",
+      "playersBadge": "1–3P 迷宫对战",
+      "summary": "经典迷宫子弹反弹对战坦克：支持单人挑战 Laika 智能 AI，或 2P/3P 同机激战，激光、散弹、追踪导弹与死亡射线随机刷新。",
+      "aspectRatio": [
+        712,
+        490
+      ],
+      "stageSize": [
+        712,
+        490
+      ],
+      "originalFile": "editions/tank-trouble/original.swf",
+      "godFile": "editions/tank-trouble/god.swf",
+      "originalSHA256": "8f30b15e2bbcb0aaea78dd7c74b1c9527ffc37bdff5c91dd3fab75c47b1a135e",
+      "godSHA256": "59bbb1b75588fe61eb89b64d66bc7e2209cc8701d1831bf7c2621d087a97c0d4",
+      "sourceNote": "Original Flash 8 AVM1 SWF (zero external URLs, offline self-contained)",
+      "godModeDescription": "1P 无敌护盾（拦截 destroyTank 对 tank0 的销毁判定，免疫反弹子弹、激光、导弹与自伤）",
+      "nesCheats": [],
+      "controls": [
+        {
+          "player": "1P",
+          "move": "方向键 (↑↓←→)",
+          "fire": "M",
+          "extra": "支持蓝牙手柄左摇杆/十字键"
+        },
+        {
+          "player": "2P",
+          "move": "E / S / D / F",
+          "fire": "Q",
+          "extra": "支持 2P 蓝牙手柄"
+        },
+        {
+          "player": "3P",
+          "move": "鼠标移动",
+          "fire": "鼠标左键",
+          "extra": "三人大乱斗模式"
+        }
+      ],
+      "tips": "子弹在迷宫墙壁上可多次反弹且会误伤自己；拾取问号箱可获得激光瞄准、加特林、追踪导弹、破片炸弹与穿墙死亡射线。"
+    },
+    {
+      "id": "maze-wii-tanks",
+      "title": "Wii 坦克 Flash 版",
+      "englishTitle": "Wii Tanks! Flash Edition",
+      "category": "maze",
+      "runtime": "swf",
+      "year": 2008,
+      "developer": "Wii Tanks Flash Tribute",
+      "playersBadge": "1P 迷宫战术",
+      "summary": "经典 Wii Play 坦克大战 Flash 还原版：在木箱迷宫中利用反弹炮弹与定时地雷伏击各色敌军坦克，步步为营突破多道战术关卡。",
+      "aspectRatio": [
+        16,
+        9
+      ],
+      "stageSize": [
+        800,
+        448
+      ],
+      "originalFile": "editions/maze-wii-tanks/original.swf",
+      "godFile": "editions/maze-wii-tanks/god.swf",
+      "originalSHA256": "3e668532298c44a051590b1f5292ec8857cd9575f4a036bc3cd853a5f4a98b18",
+      "godSHA256": "7fbe7b096b6b00b6c96c312f199bf855f49a7c7b6b408ca3c3bfbc915c5cbedf",
+      "sourceNote": "Original Flash 9 AVM1 SWF (FWS uncompressed, offline self-contained)",
+      "godModeDescription": "玩家坦克绝对无敌（修改 player_CheckDeath 销毁阈值，免疫一切敌军炮弹与地雷爆炸）",
+      "nesCheats": [],
+      "controls": [
+        {
+          "player": "1P",
+          "move": "WASD 或 方向键",
+          "fire": "鼠标瞄准 + 左键开火",
+          "extra": "空格键埋设地雷"
+        }
+      ],
+      "tips": "炮弹经墙壁反弹一次后可绕过掩体精准击杀隐蔽敌军；用空格在拐角埋设地雷可炸毁巡逻坦克与脆弱木箱。"
+    },
+    {
+      "id": "maze-super-tank",
+      "title": "超级坦克",
+      "englishTitle": "SuperTank",
+      "category": "maze",
+      "runtime": "swf",
+      "year": 2008,
+      "developer": "Classic Flash Arcade",
+      "playersBadge": "1P 竞技场激战",
+      "summary": "经典 Flash 俯视竞技场坦克射击大作：穿梭重重火力封锁线，迎战多波装甲部队与巨型钢铁 Boss。",
+      "aspectRatio": [
+        565,
+        300
+      ],
+      "stageSize": [
+        565,
+        300
+      ],
+      "originalFile": "editions/maze-super-tank/original.swf",
+      "godFile": "editions/maze-super-tank/god.swf",
+      "originalSHA256": "638a9733b0e22ed8993d37bd4c1eab7836075bf013b4a6809a5afb19dcf9c2cc",
+      "godSHA256": "6bc7ad60e3b897abb333e28a448c30ca1e37f162466bf82f0ff34e5c8a4c6462",
+      "sourceNote": "Original Flash 8 AVM1 SWF (offline self-contained)",
+      "godModeDescription": "无限装甲无敌版（跳过 hurt() 扣血与 die() 失败函数体，血量恒定 100%）",
+      "nesCheats": [],
+      "controls": [
+        {
+          "player": "1P",
+          "move": "WASD 或 方向键",
+          "fire": "鼠标瞄准 + 左键射击",
+          "extra": "支持手柄移动"
+        }
+      ],
+      "tips": "保持高速机动躲避密集弹幕，优先清除两侧炮台后再集中火力击破巨型 Boss 装甲。"
+    },
+    {
+      "id": "indestructotank-1",
+      "title": "毁灭坦克 1",
+      "englishTitle": "IndestructoTank!",
+      "category": "ballistics",
+      "runtime": "swf",
+      "year": 2007,
+      "developer": "Antony Lavelle / Armor Games",
+      "playersBadge": "1P",
+      "summary": "Armor Games 经典反套路爆破神作：你的坦克刀枪不入，故意挨炸飞上高空连踩战机与直升机，打出惊天连击！",
+      "aspectRatio": [
+        6,
+        5
+      ],
+      "stageSize": [
+        600,
+        500
+      ],
+      "originalFile": "editions/indestructotank-1/original.swf",
+      "godFile": "editions/indestructotank-1/god.swf",
+      "originalSHA256": "0423c352152a5bdf639cf5ba9171ceb8df12b310d50a9a9914f20fdd04aa0bbc",
+      "godSHA256": "e88f42fd749203dfea342b6b4f2fc3743b55b5a721f18f8b4bd0e27dace9e3f2",
+      "sourceNote": "Original Armor Games SWF",
+      "godModeDescription": "无限燃料（AVM1 字节码将每帧燃料扣减 Push f64:0.25 原位归零，永不耗油）",
+      "nesCheats": [],
+      "controls": [
+        {
+          "player": "1P",
+          "move": "左右方向键",
+          "fire": "被动受击弹射",
+          "extra": "空格/回车开始"
+        }
+      ],
+      "tips": "尽量让炸弹落到车底正下方，垂直弹射后左右调整落点连续踩爆敌机。"
+    },
+    {
+      "id": "indestructotank-2",
+      "title": "毁灭坦克 2",
+      "englishTitle": "IndestructoTank! 2",
+      "category": "ballistics",
+      "runtime": "swf",
+      "year": 2008,
+      "developer": "Antony Lavelle / Armor Games",
+      "playersBadge": "1P",
+      "summary": "全面进化的续作：新增任务升级树、多种军机与核弹连环爆破，冲向平流层冲击最高连击纪录！",
+      "aspectRatio": [
+        6,
+        5
+      ],
+      "stageSize": [
+        600,
+        500
+      ],
+      "originalFile": "editions/indestructotank-2/original.swf",
+      "godFile": "editions/indestructotank-2/god.swf",
+      "originalSHA256": "a8de8f6341ec3116632fe48885adcea559d7e87ac9c5baa3df3ede04b0d6dc91",
+      "godSHA256": "72cc4e056b99859f937ac3f4b8e56b8969e68f9a7186bae07108557ba32c76bf",
+      "sourceNote": "Original Armor Games SWF",
+      "godModeDescription": "无限燃料（AVM1 字节码将每帧燃料扣减 Push f64:0.8 原位归零，畅玩冲天连击）",
+      "nesCheats": [],
+      "controls": [
+        {
+          "player": "1P",
+          "move": "左右方向键 / A D",
+          "fire": "被动受击弹射",
+          "extra": "鼠标点击升级"
+        }
+      ],
+      "tips": "先升级燃料与引擎解锁高速推进，无敌模式下可无限续航刷新全连击成就。"
+    },
+    {
+      "id": "indestructotank-ae",
+      "title": "毁灭坦克 周年版",
+      "englishTitle": "IndestructoTank! AE",
+      "category": "ballistics",
+      "runtime": "swf",
+      "year": 2009,
+      "developer": "Antony Lavelle / Armor Games",
+      "playersBadge": "1P",
+      "summary": "AS3 引擎重制的周年典藏版：60fps 丝滑物理弹射、全新太空/沙漠战区与更狂暴的空中连踩体验。",
+      "aspectRatio": [
+        80,
+        67
+      ],
+      "stageSize": [
+        400,
+        335
+      ],
+      "originalFile": "editions/indestructotank-ae/original.swf",
+      "godFile": "editions/indestructotank-ae/god.swf",
+      "originalSHA256": "0650d1f287f1fcd007c1135aa3bb624ba2fb4bbec5bf1cc681c066131a07f126",
+      "godSHA256": "c52d53822a9f023223ddefcb7da497c29421b8ac68851f3e94f7f1daadf4d60d",
+      "sourceNote": "Original Armor Games SWF",
+      "godModeDescription": "无限燃料（AVM2 DoABC 将 fuel 的 decrement 0x93 原位替换为 nop 0x02）",
+      "nesCheats": [],
+      "controls": [
+        {
+          "player": "1P",
+          "move": "左右方向键 / A D",
+          "fire": "被动受击弹射",
+          "extra": "鼠标点击菜单"
+        }
+      ],
+      "tips": "周年版物理弹性更强，利用连续斜向踩机可一路跃升至外太空高度。"
+    },
+    {
+      "id": "ballistics-power-tank",
+      "title": "重装火力坦克",
+      "englishTitle": "Power Tank",
+      "category": "ballistics",
+      "runtime": "swf",
+      "year": 2008,
+      "developer": "Armor Games",
+      "playersBadge": "1P",
+      "summary": "高节奏横版抛物线炮击坦克：精准调节仰角与炮口初速，轰碎敌军堡垒、导弹车与武装直升机。",
+      "aspectRatio": [
+        6,
+        5
+      ],
+      "stageSize": [
+        600,
+        500
+      ],
+      "originalFile": "editions/ballistics-power-tank/original.swf",
+      "godFile": "editions/ballistics-power-tank/god.swf",
+      "originalSHA256": "2cef3ed6ce0a33b4e0a1d63a702bb1549f1a31940c52b9be58fe51b2b39ca9eb",
+      "godSHA256": "416bb1595766a6cf1558ba8cddcda3f3b7fd7cb62d60eddad2ab7581d4c65d19",
+      "sourceNote": "Original Armor Games SWF",
+      "godModeDescription": "无限生命（AVM1 将 _root.lives-- 递减指令 0x51 原位替换为无副作用保栈 0x4A）",
+      "nesCheats": [],
+      "controls": [
+        {
+          "player": "1P",
+          "move": "A / D 或 左右方向键",
+          "fire": "鼠标瞄准 + 左键开火",
+          "extra": "1-4 切换弹药"
+        }
+      ],
+      "tips": "利用地形高差与抛物线弹道打击掩体后方的敌方炮台。"
+    },
+    {
+      "id": "ballistics-big-battle-tanks",
+      "title": "大坦克抛物线炮战",
+      "englishTitle": "Big Battle Tanks",
+      "category": "ballistics",
+      "runtime": "swf",
+      "year": 2010,
+      "developer": "Armor Games",
+      "playersBadge": "1–2P 回合对战",
+      "summary": "经典 2D 抛物线弹道炮击坦克大战：调节仰角、力度与风向，选购重炮、子母弹与核弹轰平敌方阵地。",
+      "aspectRatio": [
+        4,
+        3
+      ],
+      "stageSize": [
+        640,
+        480
+      ],
+      "originalFile": "editions/ballistics-big-battle-tanks/original.swf",
+      "godFile": "editions/ballistics-big-battle-tanks/god.swf",
+      "originalSHA256": "882cf3d2f6129cd92190b63b75afe59210c37dad26e01909a2652ef158d62f8d",
+      "godSHA256": "1947b0b5c693b20d79a4e7cdd23b9d0125802a0aaf681be2c8f4e81bdca065e5",
+      "sourceNote": "Original Armor Games SWF",
+      "godModeDescription": "玩家坦克无敌（AVM2 DoABC 将 _playerInfo.health -= damage 的 getlocal_1 + subtract 原位替换为 nop; nop，敌方照常受击）",
+      "nesCheats": [],
+      "controls": [
+        {
+          "player": "1P / 2P",
+          "move": "A / D 或 鼠标调节仰角与力度",
+          "fire": "空格 / 鼠标点击 Fire",
+          "extra": "战间商店选购重型弹药"
+        }
+      ],
+      "tips": "先观察顶部风速标尺再设定仰角与蓄力，无敌模式下可放心近距试射高爆弹与核弹。"
+    },
+    {
+      "id": "bonus-m10-bubble-tanks-td",
+      "title": "泡泡坦克塔防 1.5",
+      "englishTitle": "Bubble Tanks Tower Defense 1.5",
+      "category": "ballistics",
+      "runtime": "swf",
+      "year": 2010,
+      "developer": "Hero Interactive",
+      "playersBadge": "1P 塔防策略",
+      "summary": "泡泡坦克宇宙经典策略塔防：建造、合并与进化多阶泡泡炮塔，在复杂地形中拦截海量泡泡敌坦波次。",
+      "aspectRatio": [
+        13,
+        11
+      ],
+      "stageSize": [
+        650,
+        550
+      ],
+      "originalFile": "editions/bonus-m10-bubble-tanks-td/original.swf",
+      "godFile": "editions/bonus-m10-bubble-tanks-td/god.swf",
+      "originalSHA256": "0951a32408f09eba92c576bb58f6880f60b5568f9fcd2d3f573aec405edd7a69",
+      "godSHA256": "4a3141efdf9962e756c3fbfa5bd0500e5b0773f9aa5ecc0acb2d86a62ac19c6c",
+      "sourceNote": "Original Flash 10 AVM2 SWF (Armor Games / Hero Interactive, 650x550 @ 50fps)",
+      "godModeDescription": "无限生命无敌版（AVM2 单字节修补 Main.EnemyFinished 中的 LIVES decrement 为 nop，漏怪不扣命）",
+      "nesCheats": [],
+      "controls": [
+        {
+          "player": "1P",
+          "move": "鼠标选点建造与升级炮塔",
+          "fire": "炮塔自动索敌开火 / 空格提前发波",
+          "extra": "点击已有炮塔可升级、合并或切换目标优先级"
+        }
+      ],
+      "tips": "善用炮塔合并与进化树提升火力密度；在拐角处布置减速与范围炮塔可大幅提升清怪效率。"
+    }
+  ]
+}
