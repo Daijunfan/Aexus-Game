@@ -1,0 +1,97 @@
+{
+  "id": "flash-brawlers",
+  "title": "4399 经典格斗打斗终极合集",
+  "subtitle": "Flash Brawlers",
+  "tagline": "从街头连打到双人擂台，六部原作随时开战。",
+  "editorialSummary": "闪客快打 2 至 5、拳皇 Wing 1.7 与死神 VS 火影 2.6 的离线 Flash 合集，配有战斗辅助与独立出招表。",
+  "releaseYear": 2006,
+  "version": "1.0.0",
+  "developer": "Andy Law、FlashWing、5Dplay 等原作团队",
+  "category": "arcadeAction",
+  "playersBadge": "1–2 人",
+  "frameRateBadge": "30–35 fps",
+  "engineBadge": "Flash SWF · Ruffle · WebKit",
+  "controllerSupport": true,
+  "accentHex": "#FA794E",
+  "secondaryAccentHex": "#E7E2D1",
+  "heroPaletteHexes": [
+    "#15171B",
+    "#3F292D",
+    "#FA794E",
+    "#E7E2D1"
+  ],
+  "appBundleName": "Flash Brawlers.app",
+  "bundleIdentifier": "com.oldgames.flashbrawlers",
+  "cliExecutableName": "flash-brawlers",
+  "packageScript": "scripts/package_app.sh",
+  "coverImage": "OriginalPlayer/movies/cf3/cover.png",
+  "heroImage": "OriginalPlayer/movies/wing/cover.png",
+  "screenshots": [
+    "assets/lobby.png",
+    "OriginalPlayer/movies/cf2/cover.png",
+    "OriginalPlayer/movies/cf3/cover.png",
+    "OriginalPlayer/movies/cf4/cover.png",
+    "OriginalPlayer/movies/cf5/cover.png",
+    "OriginalPlayer/movies/wing/cover.png",
+    "OriginalPlayer/movies/bvn/cover.png",
+    "assets/guide.png"
+  ],
+  "architectureHighlights": [
+    "六份可核验的原版 SWF",
+    "战中双向辅助开关",
+    "本地 Ruffle WASM 与独立非激活出招窗"
+  ],
+  "controls": [
+    {
+      "action": "P1 移动",
+      "keyboard": "W / A / S / D",
+      "controller": "手柄 1 十字键或左摇杆"
+    },
+    {
+      "action": "P2 移动",
+      "keyboard": "方向键",
+      "controller": "手柄 2 十字键或左摇杆"
+    },
+    {
+      "action": "出招",
+      "keyboard": "P1 J K L U I O · P2 小键盘 1–6",
+      "controller": "X A B Y LB RB"
+    }
+  ],
+  "cliExamples": [
+    "flash-brawlers list",
+    "flash-brawlers --self-test"
+  ],
+  "editions": [
+    {
+      "id": "cf2",
+      "title": "闪客快打 2",
+      "originalSHA256": "a5f7bd9cd230f22618a9cb02cae86cdf6b6e30bc1deba654599addd908416e76"
+    },
+    {
+      "id": "cf3",
+      "title": "闪客快打 3",
+      "originalSHA256": "2b38d831cdd1ce1a2b816564eb6806d3218b490710a84664f1fafed7785e4012"
+    },
+    {
+      "id": "cf4",
+      "title": "闪客快打 4",
+      "originalSHA256": "96468c4ba82d8d694cbe4512a12aebc469ba626abb087b5a0a02ba73e3e77f19"
+    },
+    {
+      "id": "cf5",
+      "title": "闪客快打 5",
+      "originalSHA256": "736ebd17e581d6e0122dca8887daeb0efbb78cc8f2bed1505198cb387b60f965"
+    },
+    {
+      "id": "wing",
+      "title": "拳皇 Wing 1.7",
+      "originalSHA256": "e5d4d22f29fed1fbd97c237c6b55daa83fa37c881e23531de66643546eac4bd8"
+    },
+    {
+      "id": "bvn",
+      "title": "死神 VS 火影 2.6",
+      "originalSHA256": "477528c6b6d8dd2076464b146548432c4b4e4263ea06a5be5b61686077b92b55"
+    }
+  ]
+}
