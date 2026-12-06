@@ -1,0 +1,82 @@
+{
+  "id": "fireboy-watergirl",
+  "title": "Fireboy & Watergirl",
+  "subtitle": "The Forest Temple (2009 Native macOS Remake)",
+  "tagline": "Master fire, water, and ancient stone mechanisms together across all 32 Forest Temple chambers.",
+  "editorialSummary": "Pure native Swift 6, Metal 120 Hz, CoreGraphics @2x Retina, and real-time AVAudioEngine DSP faithful remake of Oslo Albet's classic cooperative puzzle platformer Fireboy & Watergirl 1: The Forest Temple. Features carved mossy temple stonework, expressive Fireboy & Watergirl animations, simultaneous zero-ghosting WASD + Arrow Keys & dual gamepad co-op, rigid-body stone blocks, levers, parallel pressure buttons, moving platforms, wind shafts, SQLite WAL progress & Ghost replays, and the complete 32-chamber branching Forest Temple map.",
+  "releaseYear": 2009,
+  "version": "1.0.0",
+  "developer": "Oslo Albet (Native macOS Remake)",
+  "category": "cooperativePuzzle",
+  "playersBadge": "1–2 Players Co-Op",
+  "frameRateBadge": "120 Hz",
+  "engineBadge": "Swift 6 · Metal · CoreAudio DSP",
+  "controllerSupport": true,
+  "accentHex": "#FF5E1A",
+  "secondaryAccentHex": "#00C8FF",
+  "heroPaletteHexes": [
+    "#2E2912",
+    "#6B5F2E",
+    "#FF5E1A",
+    "#00C8FF"
+  ],
+  "appBundleName": "Fireboy and Watergirl.app",
+  "bundleIdentifier": "com.oldgames.fireboywatergirl",
+  "cliExecutableName": "fireboy-watergirl",
+  "packageScript": "scripts/package_app.sh",
+  "coverImage": "assets/cover.png",
+  "heroImage": "assets/hero.png",
+  "screenshots": [
+    "assets/shot1.png",
+    "assets/shot2.png",
+    "assets/shot3.png",
+    "assets/shot4.png"
+  ],
+  "architectureHighlights": [
+    "Deterministic 120 Hz dual-character physics with 80 ms coyote time, 100 ms jump buffer, variable short-hop cut, and smooth 45° / 26.57° carved stone slopes",
+    "Authentic @2x Retina (2560×1800) Forest Temple stonework, multi-wave lava/water/green-mud basins, faceted gems, and expressive Fireboy & Watergirl rigs with Metal 4-Rook RGSS scaling",
+    "Complete 32-chamber branching Forest Temple campaign (Hexagon Standard, Triangle Simultaneous, and Cut-Diamond Green Emerald vaults) verified by deterministic co-op simulation",
+    "Zero-allocation real-time AVAudioEngine DSP synthesizer with 16-bar rosewood marimba, kalimba, shakuhachi bamboo flute, tribal hand drums, stone cavern reverb, and 14 crisp SFX cues",
+    "Native C SQLite3 WAL persistence for 32-level A/B/C gem ranks, best clear times, settings, and deterministic RLE Ghost replays"
+  ],
+  "controls": [
+    {
+      "action": "Move Fireboy",
+      "keyboard": "← / → Arrow Keys",
+      "controller": "Player 1 Left Stick / D-Pad"
+    },
+    {
+      "action": "Jump Fireboy",
+      "keyboard": "↑ Arrow Key",
+      "controller": "Player 1 South Button (A / Cross)"
+    },
+    {
+      "action": "Move Watergirl",
+      "keyboard": "A / D",
+      "controller": "Player 2 Left Stick / D-Pad"
+    },
+    {
+      "action": "Jump Watergirl",
+      "keyboard": "W",
+      "controller": "Player 2 South Button (A / Cross)"
+    },
+    {
+      "action": "Instant Retry",
+      "keyboard": "R (or Space on Retry Tablet)",
+      "controller": "West Button (X / Square)"
+    },
+    {
+      "action": "Pause / Temple Map",
+      "keyboard": "Esc",
+      "controller": "Menu / Options Button"
+    }
+  ],
+  "cliExamples": [
+    "fireboy-watergirl verify-levels --json",
+    "fireboy-watergirl simulate --level showcase --json",
+    "fireboy-watergirl snapshot --scene all --out /tmp/fbwg_shots --scale 2",
+    "fireboy-watergirl render-icon --out /tmp/fbwg_icon.png --size 1024",
+    "fireboy-watergirl audio-check --json",
+    "fireboy-watergirl bench --frames 600 --render-frames 60 --json"
+  ]
+}
