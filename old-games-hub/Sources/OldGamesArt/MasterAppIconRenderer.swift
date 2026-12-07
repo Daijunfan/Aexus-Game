@@ -30,12 +30,22 @@ public enum MasterAppIconRenderer {
 
     // MARK: - Public Contract API
 
-    /// Renders the bespoke Apple Design Award / Apple Arcade-grade macOS squircle icon at arbitrary pixel size (16..1024+).
-    /// Features a sculpted deep obsidian-indigo anodized titanium squircle chassis, recessed warm brushed-ceramic control deck,
-    /// tactile 3D matte-crimson D-Pad, dual jewel-lit glass arcade buttons (sapphire & emerald), and a glowing recessed CRT
-    /// pixel-star visor with scanline refraction, perspective synth grid, and curved glass specular bevels.
+    /// Renders the unified Aexus-family pure black-and-white 'G' macOS squircle icon at arbitrary pixel size (16..2048).
+    /// Matches sibling Aexus suite icons (B/C/N/R/L): pure #000000 squircle (896x896 on 1024x1024 canvas with transparent corners)
+    /// and pure #FFFFFF stylized 'G' letterform with zero silver or metallic gradients.
     public static func renderIconCGImage(size: Int = 1024) -> CGImage {
         let targetSize = max(16, min(2048, size))
+
+        if let master = EmbeddedGIconData.masterCGImage {
+            if master.width == targetSize && master.height == targetSize {
+                return master
+            }
+            if let scaled = downsampleCGImage(master, to: targetSize) {
+                return scaled
+            }
+            return master
+        }
+
         // Supersample small Dock/Finder list sizes at 2x for crisp optical anti-aliasing
         let renderSize = targetSize <= 64 ? targetSize * 2 : targetSize
         let detailLevel = DetailLevel(targetPixelSize: targetSize)
