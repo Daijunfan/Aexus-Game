@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Read-only PopCap Asset & PvZ Fusion Composite Sprite/Audio Builder.
-Strictly reads /Users/djf/develop/CS/old-games/plants-vs-zombies/assets_orig/main.pak
+Strictly reads /Users/djf/develop/CS/Aexus-Game/plants-vs-zombies/assets_orig/main.pak
 in pure read-only mode ('rb') without ever writing a single byte outside pvz-fusion/.
 
 Generates:
@@ -38,8 +38,8 @@ except ImportError:
         os.execv(apple_py, [apple_py, *sys.argv])
     raise
 
-PAK_PATH = Path("/Users/djf/develop/CS/old-games/plants-vs-zombies/assets_orig/main.pak")
-PROPS_XML = Path("/Users/djf/develop/CS/old-games/plants-vs-zombies/assets_orig/properties/resources.xml")
+PAK_PATH = Path("/Users/djf/develop/CS/Aexus-Game/plants-vs-zombies/assets_orig/main.pak")
+PROPS_XML = Path("/Users/djf/develop/CS/Aexus-Game/plants-vs-zombies/assets_orig/properties/resources.xml")
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 OUT_MEDIA = PROJECT_ROOT / "Sources" / "FusionAssets" / "Resources" / "FusionMedia"

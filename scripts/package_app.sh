@@ -3,7 +3,7 @@ set -euo pipefail
 
 # ==============================================================================
 # PvZ Fusion — Native macOS arm64 Packager & Silent Installer
-# Conforms strictly to /Users/djf/develop/CS/old-games/OLD_GAMES_SPEC.md (Tier A & B)
+# Conforms strictly to /Users/djf/develop/CS/Aexus-Game/OLD_GAMES_SPEC.md (Tier A & B)
 # ==============================================================================
 
 SCRIPT_DIR="${0:A:h}"
