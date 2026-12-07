@@ -1,0 +1,2087 @@
+{
+  "damage": [
+    {
+      "sourceBodyOffset": 403598,
+      "sourceActionBodyOffset": 403132,
+      "localAmountOffset": 466,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=516/enemy1/event=2"
+    },
+    {
+      "sourceBodyOffset": 404272,
+      "sourceActionBodyOffset": 403132,
+      "localAmountOffset": 1140,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=516/enemy1/event=2"
+    },
+    {
+      "sourceBodyOffset": 407405,
+      "sourceActionBodyOffset": 406924,
+      "localAmountOffset": 481,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=516/enemy3/event=2"
+    },
+    {
+      "sourceBodyOffset": 409835,
+      "sourceActionBodyOffset": 406924,
+      "localAmountOffset": 2911,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=516/enemy3/event=2"
+    },
+    {
+      "sourceBodyOffset": 411075,
+      "sourceActionBodyOffset": 410594,
+      "localAmountOffset": 481,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=516/enemy2/event=2"
+    },
+    {
+      "sourceBodyOffset": 413505,
+      "sourceActionBodyOffset": 410594,
+      "localAmountOffset": 2911,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=516/enemy2/event=2"
+    },
+    {
+      "sourceBodyOffset": 414745,
+      "sourceActionBodyOffset": 414264,
+      "localAmountOffset": 481,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=516/enemy4/event=2"
+    },
+    {
+      "sourceBodyOffset": 417175,
+      "sourceActionBodyOffset": 414264,
+      "localAmountOffset": 2911,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=516/enemy4/event=2"
+    },
+    {
+      "sourceBodyOffset": 418362,
+      "sourceActionBodyOffset": 417896,
+      "localAmountOffset": 466,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=516/enemy5/event=2"
+    },
+    {
+      "sourceBodyOffset": 419036,
+      "sourceActionBodyOffset": 417896,
+      "localAmountOffset": 1140,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=516/enemy5/event=2"
+    },
+    {
+      "sourceBodyOffset": 419937,
+      "sourceActionBodyOffset": 419471,
+      "localAmountOffset": 466,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=516/enemy6/event=2"
+    },
+    {
+      "sourceBodyOffset": 420611,
+      "sourceActionBodyOffset": 419471,
+      "localAmountOffset": 1140,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=516/enemy6/event=2"
+    },
+    {
+      "sourceBodyOffset": 421512,
+      "sourceActionBodyOffset": 421046,
+      "localAmountOffset": 466,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=516/enemy8/event=2"
+    },
+    {
+      "sourceBodyOffset": 422186,
+      "sourceActionBodyOffset": 421046,
+      "localAmountOffset": 1140,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=516/enemy8/event=2"
+    },
+    {
+      "sourceBodyOffset": 423141,
+      "sourceActionBodyOffset": 422660,
+      "localAmountOffset": 481,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=516/enemy10/event=2"
+    },
+    {
+      "sourceBodyOffset": 425571,
+      "sourceActionBodyOffset": 422660,
+      "localAmountOffset": 2911,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=516/enemy10/event=2"
+    },
+    {
+      "sourceBodyOffset": 426813,
+      "sourceActionBodyOffset": 426332,
+      "localAmountOffset": 481,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=516/enemy11/event=2"
+    },
+    {
+      "sourceBodyOffset": 429243,
+      "sourceActionBodyOffset": 426332,
+      "localAmountOffset": 2911,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=516/enemy11/event=2"
+    },
+    {
+      "sourceBodyOffset": 473969,
+      "sourceActionBodyOffset": 472761,
+      "localAmountOffset": 1208,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=516/enemy9/event=2"
+    },
+    {
+      "sourceBodyOffset": 473142,
+      "sourceActionBodyOffset": 472761,
+      "localAmountOffset": 381,
+      "originalAmount": 2,
+      "context": "sprite=root/frame=516/enemy9/event=2"
+    },
+    {
+      "sourceBodyOffset": 475449,
+      "sourceActionBodyOffset": 474241,
+      "localAmountOffset": 1208,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=516/enemy7/event=2"
+    },
+    {
+      "sourceBodyOffset": 474622,
+      "sourceActionBodyOffset": 474241,
+      "localAmountOffset": 381,
+      "originalAmount": 2,
+      "context": "sprite=root/frame=516/enemy7/event=2"
+    },
+    {
+      "sourceBodyOffset": 719998,
+      "sourceActionBodyOffset": 717688,
+      "localAmountOffset": 2310,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=519/enemy12/event=2"
+    },
+    {
+      "sourceBodyOffset": 718316,
+      "sourceActionBodyOffset": 717688,
+      "localAmountOffset": 628,
+      "originalAmount": 3,
+      "context": "sprite=root/frame=519/enemy12/event=2"
+    },
+    {
+      "sourceBodyOffset": 723359,
+      "sourceActionBodyOffset": 721049,
+      "localAmountOffset": 2310,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=519/enemy11/event=2"
+    },
+    {
+      "sourceBodyOffset": 721677,
+      "sourceActionBodyOffset": 721049,
+      "localAmountOffset": 628,
+      "originalAmount": 3,
+      "context": "sprite=root/frame=519/enemy11/event=2"
+    },
+    {
+      "sourceBodyOffset": 726720,
+      "sourceActionBodyOffset": 724410,
+      "localAmountOffset": 2310,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=519/enemy10/event=2"
+    },
+    {
+      "sourceBodyOffset": 725038,
+      "sourceActionBodyOffset": 724410,
+      "localAmountOffset": 628,
+      "originalAmount": 3,
+      "context": "sprite=root/frame=519/enemy10/event=2"
+    },
+    {
+      "sourceBodyOffset": 730075,
+      "sourceActionBodyOffset": 727765,
+      "localAmountOffset": 2310,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=519/enemy6/event=2"
+    },
+    {
+      "sourceBodyOffset": 728393,
+      "sourceActionBodyOffset": 727765,
+      "localAmountOffset": 628,
+      "originalAmount": 3,
+      "context": "sprite=root/frame=519/enemy6/event=2"
+    },
+    {
+      "sourceBodyOffset": 732297,
+      "sourceActionBodyOffset": 731089,
+      "localAmountOffset": 1208,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=519/enemy1/event=2"
+    },
+    {
+      "sourceBodyOffset": 731470,
+      "sourceActionBodyOffset": 731089,
+      "localAmountOffset": 381,
+      "originalAmount": 2,
+      "context": "sprite=root/frame=519/enemy1/event=2"
+    },
+    {
+      "sourceBodyOffset": 733052,
+      "sourceActionBodyOffset": 732571,
+      "localAmountOffset": 481,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=519/enemy3/event=2"
+    },
+    {
+      "sourceBodyOffset": 735482,
+      "sourceActionBodyOffset": 732571,
+      "localAmountOffset": 2911,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=519/enemy3/event=2"
+    },
+    {
+      "sourceBodyOffset": 736727,
+      "sourceActionBodyOffset": 736246,
+      "localAmountOffset": 481,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=519/enemy2/event=2"
+    },
+    {
+      "sourceBodyOffset": 739157,
+      "sourceActionBodyOffset": 736246,
+      "localAmountOffset": 2911,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=519/enemy2/event=2"
+    },
+    {
+      "sourceBodyOffset": 741126,
+      "sourceActionBodyOffset": 739918,
+      "localAmountOffset": 1208,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=519/enemy4/event=2"
+    },
+    {
+      "sourceBodyOffset": 740299,
+      "sourceActionBodyOffset": 739918,
+      "localAmountOffset": 381,
+      "originalAmount": 2,
+      "context": "sprite=root/frame=519/enemy4/event=2"
+    },
+    {
+      "sourceBodyOffset": 741829,
+      "sourceActionBodyOffset": 741363,
+      "localAmountOffset": 466,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=519/enemy5/event=2"
+    },
+    {
+      "sourceBodyOffset": 742503,
+      "sourceActionBodyOffset": 741363,
+      "localAmountOffset": 1140,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=519/enemy5/event=2"
+    },
+    {
+      "sourceBodyOffset": 743409,
+      "sourceActionBodyOffset": 742943,
+      "localAmountOffset": 466,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=519/enemy7/event=2"
+    },
+    {
+      "sourceBodyOffset": 744083,
+      "sourceActionBodyOffset": 742943,
+      "localAmountOffset": 1140,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=519/enemy7/event=2"
+    },
+    {
+      "sourceBodyOffset": 763543,
+      "sourceActionBodyOffset": 759441,
+      "localAmountOffset": 4102,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=519/enemy8/event=2"
+    },
+    {
+      "sourceBodyOffset": 767976,
+      "sourceActionBodyOffset": 763874,
+      "localAmountOffset": 4102,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=519/enemy9/event=2"
+    },
+    {
+      "sourceBodyOffset": 772410,
+      "sourceActionBodyOffset": 768308,
+      "localAmountOffset": 4102,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=519/enemy16/event=2"
+    },
+    {
+      "sourceBodyOffset": 773207,
+      "sourceActionBodyOffset": 772726,
+      "localAmountOffset": 481,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=519/enemy14/event=2"
+    },
+    {
+      "sourceBodyOffset": 775637,
+      "sourceActionBodyOffset": 772726,
+      "localAmountOffset": 2911,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=519/enemy14/event=2"
+    },
+    {
+      "sourceBodyOffset": 776831,
+      "sourceActionBodyOffset": 776365,
+      "localAmountOffset": 466,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=519/enemy15/event=2"
+    },
+    {
+      "sourceBodyOffset": 777505,
+      "sourceActionBodyOffset": 776365,
+      "localAmountOffset": 1140,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=519/enemy15/event=2"
+    },
+    {
+      "sourceBodyOffset": 779189,
+      "sourceActionBodyOffset": 777981,
+      "localAmountOffset": 1208,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=519/enemy13/event=2"
+    },
+    {
+      "sourceBodyOffset": 778362,
+      "sourceActionBodyOffset": 777981,
+      "localAmountOffset": 381,
+      "originalAmount": 2,
+      "context": "sprite=root/frame=519/enemy13/event=2"
+    },
+    {
+      "sourceBodyOffset": 1016396,
+      "sourceActionBodyOffset": 1015915,
+      "localAmountOffset": 481,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=522/enemy2/event=2"
+    },
+    {
+      "sourceBodyOffset": 1018826,
+      "sourceActionBodyOffset": 1015915,
+      "localAmountOffset": 2911,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=522/enemy2/event=2"
+    },
+    {
+      "sourceBodyOffset": 1020071,
+      "sourceActionBodyOffset": 1019590,
+      "localAmountOffset": 481,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=522/enemy4/event=2"
+    },
+    {
+      "sourceBodyOffset": 1022501,
+      "sourceActionBodyOffset": 1019590,
+      "localAmountOffset": 2911,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=522/enemy4/event=2"
+    },
+    {
+      "sourceBodyOffset": 1023746,
+      "sourceActionBodyOffset": 1023265,
+      "localAmountOffset": 481,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=522/enemy5/event=2"
+    },
+    {
+      "sourceBodyOffset": 1026176,
+      "sourceActionBodyOffset": 1023265,
+      "localAmountOffset": 2911,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=522/enemy5/event=2"
+    },
+    {
+      "sourceBodyOffset": 1027421,
+      "sourceActionBodyOffset": 1026940,
+      "localAmountOffset": 481,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=522/enemy6/event=2"
+    },
+    {
+      "sourceBodyOffset": 1029851,
+      "sourceActionBodyOffset": 1026940,
+      "localAmountOffset": 2911,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=522/enemy6/event=2"
+    },
+    {
+      "sourceBodyOffset": 1035657,
+      "sourceActionBodyOffset": 1034449,
+      "localAmountOffset": 1208,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=522/enemy9/event=2"
+    },
+    {
+      "sourceBodyOffset": 1034830,
+      "sourceActionBodyOffset": 1034449,
+      "localAmountOffset": 381,
+      "originalAmount": 2,
+      "context": "sprite=root/frame=522/enemy9/event=2"
+    },
+    {
+      "sourceBodyOffset": 1036361,
+      "sourceActionBodyOffset": 1035895,
+      "localAmountOffset": 466,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=522/enemy10/event=2"
+    },
+    {
+      "sourceBodyOffset": 1037035,
+      "sourceActionBodyOffset": 1035895,
+      "localAmountOffset": 1140,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=522/enemy10/event=2"
+    },
+    {
+      "sourceBodyOffset": 1041780,
+      "sourceActionBodyOffset": 1041314,
+      "localAmountOffset": 466,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=522/enemy13/event=2"
+    },
+    {
+      "sourceBodyOffset": 1042454,
+      "sourceActionBodyOffset": 1041314,
+      "localAmountOffset": 1140,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=522/enemy13/event=2"
+    },
+    {
+      "sourceBodyOffset": 1049171,
+      "sourceActionBodyOffset": 1048690,
+      "localAmountOffset": 481,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=522/enemy17/event=2"
+    },
+    {
+      "sourceBodyOffset": 1051601,
+      "sourceActionBodyOffset": 1048690,
+      "localAmountOffset": 2911,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=522/enemy17/event=2"
+    },
+    {
+      "sourceBodyOffset": 1052848,
+      "sourceActionBodyOffset": 1052367,
+      "localAmountOffset": 481,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=522/enemy18/event=2"
+    },
+    {
+      "sourceBodyOffset": 1055278,
+      "sourceActionBodyOffset": 1052367,
+      "localAmountOffset": 2911,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=522/enemy18/event=2"
+    },
+    {
+      "sourceBodyOffset": 1058444,
+      "sourceActionBodyOffset": 1057963,
+      "localAmountOffset": 481,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=522/enemy21/event=2"
+    },
+    {
+      "sourceBodyOffset": 1060874,
+      "sourceActionBodyOffset": 1057963,
+      "localAmountOffset": 2911,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=522/enemy21/event=2"
+    },
+    {
+      "sourceBodyOffset": 1062121,
+      "sourceActionBodyOffset": 1061640,
+      "localAmountOffset": 481,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=522/enemy22/event=2"
+    },
+    {
+      "sourceBodyOffset": 1064551,
+      "sourceActionBodyOffset": 1061640,
+      "localAmountOffset": 2911,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=522/enemy22/event=2"
+    },
+    {
+      "sourceBodyOffset": 1065798,
+      "sourceActionBodyOffset": 1065317,
+      "localAmountOffset": 481,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=522/enemy23/event=2"
+    },
+    {
+      "sourceBodyOffset": 1068228,
+      "sourceActionBodyOffset": 1065317,
+      "localAmountOffset": 2911,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=522/enemy23/event=2"
+    },
+    {
+      "sourceBodyOffset": 1070199,
+      "sourceActionBodyOffset": 1068991,
+      "localAmountOffset": 1208,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=522/enemy24/event=2"
+    },
+    {
+      "sourceBodyOffset": 1069372,
+      "sourceActionBodyOffset": 1068991,
+      "localAmountOffset": 381,
+      "originalAmount": 2,
+      "context": "sprite=root/frame=522/enemy24/event=2"
+    },
+    {
+      "sourceBodyOffset": 1074588,
+      "sourceActionBodyOffset": 1070486,
+      "localAmountOffset": 4102,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=522/enemy19/event=2"
+    },
+    {
+      "sourceBodyOffset": 1194962,
+      "sourceActionBodyOffset": 1194765,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=728/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1195201,
+      "sourceActionBodyOffset": 1195004,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=728/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1195440,
+      "sourceActionBodyOffset": 1195243,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=728/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1195679,
+      "sourceActionBodyOffset": 1195482,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=728/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1195918,
+      "sourceActionBodyOffset": 1195721,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=728/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1196157,
+      "sourceActionBodyOffset": 1195960,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=728/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1196396,
+      "sourceActionBodyOffset": 1196199,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=728/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1196635,
+      "sourceActionBodyOffset": 1196438,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=728/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1196874,
+      "sourceActionBodyOffset": 1196677,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=728/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1197113,
+      "sourceActionBodyOffset": 1196916,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=728/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1197352,
+      "sourceActionBodyOffset": 1197155,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=728/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1197591,
+      "sourceActionBodyOffset": 1197394,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=728/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1197830,
+      "sourceActionBodyOffset": 1197633,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=728/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1198069,
+      "sourceActionBodyOffset": 1197872,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=728/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1198308,
+      "sourceActionBodyOffset": 1198111,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=728/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1198547,
+      "sourceActionBodyOffset": 1198350,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=728/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1198786,
+      "sourceActionBodyOffset": 1198589,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=728/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1199025,
+      "sourceActionBodyOffset": 1198828,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=728/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1199264,
+      "sourceActionBodyOffset": 1199067,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=728/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1199503,
+      "sourceActionBodyOffset": 1199306,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=728/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1199742,
+      "sourceActionBodyOffset": 1199545,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=728/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1199981,
+      "sourceActionBodyOffset": 1199784,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=728/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1200220,
+      "sourceActionBodyOffset": 1200023,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=728/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1200459,
+      "sourceActionBodyOffset": 1200262,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=728/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1200698,
+      "sourceActionBodyOffset": 1200501,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=728/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1200937,
+      "sourceActionBodyOffset": 1200740,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=728/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1201176,
+      "sourceActionBodyOffset": 1200979,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=728/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1201415,
+      "sourceActionBodyOffset": 1201218,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=728/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1201654,
+      "sourceActionBodyOffset": 1201457,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=728/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1201893,
+      "sourceActionBodyOffset": 1201696,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=728/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1202132,
+      "sourceActionBodyOffset": 1201935,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=728/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1202371,
+      "sourceActionBodyOffset": 1202174,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=728/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1202610,
+      "sourceActionBodyOffset": 1202413,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=728/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1202849,
+      "sourceActionBodyOffset": 1202652,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=728/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1203850,
+      "sourceActionBodyOffset": 1203497,
+      "localAmountOffset": 353,
+      "originalAmount": 1,
+      "context": "sprite=733/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1204350,
+      "sourceActionBodyOffset": 1203997,
+      "localAmountOffset": 353,
+      "originalAmount": 1,
+      "context": "sprite=733/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1204850,
+      "sourceActionBodyOffset": 1204497,
+      "localAmountOffset": 353,
+      "originalAmount": 1,
+      "context": "sprite=733/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1205350,
+      "sourceActionBodyOffset": 1204997,
+      "localAmountOffset": 353,
+      "originalAmount": 1,
+      "context": "sprite=733/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1205850,
+      "sourceActionBodyOffset": 1205497,
+      "localAmountOffset": 353,
+      "originalAmount": 1,
+      "context": "sprite=733/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1206350,
+      "sourceActionBodyOffset": 1205997,
+      "localAmountOffset": 353,
+      "originalAmount": 1,
+      "context": "sprite=733/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1206851,
+      "sourceActionBodyOffset": 1206498,
+      "localAmountOffset": 353,
+      "originalAmount": 1,
+      "context": "sprite=733/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1207352,
+      "sourceActionBodyOffset": 1206999,
+      "localAmountOffset": 353,
+      "originalAmount": 1,
+      "context": "sprite=733/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1207853,
+      "sourceActionBodyOffset": 1207500,
+      "localAmountOffset": 353,
+      "originalAmount": 1,
+      "context": "sprite=733/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1208637,
+      "sourceActionBodyOffset": 1208156,
+      "localAmountOffset": 481,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=525/enemy1/event=2"
+    },
+    {
+      "sourceBodyOffset": 1211067,
+      "sourceActionBodyOffset": 1208156,
+      "localAmountOffset": 2911,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=525/enemy1/event=2"
+    },
+    {
+      "sourceBodyOffset": 1212312,
+      "sourceActionBodyOffset": 1211831,
+      "localAmountOffset": 481,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=525/enemy4/event=2"
+    },
+    {
+      "sourceBodyOffset": 1214742,
+      "sourceActionBodyOffset": 1211831,
+      "localAmountOffset": 2911,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=525/enemy4/event=2"
+    },
+    {
+      "sourceBodyOffset": 1215987,
+      "sourceActionBodyOffset": 1215506,
+      "localAmountOffset": 481,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=525/enemy5/event=2"
+    },
+    {
+      "sourceBodyOffset": 1218417,
+      "sourceActionBodyOffset": 1215506,
+      "localAmountOffset": 2911,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=525/enemy5/event=2"
+    },
+    {
+      "sourceBodyOffset": 1219662,
+      "sourceActionBodyOffset": 1219181,
+      "localAmountOffset": 481,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=525/enemy3/event=2"
+    },
+    {
+      "sourceBodyOffset": 1222092,
+      "sourceActionBodyOffset": 1219181,
+      "localAmountOffset": 2911,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=525/enemy3/event=2"
+    },
+    {
+      "sourceBodyOffset": 1223337,
+      "sourceActionBodyOffset": 1222856,
+      "localAmountOffset": 481,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=525/enemy2/event=2"
+    },
+    {
+      "sourceBodyOffset": 1225767,
+      "sourceActionBodyOffset": 1222856,
+      "localAmountOffset": 2911,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=525/enemy2/event=2"
+    },
+    {
+      "sourceBodyOffset": 1226960,
+      "sourceActionBodyOffset": 1226494,
+      "localAmountOffset": 466,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=525/enemy3/event=2"
+    },
+    {
+      "sourceBodyOffset": 1227634,
+      "sourceActionBodyOffset": 1226494,
+      "localAmountOffset": 1140,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=525/enemy3/event=2"
+    },
+    {
+      "sourceBodyOffset": 1232225,
+      "sourceActionBodyOffset": 1228123,
+      "localAmountOffset": 4102,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=525/enemy6/event=2"
+    },
+    {
+      "sourceBodyOffset": 1236653,
+      "sourceActionBodyOffset": 1232551,
+      "localAmountOffset": 4102,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=525/enemy7/event=2"
+    },
+    {
+      "sourceBodyOffset": 1241081,
+      "sourceActionBodyOffset": 1236979,
+      "localAmountOffset": 4102,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=525/enemy8/event=2"
+    },
+    {
+      "sourceBodyOffset": 1242597,
+      "sourceActionBodyOffset": 1241389,
+      "localAmountOffset": 1208,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=525/enemy10/event=2"
+    },
+    {
+      "sourceBodyOffset": 1241770,
+      "sourceActionBodyOffset": 1241389,
+      "localAmountOffset": 381,
+      "originalAmount": 2,
+      "context": "sprite=root/frame=525/enemy10/event=2"
+    },
+    {
+      "sourceBodyOffset": 1244078,
+      "sourceActionBodyOffset": 1242870,
+      "localAmountOffset": 1208,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=525/enemy11/event=2"
+    },
+    {
+      "sourceBodyOffset": 1243251,
+      "sourceActionBodyOffset": 1242870,
+      "localAmountOffset": 381,
+      "originalAmount": 2,
+      "context": "sprite=root/frame=525/enemy11/event=2"
+    },
+    {
+      "sourceBodyOffset": 1245559,
+      "sourceActionBodyOffset": 1244351,
+      "localAmountOffset": 1208,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=525/enemy12/event=2"
+    },
+    {
+      "sourceBodyOffset": 1244732,
+      "sourceActionBodyOffset": 1244351,
+      "localAmountOffset": 381,
+      "originalAmount": 2,
+      "context": "sprite=root/frame=525/enemy12/event=2"
+    },
+    {
+      "sourceBodyOffset": 1316052,
+      "sourceActionBodyOffset": 1315571,
+      "localAmountOffset": 481,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=528/enemy1/event=2"
+    },
+    {
+      "sourceBodyOffset": 1318482,
+      "sourceActionBodyOffset": 1315571,
+      "localAmountOffset": 2911,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=528/enemy1/event=2"
+    },
+    {
+      "sourceBodyOffset": 1319674,
+      "sourceActionBodyOffset": 1319208,
+      "localAmountOffset": 466,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=528/enemy2/event=2"
+    },
+    {
+      "sourceBodyOffset": 1320348,
+      "sourceActionBodyOffset": 1319208,
+      "localAmountOffset": 1140,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=528/enemy2/event=2"
+    },
+    {
+      "sourceBodyOffset": 1321306,
+      "sourceActionBodyOffset": 1320825,
+      "localAmountOffset": 481,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=528/enemy3/event=2"
+    },
+    {
+      "sourceBodyOffset": 1323736,
+      "sourceActionBodyOffset": 1320825,
+      "localAmountOffset": 2911,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=528/enemy3/event=2"
+    },
+    {
+      "sourceBodyOffset": 1325705,
+      "sourceActionBodyOffset": 1324497,
+      "localAmountOffset": 1208,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=528/enemy4/event=2"
+    },
+    {
+      "sourceBodyOffset": 1324878,
+      "sourceActionBodyOffset": 1324497,
+      "localAmountOffset": 381,
+      "originalAmount": 2,
+      "context": "sprite=root/frame=528/enemy4/event=2"
+    },
+    {
+      "sourceBodyOffset": 1327184,
+      "sourceActionBodyOffset": 1325976,
+      "localAmountOffset": 1208,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=528/enemy5/event=2"
+    },
+    {
+      "sourceBodyOffset": 1326357,
+      "sourceActionBodyOffset": 1325976,
+      "localAmountOffset": 381,
+      "originalAmount": 2,
+      "context": "sprite=root/frame=528/enemy5/event=2"
+    },
+    {
+      "sourceBodyOffset": 1327940,
+      "sourceActionBodyOffset": 1327459,
+      "localAmountOffset": 481,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=528/enemy6/event=2"
+    },
+    {
+      "sourceBodyOffset": 1330370,
+      "sourceActionBodyOffset": 1327459,
+      "localAmountOffset": 2911,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=528/enemy6/event=2"
+    },
+    {
+      "sourceBodyOffset": 1331563,
+      "sourceActionBodyOffset": 1331097,
+      "localAmountOffset": 466,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=528/enemy7/event=2"
+    },
+    {
+      "sourceBodyOffset": 1332237,
+      "sourceActionBodyOffset": 1331097,
+      "localAmountOffset": 1140,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=528/enemy7/event=2"
+    },
+    {
+      "sourceBodyOffset": 1333143,
+      "sourceActionBodyOffset": 1332677,
+      "localAmountOffset": 466,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=528/enemy9/event=2"
+    },
+    {
+      "sourceBodyOffset": 1333817,
+      "sourceActionBodyOffset": 1332677,
+      "localAmountOffset": 1140,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=528/enemy9/event=2"
+    },
+    {
+      "sourceBodyOffset": 1338413,
+      "sourceActionBodyOffset": 1334311,
+      "localAmountOffset": 4102,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=528/enemy8/event=2"
+    },
+    {
+      "sourceBodyOffset": 1342847,
+      "sourceActionBodyOffset": 1338745,
+      "localAmountOffset": 4102,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=528/enemy10/event=2"
+    },
+    {
+      "sourceBodyOffset": 1347281,
+      "sourceActionBodyOffset": 1343179,
+      "localAmountOffset": 4102,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=528/enemy11/event=2"
+    },
+    {
+      "sourceBodyOffset": 1348802,
+      "sourceActionBodyOffset": 1347594,
+      "localAmountOffset": 1208,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=528/enemy12/event=2"
+    },
+    {
+      "sourceBodyOffset": 1347975,
+      "sourceActionBodyOffset": 1347594,
+      "localAmountOffset": 381,
+      "originalAmount": 2,
+      "context": "sprite=root/frame=528/enemy12/event=2"
+    },
+    {
+      "sourceBodyOffset": 1349506,
+      "sourceActionBodyOffset": 1349040,
+      "localAmountOffset": 466,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=528/enemy13/event=2"
+    },
+    {
+      "sourceBodyOffset": 1350180,
+      "sourceActionBodyOffset": 1349040,
+      "localAmountOffset": 1140,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=528/enemy13/event=2"
+    },
+    {
+      "sourceBodyOffset": 1351864,
+      "sourceActionBodyOffset": 1350656,
+      "localAmountOffset": 1208,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=528/enemy14/event=2"
+    },
+    {
+      "sourceBodyOffset": 1351037,
+      "sourceActionBodyOffset": 1350656,
+      "localAmountOffset": 381,
+      "originalAmount": 2,
+      "context": "sprite=root/frame=528/enemy14/event=2"
+    },
+    {
+      "sourceBodyOffset": 1352568,
+      "sourceActionBodyOffset": 1352102,
+      "localAmountOffset": 466,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=528/enemy15/event=2"
+    },
+    {
+      "sourceBodyOffset": 1353242,
+      "sourceActionBodyOffset": 1352102,
+      "localAmountOffset": 1140,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=528/enemy15/event=2"
+    },
+    {
+      "sourceBodyOffset": 1354202,
+      "sourceActionBodyOffset": 1353721,
+      "localAmountOffset": 481,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=528/enemy16/event=2"
+    },
+    {
+      "sourceBodyOffset": 1356632,
+      "sourceActionBodyOffset": 1353721,
+      "localAmountOffset": 2911,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=528/enemy16/event=2"
+    },
+    {
+      "sourceBodyOffset": 1358603,
+      "sourceActionBodyOffset": 1357395,
+      "localAmountOffset": 1208,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=528/enemy17/event=2"
+    },
+    {
+      "sourceBodyOffset": 1357776,
+      "sourceActionBodyOffset": 1357395,
+      "localAmountOffset": 381,
+      "originalAmount": 2,
+      "context": "sprite=root/frame=528/enemy17/event=2"
+    },
+    {
+      "sourceBodyOffset": 1427548,
+      "sourceActionBodyOffset": 1427351,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=870/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1427786,
+      "sourceActionBodyOffset": 1427589,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=870/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1428024,
+      "sourceActionBodyOffset": 1427827,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=870/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1428262,
+      "sourceActionBodyOffset": 1428065,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=870/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1428501,
+      "sourceActionBodyOffset": 1428304,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=870/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1428740,
+      "sourceActionBodyOffset": 1428543,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=870/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1428979,
+      "sourceActionBodyOffset": 1428782,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=870/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1429218,
+      "sourceActionBodyOffset": 1429021,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=870/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1429457,
+      "sourceActionBodyOffset": 1429260,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=870/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1429696,
+      "sourceActionBodyOffset": 1429499,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=870/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1429935,
+      "sourceActionBodyOffset": 1429738,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=870/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1433674,
+      "sourceActionBodyOffset": 1432466,
+      "localAmountOffset": 1208,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=531/enemy2/event=2"
+    },
+    {
+      "sourceBodyOffset": 1432847,
+      "sourceActionBodyOffset": 1432466,
+      "localAmountOffset": 381,
+      "originalAmount": 2,
+      "context": "sprite=root/frame=531/enemy2/event=2"
+    },
+    {
+      "sourceBodyOffset": 1436285,
+      "sourceActionBodyOffset": 1433975,
+      "localAmountOffset": 2310,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=531/enemy3/event=2"
+    },
+    {
+      "sourceBodyOffset": 1434603,
+      "sourceActionBodyOffset": 1433975,
+      "localAmountOffset": 628,
+      "originalAmount": 3,
+      "context": "sprite=root/frame=531/enemy3/event=2"
+    },
+    {
+      "sourceBodyOffset": 1441426,
+      "sourceActionBodyOffset": 1437324,
+      "localAmountOffset": 4102,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=531/enemy4/event=2"
+    },
+    {
+      "sourceBodyOffset": 1444140,
+      "sourceActionBodyOffset": 1443659,
+      "localAmountOffset": 481,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=531/enemy6/event=2"
+    },
+    {
+      "sourceBodyOffset": 1446570,
+      "sourceActionBodyOffset": 1443659,
+      "localAmountOffset": 2911,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=531/enemy6/event=2"
+    },
+    {
+      "sourceBodyOffset": 1447816,
+      "sourceActionBodyOffset": 1447335,
+      "localAmountOffset": 481,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=531/enemy7/event=2"
+    },
+    {
+      "sourceBodyOffset": 1450246,
+      "sourceActionBodyOffset": 1447335,
+      "localAmountOffset": 2911,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=531/enemy7/event=2"
+    },
+    {
+      "sourceBodyOffset": 1453348,
+      "sourceActionBodyOffset": 1451038,
+      "localAmountOffset": 2310,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=531/enemy8/event=2"
+    },
+    {
+      "sourceBodyOffset": 1451666,
+      "sourceActionBodyOffset": 1451038,
+      "localAmountOffset": 628,
+      "originalAmount": 3,
+      "context": "sprite=root/frame=531/enemy8/event=2"
+    },
+    {
+      "sourceBodyOffset": 1456709,
+      "sourceActionBodyOffset": 1454399,
+      "localAmountOffset": 2310,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=531/enemy13/event=2"
+    },
+    {
+      "sourceBodyOffset": 1455027,
+      "sourceActionBodyOffset": 1454399,
+      "localAmountOffset": 628,
+      "originalAmount": 3,
+      "context": "sprite=root/frame=531/enemy13/event=2"
+    },
+    {
+      "sourceBodyOffset": 1466608,
+      "sourceActionBodyOffset": 1465400,
+      "localAmountOffset": 1208,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=531/enemy16/event=2"
+    },
+    {
+      "sourceBodyOffset": 1465781,
+      "sourceActionBodyOffset": 1465400,
+      "localAmountOffset": 381,
+      "originalAmount": 2,
+      "context": "sprite=root/frame=531/enemy16/event=2"
+    },
+    {
+      "sourceBodyOffset": 1467312,
+      "sourceActionBodyOffset": 1466846,
+      "localAmountOffset": 466,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=531/enemy17/event=2"
+    },
+    {
+      "sourceBodyOffset": 1467986,
+      "sourceActionBodyOffset": 1466846,
+      "localAmountOffset": 1140,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=531/enemy17/event=2"
+    },
+    {
+      "sourceBodyOffset": 1468946,
+      "sourceActionBodyOffset": 1468465,
+      "localAmountOffset": 481,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=531/enemy14/event=2"
+    },
+    {
+      "sourceBodyOffset": 1471376,
+      "sourceActionBodyOffset": 1468465,
+      "localAmountOffset": 2911,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=531/enemy14/event=2"
+    },
+    {
+      "sourceBodyOffset": 1472623,
+      "sourceActionBodyOffset": 1472142,
+      "localAmountOffset": 481,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=531/enemy15/event=2"
+    },
+    {
+      "sourceBodyOffset": 1475053,
+      "sourceActionBodyOffset": 1472142,
+      "localAmountOffset": 2911,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=531/enemy15/event=2"
+    },
+    {
+      "sourceBodyOffset": 1556443,
+      "sourceActionBodyOffset": 1552341,
+      "localAmountOffset": 4102,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=534/enemy1/event=2"
+    },
+    {
+      "sourceBodyOffset": 1560875,
+      "sourceActionBodyOffset": 1556773,
+      "localAmountOffset": 4102,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=534/enemy3/event=2"
+    },
+    {
+      "sourceBodyOffset": 1565308,
+      "sourceActionBodyOffset": 1561206,
+      "localAmountOffset": 4102,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=534/enemy7/event=2"
+    },
+    {
+      "sourceBodyOffset": 1566828,
+      "sourceActionBodyOffset": 1565620,
+      "localAmountOffset": 1208,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=534/enemy5/event=2"
+    },
+    {
+      "sourceBodyOffset": 1566001,
+      "sourceActionBodyOffset": 1565620,
+      "localAmountOffset": 381,
+      "originalAmount": 2,
+      "context": "sprite=root/frame=534/enemy5/event=2"
+    },
+    {
+      "sourceBodyOffset": 1571222,
+      "sourceActionBodyOffset": 1567120,
+      "localAmountOffset": 4102,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=534/enemy13/event=2"
+    },
+    {
+      "sourceBodyOffset": 1572743,
+      "sourceActionBodyOffset": 1571535,
+      "localAmountOffset": 1208,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=534/enemy14/event=2"
+    },
+    {
+      "sourceBodyOffset": 1571916,
+      "sourceActionBodyOffset": 1571535,
+      "localAmountOffset": 381,
+      "originalAmount": 2,
+      "context": "sprite=root/frame=534/enemy14/event=2"
+    },
+    {
+      "sourceBodyOffset": 1619837,
+      "sourceActionBodyOffset": 1618621,
+      "localAmountOffset": 1216,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=534/enemy2/event=2"
+    },
+    {
+      "sourceBodyOffset": 1619002,
+      "sourceActionBodyOffset": 1618621,
+      "localAmountOffset": 381,
+      "originalAmount": 2,
+      "context": "sprite=root/frame=534/enemy2/event=2"
+    },
+    {
+      "sourceBodyOffset": 1621437,
+      "sourceActionBodyOffset": 1620221,
+      "localAmountOffset": 1216,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=534/enemy4/event=2"
+    },
+    {
+      "sourceBodyOffset": 1620602,
+      "sourceActionBodyOffset": 1620221,
+      "localAmountOffset": 381,
+      "originalAmount": 2,
+      "context": "sprite=root/frame=534/enemy4/event=2"
+    },
+    {
+      "sourceBodyOffset": 1623038,
+      "sourceActionBodyOffset": 1621822,
+      "localAmountOffset": 1216,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=534/enemy6/event=2"
+    },
+    {
+      "sourceBodyOffset": 1622203,
+      "sourceActionBodyOffset": 1621822,
+      "localAmountOffset": 381,
+      "originalAmount": 2,
+      "context": "sprite=root/frame=534/enemy6/event=2"
+    },
+    {
+      "sourceBodyOffset": 1624639,
+      "sourceActionBodyOffset": 1623423,
+      "localAmountOffset": 1216,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=534/enemy8/event=2"
+    },
+    {
+      "sourceBodyOffset": 1623804,
+      "sourceActionBodyOffset": 1623423,
+      "localAmountOffset": 381,
+      "originalAmount": 2,
+      "context": "sprite=root/frame=534/enemy8/event=2"
+    },
+    {
+      "sourceBodyOffset": 1626240,
+      "sourceActionBodyOffset": 1625024,
+      "localAmountOffset": 1216,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=534/enemy9/event=2"
+    },
+    {
+      "sourceBodyOffset": 1625405,
+      "sourceActionBodyOffset": 1625024,
+      "localAmountOffset": 381,
+      "originalAmount": 2,
+      "context": "sprite=root/frame=534/enemy9/event=2"
+    },
+    {
+      "sourceBodyOffset": 1627842,
+      "sourceActionBodyOffset": 1626626,
+      "localAmountOffset": 1216,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=534/enemy10/event=2"
+    },
+    {
+      "sourceBodyOffset": 1627007,
+      "sourceActionBodyOffset": 1626626,
+      "localAmountOffset": 381,
+      "originalAmount": 2,
+      "context": "sprite=root/frame=534/enemy10/event=2"
+    },
+    {
+      "sourceBodyOffset": 1629444,
+      "sourceActionBodyOffset": 1628228,
+      "localAmountOffset": 1216,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=534/enemy11/event=2"
+    },
+    {
+      "sourceBodyOffset": 1628609,
+      "sourceActionBodyOffset": 1628228,
+      "localAmountOffset": 381,
+      "originalAmount": 2,
+      "context": "sprite=root/frame=534/enemy11/event=2"
+    },
+    {
+      "sourceBodyOffset": 1631046,
+      "sourceActionBodyOffset": 1629830,
+      "localAmountOffset": 1216,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=534/enemy12/event=2"
+    },
+    {
+      "sourceBodyOffset": 1630211,
+      "sourceActionBodyOffset": 1629830,
+      "localAmountOffset": 381,
+      "originalAmount": 2,
+      "context": "sprite=root/frame=534/enemy12/event=2"
+    },
+    {
+      "sourceBodyOffset": 1632641,
+      "sourceActionBodyOffset": 1631433,
+      "localAmountOffset": 1208,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=534/enemy15/event=2"
+    },
+    {
+      "sourceBodyOffset": 1631814,
+      "sourceActionBodyOffset": 1631433,
+      "localAmountOffset": 381,
+      "originalAmount": 2,
+      "context": "sprite=root/frame=534/enemy15/event=2"
+    },
+    {
+      "sourceBodyOffset": 1701866,
+      "sourceActionBodyOffset": 1701400,
+      "localAmountOffset": 466,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=537/enemy1/event=2"
+    },
+    {
+      "sourceBodyOffset": 1702540,
+      "sourceActionBodyOffset": 1701400,
+      "localAmountOffset": 1140,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=537/enemy1/event=2"
+    },
+    {
+      "sourceBodyOffset": 1704605,
+      "sourceActionBodyOffset": 1704255,
+      "localAmountOffset": 350,
+      "originalAmount": 1,
+      "context": "sprite=1100/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1705001,
+      "sourceActionBodyOffset": 1704651,
+      "localAmountOffset": 350,
+      "originalAmount": 1,
+      "context": "sprite=1100/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1705397,
+      "sourceActionBodyOffset": 1705047,
+      "localAmountOffset": 350,
+      "originalAmount": 1,
+      "context": "sprite=1100/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1705792,
+      "sourceActionBodyOffset": 1705442,
+      "localAmountOffset": 350,
+      "originalAmount": 1,
+      "context": "sprite=1100/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1706188,
+      "sourceActionBodyOffset": 1705838,
+      "localAmountOffset": 350,
+      "originalAmount": 1,
+      "context": "sprite=1100/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1709322,
+      "sourceActionBodyOffset": 1708114,
+      "localAmountOffset": 1208,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=537/enemy11/event=2"
+    },
+    {
+      "sourceBodyOffset": 1708495,
+      "sourceActionBodyOffset": 1708114,
+      "localAmountOffset": 381,
+      "originalAmount": 2,
+      "context": "sprite=root/frame=537/enemy11/event=2"
+    },
+    {
+      "sourceBodyOffset": 1713716,
+      "sourceActionBodyOffset": 1709614,
+      "localAmountOffset": 4102,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=537/enemy12/event=2"
+    },
+    {
+      "sourceBodyOffset": 1718150,
+      "sourceActionBodyOffset": 1714048,
+      "localAmountOffset": 4102,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=537/enemy14/event=2"
+    },
+    {
+      "sourceBodyOffset": 1722584,
+      "sourceActionBodyOffset": 1718482,
+      "localAmountOffset": 4102,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=537/enemy15/event=2"
+    },
+    {
+      "sourceBodyOffset": 1723328,
+      "sourceActionBodyOffset": 1722862,
+      "localAmountOffset": 466,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=537/enemy13/event=2"
+    },
+    {
+      "sourceBodyOffset": 1724002,
+      "sourceActionBodyOffset": 1722862,
+      "localAmountOffset": 1140,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=537/enemy13/event=2"
+    },
+    {
+      "sourceBodyOffset": 1727191,
+      "sourceActionBodyOffset": 1724881,
+      "localAmountOffset": 2310,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=537/enemy16/event=2"
+    },
+    {
+      "sourceBodyOffset": 1725509,
+      "sourceActionBodyOffset": 1724881,
+      "localAmountOffset": 628,
+      "originalAmount": 3,
+      "context": "sprite=root/frame=537/enemy16/event=2"
+    },
+    {
+      "sourceBodyOffset": 1730552,
+      "sourceActionBodyOffset": 1728242,
+      "localAmountOffset": 2310,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=537/enemy17/event=2"
+    },
+    {
+      "sourceBodyOffset": 1728870,
+      "sourceActionBodyOffset": 1728242,
+      "localAmountOffset": 628,
+      "originalAmount": 3,
+      "context": "sprite=root/frame=537/enemy17/event=2"
+    },
+    {
+      "sourceBodyOffset": 1732004,
+      "sourceActionBodyOffset": 1731538,
+      "localAmountOffset": 466,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=537/enemy18/event=2"
+    },
+    {
+      "sourceBodyOffset": 1732678,
+      "sourceActionBodyOffset": 1731538,
+      "localAmountOffset": 1140,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=537/enemy18/event=2"
+    },
+    {
+      "sourceBodyOffset": 1828644,
+      "sourceActionBodyOffset": 1828375,
+      "localAmountOffset": 269,
+      "originalAmount": 2,
+      "context": "sprite=1300/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 1829014,
+      "sourceActionBodyOffset": 1828705,
+      "localAmountOffset": 309,
+      "originalAmount": 2,
+      "context": "sprite=1300/frame=2//event=2"
+    },
+    {
+      "sourceBodyOffset": 1829371,
+      "sourceActionBodyOffset": 1829062,
+      "localAmountOffset": 309,
+      "originalAmount": 2,
+      "context": "sprite=1300/frame=3//event=2"
+    },
+    {
+      "sourceBodyOffset": 1849041,
+      "sourceActionBodyOffset": 1848785,
+      "localAmountOffset": 256,
+      "originalAmount": 2,
+      "context": "sprite=root/frame=539//event=2"
+    },
+    {
+      "sourceBodyOffset": 2251995,
+      "sourceActionBodyOffset": 2251798,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=1934/frame=401//event=2"
+    },
+    {
+      "sourceBodyOffset": 2252240,
+      "sourceActionBodyOffset": 2252043,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=1934/frame=402//event=2"
+    },
+    {
+      "sourceBodyOffset": 2252485,
+      "sourceActionBodyOffset": 2252288,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=1934/frame=403//event=2"
+    },
+    {
+      "sourceBodyOffset": 2252730,
+      "sourceActionBodyOffset": 2252533,
+      "localAmountOffset": 197,
+      "originalAmount": 1,
+      "context": "sprite=1934/frame=404//event=2"
+    },
+    {
+      "sourceBodyOffset": 2397740,
+      "sourceActionBodyOffset": 2397008,
+      "localAmountOffset": 732,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=1942/enemyType2/event=2"
+    },
+    {
+      "sourceBodyOffset": 2398400,
+      "sourceActionBodyOffset": 2397008,
+      "localAmountOffset": 1392,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=1942/enemyType2/event=2"
+    },
+    {
+      "sourceBodyOffset": 2399707,
+      "sourceActionBodyOffset": 2398960,
+      "localAmountOffset": 747,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=1942/enemyType3/event=2"
+    },
+    {
+      "sourceBodyOffset": 2402123,
+      "sourceActionBodyOffset": 2398960,
+      "localAmountOffset": 3163,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=1942/enemyType3/event=2"
+    },
+    {
+      "sourceBodyOffset": 2406997,
+      "sourceActionBodyOffset": 2405557,
+      "localAmountOffset": 1440,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=1942/enemyType4/event=2"
+    },
+    {
+      "sourceBodyOffset": 2406184,
+      "sourceActionBodyOffset": 2405557,
+      "localAmountOffset": 627,
+      "originalAmount": 2,
+      "context": "sprite=root/frame=1942/enemyType4/event=2"
+    },
+    {
+      "sourceBodyOffset": 2408688,
+      "sourceActionBodyOffset": 2407248,
+      "localAmountOffset": 1440,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=1942/enemyType5/event=2"
+    },
+    {
+      "sourceBodyOffset": 2407875,
+      "sourceActionBodyOffset": 2407248,
+      "localAmountOffset": 627,
+      "originalAmount": 2,
+      "context": "sprite=root/frame=1942/enemyType5/event=2"
+    },
+    {
+      "sourceBodyOffset": 2413162,
+      "sourceActionBodyOffset": 2408958,
+      "localAmountOffset": 4204,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=1942/enemyType6/event=2"
+    },
+    {
+      "sourceBodyOffset": 2415829,
+      "sourceActionBodyOffset": 2413488,
+      "localAmountOffset": 2341,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=1942/enemyType7/event=2"
+    },
+    {
+      "sourceBodyOffset": 2414147,
+      "sourceActionBodyOffset": 2413488,
+      "localAmountOffset": 659,
+      "originalAmount": 3,
+      "context": "sprite=root/frame=1942/enemyType7/event=2"
+    },
+    {
+      "sourceBodyOffset": 2420868,
+      "sourceActionBodyOffset": 2419621,
+      "localAmountOffset": 1247,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=1942/enemyType8/event=2"
+    },
+    {
+      "sourceBodyOffset": 2420033,
+      "sourceActionBodyOffset": 2419621,
+      "localAmountOffset": 412,
+      "originalAmount": 2,
+      "context": "sprite=root/frame=1942/enemyType8/event=2"
+    },
+    {
+      "sourceBodyOffset": 2422496,
+      "sourceActionBodyOffset": 2421257,
+      "localAmountOffset": 1239,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=1942/enemyType9/event=2"
+    },
+    {
+      "sourceBodyOffset": 2421669,
+      "sourceActionBodyOffset": 2421257,
+      "localAmountOffset": 412,
+      "originalAmount": 2,
+      "context": "sprite=root/frame=1942/enemyType9/event=2"
+    },
+    {
+      "sourceBodyOffset": 2424125,
+      "sourceActionBodyOffset": 2422886,
+      "localAmountOffset": 1239,
+      "originalAmount": 1,
+      "context": "sprite=root/frame=1942/enemyType10/event=2"
+    },
+    {
+      "sourceBodyOffset": 2423298,
+      "sourceActionBodyOffset": 2422886,
+      "localAmountOffset": 412,
+      "originalAmount": 2,
+      "context": "sprite=root/frame=1942/enemyType10/event=2"
+    },
+    {
+      "sourceBodyOffset": 2424677,
+      "sourceActionBodyOffset": 2424327,
+      "localAmountOffset": 350,
+      "originalAmount": 1,
+      "context": "sprite=2124/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 2425073,
+      "sourceActionBodyOffset": 2424723,
+      "localAmountOffset": 350,
+      "originalAmount": 1,
+      "context": "sprite=2124/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 2425469,
+      "sourceActionBodyOffset": 2425119,
+      "localAmountOffset": 350,
+      "originalAmount": 1,
+      "context": "sprite=2124/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 2425864,
+      "sourceActionBodyOffset": 2425514,
+      "localAmountOffset": 350,
+      "originalAmount": 1,
+      "context": "sprite=2124/frame=1//event=2"
+    },
+    {
+      "sourceBodyOffset": 2426260,
+      "sourceActionBodyOffset": 2425910,
+      "localAmountOffset": 350,
+      "originalAmount": 1,
+      "context": "sprite=2124/frame=1//event=2"
+    }
+  ],
+  "recovery": [
+    {
+      "sourceBodyOffset": 383141,
+      "context": "sprite=root/frame=516/player/event=2",
+      "originalBytes": 576,
+      "replacementBytes": 514,
+      "originalSHA256": "f7a2376ad7197c9370db64f65a26bdb7aa7f5d30e828388baf1ad8650bd7bf4e"
+    },
+    {
+      "sourceBodyOffset": 670973,
+      "context": "sprite=root/frame=519/player/event=2",
+      "originalBytes": 576,
+      "replacementBytes": 514,
+      "originalSHA256": "f7a2376ad7197c9370db64f65a26bdb7aa7f5d30e828388baf1ad8650bd7bf4e"
+    },
+    {
+      "sourceBodyOffset": 983910,
+      "context": "sprite=root/frame=522/player/event=2",
+      "originalBytes": 576,
+      "replacementBytes": 514,
+      "originalSHA256": "f7a2376ad7197c9370db64f65a26bdb7aa7f5d30e828388baf1ad8650bd7bf4e"
+    },
+    {
+      "sourceBodyOffset": 1170322,
+      "context": "sprite=root/frame=525/player/event=2",
+      "originalBytes": 576,
+      "replacementBytes": 514,
+      "originalSHA256": "f7a2376ad7197c9370db64f65a26bdb7aa7f5d30e828388baf1ad8650bd7bf4e"
+    },
+    {
+      "sourceBodyOffset": 1304759,
+      "context": "sprite=root/frame=528/player/event=2",
+      "originalBytes": 576,
+      "replacementBytes": 514,
+      "originalSHA256": "f7a2376ad7197c9370db64f65a26bdb7aa7f5d30e828388baf1ad8650bd7bf4e"
+    },
+    {
+      "sourceBodyOffset": 1412491,
+      "context": "sprite=root/frame=531/player/event=2",
+      "originalBytes": 576,
+      "replacementBytes": 514,
+      "originalSHA256": "f7a2376ad7197c9370db64f65a26bdb7aa7f5d30e828388baf1ad8650bd7bf4e"
+    },
+    {
+      "sourceBodyOffset": 1536614,
+      "context": "sprite=root/frame=534/player/event=2",
+      "originalBytes": 576,
+      "replacementBytes": 514,
+      "originalSHA256": "f7a2376ad7197c9370db64f65a26bdb7aa7f5d30e828388baf1ad8650bd7bf4e"
+    },
+    {
+      "sourceBodyOffset": 1680883,
+      "context": "sprite=root/frame=537/player/event=2",
+      "originalBytes": 576,
+      "replacementBytes": 514,
+      "originalSHA256": "f7a2376ad7197c9370db64f65a26bdb7aa7f5d30e828388baf1ad8650bd7bf4e"
+    },
+    {
+      "sourceBodyOffset": 1843641,
+      "context": "sprite=root/frame=539/player/event=2",
+      "originalBytes": 576,
+      "replacementBytes": 514,
+      "originalSHA256": "f7a2376ad7197c9370db64f65a26bdb7aa7f5d30e828388baf1ad8650bd7bf4e"
+    },
+    {
+      "sourceBodyOffset": 2445806,
+      "context": "sprite=root/frame=1942/playerCopy/event=2",
+      "originalBytes": 357,
+      "replacementBytes": 514,
+      "originalSHA256": "999b40963612c0dcde375e6d3cb9dd1d74f8aa8eaef31240c63d5f6d97c3a8e4"
+    }
+  ],
+  "game": "gangster-bros",
+  "originalSHA256": "d687709c95987afbb2d20a7eb2eae786b71cb9a6ef30dc8d27d964a5e616b454",
+  "invincibleSHA256": "0c56e569a99a60eed2dac9a4ab0fb819fe905a3421e50777c9e6282e8d028910",
+  "damageOperandCounts": {
+    "1": 233,
+    "2": 38,
+    "3": 10
+  },
+  "recoverySites": 10,
+  "method": "Zero only player-health subtraction operands; replace player death handlers with safe-platform pit recovery.",
+  "recoveryCoordinates": "Player-local _mcSafeX/_mcSafeY record spawn or a stable grounded position with shape support at center and +/-26px, relative to ground; restore using current ground coordinates and zero grav. An isStanding-only check can capture a point beyond a ledge.",
+  "unchanged": [
+    "enemy damage",
+    "boss progression",
+    "score",
+    "ammo",
+    "level exit",
+    "movement",
+    "artwork",
+    "sound",
+    "menus"
+  ],
+  "observer": {
+    "fields": [
+      "_currentframe",
+      "health",
+      "lives",
+      "currentLevel",
+      "kills",
+      "ammo",
+      "player._x",
+      "player._y",
+      "player.isDead",
+      "player._mcSafeX",
+      "player._mcSafeY"
+    ],
+    "battleRootFrame": 516,
+    "playerSymbol": 293,
+    "editorPlayerSymbol": 2162
+  },
+  "verification": "Manager verified live collisions on original and protected variants.",
+  "runtimeVerified": true,
+  "runtimeStatus": "manager-verified: selected real combat collision and protection; full path coverage not asserted",
+  "verificationEvidence": "See docs/verification/README.md and source-bound gameplay traces"
+}

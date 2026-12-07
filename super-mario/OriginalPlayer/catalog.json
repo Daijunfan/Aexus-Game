@@ -1,0 +1,427 @@
+{
+  "schemaVersion": 1,
+  "games": [
+    {
+      "id": "mario-combat",
+      "title": "Mario Combat",
+      "titleZh": "马里奥战斗",
+      "year": 2008,
+      "creator": "D-SuN / Daniel Sun",
+      "description": "以《Power Star》战斗风格打造的横版清版动作经典。连续拳脚、冲刺攻击、空中追击与墙跳，一路打进库巴城堡。",
+      "tags": [
+        "清版格斗",
+        "拳脚连招",
+        "库巴决战"
+      ],
+      "controls": [
+        {
+          "action": "左右移动",
+          "key": "← / →"
+        },
+        {
+          "action": "跳跃 / 墙跳",
+          "key": "↑"
+        },
+        {
+          "action": "拳脚攻击",
+          "key": "A"
+        },
+        {
+          "action": "上挑攻击",
+          "key": "↓ + A"
+        },
+        {
+          "action": "进入下一场景",
+          "key": "Space"
+        }
+      ],
+      "players": 1,
+      "width": 700,
+      "height": 400,
+      "fps": 50,
+      "accent": "#FF453A",
+      "sourceURL": "https://www.newgrounds.com/portal/view/471144",
+      "originalSHA256": "c84f6d2ded7e4481253dbf199c0de5428055e4554be6362fc9774c0294a04647",
+      "invincibleSHA256": "8313ab267f9636f5942facd284a30a010ec81f361868f7f490b8fdab43da4ee2",
+      "original": "games/mario-combat/original.swf",
+      "invincible": "games/mario-combat/invincible.swf",
+      "cover": "frames/mario-combat.png",
+      "combos": [
+        "连续点按 A：地面拳脚连段",
+        "← / → + A：冲刺攻击",
+        "↓ + A：上挑连招",
+        "跳跃中按 A：空中攻击",
+        "贴墙按 ↑：墙跳翻越",
+        "抵达出口按 Space：进入下一场景"
+      ],
+      "gamepad": [
+        "ArrowLeft",
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowDown",
+        "KeyA",
+        "KeyA",
+        "Space",
+        "ArrowUp",
+        "KeyA",
+        "KeyA",
+        "KeyA",
+        "ArrowDown"
+      ],
+      "gamepadP2": []
+    },
+    {
+      "id": "mario-combat-deluxe",
+      "title": "Mario Combat Deluxe",
+      "titleZh": "马里奥战斗豪华版",
+      "year": 2009,
+      "creator": "D-SuN / Sun Studios",
+      "description": "手绘风格的战斗续作，加入二段跳、蓄力重击、火球与升龙技。穿过更长的敌阵，挑战强化库巴。",
+      "tags": [
+        "手绘格斗",
+        "火球升龙",
+        "二段跳"
+      ],
+      "controls": [
+        {
+          "action": "左右移动 / 方向招式",
+          "key": "方向键"
+        },
+        {
+          "action": "跳跃 / 二段跳",
+          "key": "A"
+        },
+        {
+          "action": "普通攻击",
+          "key": "S"
+        },
+        {
+          "action": "火球 / 特殊技",
+          "key": "D"
+        },
+        {
+          "action": "进入下一场景",
+          "key": "Space"
+        }
+      ],
+      "players": 1,
+      "width": 800,
+      "height": 450,
+      "fps": 60,
+      "accent": "#FF9F0A",
+      "sourceURL": "https://www.newgrounds.com/portal/view/499212",
+      "originalSHA256": "4c8b036e033bf74c1023d43a77a099b18903b3672371be948155899c99b75e41",
+      "invincibleSHA256": "9ef41137c8d1811c200699a02dfa406685b512313484d0699f7b3435f860b8e5",
+      "original": "games/mario-combat-deluxe/original.swf",
+      "invincible": "games/mario-combat-deluxe/invincible.swf",
+      "cover": "frames/mario-combat-deluxe.png",
+      "combos": [
+        "连续点按 S：三段拳脚连击",
+        "← / → + S：横向重击",
+        "↑ + S：向上重击",
+        "↓ + S：下段重击",
+        "A 再按 A：二段跳；空中 S 接方向：空中招式",
+        "D：火球；↑ + D：上升特殊技",
+        "抵达出口按 Space：继续闯关"
+      ],
+      "gamepad": [
+        "ArrowLeft",
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowDown",
+        "KeyS",
+        "KeyD",
+        "Space",
+        "KeyA",
+        "KeyS",
+        "KeyD",
+        "KeyD",
+        "ArrowDown"
+      ],
+      "gamepadP2": []
+    },
+    {
+      "id": "super-smash-flash",
+      "title": "Super Smash Flash",
+      "titleZh": "任天堂明星大乱斗 Flash",
+      "year": 2006,
+      "creator": "Gregory McLeod (Cleod-9 / McLeodGaming)",
+      "description": "28 位角色登场的初代 Flash 跨界擂台格斗，包含经典、冒险与本地双人对战。",
+      "tags": [
+        "擂台乱斗",
+        "本地双人",
+        "28 位角色"
+      ],
+      "controls": [
+        {
+          "action": "一号玩家移动 / 蹲下",
+          "key": "方向键"
+        },
+        {
+          "action": "一号玩家跳跃 / 攻击",
+          "key": "O / P"
+        },
+        {
+          "action": "二号玩家移动",
+          "key": "W A S D"
+        },
+        {
+          "action": "二号玩家跳跃 / 攻击",
+          "key": "G / F"
+        },
+        {
+          "action": "暂停",
+          "key": "Backspace"
+        }
+      ],
+      "players": 2,
+      "width": 700,
+      "height": 400,
+      "fps": 30,
+      "accent": "#8B9CFF",
+      "sourceURL": "https://www.newgrounds.com/portal/view/333995",
+      "originalSHA256": "395d8a67da92d6f7f5ab84a229da671a94086f9c672453f1d073f73cc6c43731",
+      "invincibleSHA256": "aaae15f359a4ad1a9968a88b0ee6a78757f92723e6fee931c9023ddb623c747f",
+      "original": "games/super-smash-flash/original.swf",
+      "invincible": "games/super-smash-flash/invincible.swf",
+      "cover": "frames/super-smash-flash.png",
+      "combos": [
+        "一号玩家：方向键移动，O 跳跃，P 攻击",
+        "二号玩家：WASD 移动，G 跳跃，F 攻击",
+        "方向 + 攻击：切换方向招式",
+        "Backspace：暂停菜单"
+      ],
+      "gamepad": [
+        "ArrowLeft",
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowDown",
+        "KeyP",
+        "KeyP",
+        "Backspace",
+        "KeyO",
+        "KeyO",
+        "KeyP",
+        "KeyP",
+        "ArrowDown"
+      ],
+      "gamepadP2": [
+        "KeyA",
+        "KeyD",
+        "KeyW",
+        "KeyS",
+        "KeyF",
+        "KeyF",
+        "Backspace",
+        "KeyG",
+        "KeyG",
+        "KeyF",
+        "KeyF",
+        "KeyS"
+      ]
+    },
+    {
+      "id": "mario-remix-boss",
+      "title": "Mario Remix: Boss Edition",
+      "titleZh": "马里奥混战：Boss 版",
+      "year": 2008,
+      "creator": "Phendrana",
+      "description": "35 位跨游戏 Boss 轮番登场，蘑菇、火花与冰冻能力搭配的经典 Boss Rush。",
+      "tags": [
+        "Boss 连战",
+        "道具组合",
+        "35 位 Boss"
+      ],
+      "controls": [
+        {
+          "action": "移动 / 蹲下",
+          "key": "← → / ↓"
+        },
+        {
+          "action": "加速跑",
+          "key": "A（按住）"
+        },
+        {
+          "action": "跳跃 / 踩踏",
+          "key": "S"
+        },
+        {
+          "action": "特殊攻击（有道具时）",
+          "key": "D"
+        },
+        {
+          "action": "使用道具栏",
+          "key": "1–6"
+        },
+        {
+          "action": "选择 Boss / 商店",
+          "key": "鼠标"
+        }
+      ],
+      "players": 1,
+      "width": 725,
+      "height": 550,
+      "fps": 25,
+      "accent": "#FFC354",
+      "sourceURL": "https://www.newgrounds.com/portal/view/422430",
+      "originalSHA256": "6634efeed0767e0ef6554577044e802e08347c91f5c704543a00d55bd35e6100",
+      "invincibleSHA256": "6122f3eeedb764eb228191e0617a68edd1be9bd9f2f79a5d8ce0f64fe601939d",
+      "original": "games/mario-remix-boss/original.swf",
+      "invincible": "games/mario-remix-boss/invincible.swf",
+      "cover": "frames/mario-remix-boss.png",
+      "combos": [
+        "S：跳跃踩踏；按住 A 加速跑",
+        "获得能力后按 D 发动特殊攻击",
+        "数字键 1–6：使用携带道具",
+        "鼠标选择首领与商店；每位首领有独立战斗机制"
+      ],
+      "gamepad": [
+        "ArrowLeft",
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowDown",
+        "KeyD",
+        "KeyA",
+        "Enter",
+        "KeyS",
+        "Digit1",
+        "Digit2",
+        "KeyD",
+        "KeyA"
+      ],
+      "gamepadP2": []
+    },
+    {
+      "id": "super-mario-rampage",
+      "title": "Super Mario Rampage!",
+      "titleZh": "超级马里奥霰弹枪狂暴",
+      "year": 2003,
+      "creator": "BurstFilms / Dan Fleming",
+      "description": "马里奥扛起霰弹枪，在自动卷轴的蘑菇王国击退不断来袭的敌人。调整枪口角度、抓准穿透射击时机，挑战击杀与积分纪录。",
+      "tags": [
+        "霰弹枪",
+        "街机生存",
+        "横向卷轴"
+      ],
+      "controls": [
+        {
+          "action": "前后移动",
+          "key": "← / →"
+        },
+        {
+          "action": "抬高 / 压低枪口",
+          "key": "↑ / ↓"
+        },
+        {
+          "action": "开火",
+          "key": "Space"
+        },
+        {
+          "action": "开始 / 重玩",
+          "key": "鼠标点击画面按钮"
+        }
+      ],
+      "players": 1,
+      "width": 500,
+      "height": 300,
+      "fps": 12,
+      "accent": "#FFA33A",
+      "sourceURL": "https://www.albinoblacksheep.com/games/supermariorampage",
+      "originalSHA256": "4342bcbdebac45b81d120194dde314bfb242a7949e23ebe60aa319552fd63df3",
+      "invincibleSHA256": "89f1470d740a919818f416aa2e24e54bdf279d237974f330cfee492ad9b90d64",
+      "original": "games/super-mario-rampage/original.swf",
+      "invincible": "games/super-mario-rampage/invincible.swf",
+      "cover": "frames/super-mario-rampage.png",
+      "combos": [
+        "按住 Space 连续射击",
+        "↑ / ↓ 调整枪口角度",
+        "优先击退贴地敌人；一枪可以贯穿多个敌人"
+      ],
+      "gamepad": [
+        "ArrowLeft",
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowDown",
+        "Space",
+        "Space",
+        "Enter",
+        "Space",
+        "ArrowDown",
+        "ArrowUp",
+        "Space",
+        "Space"
+      ],
+      "gamepadP2": []
+    },
+    {
+      "id": "gangster-bros",
+      "title": "Gangster Bros. 1.1",
+      "titleZh": "马里奥黑帮兄弟",
+      "year": 2009,
+      "creator": "Dagio / ArcticRaccoon",
+      "description": "马里奥、路易吉和 Mr. T 带着枪械闯过九个战斗区域。鼠标瞄准、边跳边射击，穿越地形并挑战最终首领；附带原版关卡编辑器。",
+      "tags": [
+        "持械闯关",
+        "九个区域",
+        "角色选择"
+      ],
+      "controls": [
+        {
+          "action": "移动",
+          "key": "← / → 或 A / D"
+        },
+        {
+          "action": "跳跃",
+          "key": "↑ 或 W"
+        },
+        {
+          "action": "蹲下 / 进入出口管道",
+          "key": "↓ 或 S"
+        },
+        {
+          "action": "瞄准与开火",
+          "key": "鼠标移动 + 左键"
+        },
+        {
+          "action": "音乐开关",
+          "key": "M"
+        },
+        {
+          "action": "菜单与角色选择",
+          "key": "鼠标点击"
+        }
+      ],
+      "players": 1,
+      "width": 720,
+      "height": 480,
+      "fps": 60,
+      "accent": "#50C995",
+      "sourceURL": "https://www.newgrounds.com/portal/view/487380",
+      "originalSHA256": "d687709c95987afbb2d20a7eb2eae786b71cb9a6ef30dc8d27d964a5e616b454",
+      "invincibleSHA256": "0c56e569a99a60eed2dac9a4ab0fb819fe905a3421e50777c9e6282e8d028910",
+      "original": "games/gangster-bros/original.swf",
+      "invincible": "games/gangster-bros/invincible.swf",
+      "cover": "frames/gangster-bros.png",
+      "combos": [
+        "移动中按 ↑ / W 跳跃，同时鼠标瞄准射击",
+        "站在出口管道中央按 ↓ / S 进入下一关",
+        "无敌版坠落后回到最近站稳的位置；原版弹药规则保留"
+      ],
+      "gamepad": [
+        "ArrowLeft",
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowDown",
+        "MouseLeft",
+        "MouseLeft",
+        "Enter",
+        "ArrowUp",
+        "KeyM",
+        "MouseLeft",
+        "MouseLeft",
+        "ArrowDown"
+      ],
+      "gamepadP2": []
+    }
+  ]
+}

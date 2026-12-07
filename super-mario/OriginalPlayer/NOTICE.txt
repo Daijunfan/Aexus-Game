@@ -1,0 +1,15 @@
+Mario Combat — bundled original-player notices
+
+The games in this collection are third-party works. Their original SWF movies,
+artwork, music, names and embedded credits remain the property of their
+respective creators and rights holders. Per-game creator, publication source,
+original movie digest and derivative movie digest are recorded in the local
+catalog and game metadata.
+
+The Ruffle web player is bundled for offline playback. Its upstream project is
+https://ruffle.rs/. License texts are included in the adjacent player/
+directory (LICENSE_APACHE and LICENSE_MIT).
+
+The invincible edition is a separately identified local derivative. It must
+not replace or modify the corresponding original movie. See each game's
+patch metadata for the exact bytecode change and digest.

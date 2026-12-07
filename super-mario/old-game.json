@@ -1,0 +1,160 @@
+{
+  "id": "super-mario",
+  "title": "Super Mario Bros.",
+  "subtitle": "1985 FC 原作全 32 关复刻 + 马里奥战斗真原版 6 部曲典藏合集",
+  "tagline": "Native 60.0988Hz/120Hz Metal 1985 engine with 7 live zero-restart cheats & 32-stage warp, united with 6 authentic offline Mario Combat Flash classics.",
+  "tags": [
+    "1985 FC 原作",
+    "马里奥战斗 6 部曲",
+    "7 项实时金手指",
+    "全 32 关直达",
+    "2A03 芯片音频",
+    "离线 Ruffle WASM"
+  ],
+  "editorialSummary": "唯一旗舰超级马里奥典藏合集：同屏收录 1985 经典超级马里奥（原生 60.0988Hz/120Hz Metal 视口、Ricoh 2A03 芯片合成、全 32 关自由选关、双向丝滑回卷与 7 项实时零重启金手指 + 道具召唤）与马里奥战斗真原版 Flash 六部曲（Mario Combat、Mario Combat Deluxe、Super Smash Flash、Mario Remix Boss、Super Mario Rampage、Gangster Bros，支持原版/无敌版热切换与双独立不冻结悬浮辅助窗）。",
+  "releaseYear": 1985,
+  "version": "2.0.0",
+  "developer": "Old Games Studio",
+  "category": "arcadeAction",
+  "playersBadge": "1–2 Players Local",
+  "frameRateBadge": "60.1 Hz / 120 Hz Metal + Ruffle",
+  "engineBadge": "Swift 6 · Metal · 2A03 APU · Ruffle WASM",
+  "controllerSupport": true,
+  "accentHex": "#D82800",
+  "secondaryAccentHex": "#FC9838",
+  "heroPaletteHexes": [
+    "#141211",
+    "#5C94FC",
+    "#D82800",
+    "#FC9838"
+  ],
+  "appBundleName": "Super Mario Bros.app",
+  "bundleIdentifier": "com.oldgames.supermariobros",
+  "cliExecutableName": "super-mario",
+  "packageScript": "scripts/package_app.sh",
+  "coverImage": "assets/cover.png",
+  "heroImage": "assets/hero.png",
+  "screenshots": [
+    "assets/screenshots/01-lobby.png",
+    "assets/screenshots/02-classic-1985.png",
+    "assets/screenshots/03-starman-cheats.png",
+    "assets/screenshots/04-trainer-32-stages.png",
+    "assets/screenshots/05-mario-combat-deluxe.png",
+    "assets/screenshots/06-combat-moves-panel.png"
+  ],
+  "architectureHighlights": [
+    "1985 经典原生引擎：60.0988Hz 确定性物理、2C02 硬件调色板、Ricoh 2A03 四声道实时音频、双向镜头回卷与全 32 关（1-1 至 8-4）拓扑验证",
+    "终极实时零重启金手指：无限生命、火力常驻受击不降级、2C02 炫彩无敌星撞敌即死、无限空中连跳、锁定倒计时、高跳/极速倍率、满金币与无敌星/火球花召唤（全部关闭时 100% 零像素污染还原 1985 原版）",
+    "马里奥战斗真原版 6 部曲合并：离线内置 Ruffle WASM、AVAudioEngine 立体声 PCM 音频桥、1P/2P 手柄映射与 12 个原版/无敌版 SWF SHA-256 校验",
+    "双独立不冻结 NSPanel 悬浮窗：1985「作弊与选关 / 键位说明窗」与战斗系列「键位出招窗」均采用非抢焦悬浮架构，边打边切绝不暂停游戏"
+  ],
+  "controls": [
+    {
+      "action": "1985 移动 / 下蹲进管",
+      "keyboard": "Arrow Keys / WASD",
+      "controller": "D-Pad / Left Stick"
+    },
+    {
+      "action": "1985 跳跃 / 冲刺火球",
+      "keyboard": "Space, Z, K / Shift, X, J",
+      "controller": "Button A / Button B, X"
+    },
+    {
+      "action": "1985 实时金手指与召唤",
+      "keyboard": "F1–F5 (⌥1–⌥5) / ⌥6 高跳 / ⌥7 极速 / ⌥8 满金币 / ⌥9–⌥0 召唤 / ⌘0 全关",
+      "controller": "独立作弊悬浮窗一键点选"
+    },
+    {
+      "action": "独立不冻结作弊/出招窗 · 原版/无敌切换 · 返回大厅",
+      "keyboard": "⌘K 或 ⌘/ (F6) · ⌘G · ⌘L",
+      "controller": "Menu / 顶部快捷栏"
+    }
+  ],
+  "cliExamples": [
+    "super-mario list-editions --json",
+    "super-mario verify-trainer --json",
+    "super-mario verify-combat --headless --json",
+    "super-mario verify-levels --json",
+    "super-mario snapshot --scene overworld --scale 4 --out /tmp/smb.png"
+  ],
+  "editions": [
+    {
+      "id": "classic-1985",
+      "title": "超级马里奥兄弟 1985",
+      "englishTitle": "Super Mario Bros. (1985)",
+      "category": "fc",
+      "runtime": "native-metal-2a03",
+      "releaseYear": 1985,
+      "stageLimit": 32,
+      "liveOptions": [
+        "infiniteLives",
+        "keepBestPowerUp",
+        "starmanInvincible",
+        "continuousJump",
+        "freezeTimer",
+        "highJump",
+        "superSpeed"
+      ]
+    },
+    {
+      "id": "mario-combat",
+      "title": "马里奥战斗",
+      "englishTitle": "Mario Combat",
+      "category": "flash",
+      "runtime": "ruffle-wasm",
+      "releaseYear": 2008,
+      "originalSHA256": "c84f6d2ded7e4481253dbf199c0de5428055e4554be6362fc9774c0294a04647",
+      "godSHA256": "8313ab267f9636f5942facd284a30a010ec81f361868f7f490b8fdab43da4ee2"
+    },
+    {
+      "id": "mario-combat-deluxe",
+      "title": "马里奥战斗豪华版",
+      "englishTitle": "Mario Combat Deluxe",
+      "category": "flash",
+      "runtime": "ruffle-wasm",
+      "releaseYear": 2009,
+      "originalSHA256": "4c8b036e033bf74c1023d43a77a099b18903b3672371be948155899c99b75e41",
+      "godSHA256": "9ef41137c8d1811c200699a02dfa406685b512313484d0699f7b3435f860b8e5"
+    },
+    {
+      "id": "super-smash-flash",
+      "title": "任天堂明星大乱斗 Flash",
+      "englishTitle": "Super Smash Flash",
+      "category": "flash",
+      "runtime": "ruffle-wasm",
+      "releaseYear": 2006,
+      "originalSHA256": "395d8a67da92d6f7f5ab84a229da671a94086f9c672453f1d073f73cc6c43731",
+      "godSHA256": "aaae15f359a4ad1a9968a88b0ee6a78757f92723e6fee931c9023ddb623c747f"
+    },
+    {
+      "id": "mario-remix-boss",
+      "title": "马里奥混战：Boss 版",
+      "englishTitle": "Mario Remix: Boss Edition",
+      "category": "flash",
+      "runtime": "ruffle-wasm",
+      "releaseYear": 2008,
+      "originalSHA256": "6634efeed0767e0ef6554577044e802e08347c91f5c704543a00d55bd35e6100",
+      "godSHA256": "6122f3eeedb764eb228191e0617a68edd1be9bd9f2f79a5d8ce0f64fe601939d"
+    },
+    {
+      "id": "super-mario-rampage",
+      "title": "超级马里奥霰弹枪狂暴",
+      "englishTitle": "Super Mario Rampage!",
+      "category": "flash",
+      "runtime": "ruffle-wasm",
+      "releaseYear": 2003,
+      "originalSHA256": "4342bcbdebac45b81d120194dde314bfb242a7949e23ebe60aa319552fd63df3",
+      "godSHA256": "89f1470d740a919818f416aa2e24e54bdf279d237974f330cfee492ad9b90d64"
+    },
+    {
+      "id": "gangster-bros",
+      "title": "马里奥黑帮兄弟",
+      "englishTitle": "Gangster Bros. 1.1",
+      "category": "flash",
+      "runtime": "ruffle-wasm",
+      "releaseYear": 2009,
+      "originalSHA256": "d687709c95987afbb2d20a7eb2eae786b71cb9a6ef30dc8d27d964a5e616b454",
+      "godSHA256": "0c56e569a99a60eed2dac9a4ab0fb819fe905a3421e50777c9e6282e8d028910"
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "id": "mario-combat-deluxe",
+  "title": "Mario Combat Deluxe",
+  "titleZh": "马里奥战斗豪华版",
+  "year": 2009,
+  "creator": "D-SuN / Sun Studios",
+  "description": "手绘风格的战斗续作，加入二段跳、蓄力重击、火球与升龙技。穿过更长的敌阵，挑战强化库巴。",
+  "tags": [
+    "手绘格斗",
+    "火球升龙",
+    "二段跳"
+  ],
+  "players": 1,
+  "width": 800,
+  "height": 450,
+  "fps": 60,
+  "accent": "#FF9F0A",
+  "controls": [
+    {
+      "action": "左右移动 / 方向招式",
+      "key": "方向键"
+    },
+    {
+      "action": "跳跃 / 二段跳",
+      "key": "A"
+    },
+    {
+      "action": "普通攻击",
+      "key": "S"
+    },
+    {
+      "action": "火球 / 特殊技",
+      "key": "D"
+    },
+    {
+      "action": "进入下一场景",
+      "key": "Space"
+    }
+  ],
+  "combos": [
+    "连续点按 S：三段拳脚连击",
+    "← / → + S：横向重击",
+    "↑ + S：向上重击",
+    "↓ + S：下段重击",
+    "A 再按 A：二段跳；空中 S 接方向：空中招式",
+    "D：火球；↑ + D：上升特殊技",
+    "抵达出口按 Space：继续闯关"
+  ],
+  "gamepad": [
+    "ArrowLeft",
+    "ArrowRight",
+    "ArrowUp",
+    "ArrowDown",
+    "KeyS",
+    "KeyD",
+    "Space",
+    "KeyA",
+    "KeyS",
+    "KeyD",
+    "KeyD",
+    "ArrowDown"
+  ],
+  "gamepadP2": [],
+  "sourceURL": "https://www.newgrounds.com/portal/view/499212",
+  "sourceURLs": [
+    "https://www.newgrounds.com/fpa/games/6/2009",
+    "https://www.newgrounds.com/portal/view/499212",
+    "https://ser.in.ua/files/mario-combat-deluxe.swf",
+    "https://dovga.com/uploads/game/443.swf"
+  ],
+  "downloadURL": "https://ser.in.ua/files/mario-combat-deluxe.swf",
+  "mirrorMatchURL": "https://dovga.com/uploads/game/443.swf",
+  "originalSHA256": "4c8b036e033bf74c1023d43a77a099b18903b3672371be948155899c99b75e41",
+  "invincibleSHA256": "9ef41137c8d1811c200699a02dfa406685b512313484d0699f7b3435f860b8e5",
+  "original": "games/mario-combat-deluxe/original.swf",
+  "invincible": "games/mario-combat-deluxe/invincible.swf",
+  "cover": "frames/mario-combat-deluxe.png",
+  "swfVersion": 10,
+  "swfFrames": 290,
+  "bytes": 4884921,
+  "invincibility": "5 处玩家扣血运算改为保留原值；6 个关卡出生点保存坐标，4 处坠落危险区无损回到当前关卡出生点，不重置敌人和场景。",
+  "offlineNotes": "全部内容保存在单 SWF；原在线广告与排行榜不影响离线主线。",
+  "verificationStatus": "manager-verified: canonical original + invincible, muted headless combat and actual damage differential",
+  "startGuide": {
+    "stageSize": [
+      800,
+      450
+    ],
+    "menuScene": 36,
+    "battleScene": 278,
+    "firstPreloaderClickApprox": [
+      163,
+      351
+    ],
+    "menuPlayClickApprox": [
+      180,
+      282
+    ],
+    "instructions": "加载页面点击 (163,351)，菜单动画约3.13秒后点击 PLAY (180,282)；再等待约4秒开场进入首战。坐标以800×450舞台为准。",
+    "preloaderBounds": [
+      63,
+      330.2,
+      263,
+      372.2
+    ],
+    "menuPlayBounds": [
+      0.9,
+      267.3,
+      346.2,
+      300.6
+    ],
+    "menuAnimationFrames": 188,
+    "introFramesAfterPlay": 241
+  },
+  "observer": {
+    "hp": "_root.mario.life",
+    "x": "_root.mario._x",
+    "y": "_root.mario._y",
+    "pose": "_root.mario._currentframe",
+    "scene": "_root._currentframe",
+    "score": "_root.score",
+    "bossHP": "_root.bowser.life"
+  },
+  "runtimeVerified": true
+}
