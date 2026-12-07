@@ -1,0 +1,73 @@
+{
+  "id": "hammer-of-thor",
+  "title": "Hammer of Thor",
+  "subtitle": "野蛮人大战僵尸 · 北境战记",
+  "tagline": "挥锤守住宝石，召集军团穿越六境，迎战亡者与古老巨灵。",
+  "releaseYear": 2013,
+  "version": "2.0.0",
+  "developer": "Liang Yuan (original) · Old Games Studio (macOS reconstruction)",
+  "category": "arcadeAction",
+  "playersBadge": "单人战役 · 无尽生存",
+  "frameRateBadge": "显示同步 · 最高 120 Hz",
+  "engineBadge": "Swift 6 · AppKit · Core Graphics · AVAudioEngine · SQLite WAL",
+  "controllerSupport": true,
+  "accentHex": "#F1BF70",
+  "secondaryAccentHex": "#8BDCD0",
+  "appBundleName": "Hammer of Thor.app",
+  "bundleIdentifier": "com.oldgames.hammer-of-thor",
+  "cliExecutableName": "hammer-of-thor",
+  "packageScript": "scripts/package_app.sh",
+  "coverImage": "assets/cover.png",
+  "heroImage": "assets/hero.png",
+  "screenshots": [
+    "assets/shot1.png",
+    "assets/shot2.png",
+    "assets/shot3.png",
+    "assets/shot4.png",
+    "assets/swamp.png",
+    "assets/citadel.png",
+    "assets/boss.png",
+    "assets/shop.png",
+    "assets/equipment.png",
+    "assets/guide.png",
+    "assets/controls.png",
+    "assets/result.png"
+  ],
+  "controls": [
+    {
+      "action": "移动",
+      "keyboard": "A / D · ← / →",
+      "controller": "左摇杆"
+    },
+    {
+      "action": "挥锤 / 冲锋",
+      "keyboard": "J / Shift",
+      "controller": "A / B"
+    },
+    {
+      "action": "招募",
+      "keyboard": "1–6 · [ / ]",
+      "controller": "十字键左右 + X · LB 换页"
+    },
+    {
+      "action": "符文",
+      "keyboard": "Q / E / R · Tab 换页",
+      "controller": "Y · RB 切换符文"
+    },
+    {
+      "action": "瞄准 / 释放",
+      "keyboard": "鼠标点按或拖放",
+      "controller": "右摇杆 / Y"
+    },
+    {
+      "action": "暂停",
+      "keyboard": "空格",
+      "controller": "菜单键"
+    },
+    {
+      "action": "图鉴",
+      "keyboard": "G",
+      "controller": "界面导航 → 操作与图鉴"
+    }
+  ]
+}

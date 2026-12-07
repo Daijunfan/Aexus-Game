@@ -1,0 +1,39 @@
+#!/bin/zsh
+set -euo pipefail
+app="/Applications/Hammer of Thor.app"
+bin="$app/Contents/MacOS/HammerOfThor"
+usage() {
+  cat <<'HELP'
+hammer-of-thor launch | --self-test | verify-levels | simulate | audio-check | bench [--scale 1…4]
+hammer-of-thor snapshot --scene menu|battle|realm1…realm6|thunder|boss|shop|equipment|guide|controls|result --out FILE [--scale 1…4]
+hammer-of-thor render-icon --out FILE [--size 16…2048]
+HELP
+}
+cmd="${1:-launch}"
+if (( $# )); then shift; fi
+case "$cmd" in
+  help|-h|--help) usage ;;
+  launch) (( $# == 0 )) || { usage >&2; exit 2; }; exec /usr/bin/open "$app" ;;
+  bench)
+    if (( $# == 0 )); then exec "$bin" --bench; fi
+    [[ $# == 2 && "$1" == --scale ]] || { usage >&2; exit 2; }; exec "$bin" --bench --scale "$2" ;;
+  self-test|--self-test|verify-levels|simulate|audio-check)
+    (( $# == 0 )) || { usage >&2; exit 2; }; exec "$bin" "--${cmd#--}" ;;
+  snapshot|render-icon)
+    out=""; scene=battle; scale=2; size=1024
+    while (( $# )); do
+      (( $# >= 2 )) || { usage >&2; exit 2; }
+      case "$1" in
+        --out) out="$2" ;;
+        --scene) [[ "$cmd" == snapshot ]] || exit 2; scene="$2" ;;
+        --scale) [[ "$cmd" == snapshot ]] || exit 2; scale="$2" ;;
+        --size) [[ "$cmd" == render-icon ]] || exit 2; size="$2" ;;
+        *) usage >&2; exit 2 ;;
+      esac
+      shift 2
+    done
+    [[ -n "$out" ]] || { usage >&2; exit 2; }
+    if [[ "$cmd" == snapshot ]]; then exec "$bin" --snapshot "$out" --scene "$scene" --scale "$scale"; fi
+    exec "$bin" --render-icon "$out" --size "$size" ;;
+  *) usage >&2; exit 2 ;;
+esac
