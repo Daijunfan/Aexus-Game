@@ -28,3 +28,24 @@
 [submodule "pirate-legion-treasure"]
 	path = pirate-legion-treasure
 	url = ../Aexus-Game-pirate-legion-treasure.git
+[submodule "plants-vs-zombies"]
+	path = plants-vs-zombies
+	url = ../Aexus-Game-plants-vs-zombies.git
+[submodule "pvz-2"]
+	path = pvz-2
+	url = ../Aexus-Game-pvz-2.git
+[submodule "pvz-fusion"]
+	path = pvz-fusion
+	url = ../Aexus-Game-pvz-fusion.git
+[submodule "pvz-hybrid"]
+	path = pvz-hybrid
+	url = ../Aexus-Game-pvz-hybrid.git
+[submodule "run-and-gun-classics"]
+	path = run-and-gun-classics
+	url = ../Aexus-Game-run-and-gun-classics.git
+[submodule "super-mario"]
+	path = super-mario
+	url = ../Aexus-Game-super-mario.git
+[submodule "tank-classics"]
+	path = tank-classics
+	url = ../Aexus-Game-tank-classics.git
