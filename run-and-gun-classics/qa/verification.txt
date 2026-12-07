@@ -1,0 +1,91 @@
+Run & Gun Classics 1.0.0 — 本机发布验收
+2026-12-06 · macOS 26.3.2 · arm64
+
+三个原始 NES 程序，连续切关
+PASS contra 8 distinct playable stages; same CPU
+PASS super-c 8 distinct playable stages; same CPU
+PASS contra-force 5 distinct playable stages; same CPU
+
+第一轮：开发构建、输入合并和实际运行状态
+PASS contra · offline gameplay · live state · same session · panel tick
+PASS super-c · offline gameplay · live state · same session · panel tick
+PASS contra-force · offline gameplay · live state · same session · panel tick
+PASS brutal · offline gameplay · live state · same session · panel tick
+PASS brutal-2 · offline gameplay · live state · same session · panel tick
+PASS commando · offline gameplay · live state · same session · panel tick
+PASS commando-2 · offline gameplay · live state · same session · panel tick
+PASS rampage · offline gameplay · live state · same session · panel tick
+PASS rampage-2 · offline gameplay · live state · same session · panel tick
+PASS 9 games · muted offscreen WKWebView
+
+第二轮：独立进程，逐游戏重新加载、检查并导出实机与辅助窗
+PASS contra · offline gameplay · live state · same session · panel tick
+PASS super-c · offline gameplay · live state · same session · panel tick
+PASS contra-force · offline gameplay · live state · same session · panel tick
+PASS brutal · offline gameplay · live state · same session · panel tick
+PASS brutal-2 · offline gameplay · live state · same session · panel tick
+PASS commando · offline gameplay · live state · same session · panel tick
+PASS commando-2 · offline gameplay · live state · same session · panel tick
+PASS rampage · offline gameplay · live state · same session · panel tick
+PASS rampage-2 · offline gameplay · live state · same session · panel tick
+PASS 9 games · muted offscreen WKWebView
+
+第三轮：优化、签名后的候选应用，在 / 下独立运行
+PASS contra · offline gameplay · live state · same session · panel tick
+PASS super-c · offline gameplay · live state · same session · panel tick
+PASS contra-force · offline gameplay · live state · same session · panel tick
+PASS brutal · offline gameplay · live state · same session · panel tick
+PASS brutal-2 · offline gameplay · live state · same session · panel tick
+PASS commando · offline gameplay · live state · same session · panel tick
+PASS commando-2 · offline gameplay · live state · same session · panel tick
+PASS rampage · offline gameplay · live state · same session · panel tick
+PASS rampage-2 · offline gameplay · live state · same session · panel tick
+PASS 9 games · muted offscreen WKWebView
+
+安装后：从 / 调用 ~/.local/bin/run-and-gun-classics --self-test
+PASS contra · offline gameplay · live state · same session · panel tick
+PASS super-c · offline gameplay · live state · same session · panel tick
+PASS contra-force · offline gameplay · live state · same session · panel tick
+PASS brutal · offline gameplay · live state · same session · panel tick
+PASS brutal-2 · offline gameplay · live state · same session · panel tick
+PASS commando · offline gameplay · live state · same session · panel tick
+PASS commando-2 · offline gameplay · live state · same session · panel tick
+PASS rampage · offline gameplay · live state · same session · panel tick
+PASS rampage-2 · offline gameplay · live state · same session · panel tick
+PASS 9 games · muted offscreen WKWebView
+
+run-and-gun-classics     INSTALLED       71.1 MB    经典神庙与闯关        1988  魂斗罗 & 合金弹头经典合集
+本机 ad-hoc 签名通过 codesign --verify --deep --strict。
+SHA-256 与安装包内的实际文件均已复核。
+contra.nes  26541a5550ee22deeb3d5484e4a96130219b58cff74d068fb1eb6567fa5e5519
+  PRG+CHR CRC32 F6035030
+super-c.nes  9d2f1935c8afdb9eea1c4d983aa750680c99564cbd35978205c34433a46dafaf
+  PRG+CHR CRC32 305B4E62
+contra-force.nes  089c7b70b35acd34428af1ddca5f41ddaaa42431d69368f45246fe91d2f01a1c
+  PRG+CHR CRC32 A94591B0
+brutal.swf  cbc03969882e10cdf7a35145cf065ebd732087d174d831de2b928db0d317407b
+brutal-2.swf  c2cef3f508fe0400dd0b7d08869914e3c1c3c892ff17476097a2c479a3262f4e
+commando.swf  65878540f979b7b3f0926fda762f09c75028a97389fec7223e4adabc73dd48c7
+commando-2.swf  934e4dc9d6d2300f944f0642e2e29ee4203b0a5ebd09ed772015324f7fb6975c
+rampage.swf  21fd7caf2d27308a63f15d70b995553a64e025a242126111953306157f7f9028
+rampage-2.swf  3264f510bb880b0de7398ef537c01042a8e6bdc8a7237879059442facac63728
+
+提交内 PNG 素材尺寸
+assets/AppIcon.png  1024 × 1024
+assets/lobby.png  2080 × 1320
+assets/contra.png  512 × 480
+assets/super-c.png  512 × 480
+assets/contra-force.png  512 × 480
+assets/brutal.png  2080 × 1232
+assets/brutal-2.png  2080 × 1232
+assets/commando.png  2080 × 1232
+assets/commando-2.png  2080 × 1232
+assets/rampage.png  2080 × 1232
+assets/rampage-2.png  2080 × 1232
+assets/guide.png  564 × 1060
+assets/trainer.png  564 × 1010
+
+21 个 FC 关卡与 14 个 Flash 关卡或战斗段入口分别通过验证。
+两个非激活辅助窗均不与游戏或彼此重叠，滚动时原作运行计数继续前进。
+FC 各按键来源的并发、释放，以及 Commando 右摇杆和扳机的指针事件使用程序化输入。
+本次未使用两支实体手柄，也未执行从标题到结局的连续人工通关。

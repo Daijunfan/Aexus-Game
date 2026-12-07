@@ -1,0 +1,101 @@
+[
+  {
+    "id": "contra",
+    "title": "魂斗罗",
+    "english": "Contra",
+    "engine": "nes",
+    "year": 1988,
+    "stages": 8,
+    "controls": "1P  WASD 移动 · J 射击 · K 跳跃 · Enter 开始 · Tab 选择\n2P  方向键移动 · / 射击 · . 跳跃",
+    "hash": "26541a5550ee22deeb3d5484e4a96130219b58cff74d068fb1eb6567fa5e5519",
+    "avm": null
+  },
+  {
+    "id": "super-c",
+    "title": "超级魂斗罗",
+    "english": "Super C",
+    "engine": "nes",
+    "year": 1990,
+    "stages": 8,
+    "controls": "1P  WASD 移动 · J 射击 · K 跳跃 · Enter 开始 · Tab 选择\n2P  方向键移动 · / 射击 · . 跳跃",
+    "hash": "9d2f1935c8afdb9eea1c4d983aa750680c99564cbd35978205c34433a46dafaf",
+    "avm": null
+  },
+  {
+    "id": "contra-force",
+    "title": "魂斗罗力量",
+    "english": "Contra Force",
+    "engine": "nes",
+    "year": 1992,
+    "stages": 5,
+    "controls": "1P  WASD 移动 · J 射击 · K 跳跃 · Enter 开始 · Tab 选择\n2P  方向键移动 · / 射击 · . 跳跃",
+    "hash": "089c7b70b35acd34428af1ddca5f41ddaaa42431d69368f45246fe91d2f01a1c",
+    "avm": null
+  },
+  {
+    "id": "brutal",
+    "title": "合金弹头 · Brutal",
+    "english": "Metal Slug Brutal",
+    "engine": "swf",
+    "year": 2008,
+    "stages": 1,
+    "controls": "方向键 移动 / 瞄准 · Z 射击 · X 跳跃",
+    "hash": "cbc03969882e10cdf7a35145cf065ebd732087d174d831de2b928db0d317407b",
+    "avm": "avm2"
+  },
+  {
+    "id": "brutal-2",
+    "title": "合金弹头 · Brutal 2",
+    "english": "Metal Slug Brutal 2",
+    "engine": "swf",
+    "year": 2009,
+    "stages": 2,
+    "controls": "方向键 移动 / 瞄准 · A 射击 · S 跳跃 · D 手雷",
+    "hash": "c2cef3f508fe0400dd0b7d08869914e3c1c3c892ff17476097a2c479a3262f4e",
+    "avm": "avm2"
+  },
+  {
+    "id": "commando",
+    "title": "突击队",
+    "english": "Commando",
+    "engine": "swf",
+    "year": 2006,
+    "stages": 4,
+    "controls": "WASD 移动 · 鼠标瞄准 / 射击 · 空格 手雷 · 右摇杆 手柄瞄准 · RT 手柄射击",
+    "hash": "65878540f979b7b3f0926fda762f09c75028a97389fec7223e4adabc73dd48c7",
+    "avm": "avm1"
+  },
+  {
+    "id": "commando-2",
+    "title": "突击队 2",
+    "english": "Commando 2",
+    "engine": "swf",
+    "year": 2008,
+    "stages": 4,
+    "controls": "WASD 移动 · 鼠标瞄准 / 射击 · Q / E 切换武器 · 右摇杆 手柄瞄准 · RT 手柄射击",
+    "hash": "934e4dc9d6d2300f944f0642e2e29ee4203b0a5ebd09ed772015324f7fb6975c",
+    "avm": "avm1"
+  },
+  {
+    "id": "rampage",
+    "title": "合金弹头 · 暴走",
+    "english": "Metal Slug Rampage",
+    "engine": "swf",
+    "year": 2003,
+    "stages": 1,
+    "controls": "方向键 移动 / 炮塔 · Ctrl 机枪 · 空格 跳跃 · Shift 火炮",
+    "hash": "21fd7caf2d27308a63f15d70b995553a64e025a242126111953306157f7f9028",
+    "avm": "avm1"
+  },
+  {
+    "id": "rampage-2",
+    "title": "合金弹头 · 暴走 2",
+    "english": "Metal Slug Rampage 2",
+    "engine": "swf",
+    "year": 2004,
+    "stages": 2,
+    "controls": "方向键 移动 / 炮塔 · A / S / D 动作",
+    "hash": "3264f510bb880b0de7398ef537c01042a8e6bdc8a7237879059442facac63728",
+    "avm": "avm1"
+  }
+]

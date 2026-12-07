@@ -1,0 +1,54 @@
+{
+  "id": "run-and-gun-classics",
+  "title": "魂斗罗 & 合金弹头经典合集",
+  "subtitle": "Run & Gun Classics · FC / Flash",
+  "tagline": "三盘红白机卡带与六部 Flash 原作，内置离线引擎、实时金手指和独立操作指南。",
+  "version": "1.0.0",
+  "developer": "Old Games",
+  "category": "shooting",
+  "playersBadge": "FC 1–2 人 · Flash 1 人",
+  "frameRateBadge": "原作帧率",
+  "engineBadge": "JSNES · Ruffle WASM · AppKit",
+  "controllerSupport": true,
+  "accentHex": "#EAA957",
+  "secondaryAccentHex": "#79CBB4",
+  "appBundleName": "Run and Gun Classics.app",
+  "bundleIdentifier": "com.oldgames.runandgunclassics",
+  "cliExecutableName": "run-and-gun-classics",
+  "packageScript": "scripts/package_app.sh",
+  "coverImage": "assets/AppIcon.png",
+  "heroImage": "assets/lobby.png",
+  "screenshots": [
+    "assets/lobby.png",
+    "assets/contra.png",
+    "assets/super-c.png",
+    "assets/contra-force.png",
+    "assets/brutal.png",
+    "assets/brutal-2.png",
+    "assets/commando.png",
+    "assets/commando-2.png",
+    "assets/rampage.png",
+    "assets/rampage-2.png",
+    "assets/guide.png",
+    "assets/trainer.png"
+  ],
+  "controls": [
+    {
+      "action": "FC 1P 移动 / 射击 / 跳跃",
+      "keyboard": "WASD / J / K",
+      "controller": "十字键或左摇杆 / B 或 Y / A 或 X"
+    },
+    {
+      "action": "FC 2P 移动 / 射击 / 跳跃",
+      "keyboard": "方向键 / 斜杠 / 句点",
+      "controller": "第二支手柄，布局同 1P"
+    },
+    {
+      "action": "突击队瞄准 / 射击",
+      "keyboard": "鼠标移动 / 左键",
+      "controller": "右摇杆 / RT"
+    }
+  ],
+  "releaseYear": 1988,
+  "series": "templeAndPlatformer"
+}
