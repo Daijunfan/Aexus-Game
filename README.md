@@ -19,15 +19,16 @@ A 100% authentic native Apple Silicon (`arm64`) macOS edition of PopCap's 2009 c
 - **Survival Mode (10 Stages + Pool Endless)**: Day, Night, Pool, Fog, and Roof (Normal 5 Flags & Hard 10 Flags) plus Survival: Pool Endless.
 - **Extras & Progression**: Zen Garden (Main Garden, Mushroom Garden, Aquarium Garden), Suburban Almanac (49 Plants & 26 Zombies), Crazy Dave's Twiddydinkies Shop, and Tree of Wisdom.
 
-## macOS Menu Bar Enhancements
+## Live Cheats & Arbitrary Stage Picker (Zero UI Pollution)
 
-All enhancements live cleanly in the native macOS **Game** menu bar without touching a single pixel of the classic 2009 UI:
+All live cheats and stage-picking controls reside strictly in the native macOS **作弊器 (Cheats)** & **任意选关 (Stage Picker)** menus and an optional **non-activating floating `NSPanel`** (`⌘⌥T`), keeping the classic 2009 4:3 canvas 100% untouched and never freezing active gameplay:
 
-- **Unlock All Modes & Levels (`⌘⌥U`)**: Immediately unlocks all 50 Adventure stages, 20 Mini-Games, 18 Puzzle levels + 2 Endless modes, 10 Survival stages + Pool Endless, Zen Garden, Almanac, Crazy Dave's Shop, and all 49 plants.
-- **Unlimited Sun & No Cooldown (`⌘⌥S`)**: Toggle between classic rules and sandbox play with 9,990 sun and instant seed packet recharge.
-- **2x Game Speed (`⌘⌥F`)**: Switch between authentic `1x` timing and `2x` fast-forward speed.
-- **Mute Audio (`⌘⌥M`)**: Instant silent toggle from the menu bar.
-- **Restore Classic Defaults (`⌘⌥R`)**: Resets sandbox toggles, speed, and mute back to classic defaults while preserving profile progress.
+- **Infinite Coins (`⌘⌥C`)**: Locks wallet at `$999,990` (`mCoins = 99,999`) with zero deduction and opens all Crazy Dave shop pages & items immediately.
+- **999 Diamonds & Infinite Zen Garden Supplies (`⌘⌥D` / `⌘⌥G`)**: One-click 999 Diamonds (`+$999,990` + celebratory Reanim gem drop) and live `x99` Fertilizer, Bug Spray, Chocolate, and Tree Food with Stinky permanently awake and chocolate-boosted.
+- **Infinite Sun (`⌘⌥S`) & No Cooldown (`⌘⌥N`)**: Independent live switches for `9,990` sun (with automatic `1,950` Slot Machine safeguard) and instant seed packet recharge.
+- **Auto-Collect (`⌘⌥E`), Plant Invincibility (`⌘⌥I`), One-Hit Kill (`⌘⌥K`) & Purple Direct Planting (`⌘⌥P`)**: Gather field drops automatically without triggering level-end awards; immune plants against bites, Gargantuars, Zambonis, Jack-in-the-Box, Bungees, and Zomboss (auto-bypassed in *I, Zombie*); 1-hit kill through shields/balloons/Gargantuars/Zomboss; plant all 8 purple upgrade cards directly without base plants.
+- **Live Game Speed (`⌘⌥1` / `⌘⌥2` / `⌘⌥3`) & Classic Balance Restore (`⌘⌥R`)**: Switch between `1x`, `2x`, and `3x` speed anytime or reset all cheats to classic 2009 balance without restarting the level.
+- **Arbitrary Stage Picker (`111` Direct Targets)**: Jump seamlessly to any of the 50 Adventure levels (`1-1`–`5-10`, including `⌘⌥B` 1-click Dr. Zomboss), 20 Mini-Games, 18 Puzzle stages + 2 Endless modes, 10 Survival stages + **Survival: Pool Endless with custom Flag/Wave retargeting** (fresh start or in-place preserving planted lawn formations), Zen Gardens (Greenhouse, Mushroom, Aquarium), Tree of Wisdom, Crazy Dave's Shop, and Suburban Almanac.
 
 ## Controls
 
@@ -70,8 +71,11 @@ plants-vs-zombies snapshot --scene boss --out /tmp/pvz_boss.png --scale 2
 # Render the 1024px master macOS AppIcon
 plants-vs-zombies render-icon --out /tmp/pvz_icon_1024.png --size 1024
 
-# Automated headless verification, combat simulation, audio check & benchmark
+# Automated headless cheat assertions, 107-stage traversal, panel snapshots & benchmark
+plants-vs-zombies verify-cheats
 plants-vs-zombies verify-modes
+plants-vs-zombies list-stages
+plants-vs-zombies snapshot-panel --tab all --out /tmp/pvz_panel --scale 2
 plants-vs-zombies simulate
 plants-vs-zombies audio-check
 plants-vs-zombies bench

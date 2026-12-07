@@ -53,6 +53,9 @@
 #include "sound/SoundManager.h"
 #include "widget/ButtonWidget.h"
 #include "widget/WidgetManager.h"
+#ifdef PVZ_MACOS_EXTENSIONS
+#include "CheatManager.h"
+#endif
 #include "sound/SoundInstance.h"
 
 //#define SEXY_PERF_ENABLED
@@ -2304,7 +2307,12 @@ bool Board::IsValidCobCannonSpotHelper(int theGridX, int theGridY)
 	if (aPlantOnLawn.mNormalPlant && aPlantOnLawn.mNormalPlant->mSeedType == SeedType::SEED_KERNELPULT)
 		return true;
 
+#ifdef PVZ_MACOS_EXTENSIONS
+	return (mApp->mEasyPlantingCheat || pvz_macos::CheatManager::IsPurpleDirectPlant()) &&
+	       CanPlantAt(theGridX, theGridY, SeedType::SEED_KERNELPULT) == PlantingReason::PLANTING_OK;
+#else
 	return mApp->mEasyPlantingCheat && CanPlantAt(theGridX, theGridY, SeedType::SEED_KERNELPULT) == PlantingReason::PLANTING_OK;
+#endif
 }
 
 bool Board::IsValidCobCannonSpot(int theGridX, int theGridY)
@@ -2317,6 +2325,20 @@ bool Board::IsValidCobCannonSpot(int theGridX, int theGridY)
 
 bool Board::HasValidCobCannonSpot()
 {
+#ifdef PVZ_MACOS_EXTENSIONS
+	if (pvz_macos::CheatManager::IsPurpleDirectPlant())
+	{
+		for (int y = 0; y < MAX_GRID_SIZE_Y; ++y)
+		{
+			for (int x = 0; x < MAX_GRID_SIZE_X - 1; ++x)
+			{
+				if (IsValidCobCannonSpot(x, y))
+					return true;
+			}
+		}
+		return false;
+	}
+#endif
 	for (Plant* aPlant : mPlants)
 	{
 		if (aPlant->mDead)
@@ -2886,7 +2908,11 @@ PlantingReason Board::CanPlantAt(int theGridX, int theGridY, SeedType theSeedTyp
 	}
 
 	// the easy planting cheat skips the upgrade requirement
+#ifdef PVZ_MACOS_EXTENSIONS
+	if (!mApp->mEasyPlantingCheat && !pvz_macos::CheatManager::IsPurpleDirectPlant() && Plant::IsUpgrade(theSeedType))
+#else
 	if (!mApp->mEasyPlantingCheat && Plant::IsUpgrade(theSeedType))
+#endif
 	{
 		return PlantingReason::PLANTING_NEEDS_UPGRADE;
 	}
@@ -8525,6 +8551,13 @@ int Board::CountCoinsBeingCollected()
 
 bool Board::TakeSunMoney(int theAmount)
 {
+#ifdef PVZ_MACOS_EXTENSIONS
+	if (pvz_macos::CheatManager::IsInfiniteSun())
+	{
+		mSunMoney = mApp->IsSlotMachineLevel() ? std::max(mSunMoney, 1950) : 9990;
+		return true;
+	}
+#endif
 	if (CanTakeSunMoney(theAmount))
 	{
 		mSunMoney -= theAmount;
@@ -8538,6 +8571,10 @@ bool Board::TakeSunMoney(int theAmount)
 
 bool Board::CanTakeSunMoney(int theAmount)
 {
+#ifdef PVZ_MACOS_EXTENSIONS
+	if (pvz_macos::CheatManager::IsInfiniteSun())
+		return true;
+#endif
 	return theAmount <= mSunMoney + CountSunBeingCollected();
 }
 
@@ -9008,6 +9045,10 @@ bool GetCircleRectOverlap(int theCircleX, int theCircleY, int theRadius, const R
 
 void Board::KillAllPlantsInRadius(int theX, int theY, int theRadius)
 {
+#ifdef PVZ_MACOS_EXTENSIONS
+	if (pvz_macos::CheatManager::IsPlantInvincible() && !mApp->IsIZombieLevel())
+		return;
+#endif
 	for (Plant* aPlant : mPlants)
 	{
 		if (aPlant->mDead)
@@ -9330,6 +9371,18 @@ void Board::UpdateGridItems()
 
 bool Board::PlantingRequirementsMet(SeedType theSeedType)
 {
+#ifdef PVZ_MACOS_EXTENSIONS
+	if (pvz_macos::CheatManager::IsPurpleDirectPlant())
+	{
+		switch (theSeedType)
+		{
+		case SeedType::SEED_CATTAIL:   return StageHasPool();
+		case SeedType::SEED_SPIKEROCK: return !StageHasRoof();
+		case SeedType::SEED_COBCANNON: return HasValidCobCannonSpot();
+		default:                       return true;
+		}
+	}
+#endif
 	switch (theSeedType)
 	{
 	case SeedType::SEED_GATLINGPEA:			return CountPlantByType(SeedType::SEED_REPEATER);

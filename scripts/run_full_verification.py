@@ -572,6 +572,9 @@ def build_subcommand(target: ResolvedTarget, action: str, *args: str) -> List[st
         if action == "render-icon":
             out_path, size = args
             return base + ["render-icon", "--out", out_path, "--size", size]
+        if action == "snapshot-panel":
+            out_dir, scale = args
+            return base + ["snapshot-panel", "--tab", "all", "--out", out_dir, "--scale", scale]
         return base + [action, *args]
 
     exe = target.app_executable or target.cli_path
@@ -586,6 +589,9 @@ def build_subcommand(target: ResolvedTarget, action: str, *args: str) -> List[st
     if action == "render-icon":
         out_path, size = args
         return base + ["--render-icon", out_path, size]
+    if action == "snapshot-panel":
+        out_dir, scale = args
+        return base + ["--snapshot-panel", "--tab", "all", "--out", out_dir, "--scale", scale]
     return base + [f"--{action}", *args]
 
 
@@ -959,13 +965,74 @@ def run_stage_bundle_and_hub(target: ResolvedTarget, dry_run: bool) -> List[Chec
 # Report Generation (Markdown + JSON)
 # ---------------------------------------------------------------------------
 
+def run_stage_panel_snapshots(
+    target: ResolvedTarget,
+    snapshots_dir: Path,
+    scale: int,
+    timeout: float,
+    dry_run: bool,
+) -> List[CheckItem]:
+    panel_dir = snapshots_dir / "trainer_panel"
+    panel_dir.mkdir(parents=True, exist_ok=True)
+    argv = build_subcommand(target, "snapshot-panel", str(panel_dir), str(scale))
+    cmd = run_silent_command(argv, timeout_sec=timeout, cwd=PROJECT_ROOT, dry_run=dry_run)
+    tab_files = (
+        ("panel_tab0_cheats.png", "Trainer Panel Tab 0 (Live Cheats)"),
+        ("panel_tab1_adventure50.png", "Trainer Panel Tab 1 (Adventure 50)"),
+        ("panel_tab2_minigames20.png", "Trainer Panel Tab 2 (Mini-Games 20)"),
+        ("panel_tab3_puzzle20.png", "Trainer Panel Tab 3 (Puzzle 20)"),
+        ("panel_tab4_survival_endless.png", "Trainer Panel Tab 4 (Survival & Extras)"),
+    )
+    exp_w = 780 * scale
+    exp_h = 600 * scale
+    checks: List[CheckItem] = []
+    seen_hashes: Dict[str, str] = {}
+    for fname, label in tab_files:
+        fpath = panel_dir / fname
+        if dry_run:
+            checks.append(CheckItem(stage="panel-snapshots", name=label, status="PASS", summary=f"[DRY-RUN] {fname}"))
+            continue
+        if cmd.returncode != 0 or not fpath.is_file():
+            checks.append(
+                CheckItem(
+                    stage="panel-snapshots",
+                    name=label,
+                    status="FAIL",
+                    duration_sec=cmd.duration_sec,
+                    summary=f"snapshot-panel failed (exit={cmd.returncode})",
+                    details={"stderr": cmd.stderr[-600:]},
+                )
+            )
+            continue
+        png_res = audit_png(fpath, expected_width=exp_w, expected_height=exp_h)
+        dup = seen_hashes.get(png_res.sha256)
+        if not png_res.ok:
+            checks.append(CheckItem(stage="panel-snapshots", name=label, status="FAIL", summary=png_res.error))
+        elif dup is not None:
+            checks.append(CheckItem(stage="panel-snapshots", name=label, status="FAIL", summary=f"Duplicate of {dup}"))
+        else:
+            seen_hashes[png_res.sha256] = fname
+            checks.append(
+                CheckItem(
+                    stage="panel-snapshots",
+                    name=label,
+                    status="PASS",
+                    duration_sec=round(cmd.duration_sec / 5.0, 3),
+                    summary=f"{png_res.width}x{png_res.height} | {png_res.size_bytes // 1024} KB | colors={png_res.unique_quantized_colors}",
+                )
+            )
+    return checks
+
+
 VALID_STAGES: Tuple[str, ...] = (
     "self-test",
     "audio-check",
+    "verify-cheats",
     "verify-modes",
     "simulate",
     "bench",
     "snapshots",
+    "panel-snapshots",
     "bundle",
 )
 
@@ -1030,7 +1097,7 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--stages",
-        default="self-test,audio-check,verify-modes,simulate,bench,snapshots,bundle",
+        default="self-test,audio-check,verify-cheats,verify-modes,simulate,bench,snapshots,panel-snapshots,bundle",
         help="Comma-separated list of stages to run",
     )
     parser.add_argument("--snapshots-dir", default=str(DEFAULT_SNAPSHOTS_DIR), help="Directory for @2x PNG snapshots")
@@ -1111,11 +1178,22 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 args.dry_run,
             )
         )
+    if "verify-cheats" in stages:
+        checks.append(
+            run_stage_simple_cli(
+                "verify-cheats",
+                "Live Cheats, Garden Supplies & Arbitrary Stage Picker Assertions",
+                "verify-cheats",
+                target,
+                max(args.timeout, 90.0),
+                args.dry_run,
+            )
+        )
     if "verify-modes" in stages:
         checks.append(
             run_stage_simple_cli(
                 "verify-modes",
-                "All 61 Official Modes Zero-Crash Verification",
+                "All 107 Official Stages & Modes Zero-Crash Verification",
                 "verify-modes",
                 target,
                 max(args.timeout, 120.0),
@@ -1147,6 +1225,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if "snapshots" in stages:
         checks.extend(
             run_stage_snapshots(
+                target,
+                Path(args.snapshots_dir).expanduser(),
+                args.scale,
+                args.timeout,
+                args.dry_run,
+            )
+        )
+    if "panel-snapshots" in stages:
+        checks.extend(
+            run_stage_panel_snapshots(
                 target,
                 Path(args.snapshots_dir).expanduser(),
                 args.scale,

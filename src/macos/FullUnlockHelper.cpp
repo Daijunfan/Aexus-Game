@@ -583,11 +583,18 @@ bool FullUnlockHelper::JumpToTarget(LawnApp* app, const DirectTarget& target, bo
 		return app->mBoard != nullptr;
 
 	case DirectTargetKind::ZenGarden:
-		if (app->mZenGarden)
-		{
-			app->mZenGarden->mGardenType = target.zenGardenType;
-		}
 		app->PreNewGame(GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN, false);
+		if (app->mBoard && app->mZenGarden && target.zenGardenType != GardenType::GARDEN_MAIN)
+		{
+			int guard = 0;
+			while (app->mZenGarden->mGardenType != target.zenGardenType && guard < 4)
+			{
+				app->mZenGarden->GotoNextGarden();
+				++guard;
+				if (!app->mBoard || app->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN)
+					break;
+			}
+		}
 		return app->mBoard != nullptr;
 
 	case DirectTargetKind::TreeOfWisdom:

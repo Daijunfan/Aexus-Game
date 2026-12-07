@@ -33,6 +33,9 @@
 #include "../PvzpLib/Attachment.h"
 #include "Widget/AchievementsScreen.h"
 #include <algorithm>
+#ifdef PVZ_MACOS_EXTENSIONS
+#include "CheatManager.h"
+#endif
 
 constinit const ProjectileDefinition gProjectileDefinition[] = {
 	{ .mProjectileType = ProjectileType::PROJECTILE_PEA, .mImageRow = 0, .mDamage = 20 },
@@ -311,9 +314,14 @@ void Projectile::CheckForCollision()
 		Plant* aPlant = FindCollisionTargetPlant();
 		if (aPlant)
 		{
-			const ProjectileDefinition& aProjectileDef = GetProjectileDef();
-			aPlant->mPlantHealth -= aProjectileDef.mDamage;
-			aPlant->mEatenFlashCountdown = std::max(aPlant->mEatenFlashCountdown, 25);
+#ifdef PVZ_MACOS_EXTENSIONS
+			if (!(pvz_macos::CheatManager::IsPlantInvincible() && !mApp->IsIZombieLevel()))
+#endif
+			{
+				const ProjectileDefinition& aProjectileDef = GetProjectileDef();
+				aPlant->mPlantHealth -= aProjectileDef.mDamage;
+				aPlant->mEatenFlashCountdown = std::max(aPlant->mEatenFlashCountdown, 25);
+			}
 
 			mApp->PlayFoley(FoleyType::FOLEY_SPLAT);
 			mApp->AddPvzpParticle(mPosX - 3.0f, mPosY + 17.0f, mRenderOrder + 1, ParticleEffect::PARTICLE_PEA_SPLAT);
@@ -614,8 +622,13 @@ void Projectile::UpdateLobMotion()
 		}
 		else
 		{
-			aPlant->mPlantHealth -= GetProjectileDef().mDamage;
-			aPlant->mEatenFlashCountdown = std::max(aPlant->mEatenFlashCountdown, 25);
+#ifdef PVZ_MACOS_EXTENSIONS
+			if (!(pvz_macos::CheatManager::IsPlantInvincible() && !mApp->IsIZombieLevel()))
+#endif
+			{
+				aPlant->mPlantHealth -= GetProjectileDef().mDamage;
+				aPlant->mEatenFlashCountdown = std::max(aPlant->mEatenFlashCountdown, 25);
+			}
 			mApp->PlayFoley(FoleyType::FOLEY_SPLAT);
 			Die();
 		}

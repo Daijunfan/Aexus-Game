@@ -43,6 +43,9 @@
 #include "graphics/ImageFont.h"
 #include "widget/WidgetManager.h"
 #include "AchievementsScreen.h"
+#ifdef PVZ_MACOS_EXTENSIONS
+#include "CheatManager.h"
+#endif
 #include <algorithm>
 #include <memory>
 
@@ -198,6 +201,10 @@ bool StoreScreen::IsComingSoon(StoreItem theStoreItem)
 {
 	if (IsFullVersionOnly(theStoreItem))
 		return true;
+#ifdef PVZ_MACOS_EXTENSIONS
+	if (pvz_macos::CheatManager::IsInfiniteCoins())
+		return false;
+#endif
 	else if (theStoreItem == STORE_ITEM_WHEEL_BARROW)
 		return !mApp->mPlayerInfo->mPurchases[STORE_ITEM_MUSHROOM_GARDEN] && !mApp->mPlayerInfo->mPurchases[STORE_ITEM_AQUARIUM_GARDEN];
 	else if (IsPottedPlant(theStoreItem))
@@ -215,18 +222,34 @@ bool StoreScreen::IsItemSoldOut(StoreItem theStoreItem)
 	else if (theStoreItem == STORE_ITEM_PACKET_UPGRADE)
 		return aPlayer->mPurchases[STORE_ITEM_PACKET_UPGRADE] >= 4;
 	else if (theStoreItem == STORE_ITEM_FERTILIZER || theStoreItem == STORE_ITEM_BUG_SPRAY)
+#ifdef PVZ_MACOS_EXTENSIONS
+		return aPlayer->mPurchases[theStoreItem] > static_cast<uint32_t>(PURCHASE_COUNT_OFFSET + (pvz_macos::CheatManager::IsInfiniteCoins() ? 94 : 15));
+#else
 		return aPlayer->mPurchases[theStoreItem] > PURCHASE_COUNT_OFFSET + 15;
+#endif
 	else if (theStoreItem == STORE_ITEM_TREE_FOOD)
+#ifdef PVZ_MACOS_EXTENSIONS
+		return aPlayer->mPurchases[STORE_ITEM_TREE_FOOD] >= static_cast<uint32_t>(PURCHASE_COUNT_OFFSET + (pvz_macos::CheatManager::IsInfiniteCoins() ? 99 : 10));
+#else
 		return aPlayer->mPurchases[STORE_ITEM_TREE_FOOD] >= PURCHASE_COUNT_OFFSET + 10;
+#endif
 	else if (theStoreItem == STORE_ITEM_BONUS_LAWN_MOWER)
 		return aPlayer->mPurchases[STORE_ITEM_BONUS_LAWN_MOWER] >= 2;
 	else if (IsPottedPlant(theStoreItem))
+#ifdef PVZ_MACOS_EXTENSIONS
+		return mApp->mZenGarden->IsZenGardenFull(true) || (!pvz_macos::CheatManager::IsInfiniteCoins() && aPlayer->mPurchases[theStoreItem] == static_cast<uint32_t>(GetCurrentDaysSince2000(mApp->GetNowTime())));
+#else
 		return mApp->mZenGarden->IsZenGardenFull(true) || aPlayer->mPurchases[theStoreItem] == static_cast<uint32_t>(GetCurrentDaysSince2000(mApp->GetNowTime()));
+#endif
 	else return aPlayer->mPurchases[theStoreItem];
 }
 
 bool StoreScreen::IsItemUnavailable(StoreItem theStoreItem)
 {
+#ifdef PVZ_MACOS_EXTENSIONS
+	if (pvz_macos::CheatManager::IsInfiniteCoins())
+		return false;
+#endif
 	if (mEasyBuyingCheat)
 		return false;
 
@@ -816,6 +839,10 @@ void StoreScreen::ButtonPress(int theId)
 
 bool StoreScreen::IsPageShown(StorePages thePage)
 {
+#ifdef PVZ_MACOS_EXTENSIONS
+	if (pvz_macos::CheatManager::IsInfiniteCoins())
+		return true;
+#endif
 	// trial mode only shows the default page
 	if (mApp->IsTrialStageLocked()) return thePage == STORE_PAGE_SLOT_UPGRADES;
 	// finishing adventure unlocks all pages
@@ -921,6 +948,10 @@ int StoreScreen::GetItemCost(StoreItem theStoreItem)
 
 bool StoreScreen::CanAffordItem(StoreItem theStoreItem)
 {
+#ifdef PVZ_MACOS_EXTENSIONS
+	if (pvz_macos::CheatManager::IsInfiniteCoins())
+		return true;
+#endif
 	return mApp->mPlayerInfo->mCoins >= GetItemCost(theStoreItem);
 }
 

@@ -3,7 +3,7 @@ set -euo pipefail
 
 # ==============================================================================
 # Plants vs. Zombies (2009 / GOTY 1:1) — Self-Contained macOS arm64 Packager
-# Conforms to /Users/djf/develop/CS/old-games/OLD_GAMES_SPEC.md (Tier A)
+# Conforms to /Users/djf/develop/CS/Aexus-Game/OLD_GAMES_SPEC.md (Tier A)
 # ==============================================================================
 
 APP_NAME="Plants vs. Zombies"

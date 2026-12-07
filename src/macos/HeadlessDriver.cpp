@@ -8,6 +8,10 @@
  */
 
 #include "HeadlessDriver.h"
+#include "CheatManager.h"
+#include "FullUnlockHelper.h"
+#include "MacTrainerPanel.h"
+#include "StageCatalog.h"
 
 #include "ConstEnums.h"
 #include "GameConstants.h"
@@ -15,7 +19,10 @@
 #include "Resources.h"
 
 #include "Lawn/Board.h"
+#include "Lawn/Challenge.h"
+#include "Lawn/Coin.h"
 #include "Lawn/Cutscene.h"
+#include "Lawn/ZenGarden.h"
 #include "Lawn/Plant.h"
 #include "Lawn/Projectile.h"
 #include "Lawn/SeedPacket.h"
@@ -321,6 +328,7 @@ void FastForwardIntoPlaying(LawnApp* app, const std::vector<SeedType>& defaultSe
         return;
 
     // First cancel any initial camera pan / Crazy Dave intro
+    app->CrazyDaveDie();
     if (app->mBoard->mCutScene && app->mGameScene == GameScenes::SCENE_LEVEL_INTRO)
     {
         app->mBoard->mCutScene->CancelIntro();
@@ -735,6 +743,38 @@ bool EnterSceneForSnapshot(LawnApp* app, std::string_view rawScene, std::string&
         return true;
     }
 
+    if (const StageEntry* stage = StageCatalog::FindByQuery(s))
+    {
+        canonicalOut = stage->slug;
+        if (!StageCatalog::ExecuteJumpOnMainLoop(app, stage->id, gConfig.endlessFlags))
+        {
+            outError = "Failed to jump to stage: " + std::string(stage->slug);
+            return false;
+        }
+        if (app->mBoard != nullptr &&
+            stage->subKind != StageSubKind::ZenGardenMain &&
+            stage->subKind != StageSubKind::ZenGardenMushroom &&
+            stage->subKind != StageSubKind::ZenGardenAquarium &&
+            stage->subKind != StageSubKind::TreeOfWisdom)
+        {
+            const std::vector<SeedType>& seedSet =
+                (stage->category == StageCategory::AdventureRoof) ? roofSeeds :
+                (stage->category == StageCategory::AdventurePool || stage->category == StageCategory::Survival) ? endlessSeeds :
+                daySeeds;
+            FastForwardIntoPlaying(app, seedSet);
+            if (gConfig.endlessFlags >= 0 && app->mGameMode == GameMode::GAMEMODE_SURVIVAL_ENDLESS_STAGE_3)
+            {
+                StageCatalog::ApplySurvivalEndlessFlags(app, gConfig.endlessFlags, true);
+            }
+            StepTicks(app, 180);
+        }
+        else
+        {
+            StepTicks(app, 90);
+        }
+        return true;
+    }
+
     outError = "Unknown snapshot scene: " + std::string(rawScene);
     return false;
 }
@@ -799,6 +839,11 @@ int RunSnapshot(LawnApp* app)
         return 1;
     }
 
+    if (!gConfig.cheatCsv.empty())
+    {
+        CheatManager::ApplyCheatCsvSpec(app, gConfig.cheatCsv);
+    }
+
     std::string canonical;
     if (!EnterSceneForSnapshot(app, gConfig.scene, canonical, err))
     {
@@ -806,6 +851,17 @@ int RunSnapshot(LawnApp* app)
                   << JsonEscape(gConfig.scene) << "\",\"error\":\""
                   << JsonEscape(err) << "\"}\n";
         return 2;
+    }
+
+    if (!gConfig.cheatCsv.empty())
+    {
+        CheatManager::ApplyCheatCsvSpec(app, gConfig.cheatCsv);
+        StepTicks(app, 20);
+    }
+    if (gConfig.endlessFlags >= 0 && app->mBoard && app->mGameMode == GameMode::GAMEMODE_SURVIVAL_ENDLESS_STAGE_3)
+    {
+        StageCatalog::ApplySurvivalEndlessFlags(app, gConfig.endlessFlags, true);
+        StepTicks(app, 20);
     }
 
     const int clampedScale = std::clamp(gConfig.scale, 1, 4);
@@ -849,13 +905,14 @@ int RunVerifyModes(LawnApp* app)
     };
 
     std::vector<ModeCheck> checks;
-    // 1. Adventure 5 stages + 5-10 Boss (6 representative nodes)
-    checks.push_back({"adventure_1_1_day", GameMode::GAMEMODE_ADVENTURE, 1});
-    checks.push_back({"adventure_2_1_night", GameMode::GAMEMODE_ADVENTURE, 11});
-    checks.push_back({"adventure_3_1_pool", GameMode::GAMEMODE_ADVENTURE, 21});
-    checks.push_back({"adventure_4_1_fog", GameMode::GAMEMODE_ADVENTURE, 31});
-    checks.push_back({"adventure_5_1_roof", GameMode::GAMEMODE_ADVENTURE, 41});
-    checks.push_back({"adventure_5_10_boss", GameMode::GAMEMODE_ADVENTURE, 50});
+    // 1. All 50 Adventure Levels (1-1 through 5-10)
+    for (int lvl = 1; lvl <= 50; ++lvl)
+    {
+        const int area = (lvl - 1) / 10 + 1;
+        const int sub = (lvl - 1) % 10 + 1;
+        checks.push_back({"adventure_" + std::to_string(area) + "_" + std::to_string(sub),
+                          GameMode::GAMEMODE_ADVENTURE, lvl});
+    }
 
     // 2. All 20 Mini-Games
     const std::pair<const char*, GameMode> minigames[20] = {
@@ -944,7 +1001,7 @@ int RunVerifyModes(LawnApp* app)
         }
 
         app->PreNewGame(mc.mode, false);
-        StepTicks(app, 20);
+        StepTicks(app, 8);
         if (app->mWidgetManager)
         {
             app->mWidgetManager->MarkAllDirty();
@@ -959,6 +1016,22 @@ int RunVerifyModes(LawnApp* app)
         {
             ++failed;
             failedNames.push_back(mc.name);
+        }
+    }
+
+    // 5b. Verify Mushroom Garden & Aquarium Garden via StageCatalog::ExecuteJumpOnMainLoop
+    for (const char* gSlug : {"mushroom-garden", "aquarium-garden"})
+    {
+        const StageEntry* ge = StageCatalog::FindByQuery(gSlug);
+        if (ge && StageCatalog::ExecuteJumpOnMainLoop(app, ge->id, -1) && app->mBoard != nullptr && !app->mShutdown)
+        {
+            StepTicks(app, 8);
+            ++passed;
+        }
+        else
+        {
+            ++failed;
+            failedNames.push_back(gSlug);
         }
     }
 
@@ -1312,7 +1385,572 @@ int RunBench(LawnApp* app)
     return ok ? 0 : 1;
 }
 
+int RunSnapshotPanel(LawnApp* app)
+{
+    if (gConfig.outPath.empty())
+    {
+        std::cerr << "Error: --snapshot-panel requires --out <path.png_or_dir>\n";
+        return 2;
+    }
+
+    std::string err;
+    if (!EnsureResourcesLoaded(app, err))
+    {
+        std::cout << "{\"command\":\"snapshot-panel\",\"status\":\"FAIL\",\"error\":\""
+                  << JsonEscape(err) << "\"}\n";
+        return 1;
+    }
+
+    if (!gConfig.cheatCsv.empty())
+    {
+        CheatManager::ApplyCheatCsvSpec(app, gConfig.cheatCsv);
+    }
+    if (!gConfig.launchMode.empty())
+    {
+        if (const auto* entry = StageCatalog::FindByQuery(gConfig.launchMode))
+        {
+            StageCatalog::ExecuteJumpOnMainLoop(app, entry->id, gConfig.endlessFlags);
+            for (int f = 0; f < 6; ++f)
+            {
+                app->UpdateFrames();
+            }
+        }
+    }
+    else if (!gConfig.scene.empty() && gConfig.scene != "title")
+    {
+        std::string canonical;
+        EnterSceneForSnapshot(app, gConfig.scene, canonical, err);
+    }
+    CheatManager::PollAndApply(app);
+
+    const int clampedScale = std::clamp(gConfig.scale, 1, 4);
+    std::filesystem::path outTarget(gConfig.outPath);
+    const bool isSingleFile = (outTarget.extension() == ".png" && gConfig.panelTab >= 0);
+
+    std::vector<std::string> writtenFiles;
+    if (isSingleFile || (outTarget.extension() == ".png" && gConfig.panelTab == -1))
+    {
+        const int tab = (gConfig.panelTab >= 0) ? std::clamp(gConfig.panelTab, 0, 4) : 0;
+        if (!MacTrainerPanel::RenderOffscreenSnapshotPNG(tab, gConfig.outPath, clampedScale, err))
+        {
+            std::cout << "{\"command\":\"snapshot-panel\",\"status\":\"FAIL\",\"error\":\""
+                      << JsonEscape(err) << "\"}\n";
+            return 1;
+        }
+        writtenFiles.push_back(gConfig.outPath);
+    }
+    else
+    {
+        const char* tabNames[5] = {
+            "panel_tab0_cheats.png",
+            "panel_tab1_adventure50.png",
+            "panel_tab2_minigames20.png",
+            "panel_tab3_puzzle20.png",
+            "panel_tab4_survival_endless.png"
+        };
+        for (int tab = 0; tab < 5; ++tab)
+        {
+            if (gConfig.panelTab >= 0 && gConfig.panelTab != tab)
+                continue;
+            const std::string fileOut = (outTarget / tabNames[tab]).string();
+            if (!MacTrainerPanel::RenderOffscreenSnapshotPNG(tab, fileOut, clampedScale, err))
+            {
+                std::cout << "{\"command\":\"snapshot-panel\",\"status\":\"FAIL\",\"tab\":" << tab
+                          << ",\"error\":\"" << JsonEscape(err) << "\"}\n";
+                return 1;
+            }
+            writtenFiles.push_back(fileOut);
+        }
+    }
+
+    std::cout << "{\"command\":\"snapshot-panel\",\"status\":\"PASS\",\"scale\":" << clampedScale
+              << ",\"files\":[";
+    for (size_t i = 0; i < writtenFiles.size(); ++i)
+    {
+        if (i > 0) std::cout << ",";
+        std::cout << "\"" << JsonEscape(writtenFiles[i]) << "\"";
+    }
+    std::cout << "]}\n";
+    return 0;
+}
+
+int RunVerifyCheats(LawnApp* app)
+{
+    const auto t0 = std::chrono::steady_clock::now();
+    std::string err;
+    if (!EnsureResourcesLoaded(app, err))
+    {
+        std::cout << "{\"command\":\"verify-cheats\",\"status\":\"FAIL\",\"error\":\""
+                  << JsonEscape(err) << "\"}\n";
+        return 1;
+    }
+
+    std::vector<std::string> failedChecks;
+    auto recordCheck = [&](const char* name, bool ok) {
+        if (!ok)
+        {
+            failedChecks.emplace_back(name);
+        }
+    };
+
+    // Always start from clean Classic Balance
+    CheatManager::RestoreClassicBalanceImmediate(app);
+    recordCheck("cold_start_classic_balance", !CheatManager::GetState().AnyActive());
+
+    const std::vector<SeedType> poolSeeds = {
+        SeedType::SEED_SUNFLOWER, SeedType::SEED_LILYPAD, SeedType::SEED_PEASHOOTER,
+        SeedType::SEED_CHERRYBOMB, SeedType::SEED_GATLINGPEA, SeedType::SEED_CATTAIL,
+        SeedType::SEED_COBCANNON, SeedType::SEED_SPIKEROCK
+    };
+
+    // -------------------------------------------------------------------------
+    // 1. Infinite Coins & Crazy Dave's Shop Full Access + Hot-Off Restore
+    // -------------------------------------------------------------------------
+    {
+        PlayerInfo* p = app->mPlayerInfo;
+        p->mCoins = 120; // $1,200
+        CheatManager::SetCheatImmediate(app, CheatToggleId::InfiniteCoins, true);
+        const bool lockedMax = (p->mCoins == 99999);
+        p->AddCoins(-5000);
+        const bool zeroDeduction = (p->mCoins == 99999);
+
+        const StageEntry* shopStage = StageCatalog::FindByQuery("dave-shop");
+        const bool jumpedShop = shopStage && StageCatalog::ExecuteJumpOnMainLoop(app, shopStage->id, -1);
+        StoreScreen* store = static_cast<StoreScreen*>(app->GetDialog(Dialogs::DIALOG_STORE));
+        const bool shopPagesOk = store &&
+            store->IsPageShown(StorePages::STORE_PAGE_SLOT_UPGRADES) &&
+            store->IsPageShown(StorePages::STORE_PAGE_PLANT_UPGRADES) &&
+            store->IsPageShown(StorePages::STORE_PAGE_ZEN1) &&
+            store->IsPageShown(StorePages::STORE_PAGE_ZEN2) &&
+            store->CanAffordItem(StoreItem::STORE_ITEM_PLANT_COBCANNON) &&
+            !store->IsItemUnavailable(StoreItem::STORE_ITEM_PLANT_COBCANNON) &&
+            !store->IsComingSoon(StoreItem::STORE_ITEM_TREE_FOOD);
+
+        CheatManager::SetCheatImmediate(app, CheatToggleId::InfiniteCoins, false);
+        p->AddCoins(-500);
+        const bool hotOffDeductionWorks = (p->mCoins == 99499);
+
+        recordCheck("infinite_coins_and_shop",
+                    lockedMax && zeroDeduction && jumpedShop && shopPagesOk && hotOffDeductionWorks);
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. Grant 999 Diamonds & Infinite Zen Garden Supplies + Awake Stinky
+    // -------------------------------------------------------------------------
+    {
+        PlayerInfo* p = app->mPlayerInfo;
+        const StageEntry* s11 = StageCatalog::FindByQuery("1-8");
+        StageCatalog::ExecuteJumpOnMainLoop(app, s11->id, -1);
+        FastForwardIntoPlaying(app, poolSeeds);
+
+        p->mCoins = 0;
+        CheatManager::GrantDiamondsImmediate(app, 999);
+        const bool diamondWalletOk = (p->mCoins == 99999 && app->mBoard && app->mBoard->mDiamondsCollected >= 999);
+        const bool diamondGemSpawned = (app->mBoard && app->mBoard->CountCoinByType(CoinType::COIN_DIAMOND) >= 1);
+
+        // Jump to Zen Garden & test Stinky + x99 supplies
+        const StageEntry* zenStage = StageCatalog::FindByQuery("zen-garden");
+        StageCatalog::ExecuteJumpOnMainLoop(app, zenStage->id, -1);
+        StepTicks(app, 20);
+
+        // Force Stinky asleep in past before enabling cheat
+        p->mPurchases[StoreItem::STORE_ITEM_STINKY_THE_SNAIL] = 1;
+        p->mLastStinkyChocolateTime = 0;
+        p->mPurchases[StoreItem::STORE_ITEM_FERTILIZER] = PURCHASE_COUNT_OFFSET + 6;
+
+        CheatManager::SetCheatImmediate(app, CheatToggleId::InfiniteGardenSupplies, true);
+        StepTicks(app, 10);
+
+        const uint32_t k99 = static_cast<uint32_t>(PURCHASE_COUNT_OFFSET + 99);
+        const bool supplies99 =
+            p->mPurchases[StoreItem::STORE_ITEM_FERTILIZER] == k99 &&
+            p->mPurchases[StoreItem::STORE_ITEM_BUG_SPRAY] == k99 &&
+            p->mPurchases[StoreItem::STORE_ITEM_CHOCOLATE] == k99 &&
+            p->mPurchases[StoreItem::STORE_ITEM_TREE_FOOD] == k99;
+
+        const bool stinkyAwake = app->mZenGarden &&
+            app->mZenGarden->GetStinky() != nullptr &&
+            app->mZenGarden->ShouldStinkyBeAwake() &&
+            app->mZenGarden->IsStinkyHighOnChocolate() &&
+            app->mZenGarden->CanDropChocolate();
+
+        // Jump to Tree of Wisdom and feed tree without losing Tree Food!
+        const StageEntry* treeStage = StageCatalog::FindByQuery("tree-of-wisdom");
+        StageCatalog::ExecuteJumpOnMainLoop(app, treeStage->id, -1);
+        StepTicks(app, 10);
+        if (app->mBoard && app->mBoard->mChallenge)
+        {
+            app->mBoard->mChallenge->TreeOfWisdomFertilize();
+        }
+        const bool treeFoodInfinite = (p->mPurchases[StoreItem::STORE_ITEM_TREE_FOOD] == k99);
+
+        // Hot-off restores finite count
+        CheatManager::SetCheatImmediate(app, CheatToggleId::InfiniteGardenSupplies, false);
+        const bool finiteRestored = (p->mPurchases[StoreItem::STORE_ITEM_FERTILIZER] == static_cast<uint32_t>(PURCHASE_COUNT_OFFSET + 6));
+
+        recordCheck("infinite_diamonds_and_garden_supplies",
+                    diamondWalletOk && diamondGemSpawned && supplies99 && stinkyAwake && treeFoodInfinite && finiteRestored);
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. Infinite Sun (9990 + Slot Machine Guard) & No Seed Cooldown
+    // -------------------------------------------------------------------------
+    {
+        const StageEntry* s33 = StageCatalog::FindByQuery("3-3");
+        StageCatalog::ExecuteJumpOnMainLoop(app, s33->id, -1);
+        FastForwardIntoPlaying(app, poolSeeds);
+
+        CheatManager::SetCheatImmediate(app, CheatToggleId::InfiniteSun, true);
+        CheatManager::SetCheatImmediate(app, CheatToggleId::NoCooldown, true);
+        StepTicks(app, 5);
+
+        Board* b = app->mBoard;
+        const bool sunLocked9990 = b && (b->mSunMoney == 9990) && b->TakeSunMoney(500) && (b->mSunMoney == 9990);
+
+        SeedPacket& pkt = b->mSeedBank->mSeedPackets[3]; // Cherry Bomb (5000cs slow recharge)
+        pkt.SetPacketType(SeedType::SEED_CHERRYBOMB, SeedType::SEED_NONE);
+        pkt.WasPlanted();
+        StepTicks(app, 2);
+        const bool instantReady = pkt.mActive && !pkt.mRefreshing && pkt.mRefreshCounter == 0;
+
+        // Verify Slot Machine does NOT auto-win on frame 1 when InfiniteSun is ON
+        const StageEntry* slotStage = StageCatalog::FindByQuery("slot-machine");
+        StageCatalog::ExecuteJumpOnMainLoop(app, slotStage->id, -1);
+        FastForwardIntoPlaying(app, poolSeeds);
+        StepTicks(app, 15);
+        const bool slotSafe = app->mBoard && !app->mBoard->mLevelAwardSpawned &&
+                              app->mBoard->mSunMoney == 1950 && app->mBoard->TakeSunMoney(25);
+
+        CheatManager::SetCheatImmediate(app, CheatToggleId::InfiniteSun, false);
+        CheatManager::SetCheatImmediate(app, CheatToggleId::NoCooldown, false);
+
+        recordCheck("infinite_sun_and_no_cooldown", sunLocked9990 && instantReady && slotSafe);
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. Auto-Collect Whitelist & Level-Award Anti-Softlock Guard
+    // -------------------------------------------------------------------------
+    {
+        const StageEntry* s18 = StageCatalog::FindByQuery("1-8");
+        StageCatalog::ExecuteJumpOnMainLoop(app, s18->id, -1);
+        FastForwardIntoPlaying(app, poolSeeds);
+        Board* b = app->mBoard;
+
+        Coin* cSun = b->AddCoin(200, 200, CoinType::COIN_SUN, CoinMotion::COIN_MOTION_COIN);
+        Coin* cGold = b->AddCoin(260, 200, CoinType::COIN_GOLD, CoinMotion::COIN_MOTION_COIN);
+        Coin* cDiam = b->AddCoin(320, 200, CoinType::COIN_DIAMOND, CoinMotion::COIN_MOTION_COIN);
+        Coin* cTrophy = b->AddCoin(400, 200, CoinType::COIN_TROPHY, CoinMotion::COIN_MOTION_COIN);
+        Coin* cUsable = b->AddCoin(450, 200, CoinType::COIN_USABLE_SEED_PACKET, CoinMotion::COIN_MOTION_COIN);
+
+        CheatManager::SetCheatImmediate(app, CheatToggleId::AutoCollect, true);
+        StepTicks(app, 20);
+
+        const bool collectedGood = cSun && cGold && cDiam &&
+                                   (cSun->mIsBeingCollected || cSun->mDead) &&
+                                   (cGold->mIsBeingCollected || cGold->mDead) &&
+                                   (cDiam->mIsBeingCollected || cDiam->mDead);
+        const bool sparedAwards = cTrophy && cUsable &&
+                                  !cTrophy->mIsBeingCollected && !cUsable->mIsBeingCollected;
+
+        CheatManager::SetCheatImmediate(app, CheatToggleId::AutoCollect, false);
+        recordCheck("auto_collect_whitelist_safety", collectedGood && sparedAwards);
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. Plant Invincibility (All Damage Paths + I, Zombie Cardboard Bypass)
+    // -------------------------------------------------------------------------
+    {
+        const StageEntry* s18 = StageCatalog::FindByQuery("1-8");
+        StageCatalog::ExecuteJumpOnMainLoop(app, s18->id, -1);
+        FastForwardIntoPlaying(app, poolSeeds);
+        Board* b = app->mBoard;
+
+        CheatManager::SetCheatImmediate(app, CheatToggleId::PlantInvincible, true);
+        Plant* pea = b->AddPlant(2, 2, SeedType::SEED_PEASHOOTER);
+        Plant* rock = b->AddPlant(3, 2, SeedType::SEED_SPIKEROCK);
+        Zombie* eater = b->AddZombieInRow(ZombieType::ZOMBIE_NORMAL, 2, 1);
+        Zombie* bungee = b->AddZombieInRow(ZombieType::ZOMBIE_BUNGEE, 2, 1);
+        if (bungee)
+        {
+            bungee->mTargetCol = 2;
+            bungee->mRow = 2;
+            bungee->BungeeStealTarget();
+        }
+        if (eater && pea)
+        {
+            for (int k = 0; k < 30; ++k) eater->EatPlant(pea);
+        }
+        if (pea) pea->Squish();
+        if (rock) rock->SpikeRockTakeDamage();
+        b->KillAllPlantsInRadius(pea ? pea->mX : 200, pea ? pea->mY : 200, 250);
+
+        const bool lawnInvincibleOk =
+            pea && !pea->mDead && !pea->mSquished &&
+            pea->mPlantHealth == pea->mPlantMaxHealth &&
+            pea->mOnBungeeState == PlantOnBungeeState::NOT_ON_BUNGEE &&
+            rock && !rock->mDead && rock->mPlantHealth == rock->mPlantMaxHealth;
+
+        // Verify I, Zombie cardboard plants remain vulnerable even when PlantInvincible is ON!
+        const StageEntry* iz1 = StageCatalog::FindByQuery("izombie-1");
+        StageCatalog::ExecuteJumpOnMainLoop(app, iz1->id, -1);
+        StepTicks(app, 20);
+        Plant* cardboard = nullptr;
+        for (Plant* pl : app->mBoard->mPlants)
+        {
+            if (!pl->mDead) { cardboard = pl; break; }
+        }
+        Zombie* izEater = app->mBoard->AddZombieInRow(ZombieType::ZOMBIE_NORMAL, cardboard ? cardboard->mRow : 0, 0);
+        const int hpBefore = cardboard ? cardboard->mPlantHealth : 0;
+        if (izEater && cardboard) izEater->EatPlant(cardboard);
+        const bool izombiePlayable = cardboard && (cardboard->mPlantHealth < hpBefore);
+
+        CheatManager::SetCheatImmediate(app, CheatToggleId::PlantInvincible, false);
+        recordCheck("plant_invincibility_and_izombie_guard", lawnInvincibleOk && izombiePlayable);
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. Zombie One-Hit Kill (Balloon, Shield, Bucket, Gargantuar & 5-10 Zomboss!)
+    // -------------------------------------------------------------------------
+    {
+        const StageEntry* s33 = StageCatalog::FindByQuery("3-3");
+        StageCatalog::ExecuteJumpOnMainLoop(app, s33->id, -1);
+        FastForwardIntoPlaying(app, poolSeeds);
+        Board* b = app->mBoard;
+
+        CheatManager::SetCheatImmediate(app, CheatToggleId::ZombieOneHitKill, true);
+        Zombie* zBalloon = b->AddZombieInRow(ZombieType::ZOMBIE_BALLOON, 1, 1);
+        Zombie* zDoor    = b->AddZombieInRow(ZombieType::ZOMBIE_DOOR, 1, 1);
+        Zombie* zBucket  = b->AddZombieInRow(ZombieType::ZOMBIE_PAIL, 1, 1);
+        Zombie* zGarg    = b->AddZombieInRow(ZombieType::ZOMBIE_GARGANTUAR, 1, 1);
+
+        if (zBalloon) zBalloon->TakeDamage(20, 0U);
+        if (zDoor)    zDoor->TakeDamage(20, 0U);
+        if (zBucket)  zBucket->TakeDamage(20, 0U);
+        if (zGarg)    zGarg->TakeDamage(20, 0U);
+
+        const bool regularOhkOk =
+            zBalloon && zBalloon->IsDeadOrDying() &&
+            zDoor && zDoor->IsDeadOrDying() &&
+            zBucket && zBucket->IsDeadOrDying() &&
+            zGarg && zGarg->IsDeadOrDying();
+
+        // Jump straight to 5-10 Dr. Zomboss Boss and test 1-hit Boss defeat without soft-lock!
+        const StageEntry* bossStage = StageCatalog::FindByQuery("5-10");
+        StageCatalog::ExecuteJumpOnMainLoop(app, bossStage->id, -1);
+        FastForwardIntoPlaying(app, poolSeeds);
+        StepTicks(app, 200);
+
+        Zombie* zomboss = nullptr;
+        for (Zombie* z : app->mBoard->mZombies)
+        {
+            if (!z->mDead && z->mZombieType == ZombieType::ZOMBIE_BOSS)
+            {
+                zomboss = z;
+                break;
+            }
+        }
+        bool bossOhkOk = false;
+        if (zomboss)
+        {
+            zomboss->TakeDamage(20, 0U);
+            StepTicks(app, 10);
+            bossOhkOk = (zomboss->mBodyHealth <= 1 || zomboss->IsDeadOrDying());
+        }
+
+        CheatManager::SetCheatImmediate(app, CheatToggleId::ZombieOneHitKill, false);
+        recordCheck("zombie_one_hit_kill_incl_zomboss", regularOhkOk && bossOhkOk);
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. Purple Upgrade Cards Direct Planting (All 8 Upgrades Without Base Plants)
+    // -------------------------------------------------------------------------
+    {
+        const StageEntry* s33 = StageCatalog::FindByQuery("3-3");
+        StageCatalog::ExecuteJumpOnMainLoop(app, s33->id, -1);
+        FastForwardIntoPlaying(app, poolSeeds);
+        Board* b = app->mBoard;
+
+        // Before enabling: Gatling Pea, Cattail, Cob Cannon must require upgrade on bare tiles
+        const bool blockedWhenOff =
+            b->CanPlantAt(0, 0, SeedType::SEED_GATLINGPEA) == PlantingReason::PLANTING_NEEDS_UPGRADE &&
+            b->CanPlantAt(0, 2, SeedType::SEED_CATTAIL) == PlantingReason::PLANTING_NEEDS_UPGRADE &&
+            b->CanPlantAt(1, 0, SeedType::SEED_COBCANNON) == PlantingReason::PLANTING_NEEDS_UPGRADE;
+
+        CheatManager::SetCheatImmediate(app, CheatToggleId::PurpleDirectPlant, true);
+        const bool allRequirementsMet =
+            b->PlantingRequirementsMet(SeedType::SEED_GATLINGPEA) &&
+            b->PlantingRequirementsMet(SeedType::SEED_TWINSUNFLOWER) &&
+            b->PlantingRequirementsMet(SeedType::SEED_GLOOMSHROOM) &&
+            b->PlantingRequirementsMet(SeedType::SEED_CATTAIL) &&
+            b->PlantingRequirementsMet(SeedType::SEED_WINTERMELON) &&
+            b->PlantingRequirementsMet(SeedType::SEED_GOLD_MAGNET) &&
+            b->PlantingRequirementsMet(SeedType::SEED_SPIKEROCK) &&
+            b->PlantingRequirementsMet(SeedType::SEED_COBCANNON);
+
+        const bool canPlantDirect =
+            b->CanPlantAt(0, 0, SeedType::SEED_GATLINGPEA) == PlantingReason::PLANTING_OK &&
+            b->CanPlantAt(0, 1, SeedType::SEED_TWINSUNFLOWER) == PlantingReason::PLANTING_OK &&
+            b->CanPlantAt(0, 4, SeedType::SEED_GLOOMSHROOM) == PlantingReason::PLANTING_OK &&
+            b->CanPlantAt(0, 5, SeedType::SEED_WINTERMELON) == PlantingReason::PLANTING_OK &&
+            b->CanPlantAt(1, 4, SeedType::SEED_GOLD_MAGNET) == PlantingReason::PLANTING_OK &&
+            b->CanPlantAt(1, 5, SeedType::SEED_SPIKEROCK) == PlantingReason::PLANTING_OK &&
+            b->CanPlantAt(0, 2, SeedType::SEED_CATTAIL) == PlantingReason::PLANTING_OK &&
+            b->CanPlantAt(2, 0, SeedType::SEED_COBCANNON) == PlantingReason::PLANTING_OK;
+
+        Plant* pGat = b->AddPlant(0, 0, SeedType::SEED_GATLINGPEA);
+        Plant* pCat = b->AddPlant(0, 2, SeedType::SEED_CATTAIL);
+        Plant* pCob = b->AddPlant(2, 0, SeedType::SEED_COBCANNON);
+        StepTicks(app, 10);
+        const bool plantedAlive = pGat && !pGat->mDead && pCat && !pCat->mDead && pCob && !pCob->mDead;
+
+        CheatManager::SetCheatImmediate(app, CheatToggleId::PurpleDirectPlant, false);
+        const bool restoredUpgradeRule =
+            b->CanPlantAt(5, 0, SeedType::SEED_GATLINGPEA) == PlantingReason::PLANTING_NEEDS_UPGRADE;
+
+        recordCheck("purple_direct_planting_all_8",
+                    blockedWhenOff && allRequirementsMet && canPlantDirect && plantedAlive && restoredUpgradeRule);
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. Live 1x/2x/3x Game Speed & Cross-Mode Stage Jumps + Pool Endless Flag Retargeting
+    // -------------------------------------------------------------------------
+    {
+        const StageEntry* s11 = StageCatalog::FindByQuery("1-1");
+        StageCatalog::ExecuteJumpOnMainLoop(app, s11->id, -1);
+        FastForwardIntoPlaying(app, poolSeeds);
+
+        auto measureCounterDelta = [&](int speed) -> int {
+            CheatManager::SetGameSpeedImmediate(app, speed);
+            const int before = app->mBoard->mMainCounter;
+            StepTicks(app, 10);
+            return app->mBoard->mMainCounter - before;
+        };
+        const int d1 = measureCounterDelta(1);
+        const int d2 = measureCounterDelta(2);
+        const int d3 = measureCounterDelta(3);
+        CheatManager::SetGameSpeedImmediate(app, 1);
+        const bool speedOk = (d1 == 10 && d2 == 20 && d3 == 30);
+
+        // Cross-scene stage jump sequence: 1-1 -> 3-5 -> 5-10 -> izombie -> vasebreaker-endless -> survival-pool-endless @ 20 flags -> live retarget @ 50 flags preserving lawn!
+        const char* jumpChain[] = {"1-1", "3-5", "5-10", "izombie-1", "izombie-endless", "vasebreaker-endless"};
+        bool chainOk = true;
+        for (const char* slug : jumpChain)
+        {
+            const StageEntry* st = StageCatalog::FindByQuery(slug);
+            if (!st || !StageCatalog::ExecuteJumpOnMainLoop(app, st->id, -1) || !app->mBoard || app->mShutdown)
+            {
+                chainOk = false;
+                break;
+            }
+            StepTicks(app, 10);
+        }
+
+        // Pool Endless @ 20 flags fresh jump + live retarget to 50 flags preserving planted Cob Cannon!
+        const StageEntry* pe = StageCatalog::FindByQuery("survival-pool-endless");
+        bool endlessFlagJumpOk = false;
+        if (pe && StageCatalog::ExecuteJumpOnMainLoop(app, pe->id, 20))
+        {
+            FastForwardIntoPlaying(app, poolSeeds);
+            StageCatalog::ApplySurvivalEndlessFlags(app, 20, true);
+            const int flagsAt20 = app->mBoard->GetSurvivalFlagsCompleted();
+            Plant* cob = app->mBoard->AddPlant(0, 0, SeedType::SEED_COBCANNON);
+            Plant* twin = app->mBoard->AddPlant(2, 0, SeedType::SEED_TWINSUNFLOWER);
+            StepTicks(app, 10);
+
+            // Retarget live in-place to 51 flags (odd flag => stage 25 + wave 10) while keeping cob & twin!
+            StageCatalog::ApplySurvivalEndlessFlags(app, 51, true);
+            StepTicks(app, 5);
+            const int flagsAt51 = app->mBoard->GetSurvivalFlagsCompleted();
+            endlessFlagJumpOk = (flagsAt20 == 20) && (flagsAt51 == 51) &&
+                                cob && !cob->mDead && twin && !twin->mDead;
+        }
+
+        // Modal-depth safety check: simulate queued stage jump while mUpdateAppDepth == 2
+        bool modalDeferSafe = false;
+        if (const StageEntry* s25 = StageCatalog::FindByQuery("2-5"))
+        {
+            CheatManager::RequestStageJump(s25->id, -1);
+            app->mUpdateAppDepth = 2;
+            CheatManager::PollAndApply(app); // Must NOT tear down while depth == 2!
+            const bool deferredWhileModal = (app->mGameMode == GameMode::GAMEMODE_SURVIVAL_ENDLESS_STAGE_3);
+            app->mUpdateAppDepth = 1;
+            CheatManager::PollAndApply(app); // Now at depth == 1, executes jump to 2-5!
+            modalDeferSafe = deferredWhileModal &&
+                             (app->mGameMode == GameMode::GAMEMODE_ADVENTURE && app->mBoard && app->mBoard->mLevel == 15);
+        }
+
+        CheatManager::RestoreClassicBalanceImmediate(app);
+        const bool finalRestoreOk = !CheatManager::GetState().AnyActive();
+
+        recordCheck("speed_and_stage_picker_endless_flags",
+                    speedOk && chainOk && endlessFlagJumpOk && modalDeferSafe && finalRestoreOk);
+    }
+
+    CloseActiveScreens(app);
+    const auto elapsedMs = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::steady_clock::now() - t0).count();
+
+    const bool allPass = failedChecks.empty() && !app->mShutdown;
+    std::cout << "{"
+              << "\"command\":\"verify-cheats\","
+              << "\"status\":\"" << (allPass ? "PASS" : "FAIL") << "\","
+              << "\"checks_total\":8,"
+              << "\"checks_passed\":" << (8 - static_cast<int>(failedChecks.size())) << ","
+              << "\"checks_failed\":" << failedChecks.size() << ","
+              << "\"catalog_stages\":" << StageCatalog::GetAll().size() << ","
+              << "\"elapsed_ms\":" << elapsedMs << ","
+              << "\"failed_checks\":[";
+    for (size_t i = 0; i < failedChecks.size(); ++i)
+    {
+        if (i > 0) std::cout << ",";
+        std::cout << "\"" << JsonEscape(failedChecks[i]) << "\"";
+    }
+    std::cout << "]}\n";
+    return allPass ? 0 : 1;
+}
+
 } // namespace
+
+int HeadlessDriver::RunListStages()
+{
+    const auto& all = StageCatalog::GetAll();
+    if (gConfig.jsonOutput)
+    {
+        std::cout << "{\"command\":\"list-stages\",\"total\":" << all.size() << ",\"stages\":[";
+        for (size_t i = 0; i < all.size(); ++i)
+        {
+            const StageEntry& e = all[i];
+            if (i > 0) std::cout << ",";
+            std::cout << "{"
+                      << "\"id\":" << e.id << ","
+                      << "\"slug\":\"" << JsonEscape(e.slug) << "\","
+                      << "\"code\":\"" << JsonEscape(e.code) << "\","
+                      << "\"title_zh\":\"" << JsonEscape(e.titleZh) << "\","
+                      << "\"title_en\":\"" << JsonEscape(e.titleEn) << "\","
+                      << "\"subtitle_zh\":\"" << JsonEscape(e.subtitleZh) << "\""
+                      << "}";
+        }
+        std::cout << "]}\n";
+        return 0;
+    }
+
+    std::cout << "Plants vs. Zombies — Arbitrary Stage Picker Catalog (" << all.size() << " targets)\n";
+    int lastCat = -1;
+    for (const StageEntry& e : all)
+    {
+        const int catInt = static_cast<int>(e.category);
+        if (catInt != lastCat)
+        {
+            lastCat = catInt;
+            std::cout << "\n[" << StageCatalog::GetCategoryTitleZh(e.category) << "]\n";
+        }
+        char line[256];
+        std::snprintf(line, sizeof(line), "  %-22s  %-6s  %s (%s)",
+                      e.slug, e.code, e.titleZh, e.subtitleZh);
+        std::cout << line << "\n";
+    }
+    return 0;
+}
 
 bool HeadlessDriver::ParseArgs(int argc, char** argv)
 {
@@ -1337,6 +1975,16 @@ bool HeadlessDriver::ParseArgs(int argc, char** argv)
             gConfig.command = CliCommand::Help;
             continue;
         }
+        if (arg == "--list-stages" || arg == "list-stages")
+        {
+            gConfig.command = CliCommand::ListStages;
+            continue;
+        }
+        if (arg == "--json")
+        {
+            gConfig.jsonOutput = true;
+            continue;
+        }
         if (arg == "--self-test" || arg == "self-test")
         {
             gConfig.command = CliCommand::SelfTest;
@@ -1345,6 +1993,11 @@ bool HeadlessDriver::ParseArgs(int argc, char** argv)
         if (arg == "--verify-modes" || arg == "verify-modes")
         {
             gConfig.command = CliCommand::VerifyModes;
+            continue;
+        }
+        if (arg == "--verify-cheats" || arg == "verify-cheats")
+        {
+            gConfig.command = CliCommand::VerifyCheats;
             continue;
         }
         if (arg == "--simulate" || arg == "simulate")
@@ -1365,6 +2018,45 @@ bool HeadlessDriver::ParseArgs(int argc, char** argv)
         if (arg == "--unlock-all")
         {
             gConfig.unlockAll = true;
+            continue;
+        }
+        if (arg == "--trainer" || arg == "--show-trainer")
+        {
+            gConfig.showTrainer = true;
+            continue;
+        }
+        if (arg == "--cheats" && i + 1 < argc)
+        {
+            gConfig.cheatCsv = argv[++i];
+            continue;
+        }
+        if (arg == "--endless-flags" && i + 1 < argc)
+        {
+            gConfig.endlessFlags = std::clamp(std::atoi(argv[++i]), 0, 9998);
+            continue;
+        }
+        if (arg == "--snapshot-panel" || arg == "snapshot-panel")
+        {
+            gConfig.command = CliCommand::SnapshotPanel;
+            continue;
+        }
+        if (arg == "--tab" && i + 1 < argc)
+        {
+            std::string t = ToLowerAscii(argv[++i]);
+            if (t == "all")
+                gConfig.panelTab = -1;
+            else if (t == "cheats" || t == "cheat")
+                gConfig.panelTab = 0;
+            else if (t == "adventure" || t == "adv")
+                gConfig.panelTab = 1;
+            else if (t == "minigames" || t == "mini-games" || t == "minigame")
+                gConfig.panelTab = 2;
+            else if (t == "puzzle" || t == "puzzles")
+                gConfig.panelTab = 3;
+            else if (t == "survival" || t == "endless" || t == "extras")
+                gConfig.panelTab = 4;
+            else
+                gConfig.panelTab = std::clamp(std::atoi(t.c_str()), 0, 4);
             continue;
         }
         if (arg == "--snapshot" || arg == "snapshot")
@@ -1407,13 +2099,16 @@ bool HeadlessDriver::ParseArgs(int argc, char** argv)
             gConfig.adventureLevel = std::clamp(std::atoi(argv[++i]), 1, 50);
             continue;
         }
-        if (arg == "--mode" && i + 1 < argc)
+        if ((arg == "--mode" || arg == "--stage") && i + 1 < argc)
         {
-            gConfig.command = CliCommand::LaunchMode;
+            if (gConfig.command == CliCommand::None)
+            {
+                gConfig.command = CliCommand::LaunchMode;
+            }
             gConfig.launchMode = ToLowerAscii(argv[++i]);
             continue;
         }
-        if (i == 1 && IsDirectModeToken(ToLowerAscii(arg)))
+        if (i == 1 && (IsDirectModeToken(ToLowerAscii(arg)) || StageCatalog::FindByQuery(arg) != nullptr))
         {
             gConfig.command = CliCommand::LaunchMode;
             gConfig.launchMode = ToLowerAscii(arg);
@@ -1439,9 +2134,51 @@ bool HeadlessDriver::ParseArgs(int argc, char** argv)
         gConfig.engineArgStrings.emplace_back(arg);
     }
 
-    if (gConfig.command == CliCommand::Snapshot && gConfig.outPath.empty())
+    // Auto-resolve original GOTY assets when invoked directly as a standalone dev binary without -resdir
+    bool hasExplicitResDir = false;
+    for (const auto& s : gConfig.engineArgStrings)
     {
-        std::cerr << "Error: snapshot requires --out <path.png> (or positional <scene> <out> [scale])\n";
+        if (s == "-resdir")
+        {
+            hasExplicitResDir = true;
+            break;
+        }
+    }
+    if (!hasExplicitResDir)
+    {
+        std::error_code ec;
+        const std::filesystem::path exePath = (argc > 0 && argv[0])
+            ? std::filesystem::weakly_canonical(std::filesystem::path(argv[0]), ec)
+            : std::filesystem::path{};
+        const std::filesystem::path exeDir = exePath.has_parent_path() ? exePath.parent_path() : std::filesystem::current_path(ec);
+        const auto hasPak = [](const std::filesystem::path& dir) {
+            std::error_code e1, e2;
+            return !dir.empty() &&
+                   std::filesystem::is_regular_file(dir / "main.pak", e1) &&
+                   std::filesystem::is_directory(dir / "properties", e2);
+        };
+        if (!hasPak(exeDir) && !hasPak(exeDir / ".." / "Resources"))
+        {
+            const std::filesystem::path fallbacks[] = {
+                exeDir / ".." / ".." / "assets_orig",
+                exeDir / ".." / "assets_orig",
+                std::filesystem::path("/Applications/Plants vs. Zombies.app/Contents/Resources")
+            };
+            for (const auto& cand : fallbacks)
+            {
+                if (hasPak(cand))
+                {
+                    gConfig.engineArgStrings.emplace_back("-resdir");
+                    gConfig.engineArgStrings.emplace_back(std::filesystem::weakly_canonical(cand, ec).string());
+                    break;
+                }
+            }
+        }
+    }
+
+    if ((gConfig.command == CliCommand::Snapshot || gConfig.command == CliCommand::SnapshotPanel) && gConfig.outPath.empty())
+    {
+        std::cerr << "Error: snapshot / snapshot-panel requires --out <path>\n";
         RebuildEngineArgv();
         return false;
     }
@@ -1461,7 +2198,9 @@ bool HeadlessDriver::IsHeadless()
     {
     case CliCommand::SelfTest:
     case CliCommand::Snapshot:
+    case CliCommand::SnapshotPanel:
     case CliCommand::VerifyModes:
+    case CliCommand::VerifyCheats:
     case CliCommand::Simulate:
     case CliCommand::AudioCheck:
     case CliCommand::Bench:
@@ -1473,7 +2212,7 @@ bool HeadlessDriver::IsHeadless()
 
 bool HeadlessDriver::ShouldInterceptMain()
 {
-    return IsHeadless() || gConfig.command == CliCommand::Help;
+    return IsHeadless() || gConfig.command == CliCommand::Help || gConfig.command == CliCommand::ListStages;
 }
 
 int HeadlessDriver::GetEngineArgc()
@@ -1501,11 +2240,9 @@ void HeadlessDriver::PrepareEnvironment()
 
     // Prevent macOS Dock bounce, menu bar hijack, or foreground activation
     SDL_SetHint(SDL_HINT_MAC_BACKGROUND_APP, "1");
+    setenv("PVZ_HEADLESS", "1", 1);
 
 #ifdef __APPLE__
-    // On macOS, SDL3's "offscreen"/"dummy" video drivers cannot create OpenGL 2.1 contexts.
-    // Using Cocoa with SDL_HINT_MAC_BACKGROUND_APP=1 + SDL_WINDOW_HIDDEN gives a true GPU GL context
-    // with zero visible windows and zero focus stealing.
     const char* vid = std::getenv("SDL_VIDEODRIVER");
     if (vid != nullptr && (std::strcmp(vid, "offscreen") == 0 || std::strcmp(vid, "dummy") == 0))
     {
@@ -1598,9 +2335,6 @@ bool HeadlessDriver::CaptureOffscreenPNG(LawnApp* app, const std::string& outPat
     app->mWidgetManager->MarkAllDirty();
     app->mWidgetManager->DrawScreen();
 
-    // UpdateViewport() invokes internal GfxFlush() as its very first statement,
-    // flushing the final batched vertices into the currently bound offscreen FBO
-    // without swapping the hidden window or clearing the FBO.
     app->mGLInterface->UpdateViewport();
     glFinish();
 
@@ -1608,7 +2342,6 @@ bool HeadlessDriver::CaptureOffscreenPNG(LawnApp* app, const std::string& outPat
     glPixelStorei(GL_PACK_ALIGNMENT, 1);
     glReadPixels(0, 0, outW, outH, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
 
-    // Restore GL state before PNG encoding
     glBindFramebuffer(GL_FRAMEBUFFER, static_cast<GLuint>(prevFbo));
     glBindTexture(GL_TEXTURE_2D, static_cast<GLuint>(prevTex));
     glDeleteFramebuffers(1, &fbo);
@@ -1616,7 +2349,6 @@ bool HeadlessDriver::CaptureOffscreenPNG(LawnApp* app, const std::string& outPat
     glViewport(prevViewport[0], prevViewport[1], prevViewport[2], prevViewport[3]);
     app->mGLInterface->UpdateViewport();
 
-    // Convert bottom-up RGBA into ImageLib::Image top-down 0xAARRGGBB (little-endian BGRA for png_set_bgr)
     ImageLib::Image img;
     img.mWidth = outW;
     img.mHeight = outH;
@@ -1663,6 +2395,10 @@ int HeadlessDriver::Run(LawnApp* app)
         PrintUsage(gConfig.engineArgStrings.empty() ? "plants-vs-zombies" : gConfig.engineArgStrings[0].c_str());
         return 0;
     }
+    if (gConfig.command == CliCommand::ListStages)
+    {
+        return RunListStages();
+    }
 
     int rc = 0;
     switch (gConfig.command)
@@ -1673,8 +2409,14 @@ int HeadlessDriver::Run(LawnApp* app)
     case CliCommand::Snapshot:
         rc = RunSnapshot(app);
         break;
+    case CliCommand::SnapshotPanel:
+        rc = RunSnapshotPanel(app);
+        break;
     case CliCommand::VerifyModes:
         rc = RunVerifyModes(app);
+        break;
+    case CliCommand::VerifyCheats:
+        rc = RunVerifyCheats(app);
         break;
     case CliCommand::Simulate:
         rc = RunSimulate(app);
@@ -1703,59 +2445,39 @@ void HeadlessDriver::ApplyPendingLaunchMode(LawnApp* app)
         EnsureUnlockedTesterProfile(app);
     }
 
+    if (!gConfig.cheatCsv.empty())
+    {
+        CheatManager::ApplyCheatCsvSpec(app, gConfig.cheatCsv);
+    }
+
+    if (gConfig.showTrainer)
+    {
+        MacTrainerPanel::Show(0);
+    }
+
     if (gConfig.command != CliCommand::LaunchMode || gConfig.launchMode.empty())
         return;
 
-    // Ensure target mode is accessible before jumping
-    EnsureUnlockedTesterProfile(app);
-
     const std::string& m = gConfig.launchMode;
-    CloseActiveScreens(app);
-
     if (m == "adventure")
     {
+        EnsureUnlockedTesterProfile(app);
+        CloseActiveScreens(app);
         if (gConfig.adventureLevel >= 1 && gConfig.adventureLevel <= 50 && app->mPlayerInfo)
             app->mPlayerInfo->SetLevel(gConfig.adventureLevel);
         app->PreNewGame(GameMode::GAMEMODE_ADVENTURE, false);
+        return;
     }
-    else if (m == "minigames" || m == "minigame")
+
+    if (const StageEntry* entry = StageCatalog::FindByQuery(m))
     {
-        app->ShowChallengeScreen(ChallengePage::CHALLENGE_PAGE_CHALLENGE);
+        StageCatalog::ExecuteJumpOnMainLoop(app, entry->id, gConfig.endlessFlags);
+        return;
     }
-    else if (m == "puzzle")
-    {
-        app->ShowChallengeScreen(ChallengePage::CHALLENGE_PAGE_PUZZLE);
-    }
-    else if (m == "survival")
-    {
-        app->ShowChallengeScreen(ChallengePage::CHALLENGE_PAGE_SURVIVAL);
-    }
-    else if (m == "endless")
-    {
-        app->PreNewGame(GameMode::GAMEMODE_SURVIVAL_ENDLESS_STAGE_3, false);
-    }
-    else if (m == "zengarden" || m == "zen")
-    {
-        app->PreNewGame(GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN, false);
-    }
-    else if (m == "tree")
-    {
-        app->PreNewGame(GameMode::GAMEMODE_TREE_OF_WISDOM, false);
-    }
-    else if (m == "almanac")
-    {
-        app->ShowGameSelector();
-        app->DoAlmanacDialog(SeedType::SEED_PEASHOOTER, ZombieType::ZOMBIE_INVALID);
-    }
-    else if (m == "shop" || m == "store")
-    {
-        app->ShowGameSelector();
-        app->ShowStoreScreen();
-    }
-    else
-    {
-        app->ShowGameSelector();
-    }
+
+    EnsureUnlockedTesterProfile(app);
+    CloseActiveScreens(app);
+    app->ShowGameSelector();
 }
 
 void HeadlessDriver::Cleanup()
@@ -1772,24 +2494,28 @@ void HeadlessDriver::PrintUsage(const char* progName)
 {
     const char* name = (progName && progName[0]) ? progName : "plants-vs-zombies";
     std::cout
-        << "Plants vs. Zombies (2009 GOTY macOS arm64) — CLI & Headless Driver\n\n"
+        << "Plants vs. Zombies (2009 GOTY macOS arm64) — Live Cheats, Stage Picker & Headless CLI\n\n"
         << "Usage:\n"
-        << "  " << name << " [mode] [options]\n\n"
-        << "Direct Launch Modes (GUI):\n"
-        << "  --mode adventure [--level 1..50]   Jump straight into Adventure Mode\n"
-        << "  --mode minigames                   Open Mini-Games selection\n"
-        << "  --mode puzzle                      Open Puzzle selection (Vasebreaker / I, Zombie)\n"
-        << "  --mode survival                    Open Survival selection\n"
-        << "  --mode endless                     Jump straight into Survival: Pool Endless\n"
-        << "  --mode zengarden                   Jump straight into Zen Garden\n"
-        << "  --mode almanac                     Open Suburban Almanac\n"
-        << "  --mode shop                        Open Crazy Dave's Twiddydinkies\n"
-        << "  --unlock-all                       Unlock all modes & levels on launch\n\n"
+        << "  " << name << " [stage_or_mode] [options]\n\n"
+        << "Direct Stage Picker & Live Cheats (GUI):\n"
+        << "  --stage <slug>                     Jump directly to any stage (e.g. 1-1..5-10, zombotany,\n"
+        << "                                     izombie-endless, survival-pool-endless, zen-garden, dave-shop)\n"
+        << "  --mode adventure [--level 1..50]   Jump into Adventure Mode stage 1..50\n"
+        << "  --endless-flags <N>                Start / retarget Survival: Pool Endless at N flags\n"
+        << "  --cheats <csv>                     Enable live cheats on launch: all | coins,garden,sun,\n"
+        << "                                     no-cooldown,auto-collect,invincible,ohk,purple,2x,3x,diamonds\n"
+        << "  --trainer / --show-trainer         Open non-activating floating Cheat & Stage Picker panel\n"
+        << "  --unlock-all                       Unlock all modes, 49 plants & 10 seed slots\n\n"
         << "Headless Background Verification (Zero Window, Zero Audio):\n"
         << "  --self-test                        Silent health check (exit 0 on PASS)\n"
-        << "  --snapshot --scene <name> --out <file.png> [--scale 2]\n"
-        << "  --snapshot <scene> <out.png> [scale]\n"
-        << "  --verify-modes                     Verify all 61 modes/screens without crash\n"
+        << "  --verify-cheats                    Assert Infinite Coins, 999 Diamonds, Garden x99 + Awake Stinky,\n"
+        << "                                     Infinite Sun, No Cooldown, Auto-Collect, Plant Invincibility,\n"
+        << "                                     One-Hit Kill (incl. 5-10 Zomboss), Purple Direct Plant, 1x/2x/3x\n"
+        << "                                     speed & cross-scene Stage Picker + Endless Flag retargeting\n"
+        << "  --verify-modes                     Verify all 107 stages/modes/screens without crash\n"
+        << "  --list-stages [--json]             List all 111 stage slugs in StageCatalog\n"
+        << "  --snapshot --scene <name> --out <file.png> [--scale 2] [--cheats <csv>] [--endless-flags <N>]\n"
+        << "  --snapshot-panel [--tab 0..4|all] --out <file.png_or_dir> [--scale 2]\n"
         << "  --simulate [--frames 600]          Run automated combat & puzzle simulation\n"
         << "  --audio-check                      Silent mainmusic.mo3 / OGG / SFX decode check\n"
         << "  --bench [--frames 300]             Run logic + offscreen render benchmark\n";

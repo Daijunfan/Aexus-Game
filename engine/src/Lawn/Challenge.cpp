@@ -48,6 +48,9 @@
 #include "../PvzpLib/Reanimator.h"
 #include "misc/Debug.h"
 #include "misc/MTRand.h"
+#ifdef PVZ_MACOS_EXTENSIONS
+#include "CheatManager.h"
+#endif
 #include "../PvzpLib/PvzpParticle.h"
 #include "../PvzpLib/EffectSystem.h"
 #include "../PvzpLib/PvzpStringFile.h"
@@ -978,7 +981,14 @@ void Challenge::MouseDownWhackAZombie(int theX, int theY)
 				mApp->PlayFoley(FOLEY_PLASTIC_HIT);
 			}
 
+#ifdef PVZ_MACOS_EXTENSIONS
+			if (pvz_macos::CheatManager::IsZombieOneHitKill())
+				aTopZombie->TakeDamage(999999, 0U);
+			else
+				aTopZombie->TakeHelmDamage(900, 0U);
+#else
 			aTopZombie->TakeHelmDamage(900, 0U);
+#endif
 		}
 		else
 		{
@@ -5106,7 +5116,12 @@ void Challenge::TreeOfWisdomFertilize()
 	aTreeFood->mGridItemState = GRIDITEM_STATE_ZEN_TOOL_FERTILIZER;
 
 	mApp->PlayFoley(FOLEY_FERTILIZER);
+#ifdef PVZ_MACOS_EXTENSIONS
+	if (!pvz_macos::CheatManager::IsInfiniteGardenSupplies())
+		mApp->mPlayerInfo->mPurchases[STORE_ITEM_TREE_FOOD]--;
+#else
 	mApp->mPlayerInfo->mPurchases[STORE_ITEM_TREE_FOOD]--;
+#endif
 	mChallengeState = STATECHALLENGE_NORMAL;
 	mBoard->ClearCursor();
 }

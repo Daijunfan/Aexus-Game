@@ -119,8 +119,17 @@ if(APPLE AND NOT IOS AND PVZ_MACOS_EXTENSIONS)
 	if(EXISTS "${PVZ_MACOS_EXT_DIR}/FullUnlockHelper.cpp")
 		list(APPEND SOURCES "${PVZ_MACOS_EXT_DIR}/FullUnlockHelper.cpp")
 	endif()
+	if(EXISTS "${PVZ_MACOS_EXT_DIR}/StageCatalog.cpp")
+		list(APPEND SOURCES "${PVZ_MACOS_EXT_DIR}/StageCatalog.cpp")
+	endif()
+	if(EXISTS "${PVZ_MACOS_EXT_DIR}/CheatManager.cpp")
+		list(APPEND SOURCES "${PVZ_MACOS_EXT_DIR}/CheatManager.cpp")
+	endif()
 	if(EXISTS "${PVZ_MACOS_EXT_DIR}/HeadlessDriver.cpp")
 		list(APPEND SOURCES "${PVZ_MACOS_EXT_DIR}/HeadlessDriver.cpp")
+	endif()
+	if(EXISTS "${PVZ_MACOS_EXT_DIR}/MacTrainerPanel.mm")
+		list(APPEND SOURCES "${PVZ_MACOS_EXT_DIR}/MacTrainerPanel.mm")
 	endif()
 	if(EXISTS "${PVZ_MACOS_EXT_DIR}/MacMenuBridge.mm")
 		list(APPEND SOURCES "${PVZ_MACOS_EXT_DIR}/MacMenuBridge.mm")
@@ -198,11 +207,17 @@ if(APPLE AND NOT IOS AND PVZ_MACOS_EXTENSIONS)
 		OBJCXX_STANDARD_REQUIRED ON
 		OBJCXX_EXTENSIONS OFF
 	)
+	if(EXISTS "${PVZ_MACOS_EXT_DIR}/MacTrainerPanel.mm")
+		set_source_files_properties("${PVZ_MACOS_EXT_DIR}/MacTrainerPanel.mm"
+			PROPERTIES COMPILE_OPTIONS "-fobjc-arc"
+		)
+	endif()
 	if(EXISTS "${PVZ_MACOS_EXT_DIR}/MacMenuBridge.mm")
 		set_source_files_properties("${PVZ_MACOS_EXT_DIR}/MacMenuBridge.mm"
 			PROPERTIES COMPILE_OPTIONS "-fobjc-arc"
 		)
 	endif()
+	target_link_libraries(pvz-portable PRIVATE "-framework Cocoa" "-framework QuartzCore")
 endif()
 
 if (LOW_MEMORY)

@@ -43,6 +43,9 @@
 #include "../PvzpLib/PvzpStringFile.h"
 #include "Widget/AchievementsScreen.h"
 #include <algorithm>
+#ifdef PVZ_MACOS_EXTENSIONS
+#include "CheatManager.h"
+#endif
 #include <format>
 
 constinit const PlantDefinition gPlantDefs[SeedType::NUM_SEED_TYPES] = {
@@ -649,6 +652,10 @@ void Plant::SpikeRockTakeDamage()
 
 	SpikeweedAttack();
 
+#ifdef PVZ_MACOS_EXTENSIONS
+	if (pvz_macos::CheatManager::IsPlantInvincible() && !mApp->IsIZombieLevel())
+		return;
+#endif
 	mPlantHealth -= 50;
 	if (mPlantHealth <= 300)
 	{
@@ -703,7 +710,11 @@ void Plant::DoRowAreaDamage(int theDamage, unsigned int theDamageFlags)
 					{
 						SpikeRockTakeDamage();
 					}
+#ifdef PVZ_MACOS_EXTENSIONS
+					else if (!(pvz_macos::CheatManager::IsPlantInvincible() && !mApp->IsIZombieLevel()))
+#else
 					else
+#endif
 					{
 						Die();
 					}
@@ -2339,6 +2350,11 @@ void Plant::Squish()
 
 	if (mSeedType == SeedType::SEED_SQUASH && mState != PlantState::STATE_NOTREADY)
 		return;
+
+#ifdef PVZ_MACOS_EXTENSIONS
+	if (pvz_macos::CheatManager::IsPlantInvincible() && !mApp->IsIZombieLevel())
+		return;
+#endif
 
 	mRenderOrder = Board::MakeRenderOrder(RenderLayer::RENDER_LAYER_GRAVE_STONE, mRow, 8);
 	mSquished = true;
@@ -4283,6 +4299,10 @@ void Plant::KillAllPlantsNearDoom()
 			continue;
 		if (aPlant->mRow == mRow && aPlant->mPlantCol == mPlantCol)
 		{
+#ifdef PVZ_MACOS_EXTENSIONS
+			if (aPlant != this && pvz_macos::CheatManager::IsPlantInvincible() && !mApp->IsIZombieLevel())
+				continue;
+#endif
 			aPlant->Die();
 		}
 	}

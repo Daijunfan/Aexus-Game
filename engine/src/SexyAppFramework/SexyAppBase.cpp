@@ -1797,7 +1797,9 @@ void SexyAppBase::Popup(const std::string& theString)
 		errorApplicationCreate(&c, "Fatal error", theString.c_str());
 		errorApplicationShow(&c);
 #elif !defined(__EMSCRIPTEN__)
-		if (std::this_thread::get_id() == mPrimaryThreadId)
+		const char* headlessEnv = std::getenv("PVZ_HEADLESS");
+		const bool isHeadless = (headlessEnv != nullptr && headlessEnv[0] != '\0' && headlessEnv[0] != '0');
+		if (!isHeadless && std::this_thread::get_id() == mPrimaryThreadId)
 			SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "FATAL ERROR", theString.c_str(), nullptr);
 #endif
 	}

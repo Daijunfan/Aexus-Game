@@ -42,6 +42,9 @@
 #include "widget/WidgetManager.h"
 #include <algorithm>
 #include <memory>
+#ifdef PVZ_MACOS_EXTENSIONS
+#include "CheatManager.h"
+#endif
 
 SeedChooserScreen::SeedChooserScreen()
 {
@@ -598,6 +601,10 @@ bool SeedChooserScreen::FlyProtectionCurrentlyPlanted()
 
 bool SeedChooserScreen::CheckSeedUpgrade(SeedType theSeedTypeTo, SeedType theSeedTypeFrom)
 {
+#ifdef PVZ_MACOS_EXTENSIONS
+	if (pvz_macos::CheatManager::IsPurpleDirectPlant())
+		return true;
+#endif
 	if (mApp->IsSurvivalMode() || !PickedPlantType(theSeedTypeTo) || PickedPlantType(theSeedTypeFrom))
 		return true;
 
@@ -1095,7 +1102,11 @@ void SeedChooserScreen::CloseSeedChooser()
 		ChosenSeed& aChosenSeed = mChosenSeeds[aSeedType];
 		SeedPacket& aSeedPacket = mBoard->mSeedBank->mSeedPackets[anIndex];
 		aSeedPacket.SetPacketType(aSeedType, aChosenSeed.mImitaterType);
+#ifdef PVZ_MACOS_EXTENSIONS
+		if (aChosenSeed.mRefreshing && !pvz_macos::CheatManager::IsNoCooldown())
+#else
 		if (aChosenSeed.mRefreshing)
+#endif
 		{
 			aSeedPacket.mRefreshCounter = aChosenSeed.mRefreshCounter;
 			aSeedPacket.mRefreshTime = Plant::GetRefreshTime(aSeedPacket.mPacketType, aSeedPacket.mImitaterType);

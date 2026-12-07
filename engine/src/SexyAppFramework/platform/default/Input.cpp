@@ -28,6 +28,9 @@
 #include "graphics/GLImage.h"
 #include "widget/WidgetManager.h"
 #include "misc/KeyCodes.h"
+#ifdef PVZ_MACOS_EXTENSIONS
+#include "MacMenuBridge.h"
+#endif
 
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
@@ -644,7 +647,11 @@ bool SexyAppBase::ProcessDeferredMessages()
 
 			case SDL_EVENT_WINDOW_FOCUS_GAINED:
 			case SDL_EVENT_WINDOW_FOCUS_LOST:
+#ifdef PVZ_MACOS_EXTENSIONS
+				mActive = (event.type == SDL_EVENT_WINDOW_FOCUS_GAINED) || pvz_macos::MacMenuBridge::IsAppActiveOnMac();
+#else
 				mActive = event.type == SDL_EVENT_WINDOW_FOCUS_GAINED;
+#endif
 				RehupFocus();
 				break;
 

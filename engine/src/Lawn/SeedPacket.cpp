@@ -32,6 +32,9 @@
 #include "graphics/Font.h"
 #include "../PvzpLib/FilterEffect.h"
 #include "misc/SexyMatrix.h"
+#ifdef PVZ_MACOS_EXTENSIONS
+#include "CheatManager.h"
+#endif
 
 constexpr const int SLOT_MACHINE_TIME = 400;
 constexpr const int CONVEYOR_SPEED = 4;
@@ -172,15 +175,28 @@ void SeedPacket::Update()
 
 	if (!mActive && mRefreshing)
 	{
-		mRefreshCounter++;
-		if (mRefreshCounter > mRefreshTime)
+#ifdef PVZ_MACOS_EXTENSIONS
+		if (pvz_macos::CheatManager::IsNoCooldown())
 		{
 			mRefreshCounter = 0;
 			mRefreshing = false;
 			Activate();
 			FlashIfReady();
 		}
+		else
+#endif
+		{
+			mRefreshCounter++;
+			if (mRefreshCounter > mRefreshTime)
+			{
+				mRefreshCounter = 0;
+				mRefreshing = false;
+				Activate();
+				FlashIfReady();
+			}
+		}
 	}
+
 
 	if (mSlotMachineCountDown > 0)
 	{
@@ -891,8 +907,20 @@ void SeedPacket::WasPlanted()
 	else
 	{
 		mTimesUsed++;
-		mRefreshing = true;
-		mRefreshTime = Plant::GetRefreshTime(mPacketType, mImitaterType);
+#ifdef PVZ_MACOS_EXTENSIONS
+		if (pvz_macos::CheatManager::IsNoCooldown())
+		{
+			mRefreshCounter = 0;
+			mRefreshing = false;
+			mActive = true;
+			FlashIfReady();
+		}
+		else
+#endif
+		{
+			mRefreshing = true;
+			mRefreshTime = Plant::GetRefreshTime(mPacketType, mImitaterType);
+		}
 	}
 }
 
@@ -1120,6 +1148,10 @@ void SeedPacket::SetPacketType(SeedType theSeedType, SeedType theImitaterType)
 		aUseSeedType = theImitaterType;
 	}
 
+#ifdef PVZ_MACOS_EXTENSIONS
+	if (pvz_macos::CheatManager::IsNoCooldown())
+		return;
+#endif
 	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED_TWIST ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_ZOMBIQUARIUM || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_LAST_STAND ||
 		mApp->IsIZombieLevel() || mApp->IsScaryPotterLevel() || mApp->IsWhackAZombieLevel() || (mApp->IsSurvivalMode() && mBoard->mChallenge->mSurvivalStage > 0))

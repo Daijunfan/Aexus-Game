@@ -43,6 +43,9 @@
 #include "../PvzpLib/Reanimator.h"
 #include "../PvzpLib/Attachment.h"
 #include "../PvzpLib/PvzpParticle.h"
+#ifdef PVZ_MACOS_EXTENSIONS
+#include "CheatManager.h"
+#endif
 #include <algorithm>
 #include <iterator>
 
@@ -1232,6 +1235,10 @@ void Zombie::PickRandomSpeed()
 void Zombie::BungeeStealTarget()
 {
 	PlayZombieReanim("anim_grab", ReanimLoopType::REANIM_PLAY_ONCE_AND_HOLD, 20, 24.0f);
+#ifdef PVZ_MACOS_EXTENSIONS
+	if (pvz_macos::CheatManager::IsPlantInvincible() && !mApp->IsIZombieLevel())
+		return;
+#endif
 
 	Plant* aPlant = mBoard->GetTopPlantAt(mTargetCol, mRow, PlantPriority::TOPPLANT_BUNGEE_ORDER);
 	if (aPlant && !aPlant->NotOnGround())
@@ -2408,7 +2415,11 @@ void Zombie::UpdateZombieJalapenoHead()
 		{
 			BurnRow(mRow);
 		}
+#ifdef PVZ_MACOS_EXTENSIONS
+		else if (!(pvz_macos::CheatManager::IsPlantInvincible() && !mApp->IsIZombieLevel()))
+#else
 		else
+#endif
 		{
 			for (Plant* aPlant : mBoard->mPlants)
 			{
@@ -2423,15 +2434,20 @@ void Zombie::UpdateZombieJalapenoHead()
 			}
 		}
 #else
-		for (Plant* aPlant : mBoard->mPlants)
+#ifdef PVZ_MACOS_EXTENSIONS
+		if (!(pvz_macos::CheatManager::IsPlantInvincible() && !mApp->IsIZombieLevel()))
+#endif
 		{
-			if (aPlant->mDead)
-				continue;
-			//Rect aPlantRect = aPlant->GetPlantRect();
-			if (aPlant->mRow == mRow && !aPlant->NotOnGround())
+			for (Plant* aPlant : mBoard->mPlants)
 			{
-				mBoard->mPlantsEaten++;
-				aPlant->Die();
+				if (aPlant->mDead)
+					continue;
+				//Rect aPlantRect = aPlant->GetPlantRect();
+				if (aPlant->mRow == mRow && !aPlant->NotOnGround())
+				{
+					mBoard->mPlantsEaten++;
+					aPlant->Die();
+				}
 			}
 		}
 #endif
@@ -7101,6 +7117,14 @@ void Zombie::EatPlant(Plant* thePlant)
 		}
 	}
 
+#ifdef PVZ_MACOS_EXTENSIONS
+	if (pvz_macos::CheatManager::IsPlantInvincible() && !mApp->IsIZombieLevel())
+	{
+		thePlant->mPlantHealth = std::max(thePlant->mPlantHealth, thePlant->mPlantMaxHealth);
+		thePlant->mRecentlyEatenCountdown = 50;
+		return;
+	}
+#endif
 	thePlant->mPlantHealth -= DAMAGE_PER_EAT;
 	thePlant->mRecentlyEatenCountdown = 50;
 	if (mApp->IsIZombieLevel() && mJustGotShotCounter < -500)
@@ -7976,6 +8000,14 @@ void Zombie::TakeDamage(int theDamage, unsigned int theDamageFlags)
 {
 	if (mZombiePhase == ZombiePhase::PHASE_JACK_IN_THE_BOX_POPPING || IsDeadOrDying())
 		return;
+
+#ifdef PVZ_MACOS_EXTENSIONS
+	if (theDamage > 0 && !mMindControlled && !mApp->IsIZombieLevel() && pvz_macos::CheatManager::IsZombieOneHitKill())
+	{
+		theDamage = std::max(theDamage, 999999);
+		theDamageFlags |= (1U << static_cast<int>(DamageFlags::DAMAGE_HITS_SHIELD_AND_BODY));
+	}
+#endif
 
 	int aDamageRemaining = theDamage;
 

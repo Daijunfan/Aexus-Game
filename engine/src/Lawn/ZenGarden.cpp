@@ -40,6 +40,9 @@
 #include "../PvzpLib/EffectSystem.h"
 #include "graphics/Graphics.h"
 #include "../PvzpLib/PvzpStringFile.h"
+#ifdef PVZ_MACOS_EXTENSIONS
+#include "CheatManager.h"
+#endif
 
 constexpr const float STINKY_SLEEP_POS_Y = 461.0f;
 
@@ -315,6 +318,10 @@ bool ZenGarden::PlantCanHaveChocolate(Plant* thePlant)
 
 bool ZenGarden::CanDropChocolate()
 {
+#ifdef PVZ_MACOS_EXTENSIONS
+	if (pvz_macos::CheatManager::IsInfiniteGardenSupplies())
+		return HasPurchasedStinky();
+#endif
 	return HasPurchasedStinky() && mApp->mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_CHOCOLATE] < PURCHASE_COUNT_OFFSET + 10;
 }
 
@@ -933,7 +940,12 @@ void ZenGarden::MouseDownWithFeedingTool(int x, int y, CursorType theCursorType)
 			WakeStinky();
 			mApp->AddPvzpParticle(aStinky->mPosX + 40.0f, aStinky->mPosY + 40.0f, aStinky->mRenderOrder + 1, ParticleEffect::PARTICLE_PRESENT_PICKUP);
 			mApp->mPlayerInfo->mLastStinkyChocolateTime = static_cast<uint32_t>(mNowTime);
+#ifdef PVZ_MACOS_EXTENSIONS
+			if (!pvz_macos::CheatManager::IsInfiniteGardenSupplies())
+				mApp->mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_CHOCOLATE]--;
+#else
 			mApp->mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_CHOCOLATE]--;
+#endif
 
 			mApp->PlayFoley(FoleyType::FOLEY_WAKEUP);
 			mApp->PlaySample(SOUND_MINDCONTROLLED);
@@ -941,7 +953,12 @@ void ZenGarden::MouseDownWithFeedingTool(int x, int y, CursorType theCursorType)
 
 		if (aPlantToFeed)
 		{
+#ifdef PVZ_MACOS_EXTENSIONS
+			if (!pvz_macos::CheatManager::IsInfiniteGardenSupplies())
+				mApp->mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_CHOCOLATE]--;
+#else
 			mApp->mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_CHOCOLATE]--;
+#endif
 			FeedChocolateToPlant(aPlantToFeed);
 			mApp->PlayFoley(FoleyType::FOLEY_WAKEUP);
 		}
@@ -987,7 +1004,12 @@ void ZenGarden::MouseDownWithFeedingTool(int x, int y, CursorType theCursorType)
 			mApp->PlayFoley(FoleyType::FOLEY_FERTILIZER);
 
 			PVZP_ASSERT(mApp->mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_FERTILIZER] > PURCHASE_COUNT_OFFSET);
+#ifdef PVZ_MACOS_EXTENSIONS
+			if (!pvz_macos::CheatManager::IsInfiniteGardenSupplies())
+				mApp->mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_FERTILIZER]--;
+#else
 			mApp->mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_FERTILIZER]--;
+#endif
 		}
 		else if (theCursorType == CursorType::CURSOR_TYPE_BUG_SPRAY)
 		{
@@ -998,7 +1020,12 @@ void ZenGarden::MouseDownWithFeedingTool(int x, int y, CursorType theCursorType)
 			mApp->PlayFoley(FoleyType::FOLEY_BUGSPRAY);
 
 			PVZP_ASSERT(mApp->mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_BUG_SPRAY] > PURCHASE_COUNT_OFFSET);
+#ifdef PVZ_MACOS_EXTENSIONS
+			if (!pvz_macos::CheatManager::IsInfiniteGardenSupplies())
+				mApp->mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_BUG_SPRAY]--;
+#else
 			mApp->mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_BUG_SPRAY]--;
+#endif
 		}
 		else if (theCursorType == CursorType::CURSOR_TYPE_PHONOGRAPH)
 		{
@@ -2335,6 +2362,14 @@ void ZenGarden::WakeStinky()
 
 bool ZenGarden::IsStinkyHighOnChocolate()
 {
+#ifdef PVZ_MACOS_EXTENSIONS
+	if (pvz_macos::CheatManager::IsInfiniteGardenSupplies())
+	{
+		if (mBoard && mBoard->mCursorObject && mBoard->mCursorObject->mCursorType == CursorType::CURSOR_TYPE_CHOCOLATE)
+			return false;
+		return true;
+	}
+#endif
 	// Unsigned arithmetic extends limit to 2106 and handles wrap-around correctly so that after 2106 is also OK.
 	return static_cast<uint32_t>(mNowTime) - mApp->mPlayerInfo->mLastStinkyChocolateTime < 3600;
 }
@@ -2352,6 +2387,10 @@ bool ZenGarden::IsStinkySleeping()
 
 bool ZenGarden::ShouldStinkyBeAwake()
 {
+#ifdef PVZ_MACOS_EXTENSIONS
+	if (pvz_macos::CheatManager::IsInfiniteGardenSupplies())
+		return true;
+#endif
 	if (IsStinkyHighOnChocolate())
 	{
 		return true;

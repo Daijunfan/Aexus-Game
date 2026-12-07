@@ -26,6 +26,7 @@
 #include "LawnApp.h"
 #ifdef PVZ_MACOS_EXTENSIONS
 #include "MacMenuBridge.h"
+#include "CheatManager.h"
 #include "FullUnlockHelper.h"
 #include "HeadlessDriver.h"
 #endif
@@ -1597,6 +1598,12 @@ void LawnApp::UpdateFrames()
 	{
 		aUpdateCount = 20;
 	}
+#ifdef PVZ_MACOS_EXTENSIONS
+	else
+	{
+		aUpdateCount = pvz_macos::CheatManager::GetGameSpeedMultiplier();
+	}
+#endif
 
 	for (int i = 0; i < aUpdateCount; i++)
 	{
@@ -2297,6 +2304,14 @@ bool LawnApp::HasSeedType(SeedType theSeedType)
 		return mPlayerInfo->mPurchases[theSeedType - SeedType::SEED_GATLINGPEA];
 	*/
 
+#ifdef PVZ_MACOS_EXTENSIONS
+	if (pvz_macos::CheatManager::IsPurpleDirectPlant() &&
+	    theSeedType >= SeedType::SEED_GATLINGPEA &&
+	    theSeedType <= SeedType::SEED_IMITATER)
+	{
+		return true;
+	}
+#endif
 	switch (theSeedType)
 	{
 	case SeedType::SEED_GATLINGPEA:

@@ -52,6 +52,10 @@ int main(int argc, char** argv)
 		pvz_macos::HeadlessDriver::PrintUsage(argc > 0 ? argv[0] : "plants-vs-zombies");
 		return 0;
 	}
+	if (pvz_macos::HeadlessDriver::GetConfig().command == pvz_macos::CliCommand::ListStages)
+	{
+		return pvz_macos::HeadlessDriver::RunListStages();
+	}
 	if (pvz_macos::HeadlessDriver::IsHeadless())
 	{
 		pvz::macos::MacMenuBridge::EnterHeadlessActivationPolicy();

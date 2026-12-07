@@ -52,29 +52,44 @@
       "controller": "—"
     },
     {
-      "action": "Unlock All Modes & Levels",
-      "keyboard": "⌘⌥U (Game Menu)",
-      "controller": "Native macOS Menu"
+      "action": "Floating Cheat & Stage Picker Panel",
+      "keyboard": "⌘⌥T (作弊器 Menu)",
+      "controller": "Non-Activating NSPanel"
     },
     {
-      "action": "Unlimited Sun & No Cooldown",
-      "keyboard": "⌘⌥S (Game Menu)",
-      "controller": "Native macOS Menu"
+      "action": "Infinite Coins ($999,990) / 999 Diamonds",
+      "keyboard": "⌘⌥C / ⌘⌥D",
+      "controller": "Native macOS Menu & Panel"
     },
     {
-      "action": "Toggle 1x / 2x Game Speed",
-      "keyboard": "⌘⌥F (Game Menu)",
-      "controller": "Native macOS Menu"
+      "action": "Infinite Garden Supplies & Awake Stinky",
+      "keyboard": "⌘⌥G",
+      "controller": "Native macOS Menu & Panel"
     },
     {
-      "action": "Mute / Unmute Audio",
-      "keyboard": "⌘⌥M (Game Menu)",
-      "controller": "Native macOS Menu"
+      "action": "Infinite Sun (9990) / No Cooldown",
+      "keyboard": "⌘⌥S / ⌘⌥N",
+      "controller": "Native macOS Menu & Panel"
     },
     {
-      "action": "Restore Classic Defaults",
-      "keyboard": "⌘⌥R (Game Menu)",
-      "controller": "Native macOS Menu"
+      "action": "Auto-Collect / Plant God / 1-Hit Kill / Purple Direct",
+      "keyboard": "⌘⌥E / ⌘⌥I / ⌘⌥K / ⌘⌥P",
+      "controller": "Native macOS Menu & Panel"
+    },
+    {
+      "action": "Live Game Speed (1x / 2x / 3x)",
+      "keyboard": "⌘⌥1 / ⌘⌥2 / ⌘⌥3",
+      "controller": "Native macOS Menu & Panel"
+    },
+    {
+      "action": "Direct Jump to 5-10 Zomboss / Any Stage",
+      "keyboard": "⌘⌥B (任意选关 Menu)",
+      "controller": "All 111 Stages"
+    },
+    {
+      "action": "Restore Classic Balance",
+      "keyboard": "⌘⌥R",
+      "controller": "Native macOS Menu & Panel"
     }
   ]
 }

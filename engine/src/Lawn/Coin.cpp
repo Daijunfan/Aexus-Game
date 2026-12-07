@@ -38,6 +38,9 @@
 #include "../PvzpLib/Reanimator.h"
 #include "../PvzpLib/Attachment.h"
 #include "Widget/AchievementsScreen.h"
+#ifdef PVZ_MACOS_EXTENSIONS
+#include "CheatManager.h"
+#endif
 
 Coin::Coin()
 {
@@ -768,6 +771,30 @@ void Coin::Update()
 			AttachmentOverrideColor(mAttachmentID, Color(0, 0, 0, 0));  // moving silver/gold coins use a static image, so hide the attachment's animation
 		}
 	}
+
+#ifdef PVZ_MACOS_EXTENSIONS
+	if (pvz_macos::CheatManager::IsAutoCollect() &&
+	    mBoard != nullptr && !mBoard->mPaused &&
+	    mApp->mGameScene == GameScenes::SCENE_PLAYING &&
+	    !mDead && !mIsBeingCollected && mFadeCount == 0 &&
+	    mCoinAge >= 8 && mCoinMotion != CoinMotion::COIN_MOTION_FROM_PRESENT &&
+	    !IsLevelAward() && !IsPresentWithAdvice() &&
+	    mType != CoinType::COIN_USABLE_SEED_PACKET)
+	{
+		const bool canCollect =
+		    IsSun() ||
+		    IsMoney() ||
+		    (mType == CoinType::COIN_CHOCOLATE &&
+		     (pvz_macos::CheatManager::IsInfiniteGardenSupplies() ||
+		      (mApp->mPlayerInfo && mApp->mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_CHOCOLATE] < static_cast<uint32_t>(PURCHASE_COUNT_OFFSET + 10)))) ||
+		    (mType == CoinType::COIN_PRESENT_PLANT &&
+		     mApp->mZenGarden && !mApp->mZenGarden->IsZenGardenFull(false));
+		if (canCollect)
+		{
+			Collect();
+		}
+	}
+#endif
 }
 
 Color Coin::GetColor()

@@ -48,15 +48,24 @@ Plants vs. Zombies (2009 / GOTY 1:1) — macOS arm64 CLI
 
 Usage:
   plants-vs-zombies                          Launch the game
-  plants-vs-zombies <mode>                   Launch directly into a mode:
-                                               adventure | minigames | puzzle | survival |
-                                               endless | zengarden | almanac | shop
+  plants-vs-zombies <stage_or_mode>          Launch directly into any stage or mode:
+                                               1-1 .. 5-10 | zombotany .. final-boss |
+                                               vasebreaker-1..endless | izombie-1..endless |
+                                               survival-day..survival-pool-endless |
+                                               zen-garden | mushroom-garden | aquarium-garden |
+                                               tree-of-wisdom | dave-shop | almanac
+  plants-vs-zombies --stage <slug> [--cheats <csv>] [--endless-flags <N>] [--trainer]
+                                             Jump to stage with live cheats / custom Endless flags
   plants-vs-zombies --self-test              Silent headless health check (exit 0)
-  plants-vs-zombies snapshot --scene <name> --out <path.png> [--scale <N>]
+  plants-vs-zombies verify-cheats            Headless assertion suite for all live cheats & Stage Picker
+  plants-vs-zombies verify-modes [args...]   Headless 107-stage/mode zero-crash verification
+  plants-vs-zombies list-stages [--json]     List all 111 jumpable StageCatalog targets
+  plants-vs-zombies snapshot --scene <name> --out <path.png> [--scale <N>] [--cheats <csv>]
                                              Offscreen @Nx PNG capture (default scale=2)
+  plants-vs-zombies snapshot-panel [--tab 0..4|all] --out <path_or_dir> [--scale <N>]
+                                             Offscreen @Nx PNG capture of floating Trainer NSPanel
   plants-vs-zombies render-icon --out <path.png> [--size <N>] [--rebuild]
                                              Render 1024px (or custom size) flagship icon PNG
-  plants-vs-zombies verify-modes [args...]   Headless full-mode zero-crash verification
   plants-vs-zombies simulate [args...]       Headless combat & level simulation check
   plants-vs-zombies audio-check [args...]    Silent .mo3 music & .ogg SFX decode check
   plants-vs-zombies bench [args...]          Headless frame-time & FPS benchmark
@@ -158,6 +167,31 @@ cmd_render_icon() {
   exit 1
 }
 
+resolve_resource_dir() {
+  local d
+  for d in "$APP_RESOURCES" "$PROJECT_ROOT/assets_orig" "$PROJECT_ROOT/assets/orig"; do
+    if [[ -n "$d" && -f "$d/main.pak" && -d "$d/properties" ]]; then
+      print -r -- "$d"
+      return 0
+    fi
+  done
+  return 1
+}
+
+build_resdir_args() {
+  local arg
+  for arg in "$@"; do
+    if [[ "$arg" == "-resdir" ]]; then
+      return 0
+    fi
+  done
+  local resdir
+  if resdir="$(resolve_resource_dir)"; then
+    print -r -- "-resdir"
+    print -r -- "$resdir"
+  fi
+}
+
 run_headless_binary() {
   local bin
   bin="$(resolve_app_binary)" || {
@@ -165,19 +199,10 @@ run_headless_binary() {
     exit 2
   }
   local extra_args=()
-  if [[ -f "$APP_RESOURCES/main.pak" && -d "$APP_RESOURCES/properties" ]]; then
-    local has_resdir=0
-    local arg
-    for arg in "$@"; do
-      if [[ "$arg" == "-resdir" ]]; then
-        has_resdir=1
-        break
-      fi
-    done
-    if (( has_resdir == 0 )); then
-      extra_args+=(-resdir "$APP_RESOURCES")
-    fi
-  fi
+  local line
+  for line in "${(@f)$(build_resdir_args "$@")}"; do
+    [[ -n "$line" ]] && extra_args+=("$line")
+  done
   PVZ_HEADLESS=1 \
   PVZ_MUTE=1 \
   SDL_HINT_MAC_BACKGROUND_APP=1 \
@@ -191,7 +216,12 @@ run_gui_binary() {
     print -u2 "Error: Plants vs. Zombies app binary not found at $APP_BUNDLE"
     exit 2
   }
-  exec "$bin" "$@"
+  local extra_args=()
+  local line
+  for line in "${(@f)$(build_resdir_args "$@")}"; do
+    [[ -n "$line" ]] && extra_args+=("$line")
+  done
+  exec "$bin" "${extra_args[@]}" "$@"
 }
 
 main() {
@@ -274,6 +304,34 @@ main() {
       mkdir -p "$(dirname "$abs_out")"
       run_headless_binary --snapshot "$scene" "$abs_out" "$scale" "${passthrough[@]}"
       ;;
+    verify-cheats|--verify-cheats)
+      shift
+      run_headless_binary --verify-cheats "$@"
+      ;;
+    list-stages|--list-stages)
+      shift
+      run_headless_binary --list-stages "$@"
+      ;;
+    snapshot-panel|--snapshot-panel)
+      shift
+      local out_path=""
+      local passthrough=()
+      while [[ $# -gt 0 ]]; do
+        case "$1" in
+          --out|-o)
+            [[ $# -ge 2 ]] || { print -u2 "Error: --out requires a path"; exit 2; }
+            out_path="$(resolve_abs_path "$2")"
+            shift 2
+            ;;
+          *)
+            passthrough+=("$1")
+            shift
+            ;;
+        esac
+      done
+      [[ -n "$out_path" ]] || { print -u2 "Error: snapshot-panel requires --out <path_or_dir>"; exit 2; }
+      run_headless_binary --snapshot-panel --out "$out_path" "${passthrough[@]}"
+      ;;
     verify-modes)
       shift
       run_headless_binary --verify-modes "$@"
@@ -298,6 +356,14 @@ main() {
       run_headless_binary "$@"
       ;;
     *)
+      local a
+      for a in "$@"; do
+        case "$a" in
+          --self-test|--snapshot|--snapshot-panel|--verify-cheats|--verify-modes|--list-stages|--simulate|--audio-check|--bench)
+            run_headless_binary "$@"
+            ;;
+        esac
+      done
       run_gui_binary "$@"
       ;;
   esac

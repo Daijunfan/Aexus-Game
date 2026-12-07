@@ -32,6 +32,9 @@
 #include "FileSystem.h"
 #include "misc/Buffer.h"
 #include "../../SexyAppFramework/SexyAppBase.h"
+#ifdef PVZ_MACOS_EXTENSIONS
+#include "CheatManager.h"
+#endif
 
 static int gUserVersion = 12;
 
@@ -301,6 +304,13 @@ void PlayerInfo::Reset()
 
 void PlayerInfo::AddCoins(int theAmount)
 {
+#ifdef PVZ_MACOS_EXTENSIONS
+	if (pvz_macos::CheatManager::IsInfiniteCoins())
+	{
+		mCoins = 99999;
+		return;
+	}
+#endif
 	mCoins += theAmount;
 	mCoins = std::clamp(mCoins, 0, 99999);
 }
