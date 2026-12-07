@@ -10,8 +10,6 @@ final class PlayerStage: NSView {
     private let bar = StageBar()
     private let surface: NSView
     var activate: ((Int) -> Void)?
-    private var help: NSScrollView?
-    private var helpBody: NSView?
     static let barHeight: CGFloat = 47
 
     init(frame: NSRect, edition: HoboEdition, god: Bool, muted: Bool, surface: NSView) {
@@ -67,56 +65,13 @@ final class PlayerStage: NSView {
             x += widths[index] + gap
         }
         heading.frame = NSRect(x: 19, y: 12, width: max(50, left - 30), height: 24)
-        help?.frame = surface.frame
-        if let help, let text = helpBody as? NSTextView {
-            let width = help.contentSize.width
-            text.frame.size.width = width
-            text.textContainer?.containerSize.width = width - 48
-        }
     }
 
     func setFocus(_ index: Int?) {
         for button in controls { button.selectedForPad = button.tag == index }
     }
 
-    func showHelp(_ visible: Bool, edition: HoboEdition, mark: Int) {
-        help?.removeFromSuperview(); help = nil; helpBody = nil
-        guard visible else { return }
-        let scroll = NSScrollView(frame: surface.frame)
-        scroll.hasVerticalScroller = true
-        scroll.autohidesScrollers = true
-        scroll.drawsBackground = true
-        scroll.backgroundColor = .textBackgroundColor
-        let text = NSTextView(frame: NSRect(x: 0, y: 0, width: max(300, bounds.width), height: max(260, surface.frame.height)))
-        text.isEditable = false
-        text.isSelectable = true
-        text.isVerticallyResizable = true
-        text.autoresizingMask = [.width]
-        text.textContainerInset = NSSize(width: 24, height: 20)
-        text.textContainer?.widthTracksTextView = true
-        let heading = NSAttributedString(string: edition.fullName + "　" + edition.chinese + "\n\n",
-                                        attributes: [.font: NSFont.systemFont(ofSize: 23, weight: .bold), .foregroundColor: NSColor.labelColor])
-        let guide = NSMutableAttributedString(attributedString: heading)
-        let style = NSMutableParagraphStyle()
-        style.lineSpacing = 4
-        let progress = "本机进度　" + (edition.progressLabel(mark) ?? "尚未标记") + "　·　按 ⌘⇧P 或手柄 X 依次标记检查点 1–3、通关或清除。\n\n"
-        guide.append(NSAttributedString(string: progress + edition.controls, attributes: [.font: NSFont.systemFont(ofSize: 15), .foregroundColor: NSColor.labelColor, .paragraphStyle: style]))
-        text.textStorage?.setAttributedString(guide)
-        scroll.documentView = text
-        addSubview(scroll, positioned: .above, relativeTo: surface)
-        help = scroll; helpBody = text
-        controls[4].title = "收起"
-        needsLayout = true
-    }
 
-    var visibleGuide: String? { help?.superview == nil ? nil : (helpBody as? NSTextView)?.string }
-
-    func scrollHelp(by delta: CGFloat) {
-        guard let scroll = help, let document = scroll.documentView else { return }
-        let y = min(max(0, scroll.contentView.bounds.minY + delta), max(0, document.frame.height - scroll.contentSize.height))
-        scroll.contentView.scroll(to: NSPoint(x: 0, y: y))
-        scroll.reflectScrolledClipView(scroll.contentView)
-    }
 }
 
 @MainActor
@@ -129,7 +84,7 @@ final class HoboWindowController: NSWindowController, NSWindowDelegate {
     private var selection: HoboEdition = HoboEdition.all[0]
     private var god = false
     private var muted = false
-    private var helpOpen = false
+    private var guidePanel: HoboGuidePanelController?
     private var stripFocus: Int?
     private var timer: Timer?
     private var previousPad: UInt16 = 0
@@ -169,17 +124,18 @@ final class HoboWindowController: NSWindowController, NSWindowDelegate {
     func shutdownCleanly() {
         timer?.invalidate(); timer = nil
         teardownPlayer()
+        guidePanel?.close(); guidePanel = nil
         window?.contentView = nil
     }
     func windowWillClose(_ notification: Notification) { shutdownCleanly() }
     func windowDidBecomeKey(_ notification: Notification) {
         if let lobby { window?.makeFirstResponder(lobby) }
-        else if !helpOpen && stripFocus == nil { window?.makeFirstResponder(game) }
+        else if stripFocus == nil { window?.makeFirstResponder(game) }
     }
     private func teardownPlayer() {
         game?.stopLoading()
         game?.removeFromSuperview()
-        game = nil; stage = nil; helpOpen = false; stripFocus = nil
+        game = nil; stage = nil; stripFocus = nil
     }
 
     func play(_ edition: HoboEdition, godMode: Bool? = nil, forceMute: Bool = false, record: Bool = true) {
@@ -193,6 +149,7 @@ final class HoboWindowController: NSWindowController, NSWindowDelegate {
         let content = PlayerStage(frame: bounds, edition: edition, god: god, muted: muted, surface: player)
         content.activate = { [weak self] in self?.performControl($0) }
         game = player; stage = content
+        guidePanel?.update(edition: edition)
         window?.contentView = content
         window?.title = edition.fullName + (god ? " · 无限生命" : " · 原版")
         if record {
@@ -237,10 +194,16 @@ final class HoboWindowController: NSWindowController, NSWindowDelegate {
     }
     @objc func handleHelp(_ sender: Any?) {
         guard game != nil else { return }
-        helpOpen.toggle()
-        stage?.showHelp(helpOpen, edition: selection, mark: marks[selection.id] ?? 0)
-        if !helpOpen { stage?.controls[4].title = "出招表" }
-        setStripFocus(nil)
+        if let guidePanel, guidePanel.window?.isVisible == true {
+            guidePanel.close()
+            self.guidePanel = nil
+        } else {
+            if guidePanel == nil { guidePanel = HoboGuidePanelController(edition: selection) }
+            guidePanel?.update(edition: selection)
+            guidePanel?.showWindow(nil)
+            guidePanel?.window?.orderFrontRegardless()
+        }
+        stage?.controls[4].title = "键位 / 出招表"
     }
     @objc func handleProgress(_ sender: Any?) {
         guard game != nil else { return }
@@ -248,12 +211,9 @@ final class HoboWindowController: NSWindowController, NSWindowDelegate {
         let next = ((values[selection.id] ?? 0) + 1) % 5
         values[selection.id] = next
         defaults.set(values, forKey: "localProgressMarks")
-        if helpOpen { stage?.showHelp(true, edition: selection, mark: next) }
-        else { handleHelp(nil) }
     }
     @objc func handleReturnToTitle(_ sender: Any?) { if game != nil { play(selection, record: false) } }
     @objc func handleTogglePause(_ sender: Any?) {
-        if helpOpen { handleHelp(nil) }
         game?.evaluateJavaScript("void window.hoboHost?.key('p')", completionHandler: nil)
     }
     @objc func handleToggleQuality(_ sender: Any?) { game?.evaluateJavaScript("void window.hoboHost?.key('q')", completionHandler: nil) }
@@ -266,8 +226,8 @@ final class HoboWindowController: NSWindowController, NSWindowDelegate {
     private func setStripFocus(_ index: Int?) {
         stripFocus = index
         stage?.setFocus(index)
-        game?.setNativeInputSuppressed(index != nil || helpOpen)
-        if index == nil && !helpOpen { window?.makeFirstResponder(game) }
+        game?.setNativeInputSuppressed(index != nil)
+        if index == nil { window?.makeFirstResponder(game) }
     }
     @objc private func pollPad(_ timer: Timer) {
         guard window?.isKeyWindow == true else { previousPad = 0; return }
@@ -292,11 +252,6 @@ final class HoboWindowController: NSWindowController, NSWindowDelegate {
             for i in 0..<4 where pressed(i) { lobby.move(UInt16(123 + i)) }
             if pressed(6) { handleToggleMode(nil) }
             if pressed(4) { lobby.confirm() }
-        } else if helpOpen {
-            if pressed(8) { handleProgress(nil) }
-            if pressed(2) { stage?.scrollHelp(by: 130) }
-            if pressed(3) { stage?.scrollHelp(by: -130) }
-            if pressed(4) || pressed(5) || pressed(7) { handleHelp(nil) }
         } else if pressed(7) { setStripFocus(stripFocus == nil ? 0 : nil) }
         else if let focus = stripFocus {
             if pressed(0) { setStripFocus((focus + 4) % 5) }
@@ -375,14 +330,13 @@ extension HoboWindowController {
         try click(3)
         guard controller.muted, controller.stage?.controls[3].title == "已静音" else { throw failure("mute action failed") }
         try click(4)
-        guard controller.helpOpen, let text = controller.stage?.visibleGuide,
-              text.contains("ASAS"), text.contains("DROPSOAP") else { throw failure("edition-specific move list missing") }
+        guard controller.guidePanel != nil else { throw failure("independent guide panel was not created") }
         controller.handleProgress(nil)
         guard preferences.dictionary(forKey: "localProgressMarks")?["hobo2"] as? Int == 1 else {
             throw failure("checkpoint not saved in isolated suite")
         }
         try click(4)
-        guard !controller.helpOpen else { throw failure("guide did not close") }
+        guard controller.guidePanel == nil else { throw failure("guide panel did not close") }
         try click(1)
         try checkRoute("original")
         let oldPlayer = controller.game

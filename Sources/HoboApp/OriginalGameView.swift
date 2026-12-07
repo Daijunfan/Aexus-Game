@@ -152,9 +152,9 @@ final class OriginalGameView: WKWebView, WKNavigationDelegate {
             let buttons = [
                 pad.dpad.left.isPressed || x < -0.4, pad.dpad.right.isPressed || x > 0.4,
                 pad.dpad.up.isPressed || y > 0.4, pad.dpad.down.isPressed || y < -0.4,
-                pad.buttonX.isPressed, pad.buttonY.isPressed || pad.buttonB.isPressed,
+                pad.buttonX.isPressed, pad.buttonY.isPressed,
                 pad.buttonMenu.isPressed, pad.buttonA.isPressed, pad.leftShoulder.isPressed,
-                pad.leftShoulder.isPressed || pad.rightShoulder.isPressed, pad.rightTrigger.isPressed, pad.leftTrigger.isPressed
+                pad.rightShoulder.isPressed, pad.rightTrigger.isPressed, pad.leftTrigger.isPressed
             ]
             for (index, pressed) in buttons.enumerated() where pressed { mask |= UInt16(1) << index }
         }

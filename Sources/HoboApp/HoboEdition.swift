@@ -27,7 +27,7 @@ struct HoboEdition: Equatable {
     }
 
     // Sequence inputs are entered in order. Later episodes retain earlier combinations.
-    private static let moveGroups = [
+    static let moveGroups = [
         "AAS 吐口水　SSA 喷鼻涕　AS 打嗝　SA 放屁　ASA 呕吐　SAS 排泄",
         "ASS 撒尿　ASAS 呕吐喷射　SASA 后方喷射",
         "AD 眼球攻击　SD 肚皮冲撞　ASD 舌鞭",
@@ -37,7 +37,7 @@ struct HoboEdition: Equatable {
         "AW 光环回旋　SDA 翅膀冲刺　ADW 圣光　SADW 终极喷射"
     ]
 
-    private static let passwords = [
+    static let passwords = [
         ["HOTDOGS", "PARKLIFE", "PUSSYCAT", "SUPERHOBO"],
         ["DROPSOAP", "EXODUS", "PRISONBREAK", "MEGAHOBO"],
         ["BURGERS", "BOTTLES", "GUNS", "ULTRAHOBO"],
