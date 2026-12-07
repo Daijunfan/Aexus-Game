@@ -1010,7 +1010,7 @@ public struct DiscoverHomeView: View {
                         )
                 }
 
-                Text("将任意包含 scripts/package_app.sh 或 old-game.json 的新游戏目录放入 old-games/，自动归入对应系列专区。")
+                Text("将任意包含 scripts/package_app.sh 或 old-game.json 的新游戏目录放入 Aexus-Game/，自动归入对应系列专区。")
                     .font(.system(size: 12, weight: .regular))
                     .foregroundStyle(ArcadeTheme.secondaryText)
                     .lineLimit(1)

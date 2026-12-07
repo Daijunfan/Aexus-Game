@@ -680,7 +680,7 @@ public struct ArcadeLibraryGridView: View {
                     .overlay(Capsule().strokeBorder(ArcadeTheme.cardBorder, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
-                .help("干净刷新 /Users/djf/develop/CS/old-games 与磁盘体积统计")
+                .help("干净刷新 /Users/djf/develop/CS/Aexus-Game 与磁盘体积统计")
             }
         }
     }
@@ -996,19 +996,19 @@ public struct ArcadeLibraryGridView: View {
             return (
                 "checkmark.seal.fill",
                 "全部源码均已安装就绪",
-                "/Users/djf/develop/CS/old-games 下发现的所有游戏均已编译安装至 /Applications。"
+                "/Users/djf/develop/CS/Aexus-Game 下发现的所有游戏均已编译安装至 /Applications。"
             )
         case .series(let s):
             return (
                 s.sfSymbolName,
                 "「\(s.displayTitle)」暂无入库作品",
-                "当新开发的同系列作品放入 /Users/djf/develop/CS/old-games 后，FSEvents 将自动识别并归入本专区。"
+                "当新开发的同系列作品放入 /Users/djf/develop/CS/Aexus-Game 后，FSEvents 将自动识别并归入本专区。"
             )
         default:
             return (
                 "arcade.stick.console",
                 "暂无符合条件的游戏",
-                "将新的原生游戏目录放入 /Users/djf/develop/CS/old-games 即可实时自动加载。"
+                "将新的原生游戏目录放入 /Users/djf/develop/CS/Aexus-Game 即可实时自动加载。"
             )
         }
     }

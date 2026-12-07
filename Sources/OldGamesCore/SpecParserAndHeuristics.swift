@@ -60,7 +60,7 @@ public enum GameDirectoryInspector {
         "docs"
     ]
 
-    /// Inspects a single candidate subdirectory (e.g. `/Users/djf/develop/CS/old-games/super-mario`).
+    /// Inspects a single candidate subdirectory (e.g. `/Users/djf/develop/CS/Aexus-Game/super-mario`).
     /// Returns `nil` for non-game directories (hidden dirs, `"old-games-hub"`, `"Discussion*"`, or dirs lacking
     /// `old-game.json`, `Package.swift`, and `scripts/package_app.sh`).
     public static func inspectGameDirectory(

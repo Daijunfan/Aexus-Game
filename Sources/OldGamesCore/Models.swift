@@ -1,9 +1,9 @@
 import Foundation
 
 public enum HubConstants {
-    public static let defaultGamesRootPath = "/Users/djf/develop/CS/old-games"
+    public static let defaultGamesRootPath = "/Users/djf/develop/CS/Aexus-Game"
     public static let hubDirectoryName = "old-games-hub"
-    public static let specFilePath = "/Users/djf/develop/CS/old-games/OLD_GAMES_SPEC.md"
+    public static let specFilePath = "/Users/djf/develop/CS/Aexus-Game/OLD_GAMES_SPEC.md"
     public static let applicationsPath = "/Applications"
     public static let appBundleName = "Old Games.app"
     public static let bundleIdentifier = "com.oldgames.hub"
