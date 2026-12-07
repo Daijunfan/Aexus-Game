@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pirate Legion Treasure · Mutiny</title>
+<link rel="icon" href="data:,">
+<style>
+html, body, #stage {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    overflow: hidden;
+}
+#stage {
+    display: grid;
+    place-items: center;
+}
+ruffle-player {
+    width: 100%;
+    height: 100%;
+    outline: none;
+}
+#error {
+    color: #fff;
+    font: 15px -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    padding: 24px;
+    text-align: center;
+}
+</style>
+<script src="./gamepad.js" defer></script>
+<script src="./host.js" defer></script>
+<script src="./player/ruffle.js" defer></script>
+</head>
+<body><main id="stage"></main></body>
+</html>

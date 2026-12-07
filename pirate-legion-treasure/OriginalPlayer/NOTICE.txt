@@ -1,0 +1,13 @@
+Pirate Legion Treasure (Mutiny) — Offline Runtime & Asset Notice
+
+1. Original Flash Movie
+   - Title: Mutiny (2008) — 4399《海盗军团抢宝藏》
+   - Developer: Nitrome Limited (Music: Dave Cowen)
+   - Stage: 550 x 400 px, 25 fps, Flash 8 (AVM1 / ActionScript 2)
+   - original.swf: Untouched original Nitrome SWF (loaded offline with Ruffle spoofSwfUrl)
+   - god.swf: Deterministic AVM1 bytecode variant derived by scripts/swf/mutiny_patcher.py
+     (Player 1 invincible health + all 15 weapons infinite ammo; enemy AI unchanged)
+
+2. Ruffle Flash Player Emulator
+   - Offline JavaScript & WebAssembly build bundled under OriginalPlayer/player/
+   - Dual-licensed under Apache License 2.0 (player/LICENSE_APACHE) and MIT License (player/LICENSE_MIT).

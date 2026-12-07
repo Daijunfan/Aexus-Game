@@ -1,0 +1,79 @@
+{
+  "id": "pirate-legion-treasure",
+  "title": "Pirate Legion Treasure",
+  "subtitle": "Nitrome's Mutiny (2008 Original Flash · macOS)",
+  "tagline": "Fling pirates across tropical islands, toggle Infinite Health & 15-Weapon Infinite Ammo mid-turn with zero reload, and jump straight into any of the 33 stages.",
+  "editorialSummary": "Play Nitrome's authentic 2008 tactical pirate artillery classic Mutiny (4399《海盗军团抢宝藏》) 100% offline on macOS. A native Swift 6 host runs a single controllable Flash SWF via a bidirectional JS <-> AVM1 ExternalInterface bridge inside WKWebView with bundled Ruffle WASM — enabling zero-reload mid-battle toggles for Team 1 Infinite Health and 15-Weapon Infinite Ammo, one-click unlock and direct jump across all 15 single-player Treasure Map levels and 18 two-player hotseat arenas, native AVAudioEngine stereo output, GameController camera support, and a dedicated non-activating SwiftUI 15-Weapon & 2P Controls window that never pauses the game.",
+  "releaseYear": 2008,
+  "version": "2.1.0",
+  "developer": "Nitrome",
+  "category": "arcadeAction",
+  "playersBadge": "1–2 Players Tactical",
+  "frameRateBadge": "Native Flash timing (25 fps)",
+  "engineBadge": "Original SWF · Live AVM1 Bridge · Ruffle",
+  "controllerSupport": true,
+  "accentHex": "#D62E30",
+  "secondaryAccentHex": "#FFB703",
+  "heroPaletteHexes": [
+    "#14213D",
+    "#1D6FA5",
+    "#D62E30",
+    "#FFB703"
+  ],
+  "appBundleName": "Pirate Legion Treasure.app",
+  "bundleIdentifier": "com.oldgames.piratelegiontreasure",
+  "cliExecutableName": "pirate-legion-treasure",
+  "packageScript": "scripts/package_app.sh",
+  "coverImage": "assets/cover.png",
+  "heroImage": "assets/hero.png",
+  "screenshots": [
+    "assets/shot1.png",
+    "assets/shot2.png",
+    "assets/shot3.png",
+    "assets/shot4.png"
+  ],
+  "originalSHA256": "85e108e8bd5b14edc46963fc733f4f8f6175c9f9bd9ee70bd28dfc74fd8b3ba1",
+  "liveSHA256": "ab83f6f7460d514e8f81bef82f9b66de73863979ffa1d258e524ed2cef996a51",
+  "architectureHighlights": [
+    "100% authentic 2008 Nitrome Mutiny Flash SWF (550×400, 25 fps, all 15 1P campaign levels, 18 2P hotseat arenas, all 15 original weapons, and Dave Cowen's soundtrack)",
+    "Zero-reload real-time JS <-> AVM1 ExternalInterface trainer: toggle Team 1 Infinite Health (⌘1), 15-Weapon Infinite Ammo (⌘2), or All-33-Levels Unlock (⌘U) mid-turn without losing active battle state",
+    "Direct stage selector menu (⌘L / ⇧⌘L) to jump immediately to the Treasure Map, 2P Arena picker, or any individual stage (Levels 1–33)",
+    "Independent non-activating NSPanel + SwiftUI 15-Weapon & 2P Controls reference window (⌘/) with keycap badges and trajectory tips — zero main-stage occlusion and zero game freeze",
+    "Pure offline Ruffle WebAssembly runtime inside WKWebView with mutiny-local:// scheme, strict zero-egress CSP, and native AVAudioEngine stereo bridge"
+  ],
+  "controls": [
+    {
+      "action": "Select Pirate / Slingshot Jump",
+      "keyboard": "Click Pirate, Drag & Release to Jump (1×/Turn)",
+      "controller": "Mouse / Trackpad Aim + Launch"
+    },
+    {
+      "action": "5×3 Weapon Drawer & Fire",
+      "keyboard": "Select Weapon, Drag Above Pirate & Release",
+      "controller": "Mouse / Trackpad"
+    },
+    {
+      "action": "Scroll Battlefield Camera",
+      "keyboard": "Arrow Keys / WASD / Edge 40px / Minimap",
+      "controller": "Left / Right Stick or D-Pad"
+    },
+    {
+      "action": "Zero-Reload Live Cheats",
+      "keyboard": "⌘1 Inf HP · ⌘2 Inf Ammo · ⌘U Unlock 33 · ⌘G Both",
+      "controller": "Top Bar"
+    },
+    {
+      "action": "Stage Select / Mute / 15-Weapon Panel",
+      "keyboard": "⌘L · ⇧⌘L · ⇧⌘R · ⌥⌘M · ⌘/",
+      "controller": "Top Bar"
+    }
+  ],
+  "cliExamples": [
+    "pirate-legion-treasure info --json",
+    "pirate-legion-treasure verify-game --json",
+    "pirate-legion-treasure self-test",
+    "pirate-legion-treasure audio-check --json",
+    "pirate-legion-treasure snapshot --mode god --out /tmp/mutiny.png",
+    "pirate-legion-treasure launch --god-mode --level 15"
+  ]
+}
