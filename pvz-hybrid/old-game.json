@@ -1,0 +1,93 @@
+{
+  "id": "pvz-hybrid",
+  "title": "PvZ Hybrid",
+  "subtitle": "植物大战僵尸：杂交版 · 潜艇伟伟迷风格 macOS 原生典藏版",
+  "tagline": "40款双效杂交植物、22款特色复合僵尸、原版 PopCap 骨骼贴图与 Laura Shigihara 动态配乐，支持 120Hz 高刷与免重启实时修改选关窗。",
+  "editorialSummary": "致敬潜艇伟伟迷爆火《植物大战僵尸：杂交版》的 macOS Apple Silicon 原生精品塔防：只读复用原版 PopCap 骨骼部件与 9 首经典动态曲目，完整实装豌豆向日葵、汉堡王射手、火炬坚果、寒冰香蒲、财神金盏花、毁灭加农炮、礼盒机等 40 款复合机制植物与冰车巨人、盲盒僵尸、雪橇冰霜队等 22 款杂交僵尸，涵盖冒险 25 关、金卡挑战 8 关、随机盲盒 4 关、泳池保阵重选卡无尽模式及免重启独立悬浮作弊选关窗。",
+  "releaseYear": 2024,
+  "version": "1.0.0",
+  "developer": "Old Games Studio",
+  "series": "pvzSeries",
+  "category": "strategy",
+  "playersBadge": "1 Player",
+  "frameRateBadge": "120 Hz ProMotion",
+  "engineBadge": "Swift 6 · CoreGraphics · AVAudioEngine · SQLite3",
+  "controllerSupport": false,
+  "accentHex": "#FFB800",
+  "secondaryAccentHex": "#30D158",
+  "heroPaletteHexes": [
+    "#1E3B16",
+    "#2E6A22",
+    "#FFB800"
+  ],
+  "appBundleName": "PvZ Hybrid.app",
+  "bundleIdentifier": "com.oldgames.pvz-hybrid",
+  "cliExecutableName": "pvz-hybrid",
+  "packageScript": "scripts/package_app.sh",
+  "coverImage": "assets/cover.png",
+  "heroImage": "assets/hero.png",
+  "screenshots": [
+    "assets/shot1.png",
+    "assets/shot2.png",
+    "assets/shot3.png",
+    "assets/shot4.png",
+    "assets/shot5.png"
+  ],
+  "tags": [
+    "策略塔防",
+    "杂交版",
+    "120 Hz ProMotion",
+    "免重启修改器",
+    "SQLite WAL"
+  ],
+  "architectureHighlights": [
+    "Swift 6 原生 120Hz 渲染引擎（实测 >145 FPS），只读解析原版 PopCap 骨骼与贴图合成 40 款杂交植物与 22 款复合僵尸多帧动画",
+    "四层格槽系统（底座睡莲/小盆菇 + 主植物 + 南瓜掌护罩 + 悬浮阳光豆）、屋顶逐列高程斜坡弹道、高冰果抗8锤与金卡动态递增机制",
+    "完整五大玩法：杂交冒险 25 关（白昼/黑夜/泳池/迷雾/屋顶僵王）、金卡挑战 8 关、随机盲盒 4 关、泳池保阵重选卡无尽模式与双特性博物图鉴",
+    "独立非阻塞悬浮 NSPanel 免重启实时修改器与原生菜单栏：支持无限阳光/金币/钻石、零冷却、自动拾取、秒杀、无敌、全金钻卡隔离解锁、38关直达与 1x/2x/3x 倍速"
+  ],
+  "cliExamples": [
+    "pvz-hybrid --self-test",
+    "pvz-hybrid verify-mechanics --json",
+    "pvz-hybrid render-icon --out /tmp/pvz_hybrid_icon.png --size 1024",
+    "pvz-hybrid snapshot --scene pool --out /tmp/pvz_hybrid_pool.png --scale 2",
+    "pvz-hybrid bench --frames 480"
+  ],
+  "controls": [
+    {
+      "action": "选择卡槽 / 种植杂交植物 / 拾取阳光金币蓝钻",
+      "keyboard": "鼠标左键 / 数字键 1–0",
+      "controller": "Mouse / Trackpad"
+    },
+    {
+      "action": "分层铲除植物（悬浮豆→南瓜罩→主植物→底座）/ 取消选卡",
+      "keyboard": "S 键 / 鼠标右键 / Esc",
+      "controller": "Secondary Click"
+    },
+    {
+      "action": "暂停 / 继续对局",
+      "keyboard": "Space 空格键",
+      "controller": "—"
+    },
+    {
+      "action": "打开独立免重启实时修改器 & 自由选关台",
+      "keyboard": "⌘K（顶部菜单栏 / HUD 按钮）",
+      "controller": "Native macOS Panel"
+    },
+    {
+      "action": "无限阳光 / 无限金币 / 无限蓝钻 / 零冷却 / 秒杀 / 无敌 / 全金卡",
+      "keyboard": "⌘⌥1 ~ ⌘⌥8（随时热切换不重启）",
+      "controller": "Native macOS Menu"
+    },
+    {
+      "action": "1x / 2x / 3x 对局倍速热切换",
+      "keyboard": "HUD 倍速钮 / 修改器面板",
+      "controller": "Native macOS Menu"
+    },
+    {
+      "action": "上一关 / 下一关任意直达跳关",
+      "keyboard": "⌘[ / ⌘]",
+      "controller": "Native macOS Menu"
+    }
+  ]
+}
