@@ -1,0 +1,61 @@
+{
+  "id": "mario-remix-boss",
+  "title": "Mario Remix: Boss Edition",
+  "titleZh": "马里奥混战：Boss 版",
+  "year": 2008,
+  "creator": "Phendrana",
+  "description": "35 位跨游戏 Boss 轮番登场，蘑菇、火花与冰冻能力搭配的经典 Boss Rush。",
+  "tags": [
+    "Boss 连战",
+    "道具组合",
+    "35 位 Boss"
+  ],
+  "players": 1,
+  "width": 725,
+  "height": 550,
+  "fps": 25,
+  "controls": [
+    {
+      "action": "移动 / 蹲下",
+      "keyboard": "← → / ↓"
+    },
+    {
+      "action": "加速跑",
+      "keyboard": "A（按住）"
+    },
+    {
+      "action": "跳跃 / 踩踏",
+      "keyboard": "S"
+    },
+    {
+      "action": "特殊攻击（有道具时）",
+      "keyboard": "D"
+    },
+    {
+      "action": "使用道具栏",
+      "keyboard": "1–6"
+    },
+    {
+      "action": "选择 Boss / 商店",
+      "keyboard": "鼠标"
+    }
+  ],
+  "p1": {
+    "left": "ArrowLeft",
+    "right": "ArrowRight",
+    "up": "ArrowUp",
+    "down": "ArrowDown",
+    "jump": "KeyS",
+    "attack": "KeyD",
+    "run": "KeyA"
+  },
+  "sourceURLs": [
+    "https://www.newgrounds.com/portal/view/422430",
+    "https://uploads.ungrounded.net/422000/422430_Mario_Remix_Boss_Edition.swf"
+  ],
+  "downloadURL": "https://uploads.ungrounded.net/422000/422430_Mario_Remix_Boss_Edition.swf",
+  "originalSHA256": "6634efeed0767e0ef6554577044e802e08347c91f5c704543a00d55bd35e6100",
+  "invincibleDescription": "阻止马里奥受伤、掉命和直接死亡；跌落自动回到当前竞技场出生点。Boss 仍按原规则受伤与解锁。",
+  "runtimeVerified": true,
+  "verificationStatus": "manager-verified: canonical original + invincible, muted headless combat and actual damage differential"
+}

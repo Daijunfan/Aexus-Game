@@ -1,0 +1,51 @@
+{
+  "game": "mario-combat",
+  "mode": "invincible",
+  "originalSHA256": "c84f6d2ded7e4481253dbf199c0de5428055e4554be6362fc9774c0294a04647",
+  "invincibleSHA256": "8313ab267f9636f5942facd284a30a010ec81f361868f7f490b8fdab43da4ee2",
+  "swf": {
+    "width": 700,
+    "height": 400,
+    "fps": 50.0,
+    "frames": 499,
+    "version": 10
+  },
+  "changes": [
+    {
+      "kind": "damage",
+      "site": "sprite-163-5261",
+      "opcodeOffset": 5261,
+      "from": "Subtract",
+      "to": "Pop",
+      "healthStackPreserved": true
+    },
+    {
+      "kind": "damage",
+      "site": "sprite-163-5524",
+      "opcodeOffset": 5524,
+      "from": "Subtract",
+      "to": "Pop",
+      "healthStackPreserved": true
+    },
+    {
+      "kind": "damage",
+      "site": "clip-555-1219",
+      "opcodeOffset": 1219,
+      "from": "Subtract",
+      "to": "Pop",
+      "healthStackPreserved": true
+    },
+    {
+      "kind": "damage",
+      "site": "clip-558-481",
+      "opcodeOffset": 481,
+      "from": "Subtract",
+      "to": "Pop",
+      "healthStackPreserved": true
+    }
+  ],
+  "observed": false,
+  "runtimeStatus": "manager-verified: selected real combat collision and protection; full path coverage not asserted",
+  "runtimeVerified": true,
+  "verificationEvidence": "See docs/verification/README.md and source-bound gameplay traces"
+}

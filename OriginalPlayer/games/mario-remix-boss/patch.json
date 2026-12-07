@@ -1,0 +1,474 @@
+{
+  "sourceSHA256": "6634efeed0767e0ef6554577044e802e08347c91f5c704543a00d55bd35e6100",
+  "outputSHA256": "6122f3eeedb764eb228191e0617a68edd1be9bd9f2f79a5d8ce0f64fe601939d",
+  "format": "AVM1 root-function protection and pit recovery",
+  "edits": [
+    {
+      "function": "gameOverFunction",
+      "originalBytes": 16,
+      "patch": "active-stage fall recovery; menu transitions unchanged"
+    },
+    {
+      "function": "marioLivesCheck",
+      "originalBytes": 229,
+      "patch": "return before player damage/life removal"
+    },
+    {
+      "function": "marioDeath",
+      "originalBytes": 118,
+      "patch": "return before player damage/life removal"
+    },
+    {
+      "function": "marioHurt",
+      "originalBytes": 257,
+      "patch": "return before player damage/life removal"
+    },
+    {
+      "sprite": 0,
+      "frame": 207,
+      "depth": 58,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 209,
+      "depth": 50,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 389,
+      "frame": 2,
+      "patch": "disable direct player death assignment only"
+    },
+    {
+      "sprite": 0,
+      "frame": 213,
+      "depth": 3,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 268,
+      "depth": 117,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 268,
+      "depth": 122,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 270,
+      "depth": 20,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 270,
+      "depth": 25,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 272,
+      "depth": 14,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 272,
+      "depth": 19,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 274,
+      "depth": 46,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 274,
+      "depth": 51,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 276,
+      "depth": 8,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 276,
+      "depth": 13,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 278,
+      "depth": 65,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 278,
+      "depth": 70,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 280,
+      "depth": 47,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 280,
+      "depth": 52,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 284,
+      "depth": 31,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 284,
+      "depth": 36,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 286,
+      "depth": 24,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 286,
+      "depth": 29,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 288,
+      "depth": 40,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 288,
+      "depth": 45,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 290,
+      "depth": 35,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 290,
+      "depth": 40,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 294,
+      "depth": 17,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 294,
+      "depth": 22,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 296,
+      "depth": 21,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 296,
+      "depth": 26,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 298,
+      "depth": 14,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 298,
+      "depth": 19,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 300,
+      "depth": 31,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 300,
+      "depth": 36,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 302,
+      "depth": 17,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 302,
+      "depth": 22,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 304,
+      "depth": 15,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 304,
+      "depth": 20,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 306,
+      "depth": 40,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 306,
+      "depth": 45,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 308,
+      "depth": 95,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 308,
+      "depth": 100,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 310,
+      "depth": 47,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 310,
+      "depth": 52,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 312,
+      "depth": 46,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 312,
+      "depth": 51,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 314,
+      "depth": 8,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 314,
+      "depth": 13,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 316,
+      "depth": 18,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 316,
+      "depth": 23,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 318,
+      "depth": 9,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 318,
+      "depth": 14,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 320,
+      "depth": 19,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 320,
+      "depth": 24,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 322,
+      "depth": 30,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 322,
+      "depth": 35,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 324,
+      "depth": 26,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 324,
+      "depth": 31,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 326,
+      "depth": 56,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 326,
+      "depth": 61,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 328,
+      "depth": 33,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 328,
+      "depth": 38,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 330,
+      "depth": 17,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 330,
+      "depth": 22,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 332,
+      "depth": 30,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 332,
+      "depth": 35,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 334,
+      "depth": 32,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 334,
+      "depth": 37,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 336,
+      "depth": 21,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 336,
+      "depth": 26,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 338,
+      "depth": 20,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 338,
+      "depth": 25,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 340,
+      "depth": 27,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    },
+    {
+      "sprite": 0,
+      "frame": 340,
+      "depth": 32,
+      "patch": "cache authored spawn; rescue falls before death branch"
+    }
+  ],
+  "runtimeVerified": true,
+  "notes": "Enemy HP, movement, attacks, stage transitions and item progression remain original. Player health means characterStatus; original smallMario is a one-hit state.",
+  "runtimeStatus": "manager-verified: selected real combat collision and protection; full path coverage not asserted",
+  "verificationEvidence": "See docs/verification/README.md and source-bound gameplay traces"
+}

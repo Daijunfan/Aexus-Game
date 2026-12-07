@@ -15,7 +15,7 @@ sleep 0.3
 
 echo "[2/6] Removing previous installations and staging directories..."
 rm -rf "$DEST_APP"
-rm -rf "$HOME/Applications/"*Mario* 2>/dev/null || true
+rm -rf "$HOME/Applications/"*"Super Mario"* 2>/dev/null || true
 rm -f "$CLI_DEST"
 rm -rf "$DIST_DIR"
 mkdir -p "$DIST_DIR" "$HOME/.local/bin"
@@ -53,6 +53,7 @@ mkdir -p "$STAGE_APP/Contents/MacOS" "$STAGE_APP/Contents/Resources"
 cp "$REL_APP_BIN" "$STAGE_APP/Contents/MacOS/SuperMarioApp"
 chmod +x "$STAGE_APP/Contents/MacOS/SuperMarioApp"
 cp "$DIST_DIR/AppIcon.icns" "$STAGE_APP/Contents/Resources/AppIcon.icns"
+rsync -a --delete --exclude '.DS_Store' "$ROOT/OriginalPlayer/" "$STAGE_APP/Contents/Resources/OriginalPlayer/"
 
 cat > "$STAGE_APP/Contents/Info.plist" << 'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -60,7 +61,7 @@ cat > "$STAGE_APP/Contents/Info.plist" << 'PLIST'
 <plist version="1.0">
 <dict>
     <key>CFBundleDevelopmentRegion</key>
-    <string>en</string>
+    <string>zh_CN</string>
     <key>CFBundleDisplayName</key>
     <string>Super Mario Bros.</string>
     <key>CFBundleExecutable</key>
@@ -76,9 +77,9 @@ cat > "$STAGE_APP/Contents/Info.plist" << 'PLIST'
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.0.0</string>
+    <string>2.0.0</string>
     <key>CFBundleVersion</key>
-    <string>1985.1</string>
+    <string>1985.2</string>
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.action-games</string>
     <key>LSMinimumSystemVersion</key>
@@ -100,9 +101,11 @@ cp "$REL_CLI_BIN" "$CLI_DEST"
 chmod +x "$CLI_DEST"
 codesign --force --sign - "$CLI_DEST"
 
+rm -rf "$DIST_DIR"
+
 echo "[6/6] Silent background verification..."
-ls -la "$DEST_APP/Contents/MacOS/"*
-ls -la "$CLI_DEST"
+MARIO_SILENT=1 MARIO_COMBAT_SILENT=1 "$DEST_APP/Contents/MacOS/SuperMarioApp" --self-test
+"$CLI_DEST" verify-levels >/dev/null
+"$CLI_DEST" verify-trainer >/dev/null
+"$CLI_DEST" verify-combat >/dev/null
 du -sh "$DEST_APP"
-"$DEST_APP/Contents/MacOS/SuperMarioApp" --self-test
-"$CLI_DEST" verify-levels

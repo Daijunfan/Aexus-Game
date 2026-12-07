@@ -4,6 +4,7 @@ import MarioLevels
 import MarioSprites
 import MarioAudio
 import MarioStorage
+import MarioCombatCatalog
 
 // MARK: - Structured JSON Output Payloads
 
@@ -126,6 +127,15 @@ private struct CLIVerifyTrainerResponse: Sendable, Codable {
     let checks: [CLIVerifyTrainerCheck]
 }
 
+private struct CLICombatVerifyResponse: Sendable, Codable {
+    let resourceDirectory: String
+    let editionCount: Int
+    let verifiedRoutes: Int
+    let headlessRuffleVerified: Bool
+    let allPassed: Bool
+    let lines: [String]
+}
+
 // MARK: - Headless CLI Runner
 
 private enum MarioCLIRunner {
@@ -144,6 +154,14 @@ private enum MarioCLIRunner {
             return handleListLevels(args: rest)
         case "verify-levels":
             return handleVerifyLevels(args: rest)
+        case "list-editions", "editions", "catalog":
+            return handleListEditions(args: rest)
+        case "edition-info":
+            return handleEditionInfo(args: rest)
+        case "verify-combat":
+            return handleVerifyCombat(args: rest)
+        case "self-test", "--self-test":
+            return handleUnifiedSelfTest(args: rest)
         case "simulate":
             return handleSimulate(args: rest)
         case "snapshot":
@@ -1114,12 +1132,18 @@ private enum MarioCLIRunner {
                 config.continuousJump = true
             case "freeze-timer", "freezetimer", "freeze-time", "timer", "time":
                 config.freezeTimer = true
+            case "high-jump", "highjump", "hijump":
+                config.highJump = true
+            case "super-speed", "superspeed", "speed", "sprint":
+                config.superSpeed = true
             case "all":
                 config.infiniteLives = true
                 config.keepBestPowerUp = true
                 config.starmanInvincible = true
                 config.continuousJump = true
                 config.freezeTimer = true
+                config.highJump = true
+                config.superSpeed = true
             case "none", "off":
                 config.disableAll()
             default:
@@ -1518,7 +1542,7 @@ private enum MarioCLIRunner {
             ))
         }
 
-        // 7. Hot-Toggle Zero Restart: toggling cheats mid-level preserves position & level
+            // 7. Hot-Toggle Zero Restart: toggling all 7 cheats mid-level preserves position & level
         do {
             let sim = GameSimulation(levels: levels, startingLevel: .w1_1, topScore: 0)
             sim.jumpToStage(.w1_1, preserveTrainer: false, skipIntro: true)
@@ -1532,11 +1556,15 @@ private enum MarioCLIRunner {
             _ = sim.toggleStarmanInvincible()
             _ = sim.toggleContinuousJump()
             _ = sim.toggleFreezeTimer()
+            _ = sim.toggleHighJump()
+            _ = sim.toggleSuperSpeed()
             let xAfterOn = sim.currentSnapshot.mario.x
+            let countOn = sim.trainerConfig.activeCount
             sim.disableAllCheats()
             let xAfterOff = sim.currentSnapshot.mario.x
 
             let ok = (xBefore > 80.0) &&
+                (countOn == 7) &&
                 (abs(xAfterOn - xBefore) < 0.001) &&
                 (abs(xAfterOff - xBefore) < 0.001) &&
                 (sim.currentSnapshot.levelID == lvlBefore) &&
@@ -1545,7 +1573,92 @@ private enum MarioCLIRunner {
             checks.append(CLIVerifyTrainerCheck(
                 name: "hot_toggle_zero_restart",
                 passed: ok,
-                detail: "xBefore=\(String(format: "%.1f", xBefore)), xAfterOn=\(String(format: "%.1f", xAfterOn)), xAfterOff=\(String(format: "%.1f", xAfterOff))"
+                detail: "activeOn=\(countOn)/7, xBefore=\(String(format: "%.1f", xBefore)), xAfterOn=\(String(format: "%.1f", xAfterOn)), xAfterOff=\(String(format: "%.1f", xAfterOff))"
+            ))
+        }
+
+        // 8. High Jump & Super Speed Multipliers: boost jump apex & sprint distance, restore cleanly when disabled
+        do {
+            let simBase = GameSimulation(levels: levels, startingLevel: .w1_1, topScore: 0)
+            simBase.jumpToStage(.w1_1, preserveTrainer: false, skipIntro: true)
+            let startY = simBase.currentSnapshot.mario.y
+            let startX = simBase.currentSnapshot.mario.x
+            var baseMinY = startY
+            for f in 0..<42 {
+                let inp: InputButtons = f < 22 ? [.right, .run, .jump] : [.right, .run]
+                _ = simBase.step(input: inp)
+                baseMinY = min(baseMinY, simBase.currentSnapshot.mario.y)
+            }
+            let baseJumpGain = startY - baseMinY
+            let baseDistX = simBase.currentSnapshot.mario.x - startX
+
+            let simBoost = GameSimulation(levels: levels, startingLevel: .w1_1, topScore: 0)
+            simBoost.jumpToStage(.w1_1, preserveTrainer: false, skipIntro: true)
+            _ = simBoost.toggleHighJump()
+            _ = simBoost.toggleSuperSpeed()
+            var boostMinY = startY
+            for f in 0..<42 {
+                let inp: InputButtons = f < 22 ? [.right, .run, .jump] : [.right, .run]
+                _ = simBoost.step(input: inp)
+                boostMinY = min(boostMinY, simBoost.currentSnapshot.mario.y)
+            }
+            let boostJumpGain = startY - boostMinY
+            let boostDistX = simBoost.currentSnapshot.mario.x - startX
+
+            let ok = (boostJumpGain > baseJumpGain + 14.0) && (boostDistX > baseDistX + 20.0)
+            checks.append(CLIVerifyTrainerCheck(
+                name: "high_jump_and_super_speed",
+                passed: ok,
+                detail: "jumpGain=\(String(format: "%.1f", baseJumpGain))->\(String(format: "%.1f", boostJumpGain))px, sprintX=\(String(format: "%.1f", baseDistX))->\(String(format: "%.1f", boostDistX))px"
+            ))
+        }
+
+        // 9. Instant Max Coins (99) & Live Starman / Fire Flower Summons
+        do {
+            let sim = GameSimulation(levels: levels, startingLevel: .w1_1, topScore: 0)
+            sim.jumpToStage(.w1_1, preserveTrainer: false, skipIntro: true)
+            let coinsAfter = sim.fillCoinsToMax()
+            let starSpawned = sim.spawnStarmanItem()
+            let flowerSpawned = sim.spawnFireFlowerItem()
+            let hasStarItem = sim.currentSnapshot.items.contains { $0.alive && $0.kind == .starman }
+            let hasFlowerItem = sim.currentSnapshot.items.contains { $0.alive && $0.kind == .fireFlower }
+            let ok = (coinsAfter == 99) && starSpawned && flowerSpawned && hasStarItem && hasFlowerItem
+            checks.append(CLIVerifyTrainerCheck(
+                name: "instant_coins_and_item_summons",
+                passed: ok,
+                detail: "coins=\(coinsAfter), starSpawned=\(hasStarItem), flowerSpawned=\(hasFlowerItem)"
+            ))
+        }
+
+        // 10. 100% Pure 1985 Pixel Fidelity When All Cheats Are Disabled (0 Extra HUD Pixels)
+        do {
+            let renderer = NESFrameRenderer()
+            let simPure = GameSimulation(levels: levels, startingLevel: .w1_1, topScore: 100_000)
+            simPure.jumpToStage(.w1_1, preserveTrainer: false, skipIntro: true)
+            let pureFrame = renderer.render(snapshot: simPure.currentSnapshot)
+
+            let simToggled = GameSimulation(levels: levels, startingLevel: .w1_1, topScore: 100_000)
+            simToggled.jumpToStage(.w1_1, preserveTrainer: false, skipIntro: true)
+            _ = simToggled.toggleStarmanInvincible()
+            _ = simToggled.toggleContinuousJump()
+            _ = simToggled.toggleHighJump()
+            let activeFrame = renderer.render(snapshot: simToggled.currentSnapshot)
+            simToggled.disableAllCheats()
+            simToggled.showTrainerToast("")
+            var cleared = simToggled.exportSavedState()
+            cleared.mario.form = .small
+            cleared.lives = 3
+            simToggled.restoreState(cleared)
+            simToggled.currentSnapshot.trainerToastText = ""
+            let restoredFrame = renderer.render(snapshot: simToggled.currentSnapshot)
+
+            let activeDiffers = (activeFrame.pixels != pureFrame.pixels)
+            let restoredIdentical = (restoredFrame.pixels == pureFrame.pixels)
+            let ok = activeDiffers && restoredIdentical
+            checks.append(CLIVerifyTrainerCheck(
+                name: "pure_1985_zero_hud_pollution_when_off",
+                passed: ok,
+                detail: "activeDiffers=\(activeDiffers), restoredBitIdentical=\(restoredIdentical)"
             ))
         }
 
@@ -2620,16 +2733,167 @@ private enum MarioCLIRunner {
         }
     }
 
+    // MARK: - 10. Mario Combat 6-SWF Collection & Unified Self-Test Commands
+
+    private static func handleListEditions(args: [String]) -> Int32 {
+        let parsed = ParsedArgs(args)
+        do {
+            let root = try CombatResources.directory()
+            let editions = try GameCatalog.load(from: root)
+            if parsed.hasFlag("json") {
+                printJSON(editions)
+            } else {
+                print("SUPER MARIO BROS. FLAGSHIP COLLECTION — 1 CLASSIC ENGINE + \(editions.count) MARIO COMBAT SWF EDITIONS")
+                print("  [1985] Super Mario Bros. (Native 60.0988Hz/120Hz Metal + 2A03 Audio + 32 Stages + 7 Live Cheats)")
+                for ed in editions {
+                    print("  [\(ed.year)] \(ed.id.padding(toLength: 21, withPad: " ", startingAt: 0)) \(ed.titleZh) · \(ed.title) (\(ed.width)x\(ed.height) @ \(Int(ed.fps))fps, \(ed.players)P)")
+                }
+            }
+            return editions.count == 6 ? 0 : 1
+        } catch {
+            writeStderr("Failed to load Mario Combat catalog: \(error.localizedDescription)\n")
+            return 1
+        }
+    }
+
+    private static func handleEditionInfo(args: [String]) -> Int32 {
+        let parsed = ParsedArgs(args)
+        guard let editionID = parsed.stringValue("edition") ?? args.first(where: { !$0.hasPrefix("-") }) else {
+            writeStderr("Missing --edition <id> for edition-info.\n")
+            return 2
+        }
+        do {
+            let root = try CombatResources.directory()
+            let edition = try GameCatalog.edition(id: editionID, from: root)
+            if parsed.hasFlag("json") {
+                printJSON(edition)
+            } else {
+                print("\(edition.titleZh) — \(edition.title) (\(edition.year), by \(edition.creator))")
+                print("  ID: \(edition.id) | Players: \(edition.players)P | Stage: \(edition.width)x\(edition.height) @ \(edition.fps)fps")
+                print("  Source: \(edition.sourceURL)")
+                print("  Original SWF:   \(edition.original) (\(edition.originalSHA256))")
+                print("  Invincible SWF: \(edition.invincible) (\(edition.invincibleSHA256))")
+                print("  Controls:")
+                for c in edition.controls {
+                    print("    • \(c.action): \(c.key)")
+                }
+                if !edition.combos.isEmpty {
+                    print("  Combos:")
+                    for cb in edition.combos {
+                        print("    ★ \(cb)")
+                    }
+                }
+            }
+            return 0
+        } catch {
+            writeStderr("edition-info failed: \(error.localizedDescription)\n")
+            return 1
+        }
+    }
+
+    private static func resolveCompanionAppBinary() -> URL? {
+        let fm = FileManager.default
+        let selfURL = URL(fileURLWithPath: CommandLine.arguments[0]).resolvingSymlinksInPath()
+        let sibling = selfURL.deletingLastPathComponent().appendingPathComponent("SuperMarioApp")
+        if fm.isExecutableFile(atPath: sibling.path) {
+            return sibling
+        }
+        let installed = URL(fileURLWithPath: "/Applications/Super Mario Bros.app/Contents/MacOS/SuperMarioApp")
+        if fm.isExecutableFile(atPath: installed.path) {
+            return installed
+        }
+        return nil
+    }
+
+    private static func handleVerifyCombat(args: [String]) -> Int32 {
+        let parsed = ParsedArgs(args)
+        do {
+            let root = try CombatResources.directory()
+            let editions = try GameCatalog.load(from: root)
+            let lines = try GameCatalog.validate(root: root)
+            var headlessOK = true
+
+            if parsed.hasFlag("headless") {
+                guard let appBin = resolveCompanionAppBinary() else {
+                    writeStderr("Could not locate SuperMarioApp binary for --headless Ruffle check.\n")
+                    return 1
+                }
+                let proc = Process()
+                proc.executableURL = appBin
+                proc.arguments = ["--self-test-combat-all"]
+                var env = ProcessInfo.processInfo.environment
+                env["MARIO_SILENT"] = "1"
+                env["MARIO_COMBAT_SILENT"] = "1"
+                proc.environment = env
+                let pipe = Pipe()
+                proc.standardOutput = pipe
+                proc.standardError = pipe
+                try proc.run()
+                proc.waitUntilExit()
+                headlessOK = (proc.terminationStatus == 0)
+            }
+
+            let allPassed = (editions.count == 6) && (lines.count == 12) && headlessOK
+            let payload = CLICombatVerifyResponse(
+                resourceDirectory: root.path,
+                editionCount: editions.count,
+                verifiedRoutes: lines.count,
+                headlessRuffleVerified: parsed.hasFlag("headless") ? headlessOK : false,
+                allPassed: allPassed,
+                lines: lines
+            )
+            if parsed.hasFlag("json") {
+                printJSON(payload)
+            } else {
+                print("MARIO COMBAT 6-EDITION SWF CATALOG VERIFICATION (\(lines.count)/12 HASHES OK, headlessRuffle=\(parsed.hasFlag("headless") ? (headlessOK ? "PASS" : "FAIL") : "SKIPPED"))")
+                for line in lines {
+                    print("  \(line)")
+                }
+            }
+            return allPassed ? 0 : 1
+        } catch {
+            writeStderr("verify-combat failed: \(error.localizedDescription)\n")
+            return 1
+        }
+    }
+
+    private static func handleUnifiedSelfTest(args: [String]) -> Int32 {
+        let levelsRC = handleVerifyLevels(args: ["--json"])
+        guard levelsRC == 0 else { return levelsRC }
+        if let appBin = resolveCompanionAppBinary() {
+            let proc = Process()
+            proc.executableURL = appBin
+            proc.arguments = ["--self-test"]
+            var env = ProcessInfo.processInfo.environment
+            env["MARIO_SILENT"] = "1"
+            env["MARIO_COMBAT_SILENT"] = "1"
+            proc.environment = env
+            do {
+                try proc.run()
+                proc.waitUntilExit()
+                return proc.terminationStatus
+            } catch {
+                writeStderr("Unified self-test failed: \(error.localizedDescription)\n")
+                return 1
+            }
+        }
+        return handleVerifyCombat(args: args)
+    }
+
     private static func printUsage() {
         let usage = """
-        super-mario — Native 1985 Super Mario Bros. Headless Engine & Diagnostics CLI
+        super-mario — Flagship Super Mario Collection CLI (1985 Native Engine + 6 Mario Combat SWF Classics)
 
         USAGE:
           super-mario list-levels [--json]
           super-mario verify-levels [--json]
-          super-mario simulate [--level <1-1..8-4>] [--select-stage <1-1..8-4>] [--cheats <csv>] [--overlay <none|pause|trainer|stage-select>] [--advance-frames <N>] [--script <RLE> | --scenario <w1_1_full|w1_1_secret|w1_2_warp|w1_4_bowser|w2_2_swim|w8_4_clear|backtrack|auto_clear>] [--max-frames 8000] [--save-replay] [--out-png <path.png>] [--json]
-          super-mario snapshot --scene <\(supportedSceneListText)> [--level <1-1..8-4>] [--select-stage <1-1..8-4>] [--cheats <csv>] [--overlay <none|pause|trainer|stage-select>] [--advance-frames <N>] [--col <Double>] [--crop-hud] --out <path.png> [--scale 2] [--scanlines] [--json]
           super-mario verify-trainer [--json]
+          super-mario list-editions [--json]
+          super-mario edition-info --edition <mario-combat|mario-combat-deluxe|super-smash-flash|mario-remix-boss|super-mario-rampage|gangster-bros> [--json]
+          super-mario verify-combat [--headless] [--json]
+          super-mario self-test
+          super-mario simulate [--level <1-1..8-4>] [--select-stage <1-1..8-4>] [--cheats <infinite-lives,fire,starman,multi-jump,freeze-timer,high-jump,super-speed,all,none>] [--overlay <none|pause|trainer|stage-select>] [--advance-frames <N>] [--script <RLE> | --scenario <w1_1_full|w1_1_secret|w1_2_warp|w1_4_bowser|w2_2_swim|w8_4_clear|backtrack|auto_clear>] [--max-frames 8000] [--save-replay] [--out-png <path.png>] [--json]
+          super-mario snapshot --scene <\(supportedSceneListText)> [--level <1-1..8-4>] [--select-stage <1-1..8-4>] [--cheats <csv>] [--overlay <none|pause|trainer|stage-select>] [--advance-frames <N>] [--col <Double>] [--crop-hud] --out <path.png> [--scale 2] [--scanlines] [--json]
           super-mario snapshot-suite --out-dir <dir> [--scale 2] [--scanlines] [--json]
           super-mario backtrack-check [--level <1-1..8-4|all>] [--full-32] [--out-dir <dir>] [--scale 2] [--json]
           super-mario render-icon --out <path.png> [--size 1024] [--json]

@@ -1070,23 +1070,50 @@ public struct TrainerConfig: Sendable, Codable, Equatable {
     public var starmanInvincible: Bool
     public var continuousJump: Bool
     public var freezeTimer: Bool
+    public var highJump: Bool
+    public var superSpeed: Bool
+
+    private enum CodingKeys: String, CodingKey {
+        case infiniteLives
+        case keepBestPowerUp
+        case starmanInvincible
+        case continuousJump
+        case freezeTimer
+        case highJump
+        case superSpeed
+    }
 
     public init(
         infiniteLives: Bool = false,
         keepBestPowerUp: Bool = false,
         starmanInvincible: Bool = false,
         continuousJump: Bool = false,
-        freezeTimer: Bool = false
+        freezeTimer: Bool = false,
+        highJump: Bool = false,
+        superSpeed: Bool = false
     ) {
         self.infiniteLives = infiniteLives
         self.keepBestPowerUp = keepBestPowerUp
         self.starmanInvincible = starmanInvincible
         self.continuousJump = continuousJump
         self.freezeTimer = freezeTimer
+        self.highJump = highJump
+        self.superSpeed = superSpeed
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.infiniteLives = try container.decodeIfPresent(Bool.self, forKey: .infiniteLives) ?? false
+        self.keepBestPowerUp = try container.decodeIfPresent(Bool.self, forKey: .keepBestPowerUp) ?? false
+        self.starmanInvincible = try container.decodeIfPresent(Bool.self, forKey: .starmanInvincible) ?? false
+        self.continuousJump = try container.decodeIfPresent(Bool.self, forKey: .continuousJump) ?? false
+        self.freezeTimer = try container.decodeIfPresent(Bool.self, forKey: .freezeTimer) ?? false
+        self.highJump = try container.decodeIfPresent(Bool.self, forKey: .highJump) ?? false
+        self.superSpeed = try container.decodeIfPresent(Bool.self, forKey: .superSpeed) ?? false
     }
 
     public var hasAnyActive: Bool {
-        infiniteLives || keepBestPowerUp || starmanInvincible || continuousJump || freezeTimer
+        infiniteLives || keepBestPowerUp || starmanInvincible || continuousJump || freezeTimer || highJump || superSpeed
     }
 
     public var activeCount: Int {
@@ -1094,7 +1121,9 @@ public struct TrainerConfig: Sendable, Codable, Equatable {
         (keepBestPowerUp ? 1 : 0) +
         (starmanInvincible ? 1 : 0) +
         (continuousJump ? 1 : 0) +
-        (freezeTimer ? 1 : 0)
+        (freezeTimer ? 1 : 0) +
+        (highJump ? 1 : 0) +
+        (superSpeed ? 1 : 0)
     }
 
     public mutating func disableAll() {
@@ -1103,6 +1132,8 @@ public struct TrainerConfig: Sendable, Codable, Equatable {
         starmanInvincible = false
         continuousJump = false
         freezeTimer = false
+        highJump = false
+        superSpeed = false
     }
 }
 

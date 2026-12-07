@@ -1212,6 +1212,12 @@ public final class NESFrameRenderer: @unchecked Sendable {
             if cfg.freezeTimer {
                 badges.append(("TIME", NESPalette.marioSkin, NESPalette.pureWhite))
             }
+            if cfg.highJump {
+                badges.append(("HIJ", NESPalette.questionGold(frame: snapshot.frameIndex), NESPalette.pureWhite))
+            }
+            if cfg.superSpeed {
+                badges.append(("SPD", NESPalette.brickHighlight, NESPalette.pureWhite))
+            }
 
             var bx = 6
             let by = 227
@@ -1258,16 +1264,16 @@ public final class NESFrameRenderer: @unchecked Sendable {
 
     private func drawTrainerPanelOverlay(into fb: inout FrameBuffer, snapshot: GameWorldSnapshot) {
         let cfg = snapshot.trainerConfig
-        let boxX = 12
-        let boxY = 38
-        let boxW = 232
-        let boxH = 166
+        let boxX = 10
+        let boxY = 34
+        let boxW = 236
+        let boxH = 184
 
         Self.drawPlaqueWindow(&fb, x: boxX, y: boxY, w: boxW, h: boxH)
 
-        // Header: "LIVE TRAINER" + active count "X/5"
-        Self.drawText(&fb, "LIVE TRAINER", x: 76, y: boxY + 6, color: NESPalette.marioSkin)
-        let countStr = "\(cfg.activeCount)/5"
+        // Header: "LIVE TRAINER" + active count "X/7"
+        Self.drawText(&fb, "LIVE TRAINER", x: 70, y: boxY + 6, color: NESPalette.marioSkin)
+        let countStr = "\(cfg.activeCount)/7"
         let countColor = cfg.hasAnyActive ? NESPalette.pipeLightGreen : NESPalette.castleSilver
         Self.drawMicroText(&fb, countStr, x: boxX + boxW - 24, y: boxY + 8, color: countColor)
         Self.fillRect(&fb, x: boxX + 8, y: boxY + 17, w: boxW - 16, h: 1, color: NESPalette.brickRed)
@@ -1276,7 +1282,7 @@ public final class NESFrameRenderer: @unchecked Sendable {
             let hotkey: String
             let title: String
             let isOn: Bool
-            let isAction: Bool
+            let actionTag: String?
             let accent: UInt32
         }
 
@@ -1287,53 +1293,60 @@ public final class NESFrameRenderer: @unchecked Sendable {
             : palettes[(positive / 3) % palettes.count].primary
 
         let rows: [TrainerRowSpec] = [
-            TrainerRowSpec(hotkey: "F1", title: "INF LIVES", isOn: cfg.infiniteLives, isAction: false, accent: NESPalette.pipeLightGreen),
-            TrainerRowSpec(hotkey: "F2", title: "FIRE LOCK", isOn: cfg.keepBestPowerUp, isAction: false, accent: NESPalette.marioRed),
-            TrainerRowSpec(hotkey: "F3", title: "STARMAN", isOn: cfg.starmanInvincible, isAction: false, accent: starAccent),
-            TrainerRowSpec(hotkey: "F4", title: "AIR JUMP", isOn: cfg.continuousJump, isAction: false, accent: NESPalette.cloudCyan),
-            TrainerRowSpec(hotkey: "F5", title: "FREEZE TIME", isOn: cfg.freezeTimer, isAction: false, accent: NESPalette.marioSkin),
-            TrainerRowSpec(hotkey: "C0", title: "DISABLE ALL", isOn: false, isAction: true, accent: NESPalette.brickHighlight)
+            TrainerRowSpec(hotkey: "F1", title: "INF LIVES", isOn: cfg.infiniteLives, actionTag: nil, accent: NESPalette.pipeLightGreen),
+            TrainerRowSpec(hotkey: "F2", title: "FIRE LOCK", isOn: cfg.keepBestPowerUp, actionTag: nil, accent: NESPalette.marioRed),
+            TrainerRowSpec(hotkey: "F3", title: "STARMAN", isOn: cfg.starmanInvincible, actionTag: nil, accent: starAccent),
+            TrainerRowSpec(hotkey: "F4", title: "AIR JUMP", isOn: cfg.continuousJump, actionTag: nil, accent: NESPalette.cloudCyan),
+            TrainerRowSpec(hotkey: "F5", title: "FREEZE TIME", isOn: cfg.freezeTimer, actionTag: nil, accent: NESPalette.marioSkin),
+            TrainerRowSpec(hotkey: "O6", title: "HIGH JUMP", isOn: cfg.highJump, actionTag: nil, accent: NESPalette.questionGold(frame: snapshot.frameIndex)),
+            TrainerRowSpec(hotkey: "O7", title: "SUPER SPEED", isOn: cfg.superSpeed, actionTag: nil, accent: NESPalette.brickHighlight),
+            TrainerRowSpec(hotkey: "O8", title: "MAX COINS 99", isOn: false, actionTag: "GIVE", accent: NESPalette.questionGold(frame: 0)),
+            TrainerRowSpec(hotkey: "O9", title: "SPAWN STAR", isOn: false, actionTag: "DROP", accent: starAccent),
+            TrainerRowSpec(hotkey: "O0", title: "SPAWN FLOWER", isOn: false, actionTag: "DROP", accent: NESPalette.marioRed),
+            TrainerRowSpec(hotkey: "C0", title: "DISABLE ALL", isOn: false, actionTag: "RESET", accent: NESPalette.brickHighlight)
         ]
 
         let selected = min(max(0, snapshot.trainerSelectedIndex), rows.count - 1)
-        let cursor = NESBitmapFont.cursorMushroom()
-        let startY = boxY + 23
-        let rowPitch = 19
+        let maxVisible = 7
+        let windowStart = min(max(0, selected - maxVisible / 2), max(0, rows.count - maxVisible))
+        let visibleCount = min(maxVisible, rows.count)
 
-        for (idx, row) in rows.enumerated() {
-            let ry = startY + idx * rowPitch
+        let cursor = NESBitmapFont.cursorMushroom()
+        let startY = boxY + 22
+        let rowPitch = 18
+
+        for offset in 0..<visibleCount {
+            let idx = windowStart + offset
+            let row = rows[idx]
+            let ry = startY + offset * rowPitch
             let isSel = (idx == selected)
 
             if isSel {
-                Self.fillRect(&fb, x: boxX + 4, y: ry - 3, w: boxW - 8, h: 15, color: NESPalette.undergroundNavy)
-                Self.fillRect(&fb, x: boxX + 4, y: ry - 3, w: 2, h: 15, color: NESPalette.marioSkin)
+                Self.fillRect(&fb, x: boxX + 4, y: ry - 3, w: boxW - 8, h: 14, color: NESPalette.undergroundNavy)
+                Self.fillRect(&fb, x: boxX + 4, y: ry - 3, w: 2, h: 14, color: NESPalette.marioSkin)
                 Self.blitSprite(&fb, sprite: cursor, x: boxX + 8, y: ry)
             }
 
-            // Compact hotkey pill ("F1".."F5", "C0")
             let keyX = boxX + 19
             let keyY = ry
-            let keyW = 15
-            let keyH = 9
-            Self.fillRect(&fb, x: keyX, y: keyY, w: keyW, h: keyH, color: NESPalette.nightBlack)
-            Self.strokeRect(&fb, x: keyX, y: keyY, w: keyW, h: keyH, color: isSel ? NESPalette.marioSkin : NESPalette.castleGrey)
+            Self.fillRect(&fb, x: keyX, y: keyY, w: 15, h: 9, color: NESPalette.nightBlack)
+            Self.strokeRect(&fb, x: keyX, y: keyY, w: 15, h: 9, color: isSel ? NESPalette.marioSkin : NESPalette.castleGrey)
             Self.drawMicroText(&fb, row.hotkey, x: keyX + 3, y: keyY + 2, color: isSel ? NESPalette.marioSkin : NESPalette.castleSilver)
 
-            // Row label
             let labelColor: UInt32
-            if row.isAction {
-                labelColor = isSel ? NESPalette.brickHighlight : NESPalette.marioRed
+            if row.actionTag != nil {
+                labelColor = isSel ? NESPalette.pureWhite : NESPalette.brickHighlight
             } else {
                 labelColor = isSel ? NESPalette.pureWhite : (row.isOn ? NESPalette.fireCream : NESPalette.castleSilver)
             }
             Self.drawText(&fb, row.title, x: boxX + 38, y: ry, color: labelColor)
 
-            // Right-side ON/OFF pixel status LED or RESET tag
-            if row.isAction {
-                let tagX = boxX + boxW - 46
-                Self.fillRect(&fb, x: tagX, y: ry - 1, w: 36, h: 10, color: NESPalette.nightBlack)
-                Self.strokeRect(&fb, x: tagX, y: ry - 1, w: 36, h: 10, color: isSel ? NESPalette.brickHighlight : NESPalette.brickRed)
-                Self.drawMicroText(&fb, "RESET", x: tagX + 6, y: ry + 2, color: isSel ? NESPalette.pureWhite : NESPalette.brickHighlight)
+            if let tag = row.actionTag {
+                let tagW = max(32, tag.count * 5 + 10)
+                let tagX = boxX + boxW - tagW - 8
+                Self.fillRect(&fb, x: tagX, y: ry - 1, w: tagW, h: 10, color: NESPalette.nightBlack)
+                Self.strokeRect(&fb, x: tagX, y: ry - 1, w: tagW, h: 10, color: isSel ? NESPalette.pureWhite : row.accent)
+                Self.drawMicroText(&fb, tag, x: tagX + (tagW - tag.count * 5) / 2, y: ry + 2, color: isSel ? NESPalette.pureWhite : row.accent)
             } else {
                 let ledX = boxX + boxW - 44
                 let ledY = ry + 1
@@ -1348,12 +1361,11 @@ public final class NESFrameRenderer: @unchecked Sendable {
             }
         }
 
-        // Bottom control hints
-        Self.fillRect(&fb, x: boxX + 8, y: boxY + 140, w: boxW - 16, h: 1, color: NESPalette.brickRed)
-        let hint1 = "UP/DN:SELECT  ENTER:TOGGLE"
-        let hint2 = "F1-F5:HOTKEY  CMD+0:OFF  ESC:BACK"
-        Self.drawMicroText(&fb, hint1, x: boxX + (boxW - hint1.count * 5) / 2, y: boxY + 146, color: NESPalette.castleSilver)
-        Self.drawMicroText(&fb, hint2, x: boxX + (boxW - hint2.count * 5) / 2, y: boxY + 154, color: NESPalette.castleSilver)
+        Self.fillRect(&fb, x: boxX + 8, y: boxY + 154, w: boxW - 16, h: 1, color: NESPalette.brickRed)
+        let hint1 = "UP/DN:SELECT  ENTER:RUN/TOGGLE"
+        let hint2 = "CMD+K:FLOAT PANEL  CMD+0:OFF  ESC:BACK"
+        Self.drawMicroText(&fb, hint1, x: boxX + (boxW - hint1.count * 5) / 2, y: boxY + 160, color: NESPalette.castleSilver)
+        Self.drawMicroText(&fb, hint2, x: boxX + (boxW - hint2.count * 5) / 2, y: boxY + 169, color: NESPalette.castleSilver)
     }
 
     private func drawStageSelectOverlay(into fb: inout FrameBuffer, snapshot: GameWorldSnapshot) {

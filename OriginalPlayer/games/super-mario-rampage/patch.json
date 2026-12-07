@@ -1,0 +1,46 @@
+{
+  "game": "super-mario-rampage",
+  "originalSHA256": "4342bcbdebac45b81d120194dde314bfb242a7949e23ebe60aa319552fd63df3",
+  "invincibleSHA256": "89f1470d740a919818f416aa2e24e54bdf279d237974f330cfee492ad9b90d64",
+  "method": "Seven player-contact Not+If gates become stack-balanced Pop+Jump; lethal branch bypassed.",
+  "changedBytes": 14,
+  "originalFileOffsets": [
+    239618,
+    240005,
+    240392,
+    240768,
+    241151,
+    241532,
+    241916
+  ],
+  "before": "12 9d",
+  "after": "17 99",
+  "doesNotChange": [
+    "enemy shot collisions",
+    "enemy death",
+    "movement",
+    "scrolling",
+    "score",
+    "sound",
+    "menus"
+  ],
+  "observer": {
+    "fields": [
+      "_currentframe",
+      "mario._currentframe",
+      "mario._x",
+      "mario._y",
+      "killed",
+      "points",
+      "coins"
+    ],
+    "damageGate": "Immediately before each listed offset, the stack contains the real hitTest(_root.mario.hit) Boolean. Duplicate and trace it to prove contact attempts without mutating state.",
+    "battleRootFrame": 3,
+    "aliveMarioFrame": 1,
+    "death": "mario moves beyond frame 1 through a death animation; root later reaches frame 4."
+  },
+  "verification": "Manager verified live collisions on original and protected variants.",
+  "runtimeVerified": true,
+  "runtimeStatus": "manager-verified: selected real combat collision and protection; full path coverage not asserted",
+  "verificationEvidence": "See docs/verification/README.md and source-bound gameplay traces"
+}

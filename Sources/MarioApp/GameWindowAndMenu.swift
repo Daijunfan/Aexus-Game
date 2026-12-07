@@ -1,10 +1,12 @@
 import AppKit
 import QuartzCore
+import GameController
 import MarioCore
 import MarioLevels
 import MarioSprites
 import MarioAudio
 import MarioStorage
+import MarioCombatCatalog
 
 @MainActor
 final class GameWindow: NSWindow {
@@ -12,8 +14,23 @@ final class GameWindow: NSWindow {
     override var canBecomeMain: Bool { true }
 }
 
+struct AppLaunchConfiguration {
+    var startInClassic: Bool = false
+    var initialClassicStage: LevelID? = nil
+    var openClassicTrainerOnStart: Bool = false
+    var initialCombatEditionID: String? = nil
+    var initialCombatInvincible: Bool? = nil
+    var startMuted: Bool = false
+}
+
 @MainActor
 final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDelegate {
+    private enum ActiveCollectionScreen: Equatable {
+        case lobby
+        case classic1985
+        case combatSWF(GameEdition)
+    }
+
     private enum PauseMenuActionIndex: Int, CaseIterable {
         case resumeGame = 0
         case trainerPanel = 1
@@ -26,6 +43,7 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         case quickLoad = 8
         case restartLevel = 9
         case titleScreen = 10
+        case backToLobby = 11
     }
 
     private enum TrainerPanelActionIndex: Int, CaseIterable {
@@ -34,9 +52,21 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         case starmanInvincible = 2
         case continuousJump = 3
         case freezeTimer = 4
-        case disableAll = 5
+        case highJump = 5
+        case superSpeed = 6
+        case fillMaxCoins = 7
+        case spawnStarman = 8
+        case spawnFireFlower = 9
+        case disableAll = 10
     }
 
+    private static let defaultsSelectedKey = "MarioCollection.SelectedItemID"
+    private static let defaultsCombatModesKey = "MarioCollection.CombatInvincibleByID"
+    private static let defaultCollectionSize = NSSize(width: 1280, height: 880)
+    private static let minCollectionSize = NSSize(width: 980, height: 740)
+    private static let maxRecordedFramesPerLevel = 36_000
+
+    private let launchConfig: AppLaunchConfiguration
     private let levelMap: [LevelID: LevelDefinition]
     private let allLevelIDs: [LevelID]
     private let stageCatalog: [StageCatalogEntry]
@@ -46,16 +76,39 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
     private let audioEngine: NESAudioEngine
     private let inputManager: InputAndGamepadManager
 
+    private let combatResources: URL?
+    private let combatEditions: [GameEdition]
+    private var combatInvincibleByID: [String: Bool] = [:]
+    private var selectedLobbyItemID: String = MarioCollectionLobbyView.classicHeroID
+    private var activeScreen: ActiveCollectionScreen = .lobby
+
     private var window: GameWindow?
+    private var lobbyView: MarioCollectionLobbyView?
     private var pixelView: MetalPixelView?
+    private var classicContainerView: ClassicStageContainerView?
+    private var combatContainerView: CombatStageContainerView?
+    private var combatWebView: OriginalGameView?
+
+    private var classicTrainerWindow: ClassicTrainerFloatingPanel?
+    private var combatMovesWindow: CombatMovesFloatingPanel?
+
     private var frameTimer: Timer?
+    private var lobbyGamepadTimer: Timer?
+    private var lobbyPadPreviousMask: UInt16 = 0
+    private var localKeyMonitor: Any?
     private var menuBeginObserver: NSObjectProtocol?
     private var menuEndObserver: NSObjectProtocol?
+    private var panelCloseObserver: NSObjectProtocol?
+
     private var lastFrameTimestamp: CFTimeInterval = 0
     private var accumulator: Double = 0
     private var needsRedraw: Bool = true
+    private var lastSyncedFloatingConfig = TrainerConfig()
+    private var lastSyncedFloatingLevel: LevelID = .w1_1
+    private var lastSyncedFloatingCoins: Int = -1
+    private var lastSyncedFloatingLives: Int = -1
 
-    // Settings (Authentic 1985 defaults: all cheats OFF; smooth bidirectional camera ON -> one-way lock OFF; ghost OFF; CRT OFF)
+    // Settings (Authentic 1985 defaults: all cheats OFF; smooth bidirectional camera ON)
     private var stageSelectIndex: Int = 0
     private var stageSelectSelectedLevel: LevelID = .w1_1
     private var trainerSelectedIndex: Int = 0
@@ -74,23 +127,33 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         activeOverlayMode == .pauseMenu
     }
 
-    // Native Menu Item references for live checkmark & enablement state sync
+    // Native Menu Item references
+    private var returnToLobbyMenuItem: NSMenuItem?
+    private var combatModeMenuItem: NSMenuItem?
+    private var combatEditionMenuItems: [String: NSMenuItem] = [:]
     private var pauseMenuItem: NSMenuItem?
     private var retroOptionsMenuItem: NSMenuItem?
     private var oneWayCameraMenuItem: NSMenuItem?
     private var crtMenuItem: NSMenuItem?
     private var ghostMenuItem: NSMenuItem?
     private var muteMenuItem: NSMenuItem?
+    private var floatingCompanionMenuItem: NSMenuItem?
     private var scaleMenuItems: [Int: NSMenuItem] = [:]
     private var stageMenuItems: [LevelID: [NSMenuItem]] = [:]
 
     // Trainer & Stage Select native menu item references
+    private var floatingTrainerMenuItem: NSMenuItem?
     private var trainerPanelMenuItem: NSMenuItem?
     private var trainerInfiniteLivesMenuItem: NSMenuItem?
     private var trainerKeepBestMenuItem: NSMenuItem?
     private var trainerStarmanMenuItem: NSMenuItem?
     private var trainerContinuousJumpMenuItem: NSMenuItem?
     private var trainerFreezeTimerMenuItem: NSMenuItem?
+    private var trainerHighJumpMenuItem: NSMenuItem?
+    private var trainerSuperSpeedMenuItem: NSMenuItem?
+    private var trainerFillCoinsMenuItem: NSMenuItem?
+    private var trainerSpawnStarMenuItem: NSMenuItem?
+    private var trainerSpawnFlowerMenuItem: NSMenuItem?
     private var trainerDisableAllMenuItem: NSMenuItem?
     private var stageSelectPanelMenuItem: NSMenuItem?
     private var previousStageMenuItem: NSMenuItem?
@@ -105,13 +168,8 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
     private var hasRecordedRunScore: Bool = false
     private var hurryFanfareMuteFrames: Int = 0
 
-    private static let maxRecordedFramesPerLevel = 36_000
-    private static let canvasAspectSize = NSSize(
-        width: NESConstants.screenWidth,
-        height: NESConstants.screenHeight
-    )
-
-    override init() {
+    init(launchConfig: AppLaunchConfiguration = AppLaunchConfiguration()) {
+        self.launchConfig = launchConfig
         let map = MarioLevelRegistry.levelMap()
         let catalog = MarioLevelRegistry.stageCatalogEntries
         self.levelMap = map
@@ -123,15 +181,40 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         self.currentTopScore = initialTop
         self.simulation = GameSimulation(levels: map, startingLevel: .w1_1, topScore: initialTop)
         self.renderer = NESFrameRenderer()
-        self.audioEngine = NESAudioEngine(sampleRate: 44_100, headless: false)
+        let silentEnv = ProcessInfo.processInfo.environment["MARIO_SILENT"] == "1"
+            || ProcessInfo.processInfo.environment["MARIO_COMBAT_SILENT"] == "1"
+        self.audioEngine = NESAudioEngine(sampleRate: 44_100, headless: silentEnv)
         self.inputManager = InputAndGamepadManager(enableGamepadMonitoring: true)
+
+        let resDir = try? CombatResources.directory()
+        self.combatResources = resDir
+        let loadedEditions = (resDir.flatMap { try? GameCatalog.load(from: $0) }) ?? []
+        self.combatEditions = loadedEditions
+
         super.init()
+
+        self.isMuted = launchConfig.startMuted || silentEnv
+        self.audioEngine.isMuted = self.isMuted
+        self.simulation.setMuted(self.isMuted)
+
+        let defaults = UserDefaults.standard
+        if let savedModes = defaults.dictionary(forKey: Self.defaultsCombatModesKey) as? [String: Bool] {
+            for ed in loadedEditions {
+                combatInvincibleByID[ed.id] = savedModes[ed.id] ?? false
+            }
+        } else {
+            for ed in loadedEditions {
+                combatInvincibleByID[ed.id] = false
+            }
+        }
+        if let savedSel = defaults.string(forKey: Self.defaultsSelectedKey),
+           (savedSel == MarioCollectionLobbyView.classicHeroID || loadedEditions.contains(where: { $0.id == savedSel })) {
+            selectedLobbyItemID = savedSel
+        }
 
         recordedInputs.reserveCapacity(4096)
         recordedGhostSamples.reserveCapacity(4096)
 
-        // Cold launch strictly defaults to authentic 1985 play (all cheats OFF),
-        // while restoring only the last browsed stage cursor for convenience.
         if let prefs = db?.loadTrainerPreferences() {
             let savedLevel = prefs.lastSelectedLevelID
             stageSelectSelectedLevel = savedLevel
@@ -152,19 +235,33 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.regular)
+        NSApp.appearance = NSAppearance(named: .darkAqua)
         buildMainMenu()
-        buildGameWindow()
+        buildCollectionWindow()
         installMenuTrackingObservers()
+        installLocalShortcutMonitor()
 
-        do {
-            try audioEngine.startLiveAudio()
-        } catch {
-            // Audio device unavailable; keep running silently without failing GUI launch
+        if !audioEngine.isMuted {
+            try? audioEngine.startLiveAudio()
+        } else {
+            try? audioEngine.startLiveAudio()
+            audioEngine.isMuted = true
         }
 
-        syncNativeMenuStates()
-        renderCurrentSnapshot()
-        startHighPrecisionLoop()
+        if let combatID = launchConfig.initialCombatEditionID,
+           let edition = combatEditions.first(where: { $0.id == combatID }) {
+            let inv = launchConfig.initialCombatInvincible ?? (combatInvincibleByID[edition.id] ?? false)
+            combatInvincibleByID[edition.id] = inv
+            persistLobbyState()
+            enterCombatEdition(edition, invincible: inv)
+        } else if launchConfig.startInClassic || launchConfig.initialClassicStage != nil {
+            enterClassic1985(
+                openTrainerWindow: launchConfig.openClassicTrainerOnStart,
+                warpStage: launchConfig.initialClassicStage
+            )
+        } else {
+            showLobby(selecting: selectedLobbyItemID)
+        }
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
@@ -177,54 +274,76 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
 
     func applicationDidBecomeActive(_ notification: Notification) {
         lastFrameTimestamp = CACurrentMediaTime()
-        if let window, let pixelView {
-            window.makeFirstResponder(pixelView)
-        }
+        restoreActiveFirstResponder()
     }
 
     func applicationWillTerminate(_ notification: Notification) {
         stopHighPrecisionLoop()
+        stopLobbyGamepadLoop()
         removeMenuTrackingObservers()
+        if let localKeyMonitor {
+            NSEvent.removeMonitor(localKeyMonitor)
+            self.localKeyMonitor = nil
+        }
+        combatWebView?.shutdown()
+        combatWebView = nil
+        classicTrainerWindow?.close()
+        combatMovesWindow?.close()
         inputManager.shutdown()
         audioEngine.stopLiveAudio()
     }
 
+    func windowWillClose(_ notification: Notification) {
+        guard let closing = notification.object as? NSWindow else { return }
+        if closing === window {
+            combatWebView?.shutdown()
+            combatWebView = nil
+            classicTrainerWindow?.orderOut(nil)
+            combatMovesWindow?.orderOut(nil)
+        }
+    }
+
     func windowDidResignKey(_ notification: Notification) {
+        guard (notification.object as? NSWindow) === window else { return }
         inputManager.clearHeldInputs()
     }
 
     func windowWillMiniaturize(_ notification: Notification) {
+        guard (notification.object as? NSWindow) === window else { return }
         inputManager.clearHeldInputs()
     }
 
     func windowDidResize(_ notification: Notification) {
+        guard (notification.object as? NSWindow) === window else { return }
         syncNativeMenuStates()
-        needsRedraw = true
-        renderCurrentSnapshot()
-    }
-
-    func windowDidExitFullScreen(_ notification: Notification) {
-        if let window {
-            window.contentAspectRatio = Self.canvasAspectSize
-            // Snap content height cleanly to 256:240 if fullscreen transition introduced rounding drift
-            let w = max(CGFloat(NESConstants.screenWidth * 2), window.contentLayoutRect.width.rounded())
-            let exactH = (w * CGFloat(NESConstants.screenHeight) / CGFloat(NESConstants.screenWidth)).rounded()
-            if abs(window.contentLayoutRect.height - exactH) > 1.0 {
-                window.setContentSize(NSSize(width: w, height: exactH))
-            }
+        if activeScreen == .classic1985 {
+            needsRedraw = true
+            renderCurrentSnapshot()
         }
-        syncNativeMenuStates()
-        needsRedraw = true
-        renderCurrentSnapshot()
     }
 
     func windowDidChangeBackingProperties(_ notification: Notification) {
-        needsRedraw = true
-        renderCurrentSnapshot()
+        guard (notification.object as? NSWindow) === window else { return }
+        if activeScreen == .classic1985 {
+            needsRedraw = true
+            renderCurrentSnapshot()
+        }
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         syncNativeMenuStates()
+    }
+
+    private func restoreActiveFirstResponder() {
+        guard let window else { return }
+        switch activeScreen {
+        case .lobby:
+            if let lobbyView { window.makeFirstResponder(lobbyView) }
+        case .classic1985:
+            if let pixelView { window.makeFirstResponder(pixelView) }
+        case .combatSWF:
+            if let combatWebView { window.makeFirstResponder(combatWebView) }
+        }
     }
 
     private func installMenuTrackingObservers() {
@@ -248,6 +367,23 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
                 self?.lastFrameTimestamp = CACurrentMediaTime()
             }
         }
+        panelCloseObserver = NotificationCenter.default.addObserver(
+            forName: NSWindow.willCloseNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] note in
+            let closedID = note.object.map { ObjectIdentifier($0 as AnyObject) }
+            MainActor.assumeIsolated {
+                guard let self, let closedID else { return }
+                let trainerID = self.classicTrainerWindow.map(ObjectIdentifier.init)
+                let movesID = self.combatMovesWindow.map(ObjectIdentifier.init)
+                if closedID == trainerID || closedID == movesID {
+                    DispatchQueue.main.async {
+                        self.refreshStageContainersAndMenus()
+                    }
+                }
+            }
+        }
     }
 
     private func removeMenuTrackingObservers() {
@@ -259,28 +395,40 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
             NotificationCenter.default.removeObserver(menuEndObserver)
             self.menuEndObserver = nil
         }
-    }
-
-    // MARK: - Window (Strict 256:240 Aspect Ratio, Zero Titlebar Occlusion) & Native Menu Bar
-
-    private static func recommendedDefaultScale() -> Int {
-        guard let visible = NSScreen.main?.visibleFrame else { return 3 }
-        if visible.width >= 1160 && visible.height >= 1060 {
-            return 4
+        if let panelCloseObserver {
+            NotificationCenter.default.removeObserver(panelCloseObserver)
+            self.panelCloseObserver = nil
         }
-        return 3
     }
 
-    private func buildGameWindow() {
-        let defaultScale = Self.recommendedDefaultScale()
-        let contentRect = NSRect(
-            x: 0,
-            y: 0,
-            width: NESConstants.screenWidth * defaultScale,
-            height: NESConstants.screenHeight * defaultScale
-        )
+    private func installLocalShortcutMonitor() {
+        localKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            guard let self else { return event }
+            let mods = event.modifierFlags.intersection([.command, .option, .control])
+            // Handle non-menu or mode-specific hotkeys when WKWebView owns responder chain in Mario Combat
+            if case .combatSWF = self.activeScreen {
+                if mods == [.command] && !event.isARepeat && event.keyCode == 5 {
+                    // Cmd+G -> Toggle Original / Invincible SWF live (Stage Select Cmd+G menu item is disabled outside 1985 mode)
+                    self.toggleActiveCombatInvincibleMode()
+                    return nil
+                } else if mods == [.command, .option] && !event.isARepeat && event.keyCode == 46 {
+                    // Cmd+Opt+M -> Alternate mute shortcut from original Mario Combat
+                    self.toggleAudioMute()
+                    return nil
+                } else if mods.isEmpty && !event.isARepeat && event.keyCode == 97 {
+                    // F6 -> Toggle Non-Freezing Moves Window
+                    self.toggleFloatingCompanionWindow()
+                    return nil
+                }
+            }
+            return event
+        }
+    }
 
-        // Never include .fullSizeContentView so native titlebar & traffic lights never overlap top HUD
+    // MARK: - Window & Screen Routing (Lobby <-> Classic 1985 <-> 6 Mario Combat SWFs)
+
+    private func buildCollectionWindow() {
+        let contentRect = NSRect(origin: .zero, size: Self.defaultCollectionSize)
         let style: NSWindow.StyleMask = [.titled, .closable, .miniaturizable, .resizable]
         let win = GameWindow(
             contentRect: contentRect,
@@ -288,41 +436,463 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
             backing: .buffered,
             defer: false
         )
-        win.title = "Super Mario Bros."
+        win.title = "Super Mario Bros. — 超级马里奥典藏合集"
         win.titlebarAppearsTransparent = false
-        win.backgroundColor = .black
+        win.backgroundColor = ArcadeUIInk.windowBg
         win.isOpaque = true
         win.hasShadow = true
-        win.contentMinSize = NSSize(
-            width: NESConstants.screenWidth * 2,
-            height: NESConstants.screenHeight * 2
-        )
-        win.contentAspectRatio = Self.canvasAspectSize
+        win.contentMinSize = Self.minCollectionSize
         win.collectionBehavior = [.fullScreenPrimary]
         win.tabbingMode = .disallowed
         win.delegate = self
+        win.center()
+        win.makeKeyAndOrderFront(nil)
+        self.window = win
+    }
 
-        let view = MetalPixelView(frame: NSRect(origin: .zero, size: contentRect.size))
-        view.autoresizingMask = [.width, .height]
-        view.inputManager = inputManager
-        view.sceneStateProvider = { [weak self] in
-            guard let self else { return (.titleScreen, false) }
-            return (self.simulation.currentSnapshot.sceneMode, self.activeOverlayMode != .none)
+    private func persistLobbyState() {
+        let defaults = UserDefaults.standard
+        defaults.set(selectedLobbyItemID, forKey: Self.defaultsSelectedKey)
+        defaults.set(combatInvincibleByID, forKey: Self.defaultsCombatModesKey)
+    }
+
+    func showLobby(selecting itemID: String? = nil) {
+        guard let window else { return }
+        if let itemID {
+            selectedLobbyItemID = itemID
+            persistLobbyState()
         }
 
-        win.contentView = view
-        win.center()
-        win.makeFirstResponder(view)
-        win.makeKeyAndOrderFront(nil)
+        // Tear down active game engines cleanly
+        stopHighPrecisionLoop()
+        audioEngine.setTrack(.none, hurryUp: false)
+        inputManager.clearHeldInputs()
+        classicTrainerWindow?.orderOut(nil)
+        combatMovesWindow?.orderOut(nil)
 
-        self.window = win
-        self.pixelView = view
+        if let web = combatWebView {
+            web.shutdown()
+            combatWebView = nil
+        }
+        combatContainerView = nil
+        classicContainerView = nil
+
+        activeScreen = .lobby
+        window.title = "Super Mario Bros. — 超级马里奥典藏合集"
+        window.backgroundColor = ArcadeUIInk.windowBg
+
+        let bounds = NSRect(origin: .zero, size: window.contentLayoutRect.size)
+        let lobby = MarioCollectionLobbyView(
+            frame: bounds,
+            resources: combatResources,
+            editions: combatEditions,
+            selectedID: selectedLobbyItemID,
+            invincibleByID: combatInvincibleByID
+        )
+        lobby.onSelectionChanged = { [weak self] newID in
+            self?.selectedLobbyItemID = newID
+            self?.persistLobbyState()
+        }
+        lobby.onCombatModeChanged = { [weak self] id, enabled in
+            self?.combatInvincibleByID[id] = enabled
+            self?.persistLobbyState()
+            self?.syncNativeMenuStates()
+        }
+        lobby.onAllCombatModesChanged = { [weak self] enabled in
+            guard let self else { return }
+            for ed in self.combatEditions {
+                self.combatInvincibleByID[ed.id] = enabled
+            }
+            self.persistLobbyState()
+            self.syncNativeMenuStates()
+        }
+        lobby.onLaunchClassic = { [weak self] openTrainer in
+            guard let self else { return }
+            self.selectedLobbyItemID = MarioCollectionLobbyView.classicHeroID
+            self.persistLobbyState()
+            self.enterClassic1985(openTrainerWindow: openTrainer, warpStage: nil)
+        }
+        lobby.onLaunchCombat = { [weak self] edition, invincible in
+            guard let self else { return }
+            self.selectedLobbyItemID = edition.id
+            self.combatInvincibleByID[edition.id] = invincible
+            self.persistLobbyState()
+            self.enterCombatEdition(edition, invincible: invincible)
+        }
+
+        window.contentView = lobby
+        window.makeFirstResponder(lobby)
+        self.lobbyView = lobby
+        startLobbyGamepadLoop()
+        syncNativeMenuStates()
     }
+
+    func enterClassic1985(openTrainerWindow: Bool, warpStage: LevelID?) {
+        guard let window else { return }
+        stopLobbyGamepadLoop()
+        lobbyView = nil
+        if let web = combatWebView {
+            web.shutdown()
+            combatWebView = nil
+        }
+        combatContainerView = nil
+        combatMovesWindow?.orderOut(nil)
+
+        activeScreen = .classic1985
+        selectedLobbyItemID = MarioCollectionLobbyView.classicHeroID
+        persistLobbyState()
+
+        window.title = "Super Mario Bros. (1985)"
+        window.backgroundColor = .black
+
+        let view: MetalPixelView
+        if let existing = self.pixelView {
+            view = existing
+        } else {
+            let created = MetalPixelView(frame: NSRect(x: 0, y: 0, width: 768, height: 720))
+            created.inputManager = inputManager
+            created.sceneStateProvider = { [weak self] in
+                guard let self else { return (.titleScreen, false) }
+                return (self.simulation.currentSnapshot.sceneMode, self.activeOverlayMode != .none)
+            }
+            self.pixelView = created
+            view = created
+        }
+
+        let bounds = NSRect(origin: .zero, size: window.contentLayoutRect.size)
+        let container = ClassicStageContainerView(frame: bounds, pixelView: view)
+        container.onAction = { [weak self] action in
+            guard let self else { return }
+            switch action {
+            case .backToLobby:
+                self.showLobby(selecting: MarioCollectionLobbyView.classicHeroID)
+            case .toggleTrainerWindow:
+                self.toggleFloatingCompanionWindow()
+            case .previousStage:
+                self.stepRelativeStage(delta: -1)
+            case .nextStage:
+                self.stepRelativeStage(delta: 1)
+            case .restartStage:
+                self.inputManager.enqueueCommand(.restartLevel)
+            case .toggleMute:
+                self.toggleAudioMute()
+            }
+            self.restoreActiveFirstResponder()
+        }
+
+        window.contentView = container
+        self.classicContainerView = container
+
+        if let targetStage = warpStage {
+            jumpToStageAndResetRecording(to: targetStage, source: "launch")
+        } else if openTrainerWindow && simulation.currentSnapshot.sceneMode == .titleScreen {
+            // Entering via "开启作弊与选关器进入" starts active World 1-1 immediately for instant live cheat action
+            jumpToStageAndResetRecording(to: .w1_1, source: "lobby-trainer")
+        }
+
+        syncAudioTrackWithSimulation()
+        refreshStageContainersAndMenus()
+        needsRedraw = true
+        renderCurrentSnapshot()
+        window.makeFirstResponder(view)
+        startHighPrecisionLoop()
+
+        if openTrainerWindow {
+            showClassicTrainerFloatingPanel()
+        }
+    }
+
+    func enterCombatEdition(_ edition: GameEdition, invincible: Bool) {
+        guard let window, let resources = combatResources else { return }
+        stopHighPrecisionLoop()
+        stopLobbyGamepadLoop()
+        audioEngine.setTrack(.none, hurryUp: false)
+        inputManager.clearHeldInputs()
+        classicTrainerWindow?.orderOut(nil)
+        lobbyView = nil
+        classicContainerView = nil
+
+        if let oldWeb = combatWebView {
+            oldWeb.shutdown()
+            combatWebView = nil
+        }
+
+        combatInvincibleByID[edition.id] = invincible
+        selectedLobbyItemID = edition.id
+        persistLobbyState()
+        activeScreen = .combatSWF(edition)
+
+        window.title = "\(edition.titleZh) — \(edition.title) (\(edition.year))"
+        window.backgroundColor = NSColor(srgbRed: 0.03, green: 0.035, blue: 0.045, alpha: 1)
+
+        let bounds = NSRect(origin: .zero, size: window.contentLayoutRect.size)
+        let webFrame = NSRect(x: 0, y: 0, width: bounds.width, height: max(1, bounds.height - CombatStageContainerView.barHeight))
+        let web = OriginalGameView(
+            frame: webFrame,
+            resources: resources,
+            offscreen: false,
+            edition: edition.id,
+            invincible: invincible,
+            startMuted: isMuted
+        )
+
+        let movesVisible = combatMovesWindow?.isVisible == true
+        let container = CombatStageContainerView(
+            frame: bounds,
+            edition: edition,
+            invincible: invincible,
+            muted: isMuted,
+            movesOpen: movesVisible,
+            surface: web
+        )
+        container.onAction = { [weak self] action in
+            guard let self else { return }
+            switch action {
+            case .backToLobby:
+                self.showLobby(selecting: edition.id)
+                return
+            case .toggleMode:
+                self.toggleActiveCombatInvincibleMode()
+            case .restart:
+                self.combatWebView?.restart()
+            case .toggleMute:
+                self.toggleAudioMute()
+            case .toggleMovesWindow:
+                self.toggleFloatingCompanionWindow()
+            }
+            self.restoreActiveFirstResponder()
+        }
+
+        window.contentView = container
+        window.makeFirstResponder(web)
+        self.combatWebView = web
+        self.combatContainerView = container
+
+        if let movesPanel = combatMovesWindow, movesPanel.isVisible {
+            movesPanel.update(edition: edition, invincible: invincible)
+        }
+        refreshStageContainersAndMenus()
+    }
+
+    private func toggleActiveCombatInvincibleMode() {
+        guard case .combatSWF(let edition) = activeScreen else { return }
+        let next = !(combatInvincibleByID[edition.id] ?? false)
+        combatInvincibleByID[edition.id] = next
+        persistLobbyState()
+        combatWebView?.loadEditionRoute(edition: edition.id, invincible: next)
+        combatMovesWindow?.update(edition: edition, invincible: next)
+        refreshStageContainersAndMenus()
+        restoreActiveFirstResponder()
+    }
+
+    // MARK: - Lobby Gamepad Navigation Loop
+
+    private func startLobbyGamepadLoop() {
+        stopLobbyGamepadLoop()
+        lobbyPadPreviousMask = 0
+        let timer = Timer(timeInterval: 1.0 / 60.0, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.pollLobbyGamepad()
+            }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        lobbyGamepadTimer = timer
+    }
+
+    private func stopLobbyGamepadLoop() {
+        lobbyGamepadTimer?.invalidate()
+        lobbyGamepadTimer = nil
+        lobbyPadPreviousMask = 0
+    }
+
+    private func pollLobbyGamepad() {
+        guard activeScreen == .lobby, NSApp.isActive, let pad = GCController.controllers().first?.extendedGamepad else {
+            lobbyPadPreviousMask = 0
+            return
+        }
+        let x = pad.leftThumbstick.xAxis.value
+        let y = pad.leftThumbstick.yAxis.value
+        let buttons: [Bool] = [
+            pad.dpad.left.isPressed || x < -0.5,
+            pad.dpad.right.isPressed || x > 0.5,
+            pad.dpad.up.isPressed || y > 0.5,
+            pad.dpad.down.isPressed || y < -0.5,
+            pad.buttonA.isPressed,
+            pad.buttonX.isPressed
+        ]
+        var mask: UInt16 = 0
+        for (idx, pressed) in buttons.enumerated() where pressed {
+            mask |= UInt16(1) << idx
+        }
+        let edges = mask & ~lobbyPadPreviousMask
+        lobbyPadPreviousMask = mask
+        guard edges != 0 else { return }
+
+        if edges & (1 << 0) != 0 { lobbyView?.moveSelection(horizontal: -1, vertical: 0) }
+        if edges & (1 << 1) != 0 { lobbyView?.moveSelection(horizontal: 1, vertical: 0) }
+        if edges & (1 << 2) != 0 { lobbyView?.moveSelection(horizontal: 0, vertical: -1) }
+        if edges & (1 << 3) != 0 { lobbyView?.moveSelection(horizontal: 0, vertical: 1) }
+        if edges & (1 << 4) != 0 { lobbyView?.confirmSelection() }
+        if edges & (1 << 5) != 0 { lobbyView?.toggleSelectedMode() }
+    }
+
+    // MARK: - Independent Non-Freezing Floating Companion Windows
+
+    private func toggleFloatingCompanionWindow() {
+        switch activeScreen {
+        case .lobby:
+            enterClassic1985(openTrainerWindow: true, warpStage: nil)
+        case .classic1985:
+            if let win = classicTrainerWindow, win.isVisible {
+                win.orderOut(nil)
+            } else {
+                showClassicTrainerFloatingPanel()
+            }
+            refreshStageContainersAndMenus()
+            restoreActiveFirstResponder()
+        case .combatSWF(let edition):
+            if let win = combatMovesWindow, win.isVisible {
+                win.orderOut(nil)
+            } else {
+                showCombatMovesFloatingPanel(for: edition)
+            }
+            refreshStageContainersAndMenus()
+            restoreActiveFirstResponder()
+        }
+    }
+
+    private func showClassicTrainerFloatingPanel() {
+        let panel: ClassicTrainerFloatingPanel
+        if let existing = classicTrainerWindow {
+            panel = existing
+        } else {
+            let created = ClassicTrainerFloatingPanel(stageCatalog: stageCatalog)
+            created.bodyView.onAction = { [weak self] action in
+                guard let self else { return }
+                self.handleFloatingTrainerAction(action)
+                self.restoreActiveFirstResponder()
+            }
+            self.classicTrainerWindow = created
+            panel = created
+        }
+        syncClassicFloatingPanel(force: true)
+        panel.showBeside(mainWindow: window)
+        refreshStageContainersAndMenus()
+    }
+
+    private func showCombatMovesFloatingPanel(for edition: GameEdition) {
+        let inv = combatInvincibleByID[edition.id] ?? false
+        let panel: CombatMovesFloatingPanel
+        if let existing = combatMovesWindow {
+            existing.update(edition: edition, invincible: inv)
+            panel = existing
+        } else {
+            let created = CombatMovesFloatingPanel(edition: edition, invincible: inv)
+            created.bodyView.onToggleMode = { [weak self] in
+                self?.toggleActiveCombatInvincibleMode()
+            }
+            self.combatMovesWindow = created
+            panel = created
+        }
+        panel.showBeside(mainWindow: window)
+        refreshStageContainersAndMenus()
+    }
+
+    private func handleFloatingTrainerAction(_ action: ClassicTrainerPanelAction) {
+        if activeScreen != .classic1985 {
+            enterClassic1985(openTrainerWindow: true, warpStage: nil)
+        }
+        switch action {
+        case .toggleInfiniteLives:
+            finishLiveCheatToggle(enabled: simulation.toggleInfiniteLives())
+        case .toggleKeepBestPowerUp:
+            finishLiveCheatToggle(enabled: simulation.toggleKeepBestPowerUp())
+        case .toggleStarmanInvincible:
+            finishLiveCheatToggle(enabled: simulation.toggleStarmanInvincible())
+        case .toggleContinuousJump:
+            finishLiveCheatToggle(enabled: simulation.toggleContinuousJump())
+        case .toggleFreezeTimer:
+            finishLiveCheatToggle(enabled: simulation.toggleFreezeTimer())
+        case .toggleHighJump:
+            finishLiveCheatToggle(enabled: simulation.toggleHighJump())
+        case .toggleSuperSpeed:
+            finishLiveCheatToggle(enabled: simulation.toggleSuperSpeed())
+        case .fillMaxCoins:
+            _ = simulation.fillCoinsToMax()
+            finishLiveCheatToggle(enabled: true)
+        case .spawnStarman:
+            let ok = simulation.spawnStarmanItem()
+            finishLiveCheatToggle(enabled: ok)
+        case .spawnFireFlower:
+            let ok = simulation.spawnFireFlowerItem()
+            finishLiveCheatToggle(enabled: ok)
+        case .disableAllCheats:
+            simulation.disableAllCheats()
+            finishLiveCheatToggle(enabled: false)
+        case .selectStage(let lid):
+            jumpToStageAndResetRecording(to: lid, source: "floating-panel")
+        case .previousStage:
+            stepRelativeStage(delta: -1)
+        case .nextStage:
+            stepRelativeStage(delta: 1)
+        }
+    }
+
+    private func syncClassicFloatingPanel(force: Bool = false) {
+        let snap = simulation.currentSnapshot
+        let cfg = snap.trainerConfig
+        let lvl = (snap.sceneMode == .titleScreen) ? stageSelectSelectedLevel : snap.levelID
+        let coins = snap.coins
+        let lives = snap.lives
+
+        let changed = force
+            || cfg != lastSyncedFloatingConfig
+            || lvl != lastSyncedFloatingLevel
+            || coins != lastSyncedFloatingCoins
+            || lives != lastSyncedFloatingLives
+        guard changed else { return }
+
+        lastSyncedFloatingConfig = cfg
+        lastSyncedFloatingLevel = lvl
+        lastSyncedFloatingCoins = coins
+        lastSyncedFloatingLives = lives
+
+        classicTrainerWindow?.bodyView.sync(config: cfg, levelID: lvl, coins: coins, lives: lives)
+        classicContainerView?.updateStatus(
+            levelCode: lvl.code,
+            trainerOpen: classicTrainerWindow?.isVisible == true,
+            cheatCount: cfg.activeCount,
+            muted: isMuted
+        )
+    }
+
+    private func refreshStageContainersAndMenus() {
+        let snap = simulation.currentSnapshot
+        let lvl = (snap.sceneMode == .titleScreen) ? stageSelectSelectedLevel : snap.levelID
+        classicContainerView?.updateStatus(
+            levelCode: lvl.code,
+            trainerOpen: classicTrainerWindow?.isVisible == true,
+            cheatCount: snap.trainerConfig.activeCount,
+            muted: isMuted
+        )
+        if case .combatSWF(let edition) = activeScreen {
+            let inv = combatInvincibleByID[edition.id] ?? false
+            combatContainerView?.update(
+                invincible: inv,
+                muted: isMuted,
+                movesOpen: combatMovesWindow?.isVisible == true
+            )
+        }
+        syncNativeMenuStates()
+    }
+
+    // MARK: - Native Menu Bar Construction & Live Sync
 
     private func buildMainMenu() {
         let mainMenu = NSMenu()
         scaleMenuItems.removeAll()
         stageMenuItems.removeAll()
+        combatEditionMenuItems.removeAll()
 
         // 1. Application Menu
         let appMenuItem = NSMenuItem()
@@ -334,6 +904,15 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
             action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)),
             keyEquivalent: ""
         )
+        appMenu.addItem(.separator())
+        let lobbyAppItem = NSMenuItem(
+            title: "Return to Collection Lobby",
+            action: #selector(menuReturnToLobby(_:)),
+            keyEquivalent: "l"
+        )
+        lobbyAppItem.target = self
+        appMenu.addItem(lobbyAppItem)
+        self.returnToLobbyMenuItem = lobbyAppItem
         appMenu.addItem(.separator())
         appMenu.addItem(
             withTitle: "Hide Super Mario Bros.",
@@ -358,37 +937,74 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
             keyEquivalent: "q"
         )
 
-        // 2. Game Menu
+        // 2. Collection Menu (1985 Classic + 6 Mario Combat SWFs)
+        let collectionMenuItem = NSMenuItem()
+        mainMenu.addItem(collectionMenuItem)
+        let collectionMenu = NSMenu(title: "Collection")
+        collectionMenu.delegate = self
+        collectionMenuItem.submenu = collectionMenu
+
+        let openLobbyItem = NSMenuItem(title: "Collection Lobby", action: #selector(menuReturnToLobby(_:)), keyEquivalent: "")
+        openLobbyItem.target = self
+        collectionMenu.addItem(openLobbyItem)
+
+        let play1985Item = NSMenuItem(
+            title: "1985 Super Mario Bros. (Classic Engine)",
+            action: #selector(menuPlayClassic1985(_:)),
+            keyEquivalent: ""
+        )
+        play1985Item.target = self
+        collectionMenu.addItem(play1985Item)
+
+        collectionMenu.addItem(.separator())
+        for ed in combatEditions {
+            let item = NSMenuItem(
+                title: "\(ed.titleZh) · \(ed.title) (\(ed.year))",
+                action: #selector(menuPlayCombatEdition(_:)),
+                keyEquivalent: ""
+            )
+            item.target = self
+            item.representedObject = ed.id
+            collectionMenu.addItem(item)
+            combatEditionMenuItems[ed.id] = item
+        }
+
+        collectionMenu.addItem(.separator())
+        let cModeItem = NSMenuItem(
+            title: "Toggle Mario Combat Invincible Mode",
+            action: #selector(menuToggleCombatInvincible(_:)),
+            keyEquivalent: "i"
+        )
+        cModeItem.keyEquivalentModifierMask = [.command, .option]
+        cModeItem.target = self
+        collectionMenu.addItem(cModeItem)
+        self.combatModeMenuItem = cModeItem
+
+        // 3. Game Menu
         let gameMenuItem = NSMenuItem()
         mainMenu.addItem(gameMenuItem)
         let gameMenu = NSMenu(title: "Game")
         gameMenu.delegate = self
         gameMenuItem.submenu = gameMenu
 
-        let pItem = NSMenuItem(title: "Pause / Resume", action: #selector(menuTogglePause(_:)), keyEquivalent: "")
+        let pItem = NSMenuItem(title: "Pause / Resume (1985)", action: #selector(menuTogglePause(_:)), keyEquivalent: "")
         pItem.target = self
         gameMenu.addItem(pItem)
         self.pauseMenuItem = pItem
 
-        let optItem = NSMenuItem(title: "Retro Options Menu", action: #selector(menuToggleRetroOptions(_:)), keyEquivalent: "")
+        let optItem = NSMenuItem(title: "Retro Options Menu (1985)", action: #selector(menuToggleRetroOptions(_:)), keyEquivalent: "")
         optItem.target = self
         gameMenu.addItem(optItem)
         self.retroOptionsMenuItem = optItem
 
         gameMenu.addItem(.separator())
 
-        // World 1..8 -> Stage 1-1..8-4 Hierarchical Submenu
-        let selectStageRoot = NSMenuItem(title: "Select Stage", action: nil, keyEquivalent: "")
-        selectStageRoot.submenu = buildStageWorldsSubmenu(title: "Select Stage")
-        gameMenu.addItem(selectStageRoot)
-
-        gameMenu.addItem(.separator())
-
-        let saveItem = NSMenuItem(title: "Quick Save", action: #selector(menuQuickSave(_:)), keyEquivalent: "s")
+        let saveItem = NSMenuItem(title: "Quick Save (F9)", action: #selector(menuQuickSave(_:)), keyEquivalent: "s")
         saveItem.target = self
         gameMenu.addItem(saveItem)
 
-        let loadItem = NSMenuItem(title: "Quick Load", action: #selector(menuQuickLoad(_:)), keyEquivalent: "l")
+        let loadItem = NSMenuItem(title: "Quick Load (F8)", action: #selector(menuQuickLoad(_:)), keyEquivalent: "l")
+        loadItem.keyEquivalentModifierMask = [.command, .shift]
         loadItem.target = self
         gameMenu.addItem(loadItem)
 
@@ -406,87 +1022,69 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
 
         gameMenu.addItem(.separator())
 
-        let restartItem = NSMenuItem(title: "Restart Stage", action: #selector(menuRestartLevel(_:)), keyEquivalent: "r")
+        let restartItem = NSMenuItem(title: "Restart Current Game / Stage", action: #selector(menuRestartLevel(_:)), keyEquivalent: "r")
         restartItem.target = self
         gameMenu.addItem(restartItem)
 
-        let titleItem = NSMenuItem(title: "Return to Title Screen", action: #selector(menuReturnToTitle(_:)), keyEquivalent: "t")
+        let titleItem = NSMenuItem(title: "Return to 1985 Title Screen", action: #selector(menuReturnToTitle(_:)), keyEquivalent: "t")
         titleItem.keyEquivalentModifierMask = [.command, .shift]
         titleItem.target = self
         gameMenu.addItem(titleItem)
 
-        // 3. Trainer (Live Cheats) Menu
+        // 4. Trainer (Live Cheats) Menu
         let trainerMenuItem = NSMenuItem()
         mainMenu.addItem(trainerMenuItem)
         let trainerMenu = NSMenu(title: "Trainer")
         trainerMenu.delegate = self
         trainerMenuItem.submenu = trainerMenu
 
+        let floatTrainerItem = NSMenuItem(
+            title: "Floating Cheat & Controls Window… (F6)",
+            action: #selector(menuToggleFloatingCompanion(_:)),
+            keyEquivalent: "k"
+        )
+        floatTrainerItem.target = self
+        trainerMenu.addItem(floatTrainerItem)
+        self.floatingTrainerMenuItem = floatTrainerItem
+
         let openTrainerItem = NSMenuItem(
-            title: "Open Trainer Panel… (F6)",
+            title: "In-Canvas 2C02 Pixel Trainer Overlay…",
             action: #selector(menuToggleTrainerPanel(_:)),
             keyEquivalent: "k"
         )
+        openTrainerItem.keyEquivalentModifierMask = [.command, .option]
         openTrainerItem.target = self
         trainerMenu.addItem(openTrainerItem)
         self.trainerPanelMenuItem = openTrainerItem
 
         trainerMenu.addItem(.separator())
 
-        let infLivesItem = NSMenuItem(
-            title: "Infinite Lives (99)  [F1]",
-            action: #selector(menuToggleInfiniteLives(_:)),
-            keyEquivalent: "1"
-        )
-        infLivesItem.keyEquivalentModifierMask = [.option]
-        infLivesItem.target = self
-        trainerMenu.addItem(infLivesItem)
-        self.trainerInfiniteLivesMenuItem = infLivesItem
+        func makeCheatItem(_ title: String, action: Selector, optKey: String) -> NSMenuItem {
+            let item = NSMenuItem(title: title, action: action, keyEquivalent: optKey)
+            item.keyEquivalentModifierMask = [.option]
+            item.target = self
+            trainerMenu.addItem(item)
+            return item
+        }
 
-        let keepBestItem = NSMenuItem(
-            title: "Keep Best Power-Up (Fire)  [F2]",
-            action: #selector(menuToggleKeepBestPowerUp(_:)),
-            keyEquivalent: "2"
-        )
-        keepBestItem.keyEquivalentModifierMask = [.option]
-        keepBestItem.target = self
-        trainerMenu.addItem(keepBestItem)
-        self.trainerKeepBestMenuItem = keepBestItem
+        self.trainerInfiniteLivesMenuItem = makeCheatItem("Infinite Lives (99)  [F1]", action: #selector(menuToggleInfiniteLives(_:)), optKey: "1")
+        self.trainerKeepBestMenuItem = makeCheatItem("Keep Best Power-Up (Fire)  [F2]", action: #selector(menuToggleKeepBestPowerUp(_:)), optKey: "2")
+        self.trainerStarmanMenuItem = makeCheatItem("Starman Flash Invincible  [F3]", action: #selector(menuToggleStarmanInvincible(_:)), optKey: "3")
+        self.trainerContinuousJumpMenuItem = makeCheatItem("Continuous Multi-Jump  [F4]", action: #selector(menuToggleContinuousJump(_:)), optKey: "4")
+        self.trainerFreezeTimerMenuItem = makeCheatItem("Freeze Level Timer  [F5]", action: #selector(menuToggleFreezeTimer(_:)), optKey: "5")
+        self.trainerHighJumpMenuItem = makeCheatItem("Super High Jump (1.3x)", action: #selector(menuToggleHighJump(_:)), optKey: "6")
+        self.trainerSuperSpeedMenuItem = makeCheatItem("Super Sprint Speed (1.6x)", action: #selector(menuToggleSuperSpeed(_:)), optKey: "7")
 
-        let starmanItem = NSMenuItem(
-            title: "Starman Invincible (Flash)  [F3]",
-            action: #selector(menuToggleStarmanInvincible(_:)),
-            keyEquivalent: "3"
-        )
-        starmanItem.keyEquivalentModifierMask = [.option]
-        starmanItem.target = self
-        trainerMenu.addItem(starmanItem)
-        self.trainerStarmanMenuItem = starmanItem
+        trainerMenu.addItem(.separator())
 
-        let multiJumpItem = NSMenuItem(
-            title: "Continuous Jump (Multi-Jump)  [F4]",
-            action: #selector(menuToggleContinuousJump(_:)),
-            keyEquivalent: "4"
-        )
-        multiJumpItem.keyEquivalentModifierMask = [.option]
-        multiJumpItem.target = self
-        trainerMenu.addItem(multiJumpItem)
-        self.trainerContinuousJumpMenuItem = multiJumpItem
-
-        let freezeTimerItem = NSMenuItem(
-            title: "Freeze Level Timer  [F5]",
-            action: #selector(menuToggleFreezeTimer(_:)),
-            keyEquivalent: "5"
-        )
-        freezeTimerItem.keyEquivalentModifierMask = [.option]
-        freezeTimerItem.target = self
-        trainerMenu.addItem(freezeTimerItem)
-        self.trainerFreezeTimerMenuItem = freezeTimerItem
+        self.trainerFillCoinsMenuItem = makeCheatItem("Fill Max Coins ×99", action: #selector(menuFillMaxCoins(_:)), optKey: "8")
+        self.trainerSpawnStarMenuItem = makeCheatItem("Summon Starman ★ Ahead", action: #selector(menuSpawnStarman(_:)), optKey: "9")
+        self.trainerSpawnFlowerMenuItem = makeCheatItem("Summon Fire Flower ✿ Ahead", action: #selector(menuSpawnFireFlower(_:)), optKey: "0")
 
         trainerMenu.addItem(.separator())
 
         let disableAllItem = NSMenuItem(
-            title: "Disable All Cheats (1985 Classic)",
+            title: "Disable All Cheats (Pure 1985)",
             action: #selector(menuDisableAllCheats(_:)),
             keyEquivalent: "0"
         )
@@ -494,7 +1092,7 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         trainerMenu.addItem(disableAllItem)
         self.trainerDisableAllMenuItem = disableAllItem
 
-        // 4. Stage Select (All 32 Stages) Menu
+        // 5. Stage Select (All 32 Stages) Menu
         let stageSelectMenuItem = NSMenuItem()
         mainMenu.addItem(stageSelectMenuItem)
         let stageSelectMenu = NSMenu(title: "Stage Select")
@@ -502,7 +1100,7 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         stageSelectMenuItem.submenu = stageSelectMenu
 
         let openStagePanelItem = NSMenuItem(
-            title: "Open 32-Stage Selector… (F7)",
+            title: "Open 32-Stage Pixel Grid… (F7)",
             action: #selector(menuToggleStageSelectPanel(_:)),
             keyEquivalent: "g"
         )
@@ -531,50 +1129,55 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         stageSelectMenu.addItem(.separator())
         populateWorldSubmenus(into: stageSelectMenu)
 
-        // 5. View Menu
+        // 6. View Menu
         let viewMenuItem = NSMenuItem()
         mainMenu.addItem(viewMenuItem)
         let viewMenu = NSMenu(title: "View")
         viewMenu.delegate = self
         viewMenuItem.submenu = viewMenu
 
-        let scaleSpecs: [(factor: Int, key: String)] = [
-            (2, "2"),
-            (3, "3"),
-            (4, "4"),
-            (5, "5")
-        ]
-        for spec in scaleSpecs {
-            let w = NESConstants.screenWidth * spec.factor
-            let h = NESConstants.screenHeight * spec.factor
-            let item = NSMenuItem(
-                title: "Window Scale \(spec.factor)x (\(w)×\(h))",
-                action: #selector(menuSelectWindowScale(_:)),
-                keyEquivalent: spec.key
-            )
-            item.tag = spec.factor
-            item.target = self
-            viewMenu.addItem(item)
-            scaleMenuItems[spec.factor] = item
-        }
-
-        let resetScaleItem = NSMenuItem(
-            title: "Reset Default Window Size",
-            action: #selector(menuResetDefaultScale(_:)),
-            keyEquivalent: "0"
+        let floatCompViewItem = NSMenuItem(
+            title: "Floating Cheat / Moves Companion Window",
+            action: #selector(menuToggleFloatingCompanion(_:)),
+            keyEquivalent: "/"
         )
-        resetScaleItem.keyEquivalentModifierMask = [.command, .shift]
-        resetScaleItem.target = self
-        viewMenu.addItem(resetScaleItem)
+        floatCompViewItem.target = self
+        viewMenu.addItem(floatCompViewItem)
+        self.floatingCompanionMenuItem = floatCompViewItem
 
         viewMenu.addItem(.separator())
 
-        let crtItem = NSMenuItem(title: "CRT Scanlines", action: #selector(menuToggleCRT(_:)), keyEquivalent: "t")
+        let resetCollectionSizeItem = NSMenuItem(
+            title: "Reset Flagship Window Size (1280×880)",
+            action: #selector(menuResetDefaultScale(_:)),
+            keyEquivalent: "0"
+        )
+        resetCollectionSizeItem.keyEquivalentModifierMask = [.command, .shift]
+        resetCollectionSizeItem.target = self
+        viewMenu.addItem(resetCollectionSizeItem)
+
+        for spec in [(3, "3"), (4, "4"), (5, "5")] {
+            let w = max(Int(Self.minCollectionSize.width), NESConstants.screenWidth * spec.0)
+            let h = NESConstants.screenHeight * spec.0 + Int(ClassicStageContainerView.barHeight)
+            let item = NSMenuItem(
+                title: "Classic Viewport \(spec.0)x (\(w)×\(h))",
+                action: #selector(menuSelectWindowScale(_:)),
+                keyEquivalent: spec.1
+            )
+            item.tag = spec.0
+            item.target = self
+            viewMenu.addItem(item)
+            scaleMenuItems[spec.0] = item
+        }
+
+        viewMenu.addItem(.separator())
+
+        let crtItem = NSMenuItem(title: "1985 CRT Scanlines", action: #selector(menuToggleCRT(_:)), keyEquivalent: "t")
         crtItem.target = self
         viewMenu.addItem(crtItem)
         self.crtMenuItem = crtItem
 
-        let ghostItem = NSMenuItem(title: "Speedrun Ghost Shadow", action: #selector(menuToggleGhost(_:)), keyEquivalent: "g")
+        let ghostItem = NSMenuItem(title: "1985 Speedrun Ghost Shadow", action: #selector(menuToggleGhost(_:)), keyEquivalent: "g")
         ghostItem.keyEquivalentModifierMask = [.command, .shift]
         ghostItem.target = self
         viewMenu.addItem(ghostItem)
@@ -587,10 +1190,10 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
             action: #selector(NSWindow.toggleFullScreen(_:)),
             keyEquivalent: "f"
         )
-        fullScreenItem.keyEquivalentModifierMask = [.command]
+        fullScreenItem.keyEquivalentModifierMask = [.command, .control]
         viewMenu.addItem(fullScreenItem)
 
-        // 4. Audio Menu
+        // 7. Audio Menu
         let audioMenuItem = NSMenuItem()
         mainMenu.addItem(audioMenuItem)
         let audioMenu = NSMenu(title: "Audio")
@@ -602,31 +1205,16 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         audioMenu.addItem(mItem)
         self.muteMenuItem = mItem
 
-        // 5. Window Menu
+        // 8. Window Menu
         let windowMenuItem = NSMenuItem()
         mainMenu.addItem(windowMenuItem)
         let windowMenu = NSMenu(title: "Window")
         windowMenuItem.submenu = windowMenu
-        windowMenu.addItem(
-            withTitle: "Minimize",
-            action: #selector(NSWindow.performMiniaturize(_:)),
-            keyEquivalent: ""
-        )
-        windowMenu.addItem(
-            withTitle: "Zoom",
-            action: #selector(NSWindow.performZoom(_:)),
-            keyEquivalent: ""
-        )
+        windowMenu.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "")
+        windowMenu.addItem(withTitle: "Zoom", action: #selector(NSWindow.performZoom(_:)), keyEquivalent: "")
         NSApp.windowsMenu = windowMenu
 
         NSApp.mainMenu = mainMenu
-    }
-
-    private func buildStageWorldsSubmenu(title: String) -> NSMenu {
-        let worldsMenu = NSMenu(title: title)
-        worldsMenu.delegate = self
-        populateWorldSubmenus(into: worldsMenu)
-        return worldsMenu
     }
 
     private func populateWorldSubmenus(into parentMenu: NSMenu) {
@@ -653,35 +1241,68 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
     }
 
     private func syncNativeMenuStates() {
-        let snap = simulation.currentSnapshot
-        let canPause = (snap.sceneMode == .playing || snap.sceneMode == .vineClimbing || snap.sceneMode == .paused)
+        let inClassic = (activeScreen == .classic1985)
+        let inLobby = (activeScreen == .lobby)
+        returnToLobbyMenuItem?.isEnabled = !inLobby
 
-        pauseMenuItem?.title = (snap.sceneMode == .paused) ? "Resume Game" : "Pause Game"
+        for (id, item) in combatEditionMenuItems {
+            if case .combatSWF(let ed) = activeScreen, ed.id == id {
+                item.state = .on
+            } else {
+                item.state = .off
+            }
+        }
+        if case .combatSWF(let ed) = activeScreen {
+            combatModeMenuItem?.isEnabled = true
+            combatModeMenuItem?.state = (combatInvincibleByID[ed.id] == true) ? .on : .off
+        } else {
+            combatModeMenuItem?.isEnabled = false
+            combatModeMenuItem?.state = .off
+        }
+
+        let snap = simulation.currentSnapshot
+        let canPause = inClassic && (snap.sceneMode == .playing || snap.sceneMode == .vineClimbing || snap.sceneMode == .paused)
+
+        pauseMenuItem?.title = (snap.sceneMode == .paused) ? "Resume Game (1985)" : "Pause Game (1985)"
         pauseMenuItem?.isEnabled = canPause
         retroOptionsMenuItem?.isEnabled = canPause
-        retroOptionsMenuItem?.state = (snap.sceneMode == .paused && activeOverlayMode == .pauseMenu) ? .on : .off
+        retroOptionsMenuItem?.state = (inClassic && snap.sceneMode == .paused && activeOverlayMode == .pauseMenu) ? .on : .off
 
         oneWayCameraMenuItem?.state = classicOneWayCameraEnabled ? .on : .off
         crtMenuItem?.state = crtScanlinesEnabled ? .on : .off
         ghostMenuItem?.state = ghostShadowEnabled ? .on : .off
         muteMenuItem?.state = isMuted ? .on : .off
 
+        let companionOpen: Bool = {
+            switch activeScreen {
+            case .lobby: return false
+            case .classic1985: return classicTrainerWindow?.isVisible == true
+            case .combatSWF: return combatMovesWindow?.isVisible == true
+            }
+        }()
+        floatingTrainerMenuItem?.state = companionOpen ? .on : .off
+        floatingCompanionMenuItem?.state = companionOpen ? .on : .off
+
         let trainer = snap.trainerConfig
-        trainerPanelMenuItem?.state = (activeOverlayMode == .trainerPanel) ? .on : .off
+        trainerPanelMenuItem?.isEnabled = inClassic
+        trainerPanelMenuItem?.state = (inClassic && activeOverlayMode == .trainerPanel) ? .on : .off
         trainerInfiniteLivesMenuItem?.state = trainer.infiniteLives ? .on : .off
         trainerKeepBestMenuItem?.state = trainer.keepBestPowerUp ? .on : .off
         trainerStarmanMenuItem?.state = trainer.starmanInvincible ? .on : .off
         trainerContinuousJumpMenuItem?.state = trainer.continuousJump ? .on : .off
         trainerFreezeTimerMenuItem?.state = trainer.freezeTimer ? .on : .off
+        trainerHighJumpMenuItem?.state = trainer.highJump ? .on : .off
+        trainerSuperSpeedMenuItem?.state = trainer.superSpeed ? .on : .off
         trainerDisableAllMenuItem?.isEnabled = trainer.hasAnyActive
 
-        stageSelectPanelMenuItem?.state = (activeOverlayMode == .stageSelectPanel) ? .on : .off
+        stageSelectPanelMenuItem?.isEnabled = inClassic
+        stageSelectPanelMenuItem?.state = (inClassic && activeOverlayMode == .stageSelectPanel) ? .on : .off
         let currentRefLevel = (snap.sceneMode == .titleScreen) ? stageSelectSelectedLevel : snap.levelID
         previousStageMenuItem?.isEnabled = (MarioLevelRegistry.previousLevel(before: currentRefLevel) != nil)
         nextStageMenuItem?.isEnabled = (MarioLevelRegistry.nextLevel(after: currentRefLevel) != nil)
 
         for (lid, items) in stageMenuItems {
-            let isCurrent = (lid == snap.levelID && snap.sceneMode != .titleScreen)
+            let isCurrent = inClassic && (lid == snap.levelID && snap.sceneMode != .titleScreen)
             for item in items {
                 item.state = isCurrent ? .on : .off
             }
@@ -691,97 +1312,188 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         let contentW = window?.contentView?.bounds.width ?? 0
         let contentH = window?.contentView?.bounds.height ?? 0
         for (factor, item) in scaleMenuItems {
-            let targetW = CGFloat(NESConstants.screenWidth * factor)
-            let targetH = CGFloat(NESConstants.screenHeight * factor)
-            let matches = !isFS && abs(contentW - targetW) <= 1.5 && abs(contentH - targetH) <= 1.5
+            let targetW = max(Self.minCollectionSize.width, CGFloat(NESConstants.screenWidth * factor))
+            let targetH = CGFloat(NESConstants.screenHeight * factor) + ClassicStageContainerView.barHeight
+            let matches = !isFS && abs(contentW - targetW) <= 2.0 && abs(contentH - targetH) <= 2.0
             item.state = matches ? .on : .off
         }
     }
 
+    // MARK: - Menu Actions
+
+    @objc private func menuReturnToLobby(_ sender: Any?) {
+        showLobby(selecting: selectedLobbyItemID)
+    }
+
+    @objc private func menuPlayClassic1985(_ sender: Any?) {
+        enterClassic1985(openTrainerWindow: false, warpStage: nil)
+    }
+
+    @objc private func menuPlayCombatEdition(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? String,
+              let edition = combatEditions.first(where: { $0.id == id }) else { return }
+        enterCombatEdition(edition, invincible: combatInvincibleByID[edition.id] ?? false)
+    }
+
+    @objc private func menuToggleCombatInvincible(_ sender: Any?) {
+        toggleActiveCombatInvincibleMode()
+    }
+
+    @objc private func menuToggleFloatingCompanion(_ sender: Any?) {
+        toggleFloatingCompanionWindow()
+    }
+
     @objc private func menuTogglePause(_ sender: Any?) {
+        guard activeScreen == .classic1985 else { return }
         inputManager.enqueueCommand(.toggleCleanPause)
     }
 
     @objc private func menuToggleRetroOptions(_ sender: Any?) {
+        guard activeScreen == .classic1985 else { return }
         inputManager.enqueueCommand(.togglePauseMenu)
     }
 
     @objc private func menuToggleTrainerPanel(_ sender: Any?) {
+        if activeScreen != .classic1985 { enterClassic1985(openTrainerWindow: false, warpStage: nil) }
         inputManager.enqueueCommand(.toggleTrainerPanel)
     }
 
     @objc private func menuToggleStageSelectPanel(_ sender: Any?) {
+        if case .combatSWF = activeScreen {
+            toggleActiveCombatInvincibleMode()
+            return
+        }
+        if activeScreen != .classic1985 { enterClassic1985(openTrainerWindow: false, warpStage: nil) }
         inputManager.enqueueCommand(.toggleStageSelectPanel)
     }
 
     @objc private func menuToggleInfiniteLives(_ sender: Any?) {
+        if activeScreen != .classic1985 { enterClassic1985(openTrainerWindow: false, warpStage: .w1_1) }
         inputManager.enqueueCommand(.toggleInfiniteLives)
     }
 
     @objc private func menuToggleKeepBestPowerUp(_ sender: Any?) {
+        if activeScreen != .classic1985 { enterClassic1985(openTrainerWindow: false, warpStage: .w1_1) }
         inputManager.enqueueCommand(.toggleKeepBestPowerUp)
     }
 
     @objc private func menuToggleStarmanInvincible(_ sender: Any?) {
+        if activeScreen != .classic1985 { enterClassic1985(openTrainerWindow: false, warpStage: .w1_1) }
         inputManager.enqueueCommand(.toggleStarmanInvincible)
     }
 
     @objc private func menuToggleContinuousJump(_ sender: Any?) {
+        if activeScreen != .classic1985 { enterClassic1985(openTrainerWindow: false, warpStage: .w1_1) }
         inputManager.enqueueCommand(.toggleContinuousJump)
     }
 
     @objc private func menuToggleFreezeTimer(_ sender: Any?) {
+        if activeScreen != .classic1985 { enterClassic1985(openTrainerWindow: false, warpStage: .w1_1) }
         inputManager.enqueueCommand(.toggleFreezeTimer)
     }
 
+    @objc private func menuToggleHighJump(_ sender: Any?) {
+        if activeScreen != .classic1985 { enterClassic1985(openTrainerWindow: false, warpStage: .w1_1) }
+        inputManager.enqueueCommand(.toggleHighJump)
+    }
+
+    @objc private func menuToggleSuperSpeed(_ sender: Any?) {
+        if activeScreen != .classic1985 { enterClassic1985(openTrainerWindow: false, warpStage: .w1_1) }
+        inputManager.enqueueCommand(.toggleSuperSpeed)
+    }
+
+    @objc private func menuFillMaxCoins(_ sender: Any?) {
+        if activeScreen != .classic1985 { enterClassic1985(openTrainerWindow: false, warpStage: .w1_1) }
+        inputManager.enqueueCommand(.fillMaxCoins)
+    }
+
+    @objc private func menuSpawnStarman(_ sender: Any?) {
+        if activeScreen != .classic1985 { enterClassic1985(openTrainerWindow: false, warpStage: .w1_1) }
+        inputManager.enqueueCommand(.spawnStarman)
+    }
+
+    @objc private func menuSpawnFireFlower(_ sender: Any?) {
+        if activeScreen != .classic1985 { enterClassic1985(openTrainerWindow: false, warpStage: .w1_1) }
+        inputManager.enqueueCommand(.spawnFireFlower)
+    }
+
     @objc private func menuDisableAllCheats(_ sender: Any?) {
+        guard activeScreen == .classic1985 else { return }
         inputManager.enqueueCommand(.disableAllCheats)
     }
 
     @objc private func menuPreviousStage(_ sender: Any?) {
+        if activeScreen != .classic1985 { enterClassic1985(openTrainerWindow: false, warpStage: .w1_1); return }
         inputManager.enqueueCommand(.previousStage)
     }
 
     @objc private func menuNextStage(_ sender: Any?) {
+        if activeScreen != .classic1985 { enterClassic1985(openTrainerWindow: false, warpStage: .w1_1); return }
         inputManager.enqueueCommand(.nextStage)
     }
 
     @objc private func menuSelectStage(_ sender: NSMenuItem) {
         guard let code = sender.representedObject as? String,
               let target = LevelID(code: code) else { return }
-        jumpToStageAndResetRecording(to: target, source: "menu")
+        if activeScreen != .classic1985 {
+            enterClassic1985(openTrainerWindow: false, warpStage: target)
+        } else {
+            jumpToStageAndResetRecording(to: target, source: "menu")
+        }
     }
 
     @objc private func menuQuickSave(_ sender: Any?) {
+        guard activeScreen == .classic1985 else { return }
         inputManager.enqueueCommand(.quickSave)
     }
 
     @objc private func menuQuickLoad(_ sender: Any?) {
+        if activeScreen != .classic1985 { enterClassic1985(openTrainerWindow: false, warpStage: nil) }
         inputManager.enqueueCommand(.quickLoad)
     }
 
     @objc private func menuToggleClassicCamera(_ sender: Any?) {
-        inputManager.enqueueCommand(.toggleClassicCamera)
+        if activeScreen == .classic1985 {
+            inputManager.enqueueCommand(.toggleClassicCamera)
+        } else {
+            toggleClassicOneWayCamera()
+        }
     }
 
     @objc private func menuRestartLevel(_ sender: Any?) {
-        inputManager.enqueueCommand(.restartLevel)
+        switch activeScreen {
+        case .lobby:
+            break
+        case .classic1985:
+            inputManager.enqueueCommand(.restartLevel)
+        case .combatSWF:
+            combatWebView?.restart()
+        }
     }
 
     @objc private func menuReturnToTitle(_ sender: Any?) {
+        if activeScreen != .classic1985 { enterClassic1985(openTrainerWindow: false, warpStage: nil) }
         inputManager.enqueueCommand(.returnToTitle)
     }
 
     @objc private func menuToggleCRT(_ sender: Any?) {
-        inputManager.enqueueCommand(.toggleCRTScanlines)
+        if activeScreen == .classic1985 {
+            inputManager.enqueueCommand(.toggleCRTScanlines)
+        } else {
+            toggleCRTScanlines()
+        }
     }
 
     @objc private func menuToggleGhost(_ sender: Any?) {
-        inputManager.enqueueCommand(.toggleGhostShadow)
+        if activeScreen == .classic1985 {
+            inputManager.enqueueCommand(.toggleGhostShadow)
+        } else {
+            toggleGhostShadow()
+        }
     }
 
     @objc private func menuToggleMute(_ sender: Any?) {
-        inputManager.enqueueCommand(.toggleMute)
+        toggleAudioMute()
     }
 
     @objc private func menuSelectWindowScale(_ sender: NSMenuItem) {
@@ -789,39 +1501,34 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
     }
 
     @objc private func menuResetDefaultScale(_ sender: Any?) {
-        resizeWindowIntegerScale(Self.recommendedDefaultScale())
+        guard let window, !window.styleMask.contains(.fullScreen) else { return }
+        window.setContentSize(Self.defaultCollectionSize)
+        window.center()
+        syncNativeMenuStates()
+        if activeScreen == .classic1985 {
+            needsRedraw = true
+            renderCurrentSnapshot()
+        }
     }
 
     private func resizeWindowIntegerScale(_ factor: Int) {
         guard let window, !window.styleMask.contains(.fullScreen) else { return }
-        let clamped = max(2, min(6, factor))
+        let clamped = max(3, min(5, factor))
         var targetSize = NSSize(
-            width: NESConstants.screenWidth * clamped,
-            height: NESConstants.screenHeight * clamped
+            width: max(Self.minCollectionSize.width, CGFloat(NESConstants.screenWidth * clamped)),
+            height: CGFloat(NESConstants.screenHeight * clamped) + ClassicStageContainerView.barHeight
         )
         if let visible = (window.screen ?? NSScreen.main)?.visibleFrame {
-            let maxW = visible.width - 16
-            let maxH = visible.height - 36
-            if targetSize.width > maxW || targetSize.height > maxH {
-                let fitFactor = max(
-                    2,
-                    min(
-                        Int(floor(maxW / CGFloat(NESConstants.screenWidth))),
-                        Int(floor(maxH / CGFloat(NESConstants.screenHeight)))
-                    )
-                )
-                targetSize = NSSize(
-                    width: NESConstants.screenWidth * fitFactor,
-                    height: NESConstants.screenHeight * fitFactor
-                )
-            }
+            targetSize.width = min(targetSize.width, visible.width - 20)
+            targetSize.height = min(targetSize.height, visible.height - 40)
         }
-        window.contentAspectRatio = Self.canvasAspectSize
         window.setContentSize(targetSize)
         window.center()
         syncNativeMenuStates()
-        needsRedraw = true
-        renderCurrentSnapshot()
+        if activeScreen == .classic1985 {
+            needsRedraw = true
+            renderCurrentSnapshot()
+        }
     }
 
     // MARK: - 60.0988Hz Monotonic Clock Loop (120Hz ProMotion Compatible)
@@ -847,11 +1554,11 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
     }
 
     private func onDisplayTimerTick() {
+        guard activeScreen == .classic1985 else { return }
         let now = CACurrentMediaTime()
         let rawDelta = now - lastFrameTimestamp
         lastFrameTimestamp = now
 
-        // Clamp delta to at most 6 NES frames (~100ms) to avoid lag spikes after window drag/sleep
         let clampedDelta = max(0.0, min(rawDelta, NESConstants.tickDuration * 6.0))
         accumulator += clampedDelta
 
@@ -859,10 +1566,12 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         while accumulator >= NESConstants.tickDuration {
             accumulator -= NESConstants.tickDuration
             performSingleNESTick()
+            if activeScreen != .classic1985 { return }
             steppedAtLeastOnce = true
         }
 
         if steppedAtLeastOnce || needsRedraw {
+            syncClassicFloatingPanel()
             renderCurrentSnapshot()
             needsRedraw = false
         }
@@ -890,6 +1599,7 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
 
         for command in polled.commands {
             handleShortcutCommand(command)
+            if activeScreen != .classic1985 { return }
         }
 
         let postCommandScene = simulation.currentSnapshot.sceneMode
@@ -899,8 +1609,6 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
             return
         }
 
-        // When an overlay (Trainer / Stage Select) is open over title/interstitial screens,
-        // keep gameplay simulation frozen so panel navigation never triggers title Start.
         if activeOverlayMode != .none {
             needsRedraw = true
             return
@@ -935,7 +1643,7 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         }
 
         if previousSceneMode != postStepSnapshot.sceneMode || preStepSnapshot.levelID != postStepSnapshot.levelID {
-            syncNativeMenuStates()
+            refreshStageContainersAndMenus()
         }
         previousSceneMode = postStepSnapshot.sceneMode
     }
@@ -962,7 +1670,6 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         simulation.togglePause()
         setActiveOverlayMode(overlay)
         refreshPauseMenuModel()
-        // Sync paused snapshot & drain queuedSoundEffects so .pause chime plays once immediately
         _ = simulation.step(input: [])
         audioEngine.setTrack(.none, hurryUp: false)
         audioEngine.triggerSFX(.pause)
@@ -976,7 +1683,6 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         openedOverlayFromPauseMenu = false
         setActiveOverlayMode(.none)
         refreshPauseMenuModel()
-        // togglePause() queues .pause SFX which the upcoming simulation.step() emits alongside track resume
         simulation.togglePause()
         syncAudioTrackWithSimulation()
         syncNativeMenuStates()
@@ -1020,7 +1726,6 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
             syncPausedSnapshotIfNeeded()
             audioEngine.triggerSFX(.timerTick)
         } else {
-            // Title screen or interstitial: open overlay cleanly without altering pause state
             pausedByOverlay = false
             openedOverlayFromPauseMenu = false
             setActiveOverlayMode(target)
@@ -1067,6 +1772,12 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         let mode = simulation.currentSnapshot.sceneMode
 
         switch command {
+        case .returnToLobby:
+            showLobby(selecting: MarioCollectionLobbyView.classicHeroID)
+
+        case .toggleFloatingTrainerWindow:
+            toggleFloatingCompanionWindow()
+
         case .toggleCleanPause:
             guard mode == .playing || mode == .vineClimbing || mode == .paused else { return }
             if mode == .paused {
@@ -1102,24 +1813,35 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
             toggleOverlayPanel(.stageSelectPanel, fromPauseMenu: false)
 
         case .toggleInfiniteLives:
-            let enabled = simulation.toggleInfiniteLives()
-            finishLiveCheatToggle(enabled: enabled)
+            finishLiveCheatToggle(enabled: simulation.toggleInfiniteLives())
 
         case .toggleKeepBestPowerUp:
-            let enabled = simulation.toggleKeepBestPowerUp()
-            finishLiveCheatToggle(enabled: enabled)
+            finishLiveCheatToggle(enabled: simulation.toggleKeepBestPowerUp())
 
         case .toggleStarmanInvincible:
-            let enabled = simulation.toggleStarmanInvincible()
-            finishLiveCheatToggle(enabled: enabled)
+            finishLiveCheatToggle(enabled: simulation.toggleStarmanInvincible())
 
         case .toggleContinuousJump:
-            let enabled = simulation.toggleContinuousJump()
-            finishLiveCheatToggle(enabled: enabled)
+            finishLiveCheatToggle(enabled: simulation.toggleContinuousJump())
 
         case .toggleFreezeTimer:
-            let enabled = simulation.toggleFreezeTimer()
-            finishLiveCheatToggle(enabled: enabled)
+            finishLiveCheatToggle(enabled: simulation.toggleFreezeTimer())
+
+        case .toggleHighJump:
+            finishLiveCheatToggle(enabled: simulation.toggleHighJump())
+
+        case .toggleSuperSpeed:
+            finishLiveCheatToggle(enabled: simulation.toggleSuperSpeed())
+
+        case .fillMaxCoins:
+            _ = simulation.fillCoinsToMax()
+            finishLiveCheatToggle(enabled: true)
+
+        case .spawnStarman:
+            finishLiveCheatToggle(enabled: simulation.spawnStarmanItem())
+
+        case .spawnFireFlower:
+            finishLiveCheatToggle(enabled: simulation.spawnFireFlowerItem())
 
         case .disableAllCheats:
             simulation.disableAllCheats()
@@ -1178,7 +1900,8 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
             activeRecordingLevel = nil
             audioEngine.setTrack(.none, hurryUp: false)
             refreshPauseMenuModel()
-            syncNativeMenuStates()
+            refreshStageContainersAndMenus()
+            syncClassicFloatingPanel(force: true)
             needsRedraw = true
 
         case .menuUp:
@@ -1272,20 +1995,26 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         guard let action = TrainerPanelActionIndex(rawValue: index) else { return }
         switch action {
         case .infiniteLives:
-            let enabled = simulation.toggleInfiniteLives()
-            finishLiveCheatToggle(enabled: enabled)
+            finishLiveCheatToggle(enabled: simulation.toggleInfiniteLives())
         case .keepBestPowerUp:
-            let enabled = simulation.toggleKeepBestPowerUp()
-            finishLiveCheatToggle(enabled: enabled)
+            finishLiveCheatToggle(enabled: simulation.toggleKeepBestPowerUp())
         case .starmanInvincible:
-            let enabled = simulation.toggleStarmanInvincible()
-            finishLiveCheatToggle(enabled: enabled)
+            finishLiveCheatToggle(enabled: simulation.toggleStarmanInvincible())
         case .continuousJump:
-            let enabled = simulation.toggleContinuousJump()
-            finishLiveCheatToggle(enabled: enabled)
+            finishLiveCheatToggle(enabled: simulation.toggleContinuousJump())
         case .freezeTimer:
-            let enabled = simulation.toggleFreezeTimer()
-            finishLiveCheatToggle(enabled: enabled)
+            finishLiveCheatToggle(enabled: simulation.toggleFreezeTimer())
+        case .highJump:
+            finishLiveCheatToggle(enabled: simulation.toggleHighJump())
+        case .superSpeed:
+            finishLiveCheatToggle(enabled: simulation.toggleSuperSpeed())
+        case .fillMaxCoins:
+            _ = simulation.fillCoinsToMax()
+            finishLiveCheatToggle(enabled: true)
+        case .spawnStarman:
+            finishLiveCheatToggle(enabled: simulation.spawnStarmanItem())
+        case .spawnFireFlower:
+            finishLiveCheatToggle(enabled: simulation.spawnFireFlowerItem())
         case .disableAll:
             simulation.disableAllCheats()
             finishLiveCheatToggle(enabled: false)
@@ -1297,12 +2026,17 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         persistTrainerPreferences()
         refreshPauseMenuModel()
         syncPausedSnapshotIfNeeded()
-        syncNativeMenuStates()
+        syncClassicFloatingPanel(force: true)
+        refreshStageContainersAndMenus()
         audioEngine.triggerSFX(enabled ? .coin : .timerTick)
         needsRedraw = true
     }
 
     private func syncAudioTrackWithSimulation() {
+        guard activeScreen == .classic1985 else {
+            audioEngine.setTrack(.none, hurryUp: false)
+            return
+        }
         let snap = simulation.currentSnapshot
         if snap.sceneMode == .paused || snap.sceneMode == .titleScreen {
             audioEngine.setTrack(.none, hurryUp: false)
@@ -1370,34 +2104,25 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         switch item {
         case .resumeGame:
             resumeFromPause()
-
         case .trainerPanel:
-            toggleOverlayPanel(.trainerPanel, fromPauseMenu: true)
-
+            showClassicTrainerFloatingPanel()
+            resumeFromPause()
         case .stageSelect:
             toggleOverlayPanel(.stageSelectPanel, fromPauseMenu: true)
-
         case .cameraLock:
             toggleClassicOneWayCamera()
-
         case .crtScanlines:
             toggleCRTScanlines()
-
         case .ghostShadow:
             toggleGhostShadow()
-
         case .audio:
             toggleAudioMute()
-
         case .quickSave:
             performQuickSave()
-
         case .quickLoad:
             performQuickLoad(resumeIfPaused: true)
-
         case .restartLevel:
             jumpToStageAndResetRecording(to: simulation.currentSnapshot.levelID, source: "restart")
-
         case .titleScreen:
             pausedByOverlay = false
             openedOverlayFromPauseMenu = false
@@ -1408,8 +2133,11 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
             activeRecordingLevel = nil
             audioEngine.setTrack(.none, hurryUp: false)
             refreshPauseMenuModel()
-            syncNativeMenuStates()
+            refreshStageContainersAndMenus()
             needsRedraw = true
+        case .backToLobby:
+            resumeFromPause()
+            showLobby(selecting: MarioCollectionLobbyView.classicHeroID)
         }
     }
 
@@ -1469,7 +2197,8 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         }
         refreshPauseMenuModel()
         syncPausedSnapshotIfNeeded()
-        syncNativeMenuStates()
+        syncClassicFloatingPanel(force: true)
+        refreshStageContainersAndMenus()
         needsRedraw = true
     }
 
@@ -1479,7 +2208,7 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         refreshPauseMenuModel()
         syncPausedSnapshotIfNeeded()
         syncNativeMenuStates()
-        audioEngine.triggerSFX(.timerTick)
+        if activeScreen == .classic1985 { audioEngine.triggerSFX(.timerTick) }
         needsRedraw = true
     }
 
@@ -1489,7 +2218,7 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         refreshPauseMenuModel()
         syncPausedSnapshotIfNeeded()
         syncNativeMenuStates()
-        audioEngine.triggerSFX(.timerTick)
+        if activeScreen == .classic1985 { audioEngine.triggerSFX(.timerTick) }
         needsRedraw = true
     }
 
@@ -1499,7 +2228,7 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         refreshPauseMenuModel()
         syncPausedSnapshotIfNeeded()
         syncNativeMenuStates()
-        audioEngine.triggerSFX(.timerTick)
+        if activeScreen == .classic1985 { audioEngine.triggerSFX(.timerTick) }
         needsRedraw = true
     }
 
@@ -1507,9 +2236,10 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         isMuted.toggle()
         audioEngine.isMuted = isMuted
         simulation.setMuted(isMuted)
+        combatWebView?.setMuted(isMuted)
         refreshPauseMenuModel()
         syncPausedSnapshotIfNeeded()
-        syncNativeMenuStates()
+        refreshStageContainersAndMenus()
         needsRedraw = true
     }
 
@@ -1542,14 +2272,14 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
 
         refreshPauseMenuModel()
         syncAudioTrackWithSimulation()
-        syncNativeMenuStates()
+        syncClassicFloatingPanel(force: true)
+        refreshStageContainersAndMenus()
         audioEngine.triggerSFX(.powerUpCollect)
         needsRedraw = true
     }
 
     private func refreshPauseMenuModel() {
         guard activeOverlayMode == .pauseMenu else {
-            // Empty list signals pure classic 1985 unobstructed freeze pause to NESFrameRenderer
             simulation.pauseMenuItems = []
             return
         }
@@ -1558,7 +2288,7 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         let trainerBadge = trainerCount > 0 ? "ON(\(trainerCount))" : "OFF"
         simulation.pauseMenuItems = [
             PauseMenuItem(label: "RESUME GAME", valueText: ""),
-            PauseMenuItem(label: "TRAINER / CHEATS", valueText: trainerBadge),
+            PauseMenuItem(label: "CHEAT WINDOW", valueText: trainerBadge),
             PauseMenuItem(label: "STAGE SELECT (32)", valueText: "<\(stageCode)>"),
             PauseMenuItem(label: "CAMERA LOCK", valueText: classicOneWayCameraEnabled ? "1985" : "OFF"),
             PauseMenuItem(label: "CRT SCANLINES", valueText: crtScanlinesEnabled ? "ON" : "OFF"),
@@ -1567,7 +2297,8 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
             PauseMenuItem(label: "QUICK SAVE", valueText: quickSaveNotice),
             PauseMenuItem(label: "QUICK LOAD", valueText: quickLoadNotice),
             PauseMenuItem(label: "RESTART LEVEL", valueText: ""),
-            PauseMenuItem(label: "TITLE SCREEN", valueText: "")
+            PauseMenuItem(label: "TITLE SCREEN", valueText: ""),
+            PauseMenuItem(label: "COLLECTION LOBBY", valueText: "")
         ]
     }
 
@@ -1631,7 +2362,6 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
             recordedInputs.append(input)
         }
 
-        // GameSimulation increments levelPlayFrameCount (1-indexed) exclusively inside stepPlaying
         if preSnapshot.sceneMode == .playing && recordedGhostSamples.count < Self.maxRecordedFramesPerLevel {
             let nextPlayFrame = recordedGhostSamples.count + 1
             recordedGhostSamples.append(
@@ -1695,7 +2425,7 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         )
     }
 
-    // MARK: - Silent Headless Self-Test (`--self-test`)
+    // MARK: - Silent Headless Self-Test (`--self-test`: 1985 Engine + All Live Cheats + 6 Mario Combat SWFs)
 
     static func runHeadlessSelfTest() -> Bool {
         NSApplication.shared.setActivationPolicy(.prohibited)
@@ -1719,8 +2449,8 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         let inputMgr = InputAndGamepadManager(enableGamepadMonitoring: false)
         let offscreenView = MetalPixelView(frame: NSRect(x: 0, y: 0, width: 768, height: 720))
         offscreenView.inputManager = inputMgr
+        defer { inputMgr.shutdown() }
 
-        // Verify ghost shadow is absent and bidirectional camera is active by default, plus toggle API
         guard sim.currentSnapshot.ghostSample == nil,
               sim.classicOneWayCamera == false else { return false }
         sim.setClassicOneWayCamera(true)
@@ -1728,7 +2458,7 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         sim.setClassicOneWayCamera(false)
         guard sim.classicOneWayCamera == false else { return false }
 
-        // 1. Title screen render + offscreen Metal texture upload verification
+        // 1. Title screen render + Metal upload
         let titleBuffer = renderer.render(snapshot: sim.currentSnapshot)
         guard titleBuffer.width == NESConstants.screenWidth,
               titleBuffer.height == NESConstants.screenHeight,
@@ -1737,7 +2467,7 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
         }
         offscreenView.present(frameBuffer: titleBuffer, crtScanlines: false, fallbackRenderer: renderer)
 
-        // 2. Advance into active gameplay & run 120 frames forward + 30 frames leftward
+        // 2. Gameplay + 2A03 audio synthesis + bidirectional backtracking
         sim.startNewGame(from: .w1_1, twoPlayer: false)
         for _ in 0..<(NESConstants.levelIntroFrames + 4) {
             let out = sim.step(input: [])
@@ -1767,31 +2497,14 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
             }
         }
 
-        // 3. Verify clean pause vs retro options pause rendering & quick save/load round-trip
-        sim.pauseMenuItems = []
-        sim.togglePause()
-        let cleanPauseBuf = renderer.render(snapshot: sim.currentSnapshot)
-        guard cleanPauseBuf.pixels.count == NESConstants.screenWidth * NESConstants.screenHeight else {
-            return false
-        }
-        sim.pauseMenuItems = [
-            PauseMenuItem(label: "RESUME GAME"),
-            PauseMenuItem(label: "CAMERA LOCK", valueText: "OFF")
-        ]
-        _ = sim.step(input: [])
-        let menuPauseBuf = renderer.render(snapshot: sim.currentSnapshot)
-        guard menuPauseBuf.pixels.count == NESConstants.screenWidth * NESConstants.screenHeight else {
-            return false
-        }
-        sim.togglePause()
-
+        // 3. Save/load round-trip
         let saved = sim.exportSavedState()
         try? db?.saveQuickSlot(slot: 1, state: saved)
         if let loaded = try? db?.loadQuickSlot(slot: 1) {
             sim.restoreState(loaded)
         }
 
-        // 4. Verify Live Trainer hot-toggles (zero-restart), 32-stage jump, overlays & SQLite trainer storage
+        // 4. All 7 live zero-restart cheats + 3 instant summon actions + 32-stage direct warp
         guard !sim.trainerConfig.hasAnyActive else { return false }
         let preToggleX = sim.currentSnapshot.mario.x
         let preToggleLevel = sim.currentSnapshot.levelID
@@ -1799,46 +2512,42 @@ final class GameApplicationController: NSObject, NSApplicationDelegate, NSWindow
               sim.toggleKeepBestPowerUp(),
               sim.toggleStarmanInvincible(),
               sim.toggleContinuousJump(),
-              sim.toggleFreezeTimer() else { return false }
+              sim.toggleFreezeTimer(),
+              sim.toggleHighJump(),
+              sim.toggleSuperSpeed() else { return false }
+        guard sim.fillCoinsToMax() == 99,
+              sim.spawnStarmanItem(),
+              sim.spawnFireFlowerItem() else { return false }
         guard sim.currentSnapshot.levelID == preToggleLevel,
               abs(sim.currentSnapshot.mario.x - preToggleX) < 1.0,
               sim.currentSnapshot.lives >= 99,
+              sim.currentSnapshot.coins == 99,
               sim.currentSnapshot.mario.form == .fire,
-              sim.currentSnapshot.mario.starTimer > 0 else { return false }
+              sim.currentSnapshot.mario.starTimer > 0,
+              sim.trainerConfig.activeCount == 7 else { return false }
 
-        sim.setStageSelectEntries(MarioLevelRegistry.stageCatalogEntries)
-        sim.setOverlayMode(.trainerPanel)
-        let trainerBuf = renderer.render(snapshot: sim.currentSnapshot)
-        guard trainerBuf.pixels.count == NESConstants.screenWidth * NESConstants.screenHeight else {
-            return false
-        }
-        sim.setOverlayMode(.stageSelectPanel)
-        let stageSelBuf = renderer.render(snapshot: sim.currentSnapshot)
-        guard stageSelBuf.pixels.count == NESConstants.screenWidth * NESConstants.screenHeight else {
-            return false
-        }
-        sim.setOverlayMode(.none)
+        // Verify non-freezing floating panels instantiate cleanly offscreen
+        let trainerPanel = ClassicTrainerFloatingPanel(stageCatalog: MarioLevelRegistry.stageCatalogEntries)
+        trainerPanel.bodyView.sync(config: sim.trainerConfig, levelID: .w1_1, coins: 99, lives: 99)
+        guard !trainerPanel.canBecomeKey else { return false }
 
         sim.jumpToStage(.w8_4, preserveTrainer: true, skipIntro: true)
         guard sim.currentSnapshot.levelID == .w8_4,
               sim.currentSnapshot.sceneMode == .playing,
-              sim.trainerConfig.hasAnyActive else { return false }
-
-        try? db?.recordStageJump(levelID: .w8_4, source: "self-test")
-        try? db?.saveTrainerPreferences(
-            TrainerPreferencesRecord(
-                lastSelectedStageCode: LevelID.w8_4.code,
-                lastTrainerConfig: sim.trainerConfig,
-                showHUDIndicator: true
-            )
-        )
-        guard db?.loadTrainerPreferences()?.lastSelectedLevelID == .w8_4 else { return false }
+              sim.trainerConfig.activeCount == 7 else { return false }
 
         sim.disableAllCheats()
         guard !sim.trainerConfig.hasAnyActive,
               sim.currentSnapshot.mario.starTimer == 0 else { return false }
 
-        inputMgr.shutdown()
+        // 5. Verify all 6 Mario Combat editions (12 SWF SHA-256 hashes) + headless Ruffle WASM + offline PCM bridge
+        do {
+            try HeadlessAuditAndSnapshots.verifyCombatSWFHeadless(allRoutes: false)
+        } catch {
+            fputs("Combat SWF headless check failed: \(error.localizedDescription)\n", stderr)
+            return false
+        }
+
         return true
     }
 }

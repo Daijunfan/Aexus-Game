@@ -406,6 +406,120 @@ public final class GameSimulation: @unchecked Sendable {
         return config.freezeTimer
     }
 
+    @discardableResult
+    public func toggleHighJump() -> Bool {
+        var config = currentSnapshot.trainerConfig
+        config.highJump.toggle()
+        setTrainerConfig(config)
+        showTrainerToast(config.highJump ? "HIGH JUMP 1.3X ON" : "HIGH JUMP OFF")
+        return config.highJump
+    }
+
+    @discardableResult
+    public func toggleSuperSpeed() -> Bool {
+        var config = currentSnapshot.trainerConfig
+        config.superSpeed.toggle()
+        setTrainerConfig(config)
+        showTrainerToast(config.superSpeed ? "SUPER SPEED 1.6X ON" : "SUPER SPEED OFF")
+        return config.superSpeed
+    }
+
+    @discardableResult
+    public func fillCoinsToMax() -> Int {
+        currentSnapshot.coins = 99
+        addScore(2000)
+        queuedSoundEffects.append(.coin)
+        currentSnapshot.effects.append(
+            VisualEffect(
+                id: allocateEntityID(),
+                kind: .coinSparkle,
+                x: currentSnapshot.mario.x,
+                y: max(16.0, currentSnapshot.mario.y - 12.0),
+                vy: -0.6,
+                maxTimer: 20
+            )
+        )
+        showTrainerToast("MAX COINS 99")
+        return currentSnapshot.coins
+    }
+
+    @discardableResult
+    public func spawnStarmanItem() -> Bool {
+        let pos = findSafeSummonPosition(preferFloor: false)
+        let dir: Double = (currentSnapshot.mario.facing == .left) ? -1.0 : 1.0
+        currentSnapshot.items.append(
+            ItemEntity(
+                id: allocateEntityID(),
+                kind: .starman,
+                x: pos.x,
+                y: pos.y,
+                vx: dir * 1.25,
+                vy: -3.2,
+                spawnOriginY: pos.y,
+                emerging: false,
+                animFrame: 0,
+                timer: 0,
+                alive: true
+            )
+        )
+        queuedSoundEffects.append(.powerUpAppear)
+        showTrainerToast("STARMAN SPAWNED")
+        return true
+    }
+
+    @discardableResult
+    public func spawnFireFlowerItem() -> Bool {
+        let pos = findSafeSummonPosition(preferFloor: true)
+        currentSnapshot.items.append(
+            ItemEntity(
+                id: allocateEntityID(),
+                kind: .fireFlower,
+                x: pos.x,
+                y: pos.y,
+                vx: 0,
+                vy: 0,
+                spawnOriginY: pos.y,
+                emerging: false,
+                animFrame: 0,
+                timer: 0,
+                alive: true
+            )
+        )
+        queuedSoundEffects.append(.powerUpAppear)
+        showTrainerToast("FIRE FLOWER SPAWNED")
+        return true
+    }
+
+    private func findSafeSummonPosition(preferFloor: Bool) -> (x: Double, y: Double) {
+        let mario = currentSnapshot.mario
+        let dir = (mario.facing == .left) ? -1 : 1
+        let baseCol = Int(floor((mario.x + 8.0) / 16.0))
+        let baseRow = max(2, min(currentSnapshot.heightRows - 3, Int(floor((mario.y + mario.hitboxHeight - 8.0) / 16.0))))
+        let offsets = [2 * dir, 1 * dir, 3 * dir, 0, -1 * dir]
+        for dc in offsets {
+            let c = max(1, min(max(1, currentSnapshot.widthCols - 2), baseCol + dc))
+            let probeTile = tileAt(col: c, row: baseRow)
+            guard !probeTile.isSolidFromTopAndSides && probeTile != .lavaTop && probeTile != .lavaBody else { continue }
+            if preferFloor {
+                var hitLava = false
+                for r in baseRow..<currentSnapshot.heightRows {
+                    let t = tileAt(col: c, row: r)
+                    if t == .lavaTop || t == .lavaBody {
+                        hitLava = true
+                        break
+                    }
+                    if isSolidTile(col: c, row: r) && !isSolidTile(col: c, row: max(0, r - 1)) {
+                        return (Double(c * 16), Double((r - 1) * 16))
+                    }
+                }
+                if hitLava { continue }
+            }
+            let rawY = preferFloor ? Double(baseRow * 16) : max(24.0, mario.y - 16.0)
+            return (Double(c * 16), rawY)
+        }
+        return (mario.x, max(24.0, mario.y - 16.0))
+    }
+
     public func disableAllCheats() {
         var config = currentSnapshot.trainerConfig
         config.disableAll()
@@ -1824,8 +1938,10 @@ public final class GameSimulation: @unchecked Sendable {
             sprintMomentumFrames -= 1
         }
 
-        let maxSpeed = (holdingRun || sprintMomentumFrames > 0) ? SMBPhysics.maxRunSpeed : SMBPhysics.maxWalkSpeed
-        let accel = holdingRun ? SMBPhysics.runAcceleration : SMBPhysics.walkAcceleration
+        let speedMul = currentSnapshot.trainerConfig.superSpeed ? 1.60 : 1.0
+        let accelMul = currentSnapshot.trainerConfig.superSpeed ? 1.65 : 1.0
+        let maxSpeed = ((holdingRun || sprintMomentumFrames > 0) ? SMBPhysics.maxRunSpeed : SMBPhysics.maxWalkSpeed) * speedMul
+        let accel = (holdingRun ? SMBPhysics.runAcceleration : SMBPhysics.walkAcceleration) * accelMul
 
         if mario.onGround {
             mario.isSkidding = false
@@ -1878,7 +1994,7 @@ public final class GameSimulation: @unchecked Sendable {
                 }
             }
 
-            // Three-tier speed-dependent jump initiation (1985 smbdis.asm)
+            // Three-tier speed-dependent jump initiation (1985 smbdis.asm + optional High Jump trainer multiplier)
             if justPressed.contains(.jump) {
                 let speed = abs(mario.vx)
                 takeoffSpeed = speed
@@ -1895,52 +2011,54 @@ public final class GameSimulation: @unchecked Sendable {
                     activeHoldGravity = SMBPhysics.holdGravitySlow
                     activeFallGravity = SMBPhysics.fallGravitySlow
                 }
+                if currentSnapshot.trainerConfig.highJump {
+                    mario.vy *= 1.26
+                    activeHoldGravity *= 0.84
+                }
                 mario.onGround = false
                 mario.isSkidding = false
                 didJumpAirborne = true
                 soundEffects.append(mario.form == .small ? .jumpSmall : .jumpSuper)
             }
         } else {
-            // Authentic 1985 smbdis.asm airborne horizontal control:
-            // - Zero air drag on neutral D-pad, facing direction locked in mid-air
-            // - Air speed cap governed by takeoff momentum (no mid-air B-button speed boost from standing jump)
-            // - Distinct forward air acceleration vs backward air braking
+            // Authentic 1985 smbdis.asm airborne horizontal control (+ optional Super Speed trainer multiplier):
             mario.isSkidding = false
-            let airCap = (takeoffSpeed >= SMBPhysics.airDashTakeoffThreshold || abs(mario.vx) > SMBPhysics.maxWalkSpeed)
+            let baseAirCap = (takeoffSpeed >= SMBPhysics.airDashTakeoffThreshold || abs(mario.vx) > SMBPhysics.maxWalkSpeed)
                 ? SMBPhysics.maxRunSpeed
                 : SMBPhysics.maxWalkSpeed
+            let airCap = baseAirCap * speedMul
 
             if input.contains(.right) && !input.contains(.left) {
                 if mario.vx >= 0 {
-                    let fwdAccel = (abs(mario.vx) >= SMBPhysics.maxWalkSpeed)
+                    let fwdAccel = ((abs(mario.vx) >= SMBPhysics.maxWalkSpeed)
                         ? SMBPhysics.runAcceleration
-                        : SMBPhysics.walkAcceleration
+                        : SMBPhysics.walkAcceleration) * accelMul
                     mario.vx = min(airCap, mario.vx + fwdAccel)
                 } else {
                     let revDecel: Double
                     if abs(mario.vx) >= SMBPhysics.maxWalkSpeed {
-                        revDecel = SMBPhysics.runAcceleration
+                        revDecel = SMBPhysics.runAcceleration * accelMul
                     } else if takeoffSpeed >= SMBPhysics.airDashTakeoffThreshold {
-                        revDecel = SMBPhysics.releaseDeceleration
+                        revDecel = SMBPhysics.releaseDeceleration * accelMul
                     } else {
-                        revDecel = SMBPhysics.walkAcceleration
+                        revDecel = SMBPhysics.walkAcceleration * accelMul
                     }
                     mario.vx = min(airCap, mario.vx + revDecel)
                 }
             } else if input.contains(.left) && !input.contains(.right) {
                 if mario.vx <= 0 {
-                    let fwdAccel = (abs(mario.vx) >= SMBPhysics.maxWalkSpeed)
+                    let fwdAccel = ((abs(mario.vx) >= SMBPhysics.maxWalkSpeed)
                         ? SMBPhysics.runAcceleration
-                        : SMBPhysics.walkAcceleration
+                        : SMBPhysics.walkAcceleration) * accelMul
                     mario.vx = max(-airCap, mario.vx - fwdAccel)
                 } else {
                     let revDecel: Double
                     if abs(mario.vx) >= SMBPhysics.maxWalkSpeed {
-                        revDecel = SMBPhysics.runAcceleration
+                        revDecel = SMBPhysics.runAcceleration * accelMul
                     } else if takeoffSpeed >= SMBPhysics.airDashTakeoffThreshold {
-                        revDecel = SMBPhysics.releaseDeceleration
+                        revDecel = SMBPhysics.releaseDeceleration * accelMul
                     } else {
-                        revDecel = SMBPhysics.walkAcceleration
+                        revDecel = SMBPhysics.walkAcceleration * accelMul
                     }
                     mario.vx = max(-airCap, mario.vx - revDecel)
                 }
@@ -1950,8 +2068,10 @@ public final class GameSimulation: @unchecked Sendable {
             if currentSnapshot.trainerConfig.continuousJump && justPressed.contains(.jump) {
                 let speed = abs(mario.vx)
                 takeoffSpeed = max(takeoffSpeed, speed)
-                mario.vy = -4.85
-                activeHoldGravity = SMBPhysics.holdGravityMid
+                mario.vy = currentSnapshot.trainerConfig.highJump ? -6.10 : -4.85
+                activeHoldGravity = currentSnapshot.trainerConfig.highJump
+                    ? SMBPhysics.holdGravityMid * 0.84
+                    : SMBPhysics.holdGravityMid
                 activeFallGravity = SMBPhysics.fallGravityMid
                 mario.onGround = false
                 mario.isSkidding = false
@@ -1971,14 +2091,16 @@ public final class GameSimulation: @unchecked Sendable {
         mario.isSkidding = false
         let moveLeft = input.contains(.left) && !input.contains(.right) && !(mario.isCrouching && mario.onGround)
         let moveRight = input.contains(.right) && !input.contains(.left) && !(mario.isCrouching && mario.onGround)
-        let maxSpeed = mario.onGround ? SMBPhysics.maxUnderwaterFloorSpeed : SMBPhysics.maxUnderwaterSwimSpeed
+        let waterSpeedMul = currentSnapshot.trainerConfig.superSpeed ? 1.60 : 1.0
+        let maxSpeed = (mario.onGround ? SMBPhysics.maxUnderwaterFloorSpeed : SMBPhysics.maxUnderwaterSwimSpeed) * waterSpeedMul
+        let waterAccel = SMBPhysics.underwaterAcceleration * waterSpeedMul
 
         if moveRight {
             mario.facing = .right
-            mario.vx = min(maxSpeed, mario.vx + SMBPhysics.underwaterAcceleration)
+            mario.vx = min(maxSpeed, mario.vx + waterAccel)
         } else if moveLeft {
             mario.facing = .left
-            mario.vx = max(-maxSpeed, mario.vx - SMBPhysics.underwaterAcceleration)
+            mario.vx = max(-maxSpeed, mario.vx - waterAccel)
         } else {
             if mario.vx > 0 {
                 mario.vx = max(0, mario.vx - SMBPhysics.underwaterDrag)
@@ -1989,8 +2111,8 @@ public final class GameSimulation: @unchecked Sendable {
 
         if justPressed.contains(.jump) {
             let nearSurface = mario.y <= SMBPhysics.underwaterSurfaceCeilingY + 12.0
-            if currentSnapshot.trainerConfig.continuousJump {
-                mario.vy = nearSurface ? -1.1 : -2.6
+            if currentSnapshot.trainerConfig.continuousJump || currentSnapshot.trainerConfig.highJump {
+                mario.vy = nearSurface ? -1.2 : (currentSnapshot.trainerConfig.highJump ? -2.85 : -2.6)
             } else {
                 mario.vy = nearSurface ? SMBPhysics.underwaterSurfaceImpulse : SMBPhysics.underwaterSwimImpulse
             }

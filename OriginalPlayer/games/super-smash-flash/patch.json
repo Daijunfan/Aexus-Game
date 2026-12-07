@@ -1,0 +1,3175 @@
+{
+  "sourceSHA256": "395d8a67da92d6f7f5ab84a229da671a94086f9c672453f1d073f73cc6c43731",
+  "outputSHA256": "aaae15f359a4ad1a9968a88b0ee6a78757f92723e6fee931c9023ddb623c747f",
+  "format": "AVM1 function guards; human only",
+  "edits": [
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 2948,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 2948,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 2948,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 2948,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 2948,
+      "frame": 1,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 2948,
+      "frame": 1,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 2948,
+      "frame": 1,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 2948,
+      "frame": 1,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 2968,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 2968,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 2968,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 2968,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 2968,
+      "frame": 1,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 2968,
+      "frame": 1,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 2968,
+      "frame": 1,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 2968,
+      "frame": 1,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 2990,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 2990,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 2990,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 2990,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 2990,
+      "frame": 1,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 2990,
+      "frame": 1,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 2990,
+      "frame": 1,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 2990,
+      "frame": 1,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3018,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3018,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3018,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3018,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3018,
+      "frame": 1,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3018,
+      "frame": 1,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3018,
+      "frame": 1,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3018,
+      "frame": 1,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3036,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3036,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3036,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3036,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3036,
+      "frame": 1,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3036,
+      "frame": 1,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3036,
+      "frame": 1,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3036,
+      "frame": 1,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3056,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3056,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3056,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3056,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3056,
+      "frame": 1,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3056,
+      "frame": 1,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3056,
+      "frame": 1,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3056,
+      "frame": 1,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3074,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3074,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3074,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3074,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3074,
+      "frame": 1,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3074,
+      "frame": 1,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3074,
+      "frame": 1,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3074,
+      "frame": 1,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3092,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3092,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3092,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3092,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3092,
+      "frame": 1,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3092,
+      "frame": 1,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3092,
+      "frame": 1,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3092,
+      "frame": 1,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3122,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3122,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3122,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3122,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3124,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3124,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3124,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3124,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3127,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3127,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3127,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3127,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3129,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3129,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3129,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3129,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3131,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3131,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3131,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3131,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3133,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3133,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3133,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3133,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3137,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3137,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3137,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3137,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3139,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3139,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3139,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3139,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3142,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3142,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3142,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3142,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3144,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3144,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3144,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3144,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3147,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3147,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3147,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3147,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3151,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3151,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3151,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3151,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3156,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3156,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3156,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3156,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3159,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3159,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3159,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3159,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3160,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3160,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3160,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3160,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3161,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3161,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3161,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3161,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3162,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3162,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3162,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3162,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3166,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3166,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3166,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3166,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3170,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3170,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3170,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3170,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3173,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3173,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3173,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3173,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3177,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3177,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3177,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3177,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3179,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3179,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3179,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3179,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3181,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3181,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3181,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3181,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3185,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3185,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3185,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3185,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3187,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3187,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3187,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3187,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3191,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3191,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3191,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3191,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3193,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3193,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3193,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3193,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3195,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3195,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3195,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3195,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3205,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3205,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3205,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3205,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3205,
+      "frame": 1,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3205,
+      "frame": 1,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3205,
+      "frame": 1,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3205,
+      "frame": 1,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3266,
+      "frame": 2,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3266,
+      "frame": 2,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3266,
+      "frame": 2,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3266,
+      "frame": 2,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3273,
+      "frame": 2,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3273,
+      "frame": 2,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3273,
+      "frame": 2,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3273,
+      "frame": 2,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3273,
+      "frame": 2,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3273,
+      "frame": 2,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3273,
+      "frame": 2,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3273,
+      "frame": 2,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3307,
+      "frame": 2,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3307,
+      "frame": 2,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3307,
+      "frame": 2,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3307,
+      "frame": 2,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3317,
+      "frame": 2,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3317,
+      "frame": 2,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3317,
+      "frame": 2,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3317,
+      "frame": 2,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3317,
+      "frame": 2,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3317,
+      "frame": 2,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3317,
+      "frame": 2,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3317,
+      "frame": 2,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3321,
+      "frame": 2,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3321,
+      "frame": 2,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3321,
+      "frame": 2,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3321,
+      "frame": 2,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3321,
+      "frame": 2,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3321,
+      "frame": 2,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3321,
+      "frame": 2,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3321,
+      "frame": 2,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3336,
+      "frame": 2,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3336,
+      "frame": 2,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3336,
+      "frame": 2,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3336,
+      "frame": 2,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3345,
+      "frame": 2,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3345,
+      "frame": 2,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3345,
+      "frame": 2,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3345,
+      "frame": 2,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3345,
+      "frame": 2,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3345,
+      "frame": 2,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3345,
+      "frame": 2,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3345,
+      "frame": 2,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3434,
+      "frame": 2,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3434,
+      "frame": 2,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3434,
+      "frame": 2,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3434,
+      "frame": 2,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3434,
+      "frame": 2,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3434,
+      "frame": 2,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3434,
+      "frame": 2,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3434,
+      "frame": 2,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3438,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3438,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3438,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3438,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3438,
+      "frame": 1,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3438,
+      "frame": 1,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3438,
+      "frame": 1,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3438,
+      "frame": 1,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3462,
+      "frame": 2,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3462,
+      "frame": 2,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3462,
+      "frame": 2,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3462,
+      "frame": 2,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3462,
+      "frame": 2,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3462,
+      "frame": 2,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3462,
+      "frame": 2,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3462,
+      "frame": 2,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3468,
+      "frame": 2,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3468,
+      "frame": 2,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3468,
+      "frame": 2,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3468,
+      "frame": 2,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3468,
+      "frame": 2,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3468,
+      "frame": 2,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3468,
+      "frame": 2,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3468,
+      "frame": 2,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3472,
+      "frame": 2,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3472,
+      "frame": 2,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3472,
+      "frame": 2,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3472,
+      "frame": 2,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3472,
+      "frame": 2,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3472,
+      "frame": 2,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3472,
+      "frame": 2,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3472,
+      "frame": 2,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3476,
+      "frame": 2,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3476,
+      "frame": 2,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3476,
+      "frame": 2,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3476,
+      "frame": 2,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3476,
+      "frame": 2,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3476,
+      "frame": 2,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3476,
+      "frame": 2,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3476,
+      "frame": 2,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3481,
+      "frame": 2,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3481,
+      "frame": 2,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3481,
+      "frame": 2,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3481,
+      "frame": 2,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3491,
+      "frame": 2,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3491,
+      "frame": 2,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3491,
+      "frame": 2,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3491,
+      "frame": 2,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3491,
+      "frame": 2,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3491,
+      "frame": 2,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3491,
+      "frame": 2,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3491,
+      "frame": 2,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3495,
+      "frame": 2,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3495,
+      "frame": 2,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3495,
+      "frame": 2,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3495,
+      "frame": 2,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3495,
+      "frame": 2,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3495,
+      "frame": 2,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3495,
+      "frame": 2,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3495,
+      "frame": 2,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3497,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3497,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3497,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3497,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3497,
+      "frame": 1,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3497,
+      "frame": 1,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3497,
+      "frame": 1,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3497,
+      "frame": 1,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3510,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3510,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3510,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3510,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3515,
+      "frame": 2,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3515,
+      "frame": 2,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3515,
+      "frame": 2,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3515,
+      "frame": 2,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3515,
+      "frame": 2,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3515,
+      "frame": 2,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3515,
+      "frame": 2,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3515,
+      "frame": 2,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3539,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3539,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3539,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3539,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3539,
+      "frame": 1,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3539,
+      "frame": 1,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3539,
+      "frame": 1,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3539,
+      "frame": 1,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3545,
+      "frame": 2,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3545,
+      "frame": 2,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3545,
+      "frame": 2,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3545,
+      "frame": 2,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3545,
+      "frame": 2,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3545,
+      "frame": 2,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3545,
+      "frame": 2,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3545,
+      "frame": 2,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3550,
+      "frame": 2,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3550,
+      "frame": 2,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3550,
+      "frame": 2,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3550,
+      "frame": 2,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3550,
+      "frame": 2,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3550,
+      "frame": 2,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3550,
+      "frame": 2,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3550,
+      "frame": 2,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3560,
+      "frame": 2,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3560,
+      "frame": 2,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3560,
+      "frame": 2,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3560,
+      "frame": 2,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3560,
+      "frame": 2,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3560,
+      "frame": 2,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3560,
+      "frame": 2,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3560,
+      "frame": 2,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3565,
+      "frame": 2,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3565,
+      "frame": 2,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3565,
+      "frame": 2,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3565,
+      "frame": 2,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3565,
+      "frame": 2,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3565,
+      "frame": 2,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3565,
+      "frame": 2,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3565,
+      "frame": 2,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3570,
+      "frame": 2,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3570,
+      "frame": 2,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3570,
+      "frame": 2,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3570,
+      "frame": 2,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3570,
+      "frame": 2,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3570,
+      "frame": 2,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3570,
+      "frame": 2,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3570,
+      "frame": 2,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3575,
+      "frame": 2,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3575,
+      "frame": 2,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3575,
+      "frame": 2,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3575,
+      "frame": 2,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3575,
+      "frame": 2,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3575,
+      "frame": 2,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3575,
+      "frame": 2,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3575,
+      "frame": 2,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3576,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3576,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3576,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3576,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3576,
+      "frame": 1,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3576,
+      "frame": 1,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3576,
+      "frame": 1,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3576,
+      "frame": 1,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3579,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3579,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3579,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3579,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3579,
+      "frame": 1,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3579,
+      "frame": 1,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3579,
+      "frame": 1,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3579,
+      "frame": 1,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3606,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3606,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3606,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3606,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3606,
+      "frame": 1,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3606,
+      "frame": 1,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3606,
+      "frame": 1,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3606,
+      "frame": 1,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3607,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3607,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3607,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3607,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3607,
+      "frame": 1,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3607,
+      "frame": 1,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3607,
+      "frame": 1,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3607,
+      "frame": 1,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3608,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3608,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3608,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3608,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3608,
+      "frame": 1,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3608,
+      "frame": 1,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3608,
+      "frame": 1,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3608,
+      "frame": 1,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3609,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3609,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3609,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3609,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3609,
+      "frame": 1,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3609,
+      "frame": 1,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3609,
+      "frame": 1,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3609,
+      "frame": 1,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3610,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3610,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3610,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3610,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3610,
+      "frame": 1,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3610,
+      "frame": 1,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3610,
+      "frame": 1,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3610,
+      "frame": 1,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3611,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3611,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3611,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3611,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3611,
+      "frame": 1,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3611,
+      "frame": 1,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3611,
+      "frame": 1,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3611,
+      "frame": 1,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3612,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3612,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3612,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3612,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3612,
+      "frame": 1,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3612,
+      "frame": 1,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3612,
+      "frame": 1,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3612,
+      "frame": 1,
+      "originalBytes": 1164
+    },
+    {
+      "function": "checkdeath",
+      "player": 1,
+      "sprite": 3613,
+      "frame": 1,
+      "originalBytes": 8692
+    },
+    {
+      "function": "checkhit",
+      "player": 1,
+      "sprite": 3613,
+      "frame": 1,
+      "originalBytes": 4905
+    },
+    {
+      "function": "hit",
+      "player": 1,
+      "sprite": 3613,
+      "frame": 1,
+      "originalBytes": 3228
+    },
+    {
+      "function": "checkPoints",
+      "player": 1,
+      "sprite": 3613,
+      "frame": 1,
+      "originalBytes": 2967
+    },
+    {
+      "function": "checkdeath",
+      "player": 2,
+      "sprite": 3613,
+      "frame": 1,
+      "originalBytes": 2112
+    },
+    {
+      "function": "checkPoints",
+      "player": 2,
+      "sprite": 3613,
+      "frame": 1,
+      "originalBytes": 1207
+    },
+    {
+      "function": "checkhit",
+      "player": 2,
+      "sprite": 3613,
+      "frame": 1,
+      "originalBytes": 4062
+    },
+    {
+      "function": "hit",
+      "player": 2,
+      "sprite": 3613,
+      "frame": 1,
+      "originalBytes": 1164
+    }
+  ],
+  "runtimeVerified": true,
+  "notes": "Original damage, CPU, menu and stage bytes preserved outside the 452 guarded function bodies across all 73 arena definitions. Native ringout recovery is retained but human life/death counters are protected.",
+  "runtimeStatus": "manager-verified: selected real combat collision and protection; full path coverage not asserted",
+  "verificationEvidence": "See docs/verification/README.md and source-bound gameplay traces"
+}

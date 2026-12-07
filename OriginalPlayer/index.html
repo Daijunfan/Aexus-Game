@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mario Combat — Original Player</title>
+<link rel="icon" href="data:,">
+<style>
+html,body,#stage{margin:0;width:100%;height:100%;background:#08090c;overflow:hidden}
+#stage{display:grid;place-items:center;position:relative}
+#loading{position:absolute;z-index:1;color:#f5e8d0;font:500 14px/1.5 system-ui,sans-serif;letter-spacing:.04em}
+#loading::before{content:"";display:inline-block;width:9px;height:9px;margin-right:10px;border:2px solid #e0b35b;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+ruffle-player{width:100%;height:100%;outline:none}
+#stage.error{box-sizing:border-box;padding:24px;color:#f5e8d0;font:500 14px/1.55 system-ui,sans-serif;white-space:pre-wrap}
+#stage.error #loading{display:none}
+</style>
+<script src="./gamepad.js" defer></script>
+<script src="./host.js" defer></script>
+<script src="./player/ruffle.js" defer></script>
+</head>
+<body><main id="stage" aria-live="polite"><div id="loading">Loading original game…</div></main></body>
+</html>

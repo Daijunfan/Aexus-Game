@@ -20,6 +20,8 @@ enum AppShortcutCommand: Sendable, Equatable {
     case menuConfirm
     case menuBack
     // Real-time Trainer & 32-Stage Select commands
+    case returnToLobby
+    case toggleFloatingTrainerWindow
     case toggleTrainerPanel
     case toggleStageSelectPanel
     case toggleInfiniteLives
@@ -27,6 +29,11 @@ enum AppShortcutCommand: Sendable, Equatable {
     case toggleStarmanInvincible
     case toggleContinuousJump
     case toggleFreezeTimer
+    case toggleHighJump
+    case toggleSuperSpeed
+    case fillMaxCoins
+    case spawnStarman
+    case spawnFireFlower
     case disableAllCheats
     case previousStage
     case nextStage
@@ -141,12 +148,15 @@ final class InputAndGamepadManager {
                     pendingCommands.append(.toggleCRTScanlines)
                 }
                 return true
-            case 40: // Command + K (Trainer Panel) / Shift + Command + K (Classic Camera Lock)
+            case 40: // Command + K (Floating Non-Freezing Trainer & Stage Window) / Shift + Command + K (Classic Camera Lock)
                 if modifiers.contains(.shift) {
                     pendingCommands.append(.toggleClassicCamera)
                 } else {
-                    pendingCommands.append(.toggleTrainerPanel)
+                    pendingCommands.append(.toggleFloatingTrainerWindow)
                 }
+                return true
+            case 44: // Command + / (Floating Non-Freezing Trainer & Controls Window)
+                pendingCommands.append(.toggleFloatingTrainerWindow)
                 return true
             case 5: // Command + G (32-Stage Select Panel) / Shift + Command + G (Ghost Shadow)
                 if modifiers.contains(.shift) {
@@ -170,8 +180,12 @@ final class InputAndGamepadManager {
             case 1: // Command + S
                 pendingCommands.append(.quickSave)
                 return true
-            case 37: // Command + L
-                pendingCommands.append(.quickLoad)
+            case 37: // Command + L (Return to Lobby) / Shift + Command + L (Quick Load)
+                if modifiers.contains(.shift) {
+                    pendingCommands.append(.quickLoad)
+                } else {
+                    pendingCommands.append(.returnToLobby)
+                }
                 return true
             case 15: // Command + R
                 pendingCommands.append(.restartLevel)
@@ -209,6 +223,31 @@ final class InputAndGamepadManager {
                     pendingCommands.append(.toggleFreezeTimer)
                 }
                 return true
+            case 22, 88: // Option + 6 -> High Jump
+                if !event.isARepeat {
+                    pendingCommands.append(.toggleHighJump)
+                }
+                return true
+            case 26, 89: // Option + 7 -> Super Speed
+                if !event.isARepeat {
+                    pendingCommands.append(.toggleSuperSpeed)
+                }
+                return true
+            case 28, 91: // Option + 8 -> Max Coins 99
+                if !event.isARepeat {
+                    pendingCommands.append(.fillMaxCoins)
+                }
+                return true
+            case 25, 92: // Option + 9 -> Spawn Starman
+                if !event.isARepeat {
+                    pendingCommands.append(.spawnStarman)
+                }
+                return true
+            case 29, 82: // Option + 0 -> Spawn Fire Flower
+                if !event.isARepeat {
+                    pendingCommands.append(.spawnFireFlower)
+                }
+                return true
             default:
                 break
             }
@@ -242,9 +281,9 @@ final class InputAndGamepadManager {
                     pendingCommands.append(.toggleFreezeTimer)
                 }
                 return true
-            case 97: // F6 -> Toggle Real-Time Trainer Panel
+            case 97: // F6 -> Toggle Non-Freezing Floating Trainer & Stage Select Window
                 if !event.isARepeat {
-                    pendingCommands.append(.toggleTrainerPanel)
+                    pendingCommands.append(.toggleFloatingTrainerWindow)
                 }
                 return true
             case 98: // F7 -> Toggle 32-Stage Select Panel

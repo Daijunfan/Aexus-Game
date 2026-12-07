@@ -1,0 +1,123 @@
+{
+  "id": "mario-combat",
+  "title": "Mario Combat",
+  "titleZh": "马里奥战斗",
+  "year": 2008,
+  "creator": "D-SuN / Daniel Sun",
+  "description": "以《Power Star》战斗风格打造的横版清版动作经典。连续拳脚、冲刺攻击、空中追击与墙跳，一路打进库巴城堡。",
+  "tags": [
+    "清版格斗",
+    "拳脚连招",
+    "库巴决战"
+  ],
+  "players": 1,
+  "width": 700,
+  "height": 400,
+  "fps": 50,
+  "accent": "#FF453A",
+  "controls": [
+    {
+      "action": "左右移动",
+      "key": "← / →"
+    },
+    {
+      "action": "跳跃 / 墙跳",
+      "key": "↑"
+    },
+    {
+      "action": "拳脚攻击",
+      "key": "A"
+    },
+    {
+      "action": "上挑攻击",
+      "key": "↓ + A"
+    },
+    {
+      "action": "进入下一场景",
+      "key": "Space"
+    }
+  ],
+  "combos": [
+    "连续点按 A：地面拳脚连段",
+    "← / → + A：冲刺攻击",
+    "↓ + A：上挑连招",
+    "跳跃中按 A：空中攻击",
+    "贴墙按 ↑：墙跳翻越",
+    "抵达出口按 Space：进入下一场景"
+  ],
+  "gamepad": [
+    "ArrowLeft",
+    "ArrowRight",
+    "ArrowUp",
+    "ArrowDown",
+    "KeyA",
+    "KeyA",
+    "Space",
+    "ArrowUp",
+    "KeyA",
+    "KeyA",
+    "KeyA",
+    "ArrowDown"
+  ],
+  "gamepadP2": [],
+  "sourceURL": "https://www.newgrounds.com/portal/view/471144",
+  "sourceURLs": [
+    "https://www.newgrounds.com/portal/view/471144",
+    "https://armorgames.com/play/2779/mario-combat",
+    "https://cache.armorgames.com/files/games/mario-combat-2779.swf?v=1373587521"
+  ],
+  "downloadURL": "https://cache.armorgames.com/files/games/mario-combat-2779.swf?v=1373587521",
+  "originalSHA256": "c84f6d2ded7e4481253dbf199c0de5428055e4554be6362fc9774c0294a04647",
+  "invincibleSHA256": "8313ab267f9636f5942facd284a30a010ec81f361868f7f490b8fdab43da4ee2",
+  "original": "games/mario-combat/original.swf",
+  "invincible": "games/mario-combat/invincible.swf",
+  "cover": "frames/mario-combat.png",
+  "releaseDate": "2008-11-26",
+  "swfVersion": 10,
+  "swfFrames": 499,
+  "bytes": 3934211,
+  "invincibility": "玩家受击扣血语句的 Subtract 精准改为 Pop，保留原生命值；敌人生命与受击动作不变。原版自带无损坠落回位。",
+  "offlineNotes": "所有关卡、声音、动画在单个 SWF 内；在线广告与排行榜不参与离线玩法。",
+  "verificationStatus": "manager-verified: canonical original + invincible, muted headless combat and actual damage differential",
+  "startGuide": {
+    "stageSize": [
+      700,
+      400
+    ],
+    "menuScene": 483,
+    "battleScene": 486,
+    "firstPreloaderClickApprox": [
+      350,
+      358
+    ],
+    "menuPlayClickApprox": [
+      130,
+      162
+    ],
+    "instructions": "等待加载按钮出现后点击 (350,358)，原始开场约9.6秒；菜单完成后点击左侧第一项 (130,162)。坐标以700×400舞台为准。",
+    "preloaderBounds": [
+      250,
+      337.2,
+      450,
+      379.2
+    ],
+    "menuPlayBounds": [
+      19.4,
+      154.0,
+      248.4,
+      170.0
+    ],
+    "introFrames": 481,
+    "authoredIntroSkip": false
+  },
+  "observer": {
+    "hp": "_root.hero.life",
+    "x": "_root.hero._x",
+    "y": "_root.hero._y",
+    "pose": "_root.hero._currentframe",
+    "scene": "_root._currentframe",
+    "score": "_root.hud.score",
+    "bossHP": "_root.bowser.life"
+  },
+  "runtimeVerified": true
+}

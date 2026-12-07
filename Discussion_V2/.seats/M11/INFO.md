@@ -1,3 +1,0 @@
-- Seat: M11
-- StartedAt: 2026-12-04T23:21:17+08:00
-- Role: Gemini Member

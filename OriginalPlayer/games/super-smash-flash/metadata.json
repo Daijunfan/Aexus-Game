@@ -1,0 +1,67 @@
+{
+  "id": "super-smash-flash",
+  "title": "Super Smash Flash",
+  "titleZh": "任天堂明星大乱斗 Flash",
+  "year": 2006,
+  "creator": "Gregory McLeod (Cleod-9 / McLeodGaming)",
+  "description": "28 位角色登场的初代 Flash 跨界擂台格斗，包含经典、冒险与本地双人对战。",
+  "tags": [
+    "擂台乱斗",
+    "本地双人",
+    "28 位角色"
+  ],
+  "players": 2,
+  "width": 700,
+  "height": 400,
+  "fps": 30,
+  "controls": [
+    {
+      "action": "一号玩家移动 / 蹲下",
+      "keyboard": "方向键"
+    },
+    {
+      "action": "一号玩家跳跃 / 攻击",
+      "keyboard": "O / P"
+    },
+    {
+      "action": "二号玩家移动",
+      "keyboard": "W A S D"
+    },
+    {
+      "action": "二号玩家跳跃 / 攻击",
+      "keyboard": "G / F"
+    },
+    {
+      "action": "暂停",
+      "keyboard": "Backspace"
+    }
+  ],
+  "p1": {
+    "left": "ArrowLeft",
+    "right": "ArrowRight",
+    "up": "ArrowUp",
+    "down": "ArrowDown",
+    "jump": "KeyO",
+    "attack": "KeyP",
+    "pause": "Backspace"
+  },
+  "p2": {
+    "left": "KeyA",
+    "right": "KeyD",
+    "up": "KeyW",
+    "down": "KeyS",
+    "jump": "KeyG",
+    "attack": "KeyF",
+    "pause": "Backspace"
+  },
+  "sourceURLs": [
+    "https://www.newgrounds.com/portal/view/333995",
+    "https://www.supersmashflash.com/play/ssf1/",
+    "https://www.supersmashflash.com/flash/games/SuperSmash"
+  ],
+  "downloadURL": "https://www.supersmashflash.com/flash/games/SuperSmash",
+  "originalSHA256": "395d8a67da92d6f7f5ab84a229da671a94086f9c672453f1d073f73cc6c43731",
+  "invincibleDescription": "保护人类 P1/P2：伤害百分比不增长、跌落回场不扣命或计死亡。CPU 仍可正常受击及落败。",
+  "runtimeVerified": true,
+  "verificationStatus": "manager-verified: canonical original + invincible, muted headless combat and actual damage differential"
+}

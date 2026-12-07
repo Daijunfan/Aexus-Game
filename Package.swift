@@ -12,6 +12,7 @@ let package = Package(
         .library(name: "MarioSprites", targets: ["MarioSprites"]),
         .library(name: "MarioAudio", targets: ["MarioAudio"]),
         .library(name: "MarioStorage", targets: ["MarioStorage"]),
+        .library(name: "MarioCombatCatalog", targets: ["MarioCombatCatalog"]),
         .executable(name: "SuperMarioApp", targets: ["MarioApp"]),
         .executable(name: "super-mario", targets: ["MarioCLI"])
     ],
@@ -39,6 +40,10 @@ let package = Package(
                 .linkedLibrary("sqlite3")
             ]
         ),
+        .target(
+            name: "MarioCombatCatalog",
+            dependencies: []
+        ),
         .executableTarget(
             name: "MarioApp",
             dependencies: [
@@ -46,7 +51,8 @@ let package = Package(
                 "MarioLevels",
                 "MarioSprites",
                 "MarioAudio",
-                "MarioStorage"
+                "MarioStorage",
+                "MarioCombatCatalog"
             ],
             linkerSettings: [
                 .linkedFramework("AppKit"),
@@ -55,7 +61,8 @@ let package = Package(
                 .linkedFramework("AVFoundation"),
                 .linkedFramework("GameController"),
                 .linkedFramework("CoreGraphics"),
-                .linkedFramework("ImageIO")
+                .linkedFramework("ImageIO"),
+                .linkedFramework("WebKit")
             ]
         ),
         .executableTarget(
@@ -65,7 +72,8 @@ let package = Package(
                 "MarioLevels",
                 "MarioSprites",
                 "MarioAudio",
-                "MarioStorage"
+                "MarioStorage",
+                "MarioCombatCatalog"
             ],
             linkerSettings: [
                 .linkedFramework("AppKit"),
@@ -80,7 +88,8 @@ let package = Package(
                 "MarioLevels",
                 "MarioSprites",
                 "MarioAudio",
-                "MarioStorage"
+                "MarioStorage",
+                "MarioCombatCatalog"
             ]
         )
     ]
