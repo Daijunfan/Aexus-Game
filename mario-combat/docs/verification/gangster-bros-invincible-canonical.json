@@ -1,0 +1,88 @@
+{
+  "edition": "gangster-bros",
+  "mode": "invincible",
+  "observer": false,
+  "source": "/Users/djf/develop/CS/old-games/mario-combat/OriginalPlayer/games/gangster-bros/invincible.swf",
+  "sha256": "0c56e569a99a60eed2dac9a4ab0fb819fe905a3421e50777c9e6282e8d028910",
+  "canonicalSha256": "0c56e569a99a60eed2dac9a4ab0fb819fe905a3421e50777c9e6282e8d028910",
+  "binding": {
+    "fps": 60,
+    "edition": "gangster-bros",
+    "mode": "invincible",
+    "source": "./games/gangster-bros/invincible.swf",
+    "volume": 0,
+    "metadata": {
+      "width": 720,
+      "height": 480,
+      "frameRate": 60,
+      "numFrames": 1974,
+      "swfVersion": 6,
+      "backgroundColor": "#000000",
+      "isActionScript3": false,
+      "uncompressedLength": 2467821
+    }
+  },
+  "tick": 969,
+  "last": {},
+  "errors": [],
+  "external": [],
+  "sourceBinding": {
+    "file": "/Users/djf/develop/CS/old-games/mario-combat/OriginalPlayer/games/gangster-bros/invincible.swf",
+    "sha256": "0c56e569a99a60eed2dac9a4ab0fb819fe905a3421e50777c9e6282e8d028910",
+    "bytes": 1520049
+  },
+  "inputs": [
+    {
+      "tick": 566,
+      "op": "click",
+      "x": 360,
+      "y": 240
+    },
+    {
+      "tick": 591,
+      "op": "click",
+      "x": 224,
+      "y": 260
+    },
+    {
+      "tick": 606,
+      "op": "click",
+      "x": 360,
+      "y": 240
+    },
+    {
+      "tick": 839,
+      "op": "keys",
+      "keys": [
+        "ArrowRight"
+      ]
+    },
+    {
+      "tick": 856,
+      "op": "keys",
+      "keys": [
+        "ArrowRight",
+        "ArrowUp"
+      ]
+    },
+    {
+      "tick": 902,
+      "op": "keys",
+      "keys": [
+        "ArrowRight"
+      ]
+    },
+    {
+      "tick": 948,
+      "op": "keys",
+      "keys": []
+    },
+    {
+      "tick": 961,
+      "op": "click",
+      "x": 590,
+      "y": 350
+    }
+  ],
+  "trace": []
+}

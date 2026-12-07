@@ -1,0 +1,1 @@
+{"scene": "_root._currentframe", "hp": "_root.health", "lives": "_root.lives", "x": "_root.player._x", "y": "_root.player._y", "groundX": "_root.ground._x", "dead": "_root.dead", "level": "_root.level", "currentLevel": "_root.currentLevel", "kills": "_root.kills", "ammo": "_root.ammo"}

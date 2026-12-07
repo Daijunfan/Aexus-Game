@@ -1,0 +1,69 @@
+{
+  "edition": "super-mario-rampage",
+  "mode": "invincible",
+  "observer": false,
+  "source": "/Users/djf/develop/CS/old-games/mario-combat/OriginalPlayer/games/super-mario-rampage/invincible.swf",
+  "sha256": "89f1470d740a919818f416aa2e24e54bdf279d237974f330cfee492ad9b90d64",
+  "canonicalSha256": "89f1470d740a919818f416aa2e24e54bdf279d237974f330cfee492ad9b90d64",
+  "binding": {
+    "fps": 12,
+    "edition": "super-mario-rampage",
+    "mode": "invincible",
+    "source": "./games/super-mario-rampage/invincible.swf",
+    "volume": 0,
+    "metadata": {
+      "width": 500,
+      "height": 300,
+      "frameRate": 12,
+      "numFrames": 4,
+      "swfVersion": 5,
+      "backgroundColor": "#000000",
+      "isActionScript3": false,
+      "uncompressedLength": 457944
+    }
+  },
+  "tick": 89,
+  "last": {},
+  "errors": [],
+  "external": [],
+  "sourceBinding": {
+    "file": "/Users/djf/develop/CS/old-games/mario-combat/OriginalPlayer/games/super-mario-rampage/invincible.swf",
+    "sha256": "89f1470d740a919818f416aa2e24e54bdf279d237974f330cfee492ad9b90d64",
+    "bytes": 457944
+  },
+  "inputs": [
+    {
+      "tick": 21,
+      "op": "click",
+      "x": 259,
+      "y": 147
+    },
+    {
+      "tick": 31,
+      "op": "click",
+      "x": 243,
+      "y": 148
+    },
+    {
+      "tick": 44,
+      "op": "keys",
+      "keys": [
+        "Space"
+      ]
+    },
+    {
+      "tick": 75,
+      "op": "keys",
+      "keys": [
+        "Space",
+        "ArrowRight"
+      ]
+    },
+    {
+      "tick": 88,
+      "op": "keys",
+      "keys": []
+    }
+  ],
+  "trace": []
+}

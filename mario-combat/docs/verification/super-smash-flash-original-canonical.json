@@ -1,0 +1,241 @@
+{
+  "edition": "super-smash-flash",
+  "mode": "original",
+  "observer": false,
+  "source": "/Users/djf/develop/CS/old-games/mario-combat/OriginalPlayer/games/super-smash-flash/original.swf",
+  "sha256": "395d8a67da92d6f7f5ab84a229da671a94086f9c672453f1d073f73cc6c43731",
+  "canonicalSha256": "395d8a67da92d6f7f5ab84a229da671a94086f9c672453f1d073f73cc6c43731",
+  "binding": {
+    "fps": 30,
+    "edition": "super-smash-flash",
+    "mode": "original",
+    "source": "./games/super-smash-flash/original.swf",
+    "volume": 0,
+    "metadata": {
+      "width": 700,
+      "height": 400,
+      "frameRate": 30,
+      "numFrames": 2143,
+      "swfVersion": 8,
+      "backgroundColor": "#341B34",
+      "isActionScript3": false,
+      "uncompressedLength": 24636953
+    }
+  },
+  "tick": 436,
+  "last": {},
+  "errors": [
+    "Failed to load resource: net::ERR_FAILED"
+  ],
+  "external": [
+    "http://mochibot.com/my/core.swf?mv=7&fv=8&v=LNX%2032%2C0%2C0%2C0&swfid=653dfbd7&l=10301&f=_level0&sb=remote&t=1"
+  ],
+  "sourceBinding": {
+    "file": "/Users/djf/develop/CS/old-games/mario-combat/OriginalPlayer/games/super-smash-flash/original.swf",
+    "sha256": "395d8a67da92d6f7f5ab84a229da671a94086f9c672453f1d073f73cc6c43731",
+    "bytes": 8833126
+  },
+  "inputs": [
+    {
+      "tick": 51,
+      "op": "click",
+      "x": 548,
+      "y": 355
+    },
+    {
+      "tick": 76,
+      "op": "click",
+      "x": 373,
+      "y": 333
+    },
+    {
+      "tick": 79,
+      "op": "type",
+      "text": "Mario"
+    },
+    {
+      "tick": 83,
+      "op": "click",
+      "x": 530,
+      "y": 334
+    },
+    {
+      "tick": 103,
+      "op": "click",
+      "x": 516,
+      "y": 344
+    },
+    {
+      "tick": 138,
+      "op": "click",
+      "x": 350,
+      "y": 204
+    },
+    {
+      "tick": 158,
+      "op": "click",
+      "x": 350,
+      "y": 204
+    },
+    {
+      "tick": 183,
+      "op": "click",
+      "x": 231,
+      "y": 159
+    },
+    {
+      "tick": 223,
+      "op": "click",
+      "x": 211,
+      "y": 194
+    },
+    {
+      "tick": 246,
+      "op": "move",
+      "x": 172,
+      "y": 224,
+      "down": true,
+      "frames": 2
+    },
+    {
+      "tick": 248,
+      "op": "move",
+      "x": 218.6,
+      "y": 207.2,
+      "frames": 2
+    },
+    {
+      "tick": 250,
+      "op": "move",
+      "x": 265.2,
+      "y": 190.4,
+      "frames": 2
+    },
+    {
+      "tick": 252,
+      "op": "move",
+      "x": 311.8,
+      "y": 173.6,
+      "frames": 2
+    },
+    {
+      "tick": 254,
+      "op": "move",
+      "x": 358.4,
+      "y": 156.8,
+      "frames": 2
+    },
+    {
+      "tick": 256,
+      "op": "move",
+      "x": 405,
+      "y": 140,
+      "frames": 2
+    },
+    {
+      "tick": 258,
+      "op": "move",
+      "x": 405,
+      "y": 140,
+      "up": true,
+      "frames": 2
+    },
+    {
+      "tick": 260,
+      "op": "move",
+      "x": 274,
+      "y": 224,
+      "down": true,
+      "frames": 2
+    },
+    {
+      "tick": 262,
+      "op": "move",
+      "x": 309.6,
+      "y": 207.2,
+      "frames": 2
+    },
+    {
+      "tick": 264,
+      "op": "move",
+      "x": 345.2,
+      "y": 190.4,
+      "frames": 2
+    },
+    {
+      "tick": 266,
+      "op": "move",
+      "x": 380.8,
+      "y": 173.6,
+      "frames": 2
+    },
+    {
+      "tick": 268,
+      "op": "move",
+      "x": 416.4,
+      "y": 156.8,
+      "frames": 2
+    },
+    {
+      "tick": 270,
+      "op": "move",
+      "x": 452,
+      "y": 140,
+      "frames": 2
+    },
+    {
+      "tick": 272,
+      "op": "move",
+      "x": 452,
+      "y": 140,
+      "up": true,
+      "frames": 2
+    },
+    {
+      "tick": 276,
+      "op": "click",
+      "x": 630,
+      "y": 305
+    },
+    {
+      "tick": 301,
+      "op": "click",
+      "x": 155,
+      "y": 145
+    },
+    {
+      "tick": 379,
+      "op": "keys",
+      "keys": [
+        "ArrowDown"
+      ]
+    },
+    {
+      "tick": 402,
+      "op": "keys",
+      "keys": [
+        "d"
+      ]
+    },
+    {
+      "tick": 417,
+      "op": "keys",
+      "keys": [
+        "f"
+      ]
+    },
+    {
+      "tick": 426,
+      "op": "keys",
+      "keys": [
+        "p"
+      ]
+    },
+    {
+      "tick": 435,
+      "op": "keys",
+      "keys": []
+    }
+  ],
+  "trace": []
+}

@@ -1,0 +1,18 @@
+[1/6] Building Swift 6 release products
+[0/1] Planning build
+Building for production...
+[0/3] Write swift-version--58304C5D6DBC2206.txt
+[2/4] Compiling MarioCombatCore GameCatalog.swift
+[3/6] Compiling MarioCombatCLI main.swift
+[3/7] Write Objects.LinkFileList
+[4/7] Linking mario-combat
+[6/7] Compiling MarioCombatApp AppDiagnostics.swift
+[6/8] Write Objects.LinkFileList
+[7/8] Linking MarioCombatApp
+Build complete! (4.86s)
+[2/6] Creating unique app bundle
+[3/6] Writing bundle metadata
+[4/6] Signing staged bundle
+/Users/djf/develop/CS/old-games/mario-combat/dist/Mario Combat-20261206T024135Z-66331.app: replacing existing signature
+[5/6] Stage-only requested; installation skipped
+[6/6] Staged: /Users/djf/develop/CS/old-games/mario-combat/dist/Mario Combat-20261206T024135Z-66331.app

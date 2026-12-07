@@ -1,0 +1,124 @@
+{
+  "id": "mario-combat",
+  "title": "Mario Combat",
+  "subtitle": "马里奥战斗离线典藏 · 2003–2009",
+  "tagline": "从库巴城堡的拳脚连招，到双人擂台上的最后一击。",
+  "editorialSummary": "收录《马里奥战斗》与《马里奥战斗豪华版》，以及四款同时代的马里奥动作游戏。在大厅选择原版或无敌版，查看每款游戏的按键和出招表。《Super Smash Flash》支持本地双人对战。",
+  "releaseYear": 2008,
+  "version": "1.0.0",
+  "developer": "D-SuN、McLeodGaming、Phendrana、BurstFilms、Dagio 与 ArcticRaccoon",
+  "category": "arcadeAction",
+  "playersBadge": "1 人 · Super Smash Flash 可本地双人",
+  "frameRateBadge": "原作帧率 · 12–60 fps",
+  "engineBadge": "Swift 6 · WebKit · Ruffle",
+  "controllerSupport": true,
+  "accentHex": "#FF453A",
+  "secondaryAccentHex": "#FFD166",
+  "heroPaletteHexes": [
+    "#201821",
+    "#A8292C",
+    "#FF453A",
+    "#FFD166"
+  ],
+  "appBundleName": "Mario Combat.app",
+  "bundleIdentifier": "com.oldgames.mario-combat",
+  "cliExecutableName": "mario-combat",
+  "packageScript": "scripts/package_app.sh",
+  "coverImage": "assets/cover.png",
+  "heroImage": "assets/hero.png",
+  "screenshots": [
+    "assets/screenshots/lobby.png",
+    "assets/screenshots/mario-combat.png",
+    "assets/screenshots/mario-combat-deluxe.png",
+    "assets/screenshots/super-smash-flash.png",
+    "assets/screenshots/mario-remix-boss.png",
+    "assets/screenshots/super-mario-rampage.png",
+    "assets/screenshots/gangster-bros.png"
+  ],
+  "controls": [
+    {
+      "action": "《马里奥战斗》移动、跳跃",
+      "keyboard": "← / → 移动，↑ 跳跃",
+      "controller": "方向键或左摇杆移动，A 跳跃"
+    },
+    {
+      "action": "《马里奥战斗》拳脚连招",
+      "keyboard": "连续按 A，↓ + A 上挑",
+      "controller": "连续按 X，方向下 + X 上挑"
+    },
+    {
+      "action": "《霰弹枪狂暴》瞄准、开火",
+      "keyboard": "↑ / ↓ 调整枪口，空格开火",
+      "controller": "方向上 / 下调整枪口，X 开火"
+    },
+    {
+      "action": "《黑帮兄弟》瞄准、开火",
+      "keyboard": "移动鼠标瞄准，左键开火",
+      "controller": "右摇杆瞄准，右扳机开火"
+    }
+  ],
+  "cliExamples": [
+    "mario-combat list --json",
+    "mario-combat info --edition mario-combat --mode original --json",
+    "mario-combat verify --all --json",
+    "mario-combat play --edition mario-combat-deluxe --mode invincible",
+    "mario-combat snapshot --scene lobby --edition mario-combat --out /tmp/mario-combat-lobby.png --scale 2",
+    "mario-combat render-icon --out /tmp/mario-combat-icon.png --size 1024"
+  ],
+  "editions": [
+    {
+      "id": "mario-combat",
+      "title": "Mario Combat",
+      "titleZh": "马里奥战斗",
+      "releaseYear": 2008,
+      "developer": "D-SuN / Daniel Sun",
+      "players": 1,
+      "sourceURL": "https://www.newgrounds.com/portal/view/471144"
+    },
+    {
+      "id": "mario-combat-deluxe",
+      "title": "Mario Combat Deluxe",
+      "titleZh": "马里奥战斗豪华版",
+      "releaseYear": 2009,
+      "developer": "D-SuN / Sun Studios",
+      "players": 1,
+      "sourceURL": "https://www.newgrounds.com/portal/view/499212"
+    },
+    {
+      "id": "super-smash-flash",
+      "title": "Super Smash Flash",
+      "titleZh": "任天堂明星大乱斗 Flash",
+      "releaseYear": 2006,
+      "developer": "Gregory McLeod (Cleod-9 / McLeodGaming)",
+      "players": 2,
+      "sourceURL": "https://www.newgrounds.com/portal/view/333995"
+    },
+    {
+      "id": "mario-remix-boss",
+      "title": "Mario Remix: Boss Edition",
+      "titleZh": "马里奥混战：Boss 版",
+      "releaseYear": 2008,
+      "developer": "Phendrana",
+      "players": 1,
+      "sourceURL": "https://www.newgrounds.com/portal/view/422430"
+    },
+    {
+      "id": "super-mario-rampage",
+      "title": "Super Mario Rampage!",
+      "titleZh": "超级马里奥霰弹枪狂暴",
+      "releaseYear": 2003,
+      "developer": "BurstFilms / Dan Fleming",
+      "players": 1,
+      "sourceURL": "https://www.albinoblacksheep.com/games/supermariorampage"
+    },
+    {
+      "id": "gangster-bros",
+      "title": "Gangster Bros. 1.1",
+      "titleZh": "马里奥黑帮兄弟",
+      "releaseYear": 2009,
+      "developer": "Dagio / ArcticRaccoon",
+      "players": 1,
+      "sourceURL": "https://www.newgrounds.com/portal/view/487380"
+    }
+  ]
+}

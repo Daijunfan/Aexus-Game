@@ -1,0 +1,18 @@
+{
+  "lines": [
+    "OK  mario-combat  original  c84f6d2ded7e4481253dbf199c0de5428055e4554be6362fc9774c0294a04647",
+    "OK  mario-combat  invincible  8313ab267f9636f5942facd284a30a010ec81f361868f7f490b8fdab43da4ee2",
+    "OK  mario-combat-deluxe  original  4c8b036e033bf74c1023d43a77a099b18903b3672371be948155899c99b75e41",
+    "OK  mario-combat-deluxe  invincible  9ef41137c8d1811c200699a02dfa406685b512313484d0699f7b3435f860b8e5",
+    "OK  super-smash-flash  original  395d8a67da92d6f7f5ab84a229da671a94086f9c672453f1d073f73cc6c43731",
+    "OK  super-smash-flash  invincible  aaae15f359a4ad1a9968a88b0ee6a78757f92723e6fee931c9023ddb623c747f",
+    "OK  mario-remix-boss  original  6634efeed0767e0ef6554577044e802e08347c91f5c704543a00d55bd35e6100",
+    "OK  mario-remix-boss  invincible  6122f3eeedb764eb228191e0617a68edd1be9bd9f2f79a5d8ce0f64fe601939d",
+    "OK  super-mario-rampage  original  4342bcbdebac45b81d120194dde314bfb242a7949e23ebe60aa319552fd63df3",
+    "OK  super-mario-rampage  invincible  89f1470d740a919818f416aa2e24e54bdf279d237974f330cfee492ad9b90d64",
+    "OK  gangster-bros  original  d687709c95987afbb2d20a7eb2eae786b71cb9a6ef30dc8d27d964a5e616b454",
+    "OK  gangster-bros  invincible  0c56e569a99a60eed2dac9a4ab0fb819fe905a3421e50777c9e6282e8d028910"
+  ],
+  "message": "All game resources passed SHA-256 validation.",
+  "success": true
+}

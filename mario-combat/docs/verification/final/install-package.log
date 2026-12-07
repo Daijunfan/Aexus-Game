@@ -1,0 +1,11 @@
+[1/6] Building Swift 6 release products
+Building for production...
+[0/3] Write swift-version--58304C5D6DBC2206.txt
+Build complete! (0.17s)
+[2/6] Creating unique app bundle
+[3/6] Writing bundle metadata
+[4/6] Signing staged bundle
+/Users/djf/develop/CS/old-games/mario-combat/dist/Mario Combat-20261206T024436Z-83039.app: replacing existing signature
+[5/6] Installing with exact-bundle upgrade protection
+[6/6] Installed /Applications/Mario Combat.app
+CLI: /Users/djf/.local/bin/mario-combat

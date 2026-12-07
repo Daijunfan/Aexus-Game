@@ -1,0 +1,10 @@
+.build/
+.build-*/
+dist/
+.DS_Store
+*.xcuserstate
+.swiftpm/
+
+Discussion/
+__pycache__/
+*.py[cod]

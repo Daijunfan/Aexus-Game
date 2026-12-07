@@ -1,0 +1,73 @@
+{
+  "edition": "mario-combat-deluxe",
+  "mode": "invincible",
+  "observer": false,
+  "source": "/Users/djf/develop/CS/old-games/mario-combat/OriginalPlayer/games/mario-combat-deluxe/invincible.swf",
+  "sha256": "9ef41137c8d1811c200699a02dfa406685b512313484d0699f7b3435f860b8e5",
+  "canonicalSha256": "9ef41137c8d1811c200699a02dfa406685b512313484d0699f7b3435f860b8e5",
+  "binding": {
+    "fps": 60,
+    "edition": "mario-combat-deluxe",
+    "mode": "invincible",
+    "source": "./games/mario-combat-deluxe/invincible.swf",
+    "volume": 0,
+    "metadata": {
+      "width": 800,
+      "height": 450,
+      "frameRate": 60,
+      "numFrames": 290,
+      "swfVersion": 10,
+      "backgroundColor": "#999999",
+      "isActionScript3": false,
+      "uncompressedLength": 5165964
+    }
+  },
+  "tick": 742,
+  "last": {},
+  "errors": [
+    "Failed to load resource: net::ERR_FAILED"
+  ],
+  "external": [
+    "http://www.ngads.com/gateway.php?&id=7726&host=127%2E0%2E0%2E1%3A19383&stat=1"
+  ],
+  "sourceBinding": {
+    "file": "/Users/djf/develop/CS/old-games/mario-combat/OriginalPlayer/games/mario-combat-deluxe/invincible.swf",
+    "sha256": "9ef41137c8d1811c200699a02dfa406685b512313484d0699f7b3435f860b8e5",
+    "bytes": 4884278
+  },
+  "inputs": [
+    {
+      "tick": 51,
+      "op": "click",
+      "x": 163,
+      "y": 351
+    },
+    {
+      "tick": 356,
+      "op": "click",
+      "x": 180,
+      "y": 282
+    },
+    {
+      "tick": 659,
+      "op": "keys",
+      "keys": [
+        "ArrowRight",
+        "s"
+      ]
+    },
+    {
+      "tick": 725,
+      "op": "keys",
+      "keys": [
+        "s"
+      ]
+    },
+    {
+      "tick": 741,
+      "op": "keys",
+      "keys": []
+    }
+  ],
+  "trace": []
+}

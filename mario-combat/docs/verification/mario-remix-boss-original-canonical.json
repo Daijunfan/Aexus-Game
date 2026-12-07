@@ -1,0 +1,85 @@
+{
+  "edition": "mario-remix-boss",
+  "mode": "original",
+  "observer": false,
+  "source": "/Users/djf/develop/CS/old-games/mario-combat/OriginalPlayer/games/mario-remix-boss/original.swf",
+  "sha256": "6634efeed0767e0ef6554577044e802e08347c91f5c704543a00d55bd35e6100",
+  "canonicalSha256": "6634efeed0767e0ef6554577044e802e08347c91f5c704543a00d55bd35e6100",
+  "binding": {
+    "fps": 25,
+    "edition": "mario-remix-boss",
+    "mode": "original",
+    "source": "./games/mario-remix-boss/original.swf",
+    "volume": 0,
+    "metadata": {
+      "width": 725,
+      "height": 550,
+      "frameRate": 25,
+      "numFrames": 428,
+      "swfVersion": 8,
+      "backgroundColor": "#000000",
+      "isActionScript3": false,
+      "uncompressedLength": 11874164
+    }
+  },
+  "tick": 473,
+  "last": {},
+  "errors": [],
+  "external": [],
+  "sourceBinding": {
+    "file": "/Users/djf/develop/CS/old-games/mario-combat/OriginalPlayer/games/mario-remix-boss/original.swf",
+    "sha256": "6634efeed0767e0ef6554577044e802e08347c91f5c704543a00d55bd35e6100",
+    "bytes": 9288225
+  },
+  "inputs": [
+    {
+      "tick": 41,
+      "op": "click",
+      "x": 362,
+      "y": 339
+    },
+    {
+      "tick": 176,
+      "op": "click",
+      "x": 362,
+      "y": 455
+    },
+    {
+      "tick": 261,
+      "op": "click",
+      "x": 183,
+      "y": 457
+    },
+    {
+      "tick": 346,
+      "op": "click",
+      "x": 202,
+      "y": 312
+    },
+    {
+      "tick": 429,
+      "op": "keys",
+      "keys": [
+        "ArrowRight"
+      ]
+    },
+    {
+      "tick": 458,
+      "op": "keys",
+      "keys": []
+    },
+    {
+      "tick": 465,
+      "op": "keys",
+      "keys": [
+        "s"
+      ]
+    },
+    {
+      "tick": 471,
+      "op": "keys",
+      "keys": []
+    }
+  ],
+  "trace": []
+}
