@@ -1,0 +1,88 @@
+{
+  "id": "pvz-fusion",
+  "title": "PvZ Fusion",
+  "subtitle": "植物大战僵尸：融合版 · 草坪自由叠种实时合成精品版",
+  "tagline": "100% 还原蓝飘飘fly融合版核心灵魂：草坪实时叠种双色光环预览、73 种多阶与究极融合植物（樱桃战神/黑曜石高坚果/绿宝石伞/究极加农炮/玄钢地刺王）、四大完整模式、树状合成图鉴与免重启实时作弊选关器。",
+  "editorialSummary": "原生 Apple Silicon Swift 6 精品重制《植物大战僵尸：融合版》，实装四层复合草坪实时叠种合成引擎（112 种参战植物与配件、111 条动态合成配方、73 种融合与究极植物、23 种经典与融合僵尸）、融合手套跨格合体、全节点可点击跳转的树状合成图鉴，以及零重启实时热作弊器与 50 关自由直选。",
+  "releaseYear": 2024,
+  "version": "1.0.0",
+  "developer": "Old Games Studio",
+  "category": "strategy",
+  "series": "pvzSeries",
+  "playersBadge": "1 Player",
+  "frameRateBadge": "60 / 120 Hz",
+  "engineBadge": "Swift 6 · AppKit · Metal · AVFoundation · SQLite3",
+  "controllerSupport": false,
+  "accentHex": "#FF3B30",
+  "secondaryAccentHex": "#FFD60A",
+  "heroPaletteHexes": ["#FF3B30", "#FFD60A", "#30D158"],
+  "appBundleName": "PvZ Fusion.app",
+  "bundleIdentifier": "com.oldgames.pvz-fusion",
+  "cliExecutableName": "pvz-fusion",
+  "packageScript": "scripts/package_app.sh",
+  "coverImage": "assets/cover.png",
+  "heroImage": "assets/hero.png",
+  "screenshots": [
+    "assets/shot1.png",
+    "assets/shot2.png",
+    "assets/shot3.png",
+    "assets/shot4.png"
+  ],
+  "architectureHighlights": [
+    "草坪自由叠种实时合成引擎：四层复合槽位（睡莲/花盆底座 + 主株3叠栈 + 南瓜机甲护罩 + 3×3 冰核辐射区），悬停实时渲染翠绿二阶光环与流光金究极光环及产物公式预览",
+    "73 种多阶与究极融合植物（111 条合成链路）：实装究极樱桃战神（撕咬吸血+濒死锁1血狂暴）、究极黑曜石高坚果（32000/96000血+单次承伤封顶+全屏均摊反伤）、究极绿宝石伞、究极加农炮、究极寒冰/太阳神机枪、玄钢地刺王等",
+    "四大完整玩法模式（50 关）：融合冒险（白天/黑夜/泳池/浓雾/屋顶 25 关）、究极旅行（12 关+专属神级词条三选一）、融合残局与我是僵尸（10 关）、十旗与无尽融合生存（3 关）",
+    "交互式树状合成图鉴与免重启实时作弊器：支持多代溯源跨页跳转的配方树图鉴窗（⌘B），以及独立不冻结战斗的实时热切换作弊、24词条开关、实时换卡与全 50 关秒跳控制窗（⌘K）"
+  ],
+  "controls": [
+    {
+      "action": "种植 / 草坪实时叠种融合 / 重炮定点瞄准 / 收集阳光金币",
+      "keyboard": "Left Click (1–9, 0, -, = 选卡)",
+      "controller": "Mouse / Trackpad"
+    },
+    {
+      "action": "融合手套（抓起在场植物跨格合体 / 3叠栈合并）",
+      "keyboard": "G",
+      "controller": "HUD Glove Button"
+    },
+    {
+      "action": "铁铲（优先移除外层南瓜护罩，再移除主株）",
+      "keyboard": "S / Right Click 取消",
+      "controller": "HUD Shovel Button"
+    },
+    {
+      "action": "融合配方图鉴与树状查询窗",
+      "keyboard": "⌘B / B",
+      "controller": "Top Bar / Almanac Menu"
+    },
+    {
+      "action": "免重启实时编组换卡器",
+      "keyboard": "⌘D / D",
+      "controller": "Top Bar / Trainer Live Deck"
+    },
+    {
+      "action": "免重启实时作弊与自由选关控制窗",
+      "keyboard": "⌘K / K (⌥1–⌥8 快捷开关, ⌥9 领铁桶头盔)",
+      "controller": "Top Bar / Trainer Menu"
+    },
+    {
+      "action": "四大玩法模式大厅 / 一键重开本关",
+      "keyboard": "⌘M / M / ⌘R / R",
+      "controller": "Top Bar Buttons"
+    },
+    {
+      "action": "1x / 2x / 3x 实时战斗倍速",
+      "keyboard": "[ / ] / \\",
+      "controller": "HUD Speed Pill"
+    }
+  ],
+  "cliExamples": [
+    "pvz-fusion --self-test",
+    "pvz-fusion verify-fusions --json",
+    "pvz-fusion verify-modes --json",
+    "pvz-fusion verify-trainer --json",
+    "pvz-fusion bench --frames 1200 --json",
+    "pvz-fusion snapshot --scene hover_fusion --out /tmp/shot.png --scale 2"
+  ],
+  "tags": ["PvZ Fusion", "植物大战僵尸融合版", "Tower Defense", "Real-Time Fusion", "Apple Silicon"]
+}
