@@ -1,0 +1,112 @@
+{
+  "id": "double-edged",
+  "title": "Double Edged",
+  "subtitle": "双刃战士 · 2009 Nitrome 古希腊双人横版动作神作",
+  "tagline": "100% 真实 2009 Nitrome 原版离线复刻：斯巴达双雄横扫全 12 关与 6 大古希腊神话 Boss，内置免重启实时作弊器、全关直选与独立非激活出招图鉴窗。",
+  "editorialSummary": "严格基于 2009 年 Nitrome 原版《Double Edged》（550×400 · 30 FPS · Lee Nicklen 原声配乐）构建的原生 macOS 离线典藏版。彻底剥离原版域名锁与失效外链请求，断网秒进古希腊像素标题页；内置 JS ↔ AVM2 零重启实时作弊桥（双人无限生命、武器永不损坏与满怒气、兼容全部 Boss 过场的一击必杀、全 12 关一键解锁与单双人直达选关），支持双人同屏零鬼键键盘与双无线手柄合作，并配备绝不暂停或抢焦点的独立非激活 NSPanel 出招与神兵图鉴。",
+  "releaseYear": 2009,
+  "version": "1.0.0",
+  "developer": "Nitrome",
+  "category": "fighting",
+  "series": "classicBrawlers",
+  "playersBadge": "1–2 Players Co-Op",
+  "frameRateBadge": "30 Hz Native Flash",
+  "engineBadge": "Original SWF · Ruffle · WebKit",
+  "controllerSupport": true,
+  "accentHex": "#F4C45A",
+  "secondaryAccentHex": "#C83228",
+  "heroPaletteHexes": [
+    "#2C180F",
+    "#6E1E19",
+    "#C88B2E",
+    "#120B0A"
+  ],
+  "appBundleName": "Double Edged.app",
+  "bundleIdentifier": "com.oldgames.doubleedged",
+  "cliExecutableName": "double-edged",
+  "packageScript": "scripts/package_app.sh",
+  "coverImage": "assets/cover.png",
+  "heroImage": "assets/hero.png",
+  "screenshots": [
+    "assets/shot1.png",
+    "assets/shot2.png",
+    "assets/shot3.png",
+    "assets/shot4.png",
+    "assets/title.png",
+    "assets/level-select.png"
+  ],
+  "architectureHighlights": [
+    "100% 真实 2009 Nitrome 原版 SWF 离线封装（全 12 关、8 大神兵、猛虎坐骑、6 大神话 Boss 与 59 段原声 MP3 零删减）",
+    "零重启实时 AVM2 作弊桥：随时热切换双人无限生命、武器不坏与满怒气必杀、兼容 Boss 崩塌过场的一击必杀及全 12 关直达选关",
+    "物理键码级双人同屏零鬼键（彻底免疫中文输入法标点与长按重音弹窗）+ 双 GameController 无线手柄即插即用",
+    "独立非激活 NSPanel 出招与神兵图鉴悬浮窗：随时查阅滚动与一键跳关，绝不暂停或抢占主游戏按键焦点"
+  ],
+  "controls": [
+    {
+      "action": "P1 八向移动 / 背身防石化",
+      "keyboard": "↑ ↓ ← →",
+      "controller": "手柄 1 十字键 / 左摇杆"
+    },
+    {
+      "action": "P1 挥砍 / 拾取神兵 / 投掷巨石金像",
+      "keyboard": ",",
+      "controller": "手柄 1 X / B"
+    },
+    {
+      "action": "P1 跳跃 / 骑乘猛虎 Stripes",
+      "keyboard": ".",
+      "controller": "手柄 1 A"
+    },
+    {
+      "action": "P1 满怒气武器必杀技",
+      "keyboard": ", + .",
+      "controller": "手柄 1 Y / R1"
+    },
+    {
+      "action": "P2 八向移动 / 背身防石化",
+      "keyboard": "W S A D",
+      "controller": "手柄 2 十字键 / 左摇杆"
+    },
+    {
+      "action": "P2 挥砍 / 拾取神兵 / 投掷巨石金像",
+      "keyboard": "G",
+      "controller": "手柄 2 X / B"
+    },
+    {
+      "action": "P2 跳跃 / 骑乘猛虎 Stripes",
+      "keyboard": "H",
+      "controller": "手柄 2 A"
+    },
+    {
+      "action": "P2 满怒气武器必杀技",
+      "keyboard": "G + H",
+      "controller": "手柄 2 Y / R1"
+    },
+    {
+      "action": "暂停继续 / 结算翻页",
+      "keyboard": "P / Space",
+      "controller": "Menu / Options"
+    },
+    {
+      "action": "实时作弊与独立出招图鉴窗",
+      "keyboard": "⌘1 无限生命 · ⌘2 武器不坏 · ⌘3 一击必杀 · ⌘U 全关解锁 · ⌘/ 出招表",
+      "controller": "顶部原生工具栏直点"
+    }
+  ],
+  "cliExamples": [
+    "double-edged info --json",
+    "double-edged list-stages",
+    "double-edged launch --stage 3-4 --players 2 --inf-health --inf-weapon",
+    "double-edged verify-game --json",
+    "double-edged snapshot --scene all --out /tmp/double_edged_shots --scale 2",
+    "double-edged audio-check --json"
+  ],
+  "tags": [
+    "Nitrome",
+    "Beat 'em up",
+    "Ancient Greece",
+    "2-Player Co-Op",
+    "Pixel Art",
+    "2009 Flash Classic"
+  ]
+}
