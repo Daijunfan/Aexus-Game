@@ -1,0 +1,22 @@
+Tank Classics — Classic Tank Games Ultimate Collection for macOS
+Offline Dual-Engine Runtime & Third-Party Notices
+
+1. Ruffle Web Player (Flash / SWF Runtime)
+   Package: @ruffle-rs/ruffle 0.8.0 (offline JavaScript + WebAssembly)
+   Project: https://ruffle.rs/
+   License: Dual-licensed under MIT and Apache-2.0.
+   See player/LICENSE_MIT and player/LICENSE_APACHE for full license texts.
+
+2. JSNES (NES / Famicom 6502/PPU/APU Runtime)
+   Package: jsnes (offline minified JavaScript bundle)
+   Project: https://github.com/bfirsh/jsnes
+   License: MIT License.
+   See nes/LICENSE for full license text.
+
+3. Original game media and live trainers
+   Original ROMs and archived SWFs are the intellectual property of their
+   creators and publishers. Their SHA-256 hashes are recorded in catalog.json.
+   Both Flash modes use the same live.swf, built from the archived original by
+   scripts/swf/live. Its switches control AVM1 or AVM2 game logic at runtime.
+   NES modes share the original ROM and the running JSNES machine.
+   The player and all required media are bundled for offline play.

@@ -1,0 +1,11 @@
+{
+  "name": "tank-classics-verification",
+  "private": true,
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "devDependencies": {
+    "puppeteer-core": "26.0.0"
+  }
+}

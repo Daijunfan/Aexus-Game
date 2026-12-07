@@ -1,0 +1,356 @@
+{
+  "id": "tank-classics",
+  "title": "Tank Classics",
+  "subtitle": "18 Authentic FC & Flash Tank Classics",
+  "tagline": "18 offline NES and Flash tank games with live cheats and native controls.",
+  "editorialSummary": "Play four original NES ROMs and fourteen Flash classics locally. Toggle cheats during play, jump to native Battle City stages, and keep independent controls and cheat windows beside the game.",
+  "releaseYear": 1985,
+  "version": "2.0.0",
+  "developer": "Old Games Studio",
+  "category": "arcadeAction",
+  "playersBadge": "1–3 Players Local",
+  "frameRateBadge": "60 Hz NES · Native Flash",
+  "engineBadge": "Original NES & SWF · JSNES · Ruffle",
+  "controllerSupport": true,
+  "accentHex": "#D94826",
+  "secondaryAccentHex": "#FBBF24",
+  "heroPaletteHexes": [
+    "#111715",
+    "#27332C",
+    "#D94826",
+    "#FBBF24"
+  ],
+  "appBundleName": "Tank Classics.app",
+  "bundleIdentifier": "com.oldgames.tankclassics",
+  "cliExecutableName": "tank-classics",
+  "packageScript": "scripts/package_app.sh",
+  "coverImage": "assets/cover.png",
+  "heroImage": "assets/hero.png",
+  "screenshots": [
+    "assets/lobby-dark.png",
+    "assets/battle-live.png",
+    "assets/cheats.png",
+    "assets/controls.png",
+    "assets/lobby-light.png",
+    "assets/shot1.png",
+    "assets/shot2.png",
+    "assets/shot3.png",
+    "assets/shot4.png",
+    "assets/toolbar.png"
+  ],
+  "architectureHighlights": [
+    "Offline JSNES and Ruffle runtimes, with verified original game media",
+    "In-place NES RAM trainers and native stage loading for 35 / 50 / 50 stages",
+    "One playable SWF per title with AVM1 or AVM2 runtime switches",
+    "Two nonactivating native SwiftUI panels for controls, cheats and stage selection",
+    "Up to three GameController slots with per-game keyboard and pointer bindings"
+  ],
+  "controls": [
+    {
+      "action": "Battle City P1",
+      "keyboard": "WASD / J, K or Space",
+      "controller": "Controller 1"
+    },
+    {
+      "action": "Battle City P2",
+      "keyboard": "Arrow keys / Right Shift, Slash or Period",
+      "controller": "Controller 2"
+    },
+    {
+      "action": "Tank Trouble (local 1–3P)",
+      "keyboard": "ESDF + Q / Arrows + M / Mouse + Left click",
+      "controller": "Controller slots 1–3"
+    },
+    {
+      "action": "Controls / live preset / restart / lobby",
+      "keyboard": "Cmd+/ / Cmd+G / Cmd+R / Cmd+L",
+      "controller": "L3 + R3 opens toolbar navigation"
+    }
+  ],
+  "cliExamples": [
+    "tank-classics list-games --json",
+    "tank-classics verify-catalog --json",
+    "tank-classics game-info --game battle-city-1985 --mode god --json",
+    "tank-classics game-info --game tank-trouble --mode god --json",
+    "tank-classics launch --game tank-2010 --god-mode",
+    "tank-classics --self-test --game battle-city-1985"
+  ],
+  "editions": [
+    {
+      "id": "battle-city-1985",
+      "title": "坦克大战 1985",
+      "englishTitle": "Battle City",
+      "category": "fc",
+      "runtime": "nes",
+      "releaseYear": 1985,
+      "originalSHA256": "a869aead5b6957fc62002ff9636e048cc34baf0100d629b07dc51aa18f220c0c",
+      "godSHA256": null,
+      "liveOptions": [
+        "life1",
+        "life2",
+        "shield",
+        "fire",
+        "base",
+        "clock"
+      ],
+      "stageLimit": 35
+    },
+    {
+      "id": "tank-1990",
+      "title": "90 坦克",
+      "englishTitle": "Tank 1990",
+      "category": "fc",
+      "runtime": "nes",
+      "releaseYear": 1990,
+      "originalSHA256": "ec453e7e3cc1d49d11d5860ced7f9e1235e2c7d33927bd6073b631754dc08dbb",
+      "godSHA256": null,
+      "liveOptions": [
+        "life1",
+        "life2",
+        "shield",
+        "fire",
+        "base",
+        "clock"
+      ],
+      "stageLimit": 50
+    },
+    {
+      "id": "fc-extra-missile-tank",
+      "title": "导弹坦克",
+      "englishTitle": "Missile Tank",
+      "category": "fc",
+      "runtime": "nes",
+      "releaseYear": 1990,
+      "originalSHA256": "97556d5969b859f4229c96f8b5c88f01f5bdfd4306df713f99f81cfc808f06c4",
+      "godSHA256": null,
+      "liveOptions": [
+        "life1",
+        "life2",
+        "shield",
+        "fire",
+        "base",
+        "clock"
+      ],
+      "stageLimit": 50
+    },
+    {
+      "id": "fc-extra-iron-tank",
+      "title": "钢铁坦克：诺曼底登陆",
+      "englishTitle": "Iron Tank: The Invasion of Normandy",
+      "category": "fc",
+      "runtime": "nes",
+      "releaseYear": 1988,
+      "originalSHA256": "e219538626a929b5b6c570b9b2d9843afba171d3032de0bd3122f38077a71184",
+      "godSHA256": null,
+      "liveOptions": [
+        "life1",
+        "shield",
+        "fire"
+      ]
+    },
+    {
+      "id": "tank-2010",
+      "title": "坦克大战 2010",
+      "englishTitle": "Tank 2010",
+      "category": "campaign",
+      "runtime": "swf",
+      "releaseYear": 2010,
+      "originalSHA256": "228c0034f7fa8d0c213f07026113a9dca1e5d66b751f3cdba98e04784be59bde",
+      "godSHA256": "76c69a59a5a24a2408e38c74d25d42ca3657e6cd707750d494c62a2a49927e48",
+      "liveOptions": [
+        "life",
+        "funds",
+        "hit"
+      ]
+    },
+    {
+      "id": "awesome-tanks-2",
+      "title": "绝地坦克 2",
+      "englishTitle": "Awesome Tanks 2",
+      "category": "campaign",
+      "runtime": "swf",
+      "releaseYear": 2012,
+      "originalSHA256": "1b14a3c0f7b5f4879cde78df09dd33ed49c7d907640af46c6273720f3c736de5",
+      "godSHA256": "e03116556d99aee5ad94c9f866ca04b7b4fcc5a9e5bfae21d2d9aa366738632f",
+      "liveOptions": [
+        "life",
+        "funds",
+        "hit"
+      ]
+    },
+    {
+      "id": "bubble-tanks-1",
+      "title": "泡泡坦克 1",
+      "englishTitle": "Bubble Tanks",
+      "category": "campaign",
+      "runtime": "swf",
+      "releaseYear": 2007,
+      "originalSHA256": "533db191718656a05ccb63853e507e4614d0cfd574f21974378ca4b99009c3ee",
+      "godSHA256": "f4ad522b56301edc345daed1d017ae9ea1a47e6ff5f0ccdcd5866e2a1f420af4",
+      "liveOptions": [
+        "life",
+        "funds",
+        "hit"
+      ]
+    },
+    {
+      "id": "bubble-tanks-2",
+      "title": "泡泡坦克 2",
+      "englishTitle": "Bubble Tanks 2",
+      "category": "campaign",
+      "runtime": "swf",
+      "releaseYear": 2008,
+      "originalSHA256": "927f6cb37d92c3b5e528e06a39ae5956bb815faf57ec6ccbec180078ee32919a",
+      "godSHA256": "060fab982eb042802e7649e6a5d225fe7ef2adb547a5f8a1a6394f8de9e00753",
+      "liveOptions": [
+        "life",
+        "funds",
+        "hit"
+      ]
+    },
+    {
+      "id": "bubble-tanks-arenas",
+      "title": "泡泡坦克竞技场",
+      "englishTitle": "Bubble Tanks Arenas",
+      "category": "campaign",
+      "runtime": "swf",
+      "releaseYear": 2010,
+      "originalSHA256": "31429e44a3d47ef74cd2fd55cfe0a311e0280504c1f349761d12d529a82a70f0",
+      "godSHA256": "e0211ce929af3c1d052736552bc2ad56d2de468d496625abdadf7d3fd779e910",
+      "liveOptions": [
+        "life",
+        "funds",
+        "hit"
+      ]
+    },
+    {
+      "id": "tank-trouble",
+      "title": "坦克动荡",
+      "englishTitle": "Tank Trouble",
+      "category": "maze",
+      "runtime": "swf",
+      "releaseYear": 2007,
+      "originalSHA256": "8f30b15e2bbcb0aaea78dd7c74b1c9527ffc37bdff5c91dd3fab75c47b1a135e",
+      "godSHA256": "184bc438b134e9fd99c6bc16ff49ada6d879ce5d6d2c6e90350352cedc956939",
+      "liveOptions": [
+        "life"
+      ]
+    },
+    {
+      "id": "maze-wii-tanks",
+      "title": "Wii 坦克 Flash 版",
+      "englishTitle": "Wii Tanks! Flash Edition",
+      "category": "maze",
+      "runtime": "swf",
+      "releaseYear": 2008,
+      "originalSHA256": "3e668532298c44a051590b1f5292ec8857cd9575f4a036bc3cd853a5f4a98b18",
+      "godSHA256": "bf7d077bccd4faa52da424630fd3e47f2ad337e0bfb1cacb0d6e81f72a563908",
+      "liveOptions": [
+        "life"
+      ]
+    },
+    {
+      "id": "maze-super-tank",
+      "title": "超级坦克",
+      "englishTitle": "SuperTank",
+      "category": "maze",
+      "runtime": "swf",
+      "releaseYear": 2008,
+      "originalSHA256": "638a9733b0e22ed8993d37bd4c1eab7836075bf013b4a6809a5afb19dcf9c2cc",
+      "godSHA256": "cafa01c1cab6c11cac3a2eee35360f95233d36e6f7a8858cabc0a05ad4b5db72",
+      "liveOptions": [
+        "life",
+        "hit"
+      ]
+    },
+    {
+      "id": "indestructotank-1",
+      "title": "毁灭坦克 1",
+      "englishTitle": "IndestructoTank!",
+      "category": "ballistics",
+      "runtime": "swf",
+      "releaseYear": 2007,
+      "originalSHA256": "0423c352152a5bdf639cf5ba9171ceb8df12b310d50a9a9914f20fdd04aa0bbc",
+      "godSHA256": "783d0bf968fa257bed1de1b58d25dbf2f6f569f29987783d90a2a8aeb4834dc0",
+      "liveOptions": [
+        "life",
+        "funds",
+        "hit"
+      ]
+    },
+    {
+      "id": "indestructotank-2",
+      "title": "毁灭坦克 2",
+      "englishTitle": "IndestructoTank! 2",
+      "category": "ballistics",
+      "runtime": "swf",
+      "releaseYear": 2008,
+      "originalSHA256": "a8de8f6341ec3116632fe48885adcea559d7e87ac9c5baa3df3ede04b0d6dc91",
+      "godSHA256": "f502dde2763aa911f5bcae471076c909b02e4f4bbb80ea50ea7efa0e3f0c31eb",
+      "liveOptions": [
+        "life",
+        "funds",
+        "hit"
+      ]
+    },
+    {
+      "id": "indestructotank-ae",
+      "title": "毁灭坦克 周年版",
+      "englishTitle": "IndestructoTank! AE",
+      "category": "ballistics",
+      "runtime": "swf",
+      "releaseYear": 2009,
+      "originalSHA256": "0650d1f287f1fcd007c1135aa3bb624ba2fb4bbec5bf1cc681c066131a07f126",
+      "godSHA256": "75dc6f67b46926c5a89f0cff6d26eaadf30b0272075c96b438b1c0c37a77ec52",
+      "liveOptions": [
+        "life",
+        "funds"
+      ]
+    },
+    {
+      "id": "ballistics-power-tank",
+      "title": "重装火力坦克",
+      "englishTitle": "Power Tank",
+      "category": "ballistics",
+      "runtime": "swf",
+      "releaseYear": 2008,
+      "originalSHA256": "2cef3ed6ce0a33b4e0a1d63a702bb1549f1a31940c52b9be58fe51b2b39ca9eb",
+      "godSHA256": "7dad56461be6190ec29112fe2efaa64068391671a459e2dac7239eeda9808dcc",
+      "liveOptions": [
+        "life",
+        "funds",
+        "hit"
+      ]
+    },
+    {
+      "id": "ballistics-big-battle-tanks",
+      "title": "大坦克抛物线炮战",
+      "englishTitle": "Big Battle Tanks",
+      "category": "ballistics",
+      "runtime": "swf",
+      "releaseYear": 2010,
+      "originalSHA256": "882cf3d2f6129cd92190b63b75afe59210c37dad26e01909a2652ef158d62f8d",
+      "godSHA256": "7b37c813d154c709302d35bd4b59fcdf6190a012349a97bb09ec7317261e59ff",
+      "liveOptions": [
+        "life",
+        "funds",
+        "hit"
+      ]
+    },
+    {
+      "id": "bonus-m10-bubble-tanks-td",
+      "title": "泡泡坦克塔防 1.5",
+      "englishTitle": "Bubble Tanks Tower Defense 1.5",
+      "category": "ballistics",
+      "runtime": "swf",
+      "releaseYear": 2010,
+      "originalSHA256": "0951a32408f09eba92c576bb58f6880f60b5568f9fcd2d3f573aec405edd7a69",
+      "godSHA256": "b178f4965ce3fd7b50aa8fa40304ddf5ce5b223856e87a3ed36f6c945a51aa73",
+      "liveOptions": [
+        "life",
+        "funds",
+        "hit"
+      ]
+    }
+  ]
+}
