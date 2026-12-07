@@ -1,0 +1,8 @@
+.DS_Store
+.build/
+.swiftpm/
+dist/
+Discussion/
+*.xcuserdata
+__pycache__/
+Discussion_V3/

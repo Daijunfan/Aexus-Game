@@ -1,0 +1,29 @@
+Hobo (2008)
+Created by SeethingSwarm. Published by Armor Games.
+Original mode loads the unmodified SWF supplied on the publisher's Hobo page.
+Game page: https://armorgames.com/play/2529/hobo
+Author page: https://www.newgrounds.com/portal/view/467050
+Movie: https://cache.armorgames.com/files/games/hobo-2529.swf?v=1373587520
+SHA-256: bac2ce02a078dad91d91144a576bacdfb4e872fd2d6ef2b053eb472df84cba35
+Flash 6 (AVM1), 600 x 450, 25 frames per second, 13 root timeline frames.
+The game's artwork, music and embedded credits belong to their respective creators.
+
+Ruffle web player: @ruffle-rs/ruffle 0.8.0, from the published npm package.
+Package: https://registry.npmjs.org/@ruffle-rs/ruffle/-/ruffle-0.8.0.tgz
+Tarball SHA-512 (base64): zN3i1HFjSrH0VhdUlz0c5Fd2aVqYz4pgQ4UlmmeJ/GdCcIdgIl4uWOdPwG+LoU/4JuuNAnPecjtoLbgiSTRCCw==
+Project: https://ruffle.rs/
+See player/LICENSE_MIT and player/LICENSE_APACHE.
+
+Gallery captures are 1200 x 900 PNGs from the actual Ruffle stage. The menu,
+difficulty, intro, game-over and four street screenshots were captured during
+play. The late street screenshots use a read-only trace to identify the active
+wave. The four street images show the opening police encounter, park football
+players, the nightclub and the City Dump Truck during wave 20.2.
+The checkpoint, tutorial, unlock, combo gallery, ending credits and SUPERHOBO
+stills use a separate diagnostic copy positioned on the original timeline.
+Frame selection in that copy supplies gallery images only. Hobo 1 original
+mode loads the unmodified original.swf identified above.
+
+Collection edition 3.0.0
+Hobo 1–7 were created by SeethingSwarm and distributed by Armor Games.
+All seven original movies were preserved as published. Each corresponding god.swf is a separate local derivative with only the player's damage operands changed. Game art, embedded music and original credits remain in each movie. The editions/hoboN/cover.png and gameplay.png files are 2× runtime captures. Full source URLs and both SHA-256 digests for every edition are recorded in scripts/swf/README.md in the source repository and old-game.json records the release digests.
