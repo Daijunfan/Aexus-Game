@@ -30,18 +30,25 @@ public enum MasterAppIconRenderer {
 
     // MARK: - Public Contract API
 
-    /// Renders the unified Aexus-family pure black-and-white 'G' macOS squircle icon at arbitrary pixel size (16..2048).
-    /// Matches sibling Aexus suite icons (B/C/N/R/L): pure #000000 squircle (896x896 on 1024x1024 canvas with transparent corners)
-    /// and pure #FFFFFF stylized 'G' letterform with zero silver or metallic gradients.
-    public static func renderIconCGImage(size: Int = 1024) -> CGImage {
+    /// Renders the unified Aexus-family pure black-and-white 'G' icon.
+    /// - When `fullBleedForICNS` is true (used by `compileICNS`), outputs full-bleed opaque #000000 + #FFFFFF (1024x1024)
+    ///   matching Aexus-Note / Reader / Aexus Lab so macOS Tahoe clips the squircle natively without adding silver 3D bevels.
+    /// - Otherwise masks cleanly into a macOS squircle with transparent outer corners for in-app UI (sidebar, About, snapshots).
+    public static func renderIconCGImage(size: Int = 1024, fullBleedForICNS: Bool = false) -> CGImage {
         let targetSize = max(16, min(2048, size))
 
-        if let master = EmbeddedGIconData.masterCGImage {
-            if master.width == targetSize && master.height == targetSize {
+        if let master = EmbeddedGIconData.fullBleedMasterCGImage {
+            if fullBleedForICNS {
+                if master.width == targetSize && master.height == targetSize {
+                    return master
+                }
+                if let scaled = downsampleCGImage(master, to: targetSize) {
+                    return scaled
+                }
                 return master
             }
-            if let scaled = downsampleCGImage(master, to: targetSize) {
-                return scaled
+            if let masked = renderSquircleMasked(master, size: targetSize) {
+                return masked
             }
             return master
         }
@@ -68,15 +75,42 @@ public enum MasterAppIconRenderer {
         Darwin.abort()
     }
 
+    private static func renderSquircleMasked(_ fullBleed: CGImage, size: Int) -> CGImage? {
+        let colorSpace = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
+        guard let ctx = CGContext(
+            data: nil,
+            width: size,
+            height: size,
+            bitsPerComponent: 8,
+            bytesPerRow: 0,
+            space: colorSpace,
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else {
+            return nil
+        }
+        ctx.clear(CGRect(x: 0, y: 0, width: size, height: size))
+        ctx.setAllowsAntialiasing(true)
+        ctx.setShouldAntialias(true)
+        ctx.interpolationQuality = .high
+
+        let margin = CGFloat(size) * 0.0625
+        let rect = CGRect(x: margin, y: margin, width: CGFloat(size) - margin * 2.0, height: CGFloat(size) - margin * 2.0)
+        let path = makeContinuousSquirclePath(in: rect, cornerSpanRatio: 0.30)
+        ctx.addPath(path)
+        ctx.clip()
+        ctx.draw(fullBleed, in: rect)
+        return ctx.makeImage()
+    }
+
     public static func renderIconNSImage(size: Int = 1024) -> NSImage {
         let clamped = max(16, min(2048, size))
         let cgImage = renderIconCGImage(size: clamped)
         return NSImage(cgImage: cgImage, size: NSSize(width: clamped, height: clamped))
     }
 
-    public static func writeIconPNG(to outputURL: URL, size: Int = 1024) throws {
+    public static func writeIconPNG(to outputURL: URL, size: Int = 1024, fullBleedForICNS: Bool = false) throws {
         let clamped = max(16, min(2048, size))
-        let cgImage = renderIconCGImage(size: clamped)
+        let cgImage = renderIconCGImage(size: clamped, fullBleedForICNS: fullBleedForICNS)
         let parentDir = outputURL.deletingLastPathComponent()
         try FileManager.default.createDirectory(at: parentDir, withIntermediateDirectories: true)
 
@@ -130,7 +164,7 @@ public enum MasterAppIconRenderer {
                 data = cached
             } else {
                 let fileURL = iconsetDir.appendingPathComponent(spec.filename)
-                try writeIconPNG(to: fileURL, size: spec.pixels)
+                try writeIconPNG(to: fileURL, size: spec.pixels, fullBleedForICNS: true)
                 let encoded = try Data(contentsOf: fileURL)
                 pngCacheBySize[spec.pixels] = encoded
                 data = encoded

@@ -76,7 +76,7 @@ cat > "$STAGE_APP/Contents/Info.plist" << 'PLIST'
     <key>CFBundleShortVersionString</key>
     <string>2.1.0</string>
     <key>CFBundleVersion</key>
-    <string>2026.12.06</string>
+    <string>2026.12.07</string>
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.games</string>
     <key>LSMinimumSystemVersion</key>
