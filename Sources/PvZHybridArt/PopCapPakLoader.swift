@@ -63,7 +63,7 @@ public final class PopCapPakLoader: @unchecked Sendable {
             .appendingPathComponent("Resources/hybrid_visuals.pak").path
         list.append(appRes)
         list.append("/Applications/PvZ Hybrid.app/Contents/Resources/hybrid_visuals.pak")
-        list.append("/Users/djf/develop/CS/old-games/plants-vs-zombies/assets_orig/main.pak")
+        list.append("/Users/djf/develop/CS/Aexus-Game/plants-vs-zombies/assets_orig/main.pak")
         return list
     }()
 

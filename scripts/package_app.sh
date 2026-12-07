@@ -9,7 +9,7 @@ CLI_DEST="$HOME/.local/bin/pvz-hybrid"
 BUNDLE_ID="com.oldgames.pvz-hybrid"
 VERSION="1.0.0"
 WORK_TMP="/tmp/pvz_hybrid_pkg_$$"
-ORIG_PAK="/Users/djf/develop/CS/old-games/plants-vs-zombies/assets_orig/main.pak"
+ORIG_PAK="/Users/djf/develop/CS/Aexus-Game/plants-vs-zombies/assets_orig/main.pak"
 
 cleanup() {
   rm -rf "$WORK_TMP"
