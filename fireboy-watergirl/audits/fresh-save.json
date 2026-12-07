@@ -1,0 +1,286 @@
+[
+  {
+    "edition": 1,
+    "errors": [],
+    "outside": [],
+    "title": {
+      "scene": "title",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 32,
+      "unlocked": 1
+    },
+    "initialUnlocked": 1,
+    "map": {
+      "scene": "map",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 32,
+      "unlocked": 1
+    },
+    "timeFromTitleInputMs": 2248,
+    "before": {
+      "dead": [
+        false,
+        false
+      ],
+      "scene": "level",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 32,
+      "unlocked": 1,
+      "xy": [
+        2,
+        26.7051733116055,
+        2,
+        22.7051733116055
+      ]
+    },
+    "displacements": [
+      [
+        1.6954292113669696,
+        1.6954292113669696
+      ],
+      [
+        -0.9076014461324315,
+        -0.9076014461324315
+      ]
+    ],
+    "pass": true
+  },
+  {
+    "edition": 2,
+    "errors": [],
+    "outside": [],
+    "title": {
+      "scene": "title",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 41,
+      "unlocked": 2
+    },
+    "initialUnlocked": 2,
+    "map": {
+      "scene": "map",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 41,
+      "unlocked": 2
+    },
+    "timeFromTitleInputMs": 2413,
+    "before": {
+      "dead": [
+        false,
+        false
+      ],
+      "scene": "level",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 41,
+      "unlocked": 2,
+      "xy": [
+        2,
+        26.70533849922949,
+        2,
+        22.70533849922949
+      ]
+    },
+    "displacements": [
+      [
+        1.198237105978483,
+        1.198237105978483
+      ],
+      [
+        -1.3974195271559093,
+        -1.3974195271559093
+      ]
+    ],
+    "pass": true
+  },
+  {
+    "edition": 3,
+    "errors": [],
+    "outside": [],
+    "title": {
+      "scene": "title",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 41,
+      "unlocked": 3
+    },
+    "initialUnlocked": 3,
+    "map": {
+      "scene": "map",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 41,
+      "unlocked": 3
+    },
+    "timeFromTitleInputMs": 2445,
+    "before": {
+      "dead": [
+        false,
+        false
+      ],
+      "scene": "level",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 41,
+      "unlocked": 3,
+      "xy": [
+        2,
+        26.70533849922949,
+        2,
+        22.70533849922949
+      ]
+    },
+    "displacements": [
+      [
+        0.9768575395014114,
+        0.9768575395014114
+      ],
+      [
+        -1.761303498084773,
+        -1.761303498084773
+      ]
+    ],
+    "pass": true
+  },
+  {
+    "edition": 4,
+    "errors": [],
+    "outside": [],
+    "title": {
+      "scene": "title",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 40,
+      "unlocked": 5
+    },
+    "initialUnlocked": 5,
+    "map": {
+      "scene": "map",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 40,
+      "unlocked": 5
+    },
+    "timeFromTitleInputMs": 2545,
+    "before": {
+      "dead": [
+        false,
+        false
+      ],
+      "scene": "level",
+      "shield": false,
+      "stageHeight": 480,
+      "stageWidth": 640,
+      "total": 40,
+      "unlocked": 5,
+      "xy": [
+        19,
+        26.705111384615385,
+        17,
+        26.705111384615385
+      ]
+    },
+    "displacements": [
+      [
+        0.1334170191098778,
+        0.1334170191098778
+      ],
+      [
+        -1.400939015555899,
+        -1.4009390155558954
+      ]
+    ],
+    "pass": true
+  },
+  {
+    "edition": 5,
+    "errors": [],
+    "outside": [],
+    "title": {
+      "scene": "title",
+      "shield": false,
+      "state": "menu",
+      "total": 39,
+      "unlocked": 1
+    },
+    "initialUnlocked": 1,
+    "timeFromTitleInputMs": 2440,
+    "before": {
+      "scene": "level",
+      "shield": false,
+      "state": "level",
+      "xy": [
+        96,
+        860.54424319438,
+        96,
+        732.54424319438
+      ],
+      "total": 39,
+      "unlocked": 1
+    },
+    "displacements": [
+      [
+        41.01314593734091,
+        41.01314593734091
+      ],
+      [
+        -12.54997788321515,
+        -12.54997788321515
+      ]
+    ],
+    "pass": true
+  },
+  {
+    "edition": 6,
+    "errors": [],
+    "outside": [],
+    "title": {
+      "scene": "title",
+      "shield": false,
+      "state": "menu",
+      "total": 32,
+      "unlocked": 2
+    },
+    "initialUnlocked": 2,
+    "timeFromTitleInputMs": 3783,
+    "before": {
+      "scene": "level",
+      "shield": false,
+      "state": "level",
+      "xy": [
+        944,
+        988.5454495514624,
+        848,
+        988.5454495514624
+      ],
+      "total": 32,
+      "unlocked": 2
+    },
+    "displacements": [
+      [
+        14.896891231737072,
+        14.896891231737072
+      ],
+      [
+        -9.076672373325096,
+        -9.076672373325096
+      ]
+    ],
+    "pass": true
+  }
+]

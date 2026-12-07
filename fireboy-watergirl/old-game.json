@@ -1,0 +1,71 @@
+{
+  "id": "fireboy-watergirl",
+  "title": "森林冰火人 1–6",
+  "subtitle": "神庙真原版典藏合集 · Fireboy and Watergirl",
+  "tagline": "两名玩家，六座神庙，一同穿越火池、水池与机关。",
+  "editorialSummary": "Oslo Albet 的六部原作在本机运行。前四部使用本地 Ruffle 执行 Flash，第五、六部使用发行方的原生 HTML5 游戏与关卡。原版树状地图、双人机关和童话神庙的精灵均可离线游玩。",
+  "releaseYear": 2009,
+  "version": "2.0.0",
+  "developer": "Oslo Albet",
+  "category": "cooperativePuzzle",
+  "playersBadge": "1–2 人本地合作",
+  "frameRateBadge": "原作时序",
+  "engineBadge": "AppKit · WebKit · Ruffle · HTML5",
+  "controllerSupport": true,
+  "accentHex": "#FF763F",
+  "secondaryAccentHex": "#63D9E4",
+  "heroPaletteHexes": [
+    "#18241F",
+    "#333C2F",
+    "#FC713B",
+    "#54DBE0"
+  ],
+  "appBundleName": "Fireboy and Watergirl.app",
+  "bundleIdentifier": "com.oldgames.fireboywatergirl",
+  "cliExecutableName": "fireboy-watergirl",
+  "packageScript": "scripts/package_app.sh",
+  "coverImage": "assets/1-title.png",
+  "heroImage": "assets/lobby.png",
+  "screenshots": [
+    "assets/1-level.png",
+    "assets/2-level.png",
+    "assets/3-level.png",
+    "assets/4-level.png",
+    "assets/5-level.png",
+    "assets/6-level.png"
+  ],
+  "architectureHighlights": [
+    "六部游戏均从 App 包内加载，各自保存进度。",
+    "游戏内可切换双人无敌，或解锁本作地图。打开独立键位窗后，原游戏继续运行。",
+    "大厅使用六部作品的标题实拍。图标中的两名角色取自森林神庙的 SWF 素材。"
+  ],
+  "controls": [
+    {
+      "action": "火娃横移 / 跳跃",
+      "keyboard": "← / →，↑",
+      "controller": "手柄 1 方向键或左摇杆，A 跳跃"
+    },
+    {
+      "action": "冰娃横移 / 跳跃",
+      "keyboard": "A / D，W",
+      "controller": "手柄 2 方向键或左摇杆，A 跳跃"
+    },
+    {
+      "action": "拖动精灵（童话神庙）",
+      "keyboard": "按住鼠标并拖动",
+      "controller": "使用鼠标"
+    },
+    {
+      "action": "返回大厅 / 键位说明",
+      "keyboard": "⌘1 / ⌘/",
+      "controller": "使用原生窗口按钮"
+    }
+  ],
+  "cliExamples": [
+    "fireboy-watergirl list-editions --json",
+    "fireboy-watergirl launch --edition 6",
+    "fireboy-watergirl launch --edition 2 --invincible",
+    "fireboy-watergirl --self-test",
+    "fireboy-watergirl snapshot --edition 4 --scene level --scale 2 --out crystal.png"
+  ]
+}

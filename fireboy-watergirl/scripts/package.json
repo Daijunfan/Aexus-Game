@@ -1,0 +1,11 @@
+{
+  "name": "temple-original-verification",
+  "private": true,
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "devDependencies": {
+    "puppeteer-core": "26.0.0"
+  }
+}

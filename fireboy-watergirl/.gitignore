@@ -1,0 +1,12 @@
+.DS_Store
+/.build
+/Packages
+xcuserdata/
+DerivedData/
+.swiftpm/
+/dist
+/Discussion
+/Discussion_V2
+
+/.forge/
+/scripts/node_modules/

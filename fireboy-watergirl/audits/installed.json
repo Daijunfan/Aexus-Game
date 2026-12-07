@@ -1,0 +1,135 @@
+{
+  "verifiedResourceFiles": 302,
+  "resourceManifestSHA256": "1f6f3a030bca7dde9255fa00845aae0c4e407f6413e9d3545e4a13f54d13a5ab",
+  "executableSHA256": "c7854057912b3f7f67ef692f8849307dca46e4fc8e62ecc515c82941d3f1b7b5",
+  "cliSHA256": "c27dea89b80f424b8e7569cfea877cfe55d3a17a525cc89105dfcc20a743b598",
+  "webKit": {
+    "editions": [
+      {
+        "after": [
+          5.074372539469152,
+          26.705049152,
+          5.074372539469152,
+          22.705049152
+        ],
+        "before": [
+          2,
+          26.70511091942752,
+          2,
+          22.70511091942752
+        ],
+        "edition": 1,
+        "level": true,
+        "map": true,
+        "nodes": 32,
+        "title": true
+      },
+      {
+        "after": [
+          10.41121278388611,
+          25.666360455581813,
+          18.013174927125693,
+          23.70117364211798
+        ],
+        "before": [
+          8,
+          26.70527079938359,
+          17,
+          23.70527079938359
+        ],
+        "edition": 2,
+        "level": true,
+        "map": true,
+        "nodes": 41,
+        "title": true
+      },
+      {
+        "after": [
+          21.040757558047964,
+          6.705234375,
+          29.545661206665923,
+          26.705006597069765
+        ],
+        "before": [
+          15.5,
+          6.705001054266454,
+          24,
+          26.70507098843361
+        ],
+        "edition": 3,
+        "level": true,
+        "map": true,
+        "nodes": 41,
+        "title": true
+      },
+      {
+        "after": [
+          29.217465035646295,
+          26.70501030792151,
+          8.782534964353687,
+          26.70501030792151
+        ],
+        "before": [
+          35,
+          26.705009567865606,
+          3,
+          26.705009567865606
+        ],
+        "edition": 4,
+        "level": true,
+        "map": true,
+        "nodes": 40,
+        "title": true
+      },
+      {
+        "after": [
+          1200.416,
+          124.54400433037706,
+          181.05122647553756,
+          124.54406375194749
+        ],
+        "before": [
+          1136,
+          124.54474217034873,
+          112,
+          124.54474217034873
+        ],
+        "edition": 5,
+        "level": true,
+        "map": true,
+        "nodes": 39,
+        "title": true
+      },
+      {
+        "after": [
+          976.3874359738368,
+          988.5440006704239,
+          975.4725044451598,
+          988.5440106958021
+        ],
+        "before": [
+          944,
+          988.5447421703489,
+          848,
+          988.5447421703489
+        ],
+        "edition": 6,
+        "level": true,
+        "map": true,
+        "nodes": 32,
+        "title": true
+      }
+    ],
+    "pass": true
+  },
+  "installation": {
+    "app": "/Applications/Fireboy and Watergirl.app",
+    "bundleDirectoryModified": "2026-12-06T19:49:00+08:00",
+    "executableModified": "2026-12-06T20:05:45+08:00",
+    "cli": "/Users/djf/.local/bin/fireboy-watergirl",
+    "cliInstalled": "2026-12-06T20:06:13+08:00",
+    "signature": "adhoc",
+    "architecture": "arm64",
+    "oldGames": "fireboy-watergirl        INSTALLED       104 MB     经典神庙与闯关        2009  森林冰火人 1–6"
+  }
+}
