@@ -1,0 +1,20 @@
+{
+  "app": "/Applications/Duo Zombie Heroes.app",
+  "cli": "/Users/djf/.local/bin/duo-zombie-heroes",
+  "bundleModified": "2026-12-06T12:02:26.843025+00:00",
+  "cliModified": "2026-12-06T12:02:26.882506+00:00",
+  "appSelfTest": {
+    "exit": 0,
+    "stdoutBytes": 0,
+    "stderrBytes": 0
+  },
+  "cliSelfTest": {
+    "exit": 0,
+    "stdoutBytes": 0,
+    "stderrBytes": 0
+  },
+  "signature": "ad-hoc, strict verification passed",
+  "oldGamesListing": "duo-zombie-heroes        INSTALLED       38.3 MB    双人合作           2007  双人英雄 · 僵尸街机",
+  "offlineResourceDigestsVerified": true,
+  "verifiedUTC": "2026-12-06T12:04:17.105202+00:00"
+}

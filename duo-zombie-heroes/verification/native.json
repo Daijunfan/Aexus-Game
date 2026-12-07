@@ -1,0 +1,29 @@
+{
+  "boxhead" : {
+    "errors" : [
+
+    ],
+    "loads" : 1,
+    "publisherSHA256" : "34ff145d96891ddea20278700c8b1fb6fd6273ca0e71b73d8bdf0df183fdbece",
+    "state" : "772547423|239|0|ROOM_Single_0001|1|1,11.5,4.5,200,709,pistol,999999,1,0|0,8.5,8.5,200,709,pistol,999999,1,0"
+  },
+  "fombies" : {
+    "errors" : [
+
+    ],
+    "loads" : 1,
+    "publisherSHA256" : "c40e72ba121f5eaed9b40fd60a6c5da94d5ce76e807ed2cc9a275af74fbaa310",
+    "state" : "220774241|2|0|1|100|0|battle|325,283|380,300|0,0,10,500|0,0,10,500"
+  },
+  "native" : {
+    "bothFired" : true,
+    "campaignStages" : 6,
+    "defeat" : true,
+    "finalState" : "rescued",
+    "p2Rifle" : true,
+    "paidUpgrade" : 70,
+    "rescue" : true,
+    "singleRun" : 1,
+    "ticks" : 11107
+  }
+}
