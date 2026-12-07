@@ -1,0 +1,139 @@
+{
+  "ok": true,
+  "method": "Local Ruffle, read-only state and post-health traces in test variants; keyboard/mouse inputs only. Compressed timelines are stored alongside this report.",
+  "original": {
+    "mode": "original",
+    "checkpoints": [
+      0,
+      1
+    ],
+    "actualPlayerHits": 4,
+    "totalIncomingDamage": 40,
+    "minimumHP": 110,
+    "maximumHPAfterHit": 140,
+    "enemyHits": 34,
+    "ending": false,
+    "finalScene": 3,
+    "attackGroups": [
+      0,
+      1,
+      2
+    ],
+    "poses": [
+      1,
+      2,
+      4,
+      23,
+      8,
+      17,
+      9,
+      21,
+      32,
+      22,
+      33,
+      28,
+      29,
+      30,
+      31
+    ],
+    "externalRequests": [],
+    "pageErrors": [],
+    "framesDriven": 2655,
+    "requestedMovie": [
+      {
+        "url": "/original.swf",
+        "sha256": "ab8574cecf5c3d6f7227ab9ef652d0bf029b6018d036badf3c6dca6b47b25601"
+      }
+    ]
+  },
+  "originalHPAfterEachHit": [
+    140,
+    130,
+    120,
+    110
+  ],
+  "god": {
+    "mode": "god",
+    "checkpoints": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "actualPlayerHits": 560,
+    "totalIncomingDamage": 2046,
+    "minimumHP": 150,
+    "maximumHPAfterHit": 150,
+    "enemyHits": 569,
+    "ending": true,
+    "finalScene": 5,
+    "attackGroups": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      3
+    ],
+    "poses": [
+      1,
+      2,
+      4,
+      8,
+      9,
+      21,
+      23,
+      17,
+      3,
+      19,
+      20,
+      18,
+      28,
+      29,
+      30,
+      31,
+      10,
+      11,
+      12,
+      37,
+      25,
+      5,
+      24,
+      34,
+      6,
+      16,
+      36
+    ],
+    "externalRequests": [],
+    "pageErrors": [],
+    "framesDriven": 35293,
+    "requestedMovie": [
+      {
+        "url": "/god.swf",
+        "sha256": "6c95fe5e044b9f34b9f59a8a0fee05786d5b6b0d27b28d04b65265037cb7461f"
+      }
+    ]
+  },
+  "sunchipsSampledHP": [
+    400,
+    17
+  ],
+  "sunchipsDefeated": true,
+  "sourceOfGallery": {
+    "cover": "publisher movie · title",
+    "hero": "god run · frame 10680, 14-hit combo",
+    "shot1": "publisher movie · park",
+    "shot2": "original control run · fourth damaging hit",
+    "shot3": "god run · checkpoint 8",
+    "shot4": "god run · frame 31812, Sunchips fight"
+  },
+  "nativeWindowAndGallery": "Reviewed actual 2x renders with Mac image reader; icon master 1024 px."
+}

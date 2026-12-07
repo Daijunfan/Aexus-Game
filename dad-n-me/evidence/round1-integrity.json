@@ -1,0 +1,11 @@
+{
+  "sprites": 656,
+  "tags": 26419,
+  "changedActions": 1,
+  "changedFunctions": 1,
+  "originalSHA256": "7c53c5df5da6908d402b3b31f361fd6e96ce5ed621f8b9ce13232df3183788d0",
+  "godSHA256": "5e7d4fe402340d5085c33c9c4006c0bb640f0639af6798b30cdb1e2722c58476",
+  "guardBytes": 22,
+  "gameplay": "skip first 19 bytes of f_Damage only when the receiver is dude1",
+  "ok": true
+}

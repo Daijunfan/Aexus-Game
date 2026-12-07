@@ -1,0 +1,28 @@
+{
+  "test": "Synthetic mask through native-to-Ruffle JS controller interface; no physical controller",
+  "moved": 207.99999999999795,
+  "lightHeavyMask": 48,
+  "idle": 1,
+  "poses": [
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16
+  ],
+  "groups": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+  ],
+  "external": [],
+  "errors": []
+}

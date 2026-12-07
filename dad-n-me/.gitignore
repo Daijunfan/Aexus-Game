@@ -1,0 +1,7 @@
+.build/
+.work/
+dist/
+.DS_Store
+scripts/verify/node_modules/
+__pycache__/
+*.pyc
