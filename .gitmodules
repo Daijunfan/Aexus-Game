@@ -1,0 +1,30 @@
+[submodule "dad-n-me"]
+	path = dad-n-me
+	url = ../Aexus-Game-dad-n-me.git
+[submodule "double-edged-game"]
+	path = double-edged-game
+	url = ../Aexus-Game-double-edged-game.git
+[submodule "duo-zombie-heroes"]
+	path = duo-zombie-heroes
+	url = ../Aexus-Game-duo-zombie-heroes.git
+[submodule "fireboy-watergirl"]
+	path = fireboy-watergirl
+	url = ../Aexus-Game-fireboy-watergirl.git
+[submodule "flash-brawlers"]
+	path = flash-brawlers
+	url = ../Aexus-Game-flash-brawlers.git
+[submodule "hammer-of-thor"]
+	path = hammer-of-thor
+	url = ../Aexus-Game-hammer-of-thor.git
+[submodule "hobo-brawl"]
+	path = hobo-brawl
+	url = ../Aexus-Game-hobo-brawl.git
+[submodule "mario-combat"]
+	path = mario-combat
+	url = ../Aexus-Game-mario-combat.git
+[submodule "mini-warriors"]
+	path = mini-warriors
+	url = ../Aexus-Game-mini-warriors.git
+[submodule "pirate-legion-treasure"]
+	path = pirate-legion-treasure
+	url = ../Aexus-Game-pirate-legion-treasure.git
