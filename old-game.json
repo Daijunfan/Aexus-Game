@@ -2,15 +2,15 @@
   "id": "pirate-legion-treasure",
   "title": "Pirate Legion Treasure",
   "subtitle": "Nitrome's Mutiny (2008 Original Flash · macOS)",
-  "tagline": "Fling pirates across tropical islands, unleash all 15 original weapons, and switch effortlessly between Classic Original and Invincible God Mode.",
-  "editorialSummary": "Play Nitrome's authentic 2008 tactical pirate artillery classic Mutiny (4399《海盗军团抢宝藏》) 100% offline on macOS. A native Swift 6 host runs the original Flash SWF and a verified invincible god-mode SWF variant inside WKWebView with bundled Ruffle WASM, native AVAudioEngine stereo output, GameController support, and an instant 15-weapon guide overlay — preserving all 15 single-player Treasure Map levels, 18 two-player hotseat arenas, original pixel art, and Dave Cowen's soundtrack.",
+  "tagline": "Fling pirates across tropical islands, toggle Infinite Health & 15-Weapon Infinite Ammo mid-turn with zero reload, and jump straight into any of the 33 stages.",
+  "editorialSummary": "Play Nitrome's authentic 2008 tactical pirate artillery classic Mutiny (4399《海盗军团抢宝藏》) 100% offline on macOS. A native Swift 6 host runs a single controllable Flash SWF via a bidirectional JS <-> AVM1 ExternalInterface bridge inside WKWebView with bundled Ruffle WASM — enabling zero-reload mid-battle toggles for Team 1 Infinite Health and 15-Weapon Infinite Ammo, one-click unlock and direct jump across all 15 single-player Treasure Map levels and 18 two-player hotseat arenas, native AVAudioEngine stereo output, GameController camera support, and a dedicated non-activating SwiftUI 15-Weapon & 2P Controls window that never pauses the game.",
   "releaseYear": 2008,
-  "version": "2.0.0",
+  "version": "2.1.0",
   "developer": "Nitrome",
   "category": "arcadeAction",
   "playersBadge": "1–2 Players Tactical",
   "frameRateBadge": "Native Flash timing (25 fps)",
-  "engineBadge": "Original SWF · Ruffle · WebKit",
+  "engineBadge": "Original SWF · Live AVM1 Bridge · Ruffle",
   "controllerSupport": true,
   "accentHex": "#D62E30",
   "secondaryAccentHex": "#FFB703",
@@ -33,38 +33,38 @@
     "assets/shot4.png"
   ],
   "originalSHA256": "85e108e8bd5b14edc46963fc733f4f8f6175c9f9bd9ee70bd28dfc74fd8b3ba1",
-  "godSHA256": "c2da90fff761f7b4f75a32cdc03f502bbe743b91bf65bd3b9bc9e2a942d8d70b",
+  "liveSHA256": "ab83f6f7460d514e8f81bef82f9b66de73863979ffa1d258e524ed2cef996a51",
   "architectureHighlights": [
-    "100% authentic 2008 Nitrome Mutiny Flash SWF (550×400, 25 fps, all 15 1P campaign levels, 18 2P arenas, all 15 weapons, and Dave Cowen's original soundtrack)",
-    "One-click toggle between Classic Original SWF and verified Invincible God Mode SWF (Player 1 takes zero HP damage and starts with all 15 weapons infinite)",
-    "Pure offline Ruffle WebAssembly runtime inside a Swift 6 WKWebView with custom mutiny-local:// scheme, spoofSwfUrl sitelock bypass, and strict zero-egress CSP",
-    "Original Web Audio stereo mix bridged to native AVAudioEngine for crisp macOS playback",
-    "Native macOS toolbar with instant mode switch, restart, mute, fullscreen scaling, GameController camera mapping, and built-in 15-weapon guide overlay"
+    "100% authentic 2008 Nitrome Mutiny Flash SWF (550×400, 25 fps, all 15 1P campaign levels, 18 2P hotseat arenas, all 15 original weapons, and Dave Cowen's soundtrack)",
+    "Zero-reload real-time JS <-> AVM1 ExternalInterface trainer: toggle Team 1 Infinite Health (⌘1), 15-Weapon Infinite Ammo (⌘2), or All-33-Levels Unlock (⌘U) mid-turn without losing active battle state",
+    "Direct stage selector menu (⌘L / ⇧⌘L) to jump immediately to the Treasure Map, 2P Arena picker, or any individual stage (Levels 1–33)",
+    "Independent non-activating NSPanel + SwiftUI 15-Weapon & 2P Controls reference window (⌘/) with keycap badges and trajectory tips — zero main-stage occlusion and zero game freeze",
+    "Pure offline Ruffle WebAssembly runtime inside WKWebView with mutiny-local:// scheme, strict zero-egress CSP, and native AVAudioEngine stereo bridge"
   ],
   "controls": [
     {
       "action": "Select Pirate / Slingshot Jump",
-      "keyboard": "Left Click & Drag Pirate, Release to Jump",
+      "keyboard": "Click Pirate, Drag & Release to Jump (1×/Turn)",
       "controller": "Mouse / Trackpad Aim + Launch"
     },
     {
-      "action": "Open 5×3 Weapon Drawer & Aim",
-      "keyboard": "Click Top-Right WEAPONS Box, Drag Above Pirate",
+      "action": "5×3 Weapon Drawer & Fire",
+      "keyboard": "Select Weapon, Drag Above Pirate & Release",
       "controller": "Mouse / Trackpad"
     },
     {
       "action": "Scroll Battlefield Camera",
-      "keyboard": "Arrow Keys / Minimap Click",
+      "keyboard": "Arrow Keys / WASD / Edge 40px / Minimap",
       "controller": "Left / Right Stick or D-Pad"
     },
     {
-      "action": "Toggle Original / God Mode",
-      "keyboard": "⌘G or Top Bar Button",
+      "action": "Zero-Reload Live Cheats",
+      "keyboard": "⌘1 Inf HP · ⌘2 Inf Ammo · ⌘U Unlock 33 · ⌘G Both",
       "controller": "Top Bar"
     },
     {
-      "action": "Restart / Mute / 15-Weapon Guide",
-      "keyboard": "⌘R · ⌘⌥M · ⌘/",
+      "action": "Stage Select / Mute / 15-Weapon Panel",
+      "keyboard": "⌘L · ⇧⌘L · ⇧⌘R · ⌥⌘M · ⌘/",
       "controller": "Top Bar"
     }
   ],
@@ -73,7 +73,7 @@
     "pirate-legion-treasure verify-game --json",
     "pirate-legion-treasure self-test",
     "pirate-legion-treasure audio-check --json",
-    "pirate-legion-treasure snapshot --mode original --out /tmp/mutiny.png",
-    "pirate-legion-treasure launch --god-mode"
+    "pirate-legion-treasure snapshot --mode god --out /tmp/mutiny.png",
+    "pirate-legion-treasure launch --god-mode --level 15"
   ]
 }

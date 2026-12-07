@@ -9,10 +9,11 @@ cd "$root"
 export MUTINY_SILENT=1
 
 fail() { print -ru2 -- "$*"; exit 1; }
-exists() { [[ -e "$1" || -L "$1" ]]; }
 
 print -- "[1/6] Checking offline Ruffle runtime & pinned SWF SHA-256 digests"
-for resource in index.html host.js audio-bridge.js gamepad.js NOTICE.txt original.swf god.swf \
+python3 "$root/scripts/swf/mutiny_patcher.py" --verify-only
+[[ ! -e "$resources/god.swf" ]] || fail "Obsolete god.swf must not exist in OriginalPlayer"
+for resource in index.html host.js audio-bridge.js gamepad.js NOTICE.txt original.swf live.swf \
     player/{ruffle.js,LICENSE_MIT,LICENSE_APACHE,ruffle_web_bg.QDRSAAAZ.wasm,ruffle_web-wasm_mvp_bg.UMWKJ7EM.wasm}; do
     [[ -s "$resources/$resource" ]] || fail "Missing OriginalPlayer resource: $resource"
 done
@@ -24,9 +25,9 @@ verify_movie() {
     [[ "${digest%% *}" == "$expected" ]] || fail "SWF SHA-256 mismatch for $file: ${digest%% *} != $expected"
 }
 verify_movie "$resources/original.swf" "originalSHA256"
-verify_movie "$resources/god.swf" "godSHA256"
-if cmp -s "$resources/original.swf" "$resources/god.swf"; then
-    fail "original.swf and god.swf must not be identical"
+verify_movie "$resources/live.swf" "liveSHA256"
+if cmp -s "$resources/original.swf" "$resources/live.swf"; then
+    fail "original.swf and live.swf must not be identical"
 fi
 
 mkdir -p "${cli_dest:h}"
@@ -51,7 +52,7 @@ install -m 755 "$bin_dir/pirate-legion-treasure" "$candidate_cli"
 ditto "$resources" "$contents/Resources/OriginalPlayer"
 diff -qr "$resources" "$contents/Resources/OriginalPlayer"
 
-print -- "[3/6] Generating macOS AppIcon.icns"
+print -- "[3/6] Generating 10-size macOS AppIcon.icns"
 iconset="$work_dir/AppIcon.iconset"
 mkdir -p "$iconset"
 for size in 16 32 128 256 512; do
@@ -60,7 +61,7 @@ for size in 16 32 128 256 512; do
 done
 iconutil -c icns "$iconset" -o "$contents/Resources/AppIcon.icns"
 
-print -- "[4/6] Writing Info.plist & signing bundles"
+print -- "[4/6] Writing Info.plist & ad-hoc signing bundles"
 cat > "$contents/Info.plist" << 'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -83,9 +84,9 @@ cat > "$contents/Info.plist" << 'PLIST'
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>2.0.0</string>
+    <string>2.1.0</string>
     <key>CFBundleVersion</key>
-    <string>2008.2</string>
+    <string>2008.3</string>
     <key>CFBundleURLTypes</key>
     <array>
         <dict>
@@ -116,13 +117,13 @@ codesign --force --sign - "$candidate_app"
 codesign --verify --strict "$candidate_cli"
 codesign --verify --deep --strict "$candidate_app"
 
-print -- "[5/6] Running silent headless self-tests (original + god mode + audio + CLI)"
+print -- "[5/6] Running silent headless self-tests (original + god mode + live bridge + audio + CLI)"
 "$contents/MacOS/PirateLegionTreasureApp" --self-test --original
 "$contents/MacOS/PirateLegionTreasureApp" --self-test --god-mode
 "$candidate_cli" verify-game --json
 "$candidate_cli" audio-check --json
 
-print -- "[6/6] Replacing /Applications/Pirate Legion Treasure.app & ~/.local/bin/pirate-legion-treasure"
+print -- "[6/6] Gracefully retiring old process & installing /Applications/Pirate Legion Treasure.app + CLI"
 installed_exe="$app_dest/Contents/MacOS/PirateLegionTreasureApp"
 if [[ -f "$installed_exe" ]]; then
     matching_pids=$(/usr/sbin/lsof -t -a -d txt "$installed_exe" 2>/dev/null || true)

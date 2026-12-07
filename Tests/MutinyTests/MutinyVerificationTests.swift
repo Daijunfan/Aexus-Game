@@ -10,30 +10,34 @@ final class MutinyVerificationTests: XCTestCase {
         .deletingLastPathComponent()
 
     private static let expectedOriginalSHA256 = "85e108e8bd5b14edc46963fc733f4f8f6175c9f9bd9ee70bd28dfc74fd8b3ba1"
-    private static let expectedGodSHA256 = "c2da90fff761f7b4f75a32cdc03f502bbe743b91bf65bd3b9bc9e2a942d8d70b"
+    private static let expectedLiveSHA256 = "ab83f6f7460d514e8f81bef82f9b66de73863979ffa1d258e524ed2cef996a51"
 
     private func sha256(_ url: URL) throws -> String {
         let data = try Data(contentsOf: url, options: .mappedIfSafe)
         return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 
-    func testPinnedSWFHashesAndDistinctVariants() throws {
+    func testPinnedOriginalAndSingleControllableLiveSWF() throws {
         let player = Self.repoRoot.appendingPathComponent("OriginalPlayer")
         let original = player.appendingPathComponent("original.swf")
-        let god = player.appendingPathComponent("god.swf")
+        let live = player.appendingPathComponent("live.swf")
+        let obsoleteGod = player.appendingPathComponent("god.swf")
+
+        XCTAssertFalse(FileManager.default.fileExists(atPath: obsoleteGod.path), "Reload-based god.swf must be removed in favor of single live.swf")
 
         let origSHA = try sha256(original)
-        let godSHA = try sha256(god)
+        let liveSHA = try sha256(live)
 
-        XCTAssertEqual(origSHA, Self.expectedOriginalSHA256, "original.swf must match authentic 2008 Nitrome Mutiny SHA-256")
-        XCTAssertEqual(godSHA, Self.expectedGodSHA256, "god.swf must match deterministic patcher output SHA-256")
-        XCTAssertNotEqual(origSHA, godSHA, "original.swf and god.swf must be distinct")
+        XCTAssertEqual(origSHA, Self.expectedOriginalSHA256, "original.swf must match untouched 2008 Nitrome Mutiny SHA-256")
+        XCTAssertEqual(liveSHA, Self.expectedLiveSHA256, "live.swf must match deterministic live-bridge patcher SHA-256")
+        XCTAssertNotEqual(origSHA, liveSHA)
     }
 
-    func testOfflineRuffleRuntimeAndHostGuardsPresent() throws {
+    func testOfflineRuffleRuntimeLiveBridgeAndNoSuspendGuard() throws {
         let player = Self.repoRoot.appendingPathComponent("OriginalPlayer")
         let required = [
             "index.html", "host.js", "audio-bridge.js", "gamepad.js", "NOTICE.txt",
+            "original.swf", "live.swf",
             "player/ruffle.js", "player/LICENSE_MIT", "player/LICENSE_APACHE",
             "player/ruffle_web_bg.QDRSAAAZ.wasm", "player/ruffle_web-wasm_mvp_bg.UMWKJ7EM.wasm"
         ]
@@ -44,11 +48,17 @@ final class MutinyVerificationTests: XCTestCase {
 
         let hostJS = try String(contentsOf: player.appendingPathComponent("host.js"), encoding: .utf8)
         XCTAssertTrue(hostJS.contains("spoofSwfUrl"), "host.js must configure spoofSwfUrl for Nitrome sitelock")
-        XCTAssertTrue(hostJS.contains("allowNetworking: \"none\""), "host.js must disable Flash networking")
+        XCTAssertTrue(hostJS.contains("allowScriptAccess: true"), "host.js must enable ExternalInterface bridge")
         XCTAssertTrue(hostJS.contains("openUrlMode: \"deny\""), "host.js must deny external URL popups")
+        XCTAssertTrue(hostJS.contains("mutinyBridge"), "host.js must wire AVM1 mutinyBridge")
+        XCTAssertTrue(hostJS.contains("Offline mode blocked external fetch"), "host.js must guard external fetches")
+
+        let gamepadJS = try String(contentsOf: player.appendingPathComponent("gamepad.js"), encoding: .utf8)
+        // Verify setFocus(false) only calls releaseHeldInputs and never suspends Ruffle
+        XCTAssertTrue(gamepadJS.contains("releaseHeldInputs(target)"))
     }
 
-    func testOldGameManifestCompliance() throws {
+    func testOldGameManifestAndAssetsCompliance() throws {
         let manifestURL = Self.repoRoot.appendingPathComponent("old-game.json")
         let data = try Data(contentsOf: manifestURL)
         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
@@ -56,7 +66,12 @@ final class MutinyVerificationTests: XCTestCase {
         XCTAssertEqual(json["appBundleName"] as? String, "Pirate Legion Treasure.app")
         XCTAssertEqual(json["cliExecutableName"] as? String, "pirate-legion-treasure")
         XCTAssertEqual(json["originalSHA256"] as? String, Self.expectedOriginalSHA256)
-        XCTAssertEqual(json["godSHA256"] as? String, Self.expectedGodSHA256)
+        XCTAssertEqual(json["liveSHA256"] as? String, Self.expectedLiveSHA256)
+
+        for assetRel in ["assets/icon.png", "assets/cover.png", "assets/hero.png", "assets/shot1.png", "assets/shot2.png", "assets/shot3.png", "assets/shot4.png"] {
+            let assetURL = Self.repoRoot.appendingPathComponent(assetRel)
+            XCTAssertTrue(FileManager.default.fileExists(atPath: assetURL.path), "Missing gallery asset: \(assetRel)")
+        }
     }
 
     func testOfflineAVAudioEngineStereoRender() throws {

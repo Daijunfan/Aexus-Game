@@ -6,21 +6,25 @@ import Foundation
 struct CLIModeInfo: Codable {
     let id: String
     let title: String
+    let version: String
     let releaseYear: Int
     let developer: String
     let stageWidth: Int
     let stageHeight: Int
     let frameRate: Int
+    let singlePlayerLevels: Int
+    let twoPlayerLevels: Int
+    let weaponsCount: Int
     let originalSHA256: String
-    let godSHA256: String
+    let liveSHA256: String
     let originalBytes: Int
-    let godBytes: Int
+    let liveBytes: Int
 }
 
 struct VerifyResult: Codable {
     let ok: Bool
     let originalSHA256: String
-    let godSHA256: String
+    let liveSHA256: String
     let filesChecked: Int
     let details: [String]
 }
@@ -34,13 +38,13 @@ struct AudioCheckResult: Codable {
 
 enum CLI {
     static let expectedOriginalSHA = "85e108e8bd5b14edc46963fc733f4f8f6175c9f9bd9ee70bd28dfc74fd8b3ba1"
-    static let expectedGodSHA = "c2da90fff761f7b4f75a32cdc03f502bbe743b91bf65bd3b9bc9e2a942d8d70b"
+    static let expectedLiveSHA = "ab83f6f7460d514e8f81bef82f9b66de73863979ffa1d258e524ed2cef996a51"
     static let installedApp = URL(fileURLWithPath: "/Applications/Pirate Legion Treasure.app")
     static let installedAppBinary = installedApp.appendingPathComponent("Contents/MacOS/PirateLegionTreasureApp")
 
     static let requiredFiles = [
         "index.html", "host.js", "audio-bridge.js", "gamepad.js", "NOTICE.txt",
-        "original.swf", "god.swf",
+        "original.swf", "live.swf",
         "player/ruffle.js", "player/LICENSE_MIT", "player/LICENSE_APACHE",
         "player/ruffle_web_bg.QDRSAAAZ.wasm", "player/ruffle_web-wasm_mvp_bg.UMWKJ7EM.wasm"
     ]
@@ -50,10 +54,10 @@ enum CLI {
         let candidates = [
             installedApp.appendingPathComponent("Contents/Resources/OriginalPlayer", isDirectory: true),
             URL(fileURLWithPath: fm.currentDirectoryPath).appendingPathComponent("OriginalPlayer", isDirectory: true),
-            URL(fileURLWithPath: "/Users/djf/develop/CS/old-games/pirate-legion-treasure/OriginalPlayer", isDirectory: true)
+            URL(fileURLWithPath: "/Users/djf/develop/CS/Aexus-Game/pirate-legion-treasure/OriginalPlayer", isDirectory: true)
         ]
         for dir in candidates {
-            if fm.fileExists(atPath: dir.appendingPathComponent("original.swf").path) {
+            if fm.fileExists(atPath: dir.appendingPathComponent("live.swf").path) {
                 return dir
             }
         }
@@ -64,7 +68,7 @@ enum CLI {
         let fm = FileManager.default
         let candidates = [
             URL(fileURLWithPath: fm.currentDirectoryPath).appendingPathComponent("assets/icon.png"),
-            URL(fileURLWithPath: "/Users/djf/develop/CS/old-games/pirate-legion-treasure/assets/icon.png")
+            URL(fileURLWithPath: "/Users/djf/develop/CS/Aexus-Game/pirate-legion-treasure/assets/icon.png")
         ]
         return candidates.first { fm.fileExists(atPath: $0.path) }
     }
@@ -180,28 +184,32 @@ enum CLI {
                 details.append("MISSING: \(rel)")
             }
         }
+        if fm.fileExists(atPath: root.appendingPathComponent("god.swf").path) {
+            ok = false
+            details.append("OBSOLETE god.swf still present (must use single live.swf)")
+        }
         let origSHA = (try? sha256Hex(of: root.appendingPathComponent("original.swf"))) ?? ""
-        let godSHA = (try? sha256Hex(of: root.appendingPathComponent("god.swf"))) ?? ""
+        let liveSHA = (try? sha256Hex(of: root.appendingPathComponent("live.swf"))) ?? ""
         if origSHA != expectedOriginalSHA {
             ok = false
             details.append("original.swf SHA mismatch: \(origSHA)")
         } else {
             details.append("original.swf SHA-256 verified")
         }
-        if godSHA != expectedGodSHA {
+        if liveSHA != expectedLiveSHA {
             ok = false
-            details.append("god.swf SHA mismatch: \(godSHA)")
+            details.append("live.swf SHA mismatch: \(liveSHA)")
         } else {
-            details.append("god.swf SHA-256 verified")
+            details.append("live.swf SHA-256 verified (zero-reload AVM1 bridge)")
         }
-        if origSHA == godSHA {
+        if origSHA == liveSHA {
             ok = false
-            details.append("original.swf and god.swf are identical")
+            details.append("original.swf and live.swf are identical")
         }
         if json {
-            printJSON(VerifyResult(ok: ok, originalSHA256: origSHA, godSHA256: godSHA, filesChecked: requiredFiles.count, details: details))
+            printJSON(VerifyResult(ok: ok, originalSHA256: origSHA, liveSHA256: liveSHA, filesChecked: requiredFiles.count, details: details))
         } else {
-            print(ok ? "VERIFY_OK (\(requiredFiles.count) files, original & god SHA-256 matched)" : "VERIFY_FAILED: \(details.joined(separator: "; "))")
+            print(ok ? "VERIFY_OK (\(requiredFiles.count) files, original & live SHA-256 matched)" : "VERIFY_FAILED: \(details.joined(separator: "; "))")
         }
         return ok ? 0 : 1
     }
@@ -212,56 +220,66 @@ enum CLI {
             return 1
         }
         let origURL = root.appendingPathComponent("original.swf")
-        let godURL = root.appendingPathComponent("god.swf")
+        let liveURL = root.appendingPathComponent("live.swf")
         guard let origSHA = try? sha256Hex(of: origURL),
-              let godSHA = try? sha256Hex(of: godURL),
+              let liveSHA = try? sha256Hex(of: liveURL),
               let origSize = try? origURL.resourceValues(forKeys: [.fileSizeKey]).fileSize,
-              let godSize = try? godURL.resourceValues(forKeys: [.fileSizeKey]).fileSize else {
+              let liveSize = try? liveURL.resourceValues(forKeys: [.fileSizeKey]).fileSize else {
             fputs("Failed reading SWF metadata\n", stderr)
             return 1
         }
         let info = CLIModeInfo(
             id: "pirate-legion-treasure",
             title: "Pirate Legion Treasure (Nitrome Mutiny)",
+            version: "2.1.0",
             releaseYear: 2008,
             developer: "Nitrome",
             stageWidth: 550,
             stageHeight: 400,
             frameRate: 25,
+            singlePlayerLevels: 15,
+            twoPlayerLevels: 18,
+            weaponsCount: 15,
             originalSHA256: origSHA,
-            godSHA256: godSHA,
+            liveSHA256: liveSHA,
             originalBytes: origSize,
-            godBytes: godSize
+            liveBytes: liveSize
         )
         if json {
             printJSON(info)
         } else {
-            print("Pirate Legion Treasure · Nitrome Mutiny (2008)")
-            print("  Stage:        550 x 400 @ 25 fps (AVM1 Flash 8)")
+            print("Pirate Legion Treasure · Nitrome Mutiny (2008) v2.1.0")
+            print("  Stage:        550 x 400 @ 25 fps (AVM1 Flash 8 · 15 1P + 18 2P levels · 15 weapons)")
             print("  original.swf: \(origSHA) (\(origSize) bytes)")
-            print("  god.swf:      \(godSHA) (\(godSize) bytes)")
+            print("  live.swf:     \(liveSHA) (\(liveSize) bytes)")
         }
         return 0
     }
 
     static func runSnapshot(args: [String]) -> Int32 {
         guard let outIdx = args.firstIndex(of: "--out"), args.indices.contains(outIdx + 1) else {
-            fputs("Usage: pirate-legion-treasure snapshot [--mode original|god] --out <path.png>\n", stderr)
+            fputs("Usage: pirate-legion-treasure snapshot [--mode original|god] [--guide] --out <path.png>\n", stderr)
             return 1
         }
         let outPath = args[outIdx + 1]
-        var modeFlag = "--original"
-        if let mIdx = args.firstIndex(of: "--mode"), args.indices.contains(mIdx + 1), args[mIdx + 1] == "god" {
-            modeFlag = "--god-mode"
-        }
-        if args.contains("--god-mode") { modeFlag = "--god-mode" }
         guard FileManager.default.isExecutableFile(atPath: installedAppBinary.path) else {
             fputs("Installed app binary not found at \(installedAppBinary.path)\n", stderr)
             return 1
         }
+        var procArgs: [String] = []
+        if args.contains("--guide") {
+            procArgs = ["--guide-snapshot", outPath]
+        } else {
+            var modeFlag = "--original"
+            if let mIdx = args.firstIndex(of: "--mode"), args.indices.contains(mIdx + 1), args[mIdx + 1] == "god" {
+                modeFlag = "--god-mode"
+            }
+            if args.contains("--god-mode") { modeFlag = "--god-mode" }
+            procArgs = [modeFlag, "--player-snapshot", outPath]
+        }
         let p = Process()
         p.executableURL = installedAppBinary
-        p.arguments = [modeFlag, "--player-snapshot", outPath]
+        p.arguments = procArgs
         var env = ProcessInfo.processInfo.environment
         env["MUTINY_SILENT"] = "1"
         p.environment = env
@@ -305,7 +323,10 @@ enum CLI {
         let god = args.contains("--god-mode") || args.contains("--god")
         let muted = args.contains("--mute")
         let mode = god ? "god" : "original"
-        let urlString = "pirate-legion-treasure://play?mode=\(mode)&mute=\(muted ? "1" : "0")"
+        var urlString = "pirate-legion-treasure://play?mode=\(mode)&mute=\(muted ? "1" : "0")"
+        if let lIdx = args.firstIndex(of: "--level"), args.indices.contains(lIdx + 1), let lv = Int(args[lIdx + 1]), (1...33).contains(lv) {
+            urlString += "&level=\(lv)"
+        }
         guard let url = URL(string: urlString) else { return 1 }
         let ok = NSWorkspace.shared.open(url)
         return ok ? 0 : 1
@@ -316,13 +337,13 @@ enum CLI {
         pirate-legion-treasure — Nitrome Mutiny (2008) macOS CLI
 
         Commands:
-          info [--json]                               Show SWF SHA-256 hashes and stage metadata
-          verify-game [--json]                        Verify bundled Ruffle WASM and pinned SWF hashes
-          self-test [--original | --god-mode]         Run silent headless WebKit + AVAudioEngine self-test
-          audio-check [--json]                        Verify offline AVAudioEngine stereo rendering
-          snapshot [--mode original|god] --out <png>  Capture headless @2x PNG frame from Ruffle canvas
-          render-icon --out <png> [--size 1024]       Render macOS AppIcon PNG
-          launch [--original | --god-mode] [--mute]   Launch /Applications/Pirate Legion Treasure.app
+          info [--json]                                         Show SWF SHA-256 hashes and stage metadata
+          verify-game [--json]                                  Verify bundled Ruffle WASM and pinned SWF hashes
+          self-test [--original | --god-mode]                   Run silent headless WebKit + live bridge + audio self-test
+          audio-check [--json]                                  Verify offline AVAudioEngine stereo rendering
+          snapshot [--mode original|god] [--guide] --out <png>  Capture headless @2x PNG frame (stage or 15-weapon guide)
+          render-icon --out <png> [--size 1024]                 Render macOS AppIcon PNG
+          launch [--original | --god-mode] [--level 1..33]      Launch /Applications/Pirate Legion Treasure.app
         """)
     }
 }
@@ -333,12 +354,15 @@ let json = args.contains("--json")
 
 let code: Int32
 switch cmd {
+case "help", "--help", "-h":
+    CLI.usage()
+    code = 0
+case "--self-test", "self-test":
+    code = CLI.runSelfTest(args: args)
 case "info":
     code = CLI.runInfo(json: json)
 case "verify-game":
     code = CLI.runVerify(json: json)
-case "self-test":
-    code = CLI.runSelfTest(args: args)
 case "audio-check":
     code = CLI.runAudioCheck(json: json)
 case "snapshot":
@@ -349,6 +373,6 @@ case "launch":
     code = CLI.runLaunch(args: args)
 default:
     CLI.usage()
-    code = (cmd == "help" || cmd == "--help" || cmd == "-h") ? 0 : 1
+    code = 1
 }
 exit(code)

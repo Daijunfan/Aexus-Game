@@ -2,12 +2,21 @@ import AppKit
 import GameController
 import WebKit
 
-/// Hosts the offline Ruffle WASM player and authentic 2008 Nitrome Mutiny SWF inside WKWebView
-/// via a custom mutiny-local:// URL scheme with zero external network access.
+private final class WeakScriptMessageProxy: NSObject, WKScriptMessageHandler {
+    weak var target: WKScriptMessageHandler?
+    init(_ target: WKScriptMessageHandler) { self.target = target }
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        target?.userContentController(controller, didReceive: message)
+    }
+}
+
+/// Hosts the offline Ruffle WASM player and single controllable live.swf (2008 Nitrome Mutiny)
+/// inside WKWebView via mutiny-local:// with a zero-reload JS <-> AVM1 ExternalInterface bridge.
 @MainActor
-final class OriginalGameView: WKWebView, WKNavigationDelegate, WKUIDelegate {
+final class OriginalGameView: WKWebView, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
     private static let startURL = URL(string: "mutiny-local://game/index.html")!
-    private var inputSuppressed = false
+    private static let stateMessageName = "mutinyState"
+
     private let audioBridge: OriginalAudioBridge?
     private let isDiagnostic: Bool
     private var controllerTimer: Timer?
@@ -15,12 +24,30 @@ final class OriginalGameView: WKWebView, WKNavigationDelegate, WKUIDelegate {
     private var tickInFlight = false
     private var lastControllerMask: UInt16 = 0
 
-    init(frame: NSRect, resources: URL, offscreen: Bool = false, mode: MutinyMode = .original, startMuted: Bool = false) {
+    var onLiveStateChanged: ((MutinyLiveState) -> Void)?
+    private(set) var liveState = MutinyLiveState()
+
+    init(
+        frame: NSRect,
+        resources: URL,
+        offscreen: Bool = false,
+        options: MutinyLaunchOptions = try! MutinyLaunchOptions([]),
+        startMuted: Bool = false
+    ) {
         let configuration = WKWebViewConfiguration()
         let process = ProcessInfo.processInfo
         let silent = offscreen || process.environment["MUTINY_SILENT"] == "1"
-            || process.arguments.contains("--self-test") || process.arguments.contains("--player-snapshot")
-        isDiagnostic = offscreen || process.arguments.contains("--self-test") || process.arguments.contains("--player-snapshot")
+            || process.arguments.contains("--self-test")
+            || process.arguments.contains("--player-snapshot")
+            || process.arguments.contains("--guide-snapshot")
+            || process.arguments.contains("--window-snapshot")
+        isDiagnostic = offscreen
+            || process.arguments.contains("--self-test")
+            || process.arguments.contains("--player-snapshot")
+            || process.arguments.contains("--window-snapshot")
+
+        // Keep WebKit & Ruffle ticking smoothly even when auxiliary non-activating panels are interacted with
+        configuration.preferences.inactiveSchedulingPolicy = .none
 
         if startMuted {
             configuration.userContentController.addUserScript(WKUserScript(
@@ -34,7 +61,6 @@ final class OriginalGameView: WKWebView, WKNavigationDelegate, WKUIDelegate {
             ))
         }
         if isDiagnostic {
-            configuration.preferences.inactiveSchedulingPolicy = .none
             configuration.userContentController.addUserScript(WKUserScript(
                 source: Self.diagnosticDisplay, injectionTime: .atDocumentStart, forMainFrameOnly: true
             ))
@@ -46,19 +72,81 @@ final class OriginalGameView: WKWebView, WKNavigationDelegate, WKUIDelegate {
         audioBridge = OriginalAudioBridge.install(in: configuration, resources: resources, silent: silent)
 
         super.init(frame: frame, configuration: configuration)
+        configuration.userContentController.add(WeakScriptMessageProxy(self), name: Self.stateMessageName)
         navigationDelegate = self
         uiDelegate = self
         allowsBackForwardNavigationGestures = false
         autoresizingMask = [.width, .height]
 
         var route = URLComponents(url: Self.startURL, resolvingAgainstBaseURL: false)!
-        route.queryItems = [URLQueryItem(name: "mode", value: mode.rawValue)]
+        var items: [URLQueryItem] = [URLQueryItem(name: "mode", value: options.mode.rawValue)]
+        if options.startInfHP { items.append(URLQueryItem(name: "infHP", value: "1")) }
+        if options.startInfAmmo { items.append(URLQueryItem(name: "infAmmo", value: "1")) }
+        if options.startUnlockAll { items.append(URLQueryItem(name: "unlockAll", value: "1")) }
+        if let startLevel = options.startLevel {
+            items.append(URLQueryItem(name: "level", value: String(startLevel)))
+        }
+        route.queryItems = items
         load(URLRequest(url: route.url!))
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) {
         fatalError("Use init(frame:resources:)")
+    }
+
+    nonisolated func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        Task { @MainActor [weak self] in
+            guard let self, message.name == Self.stateMessageName else { return }
+            self.ingestJSState(message.body)
+        }
+    }
+
+    private func ingestJSState(_ raw: Any) {
+        guard JSONSerialization.isValidJSONObject(raw),
+              let data = try? JSONSerialization.data(withJSONObject: raw),
+              let decoded = try? JSONDecoder().decode(MutinyLiveState.self, from: data) else {
+            return
+        }
+        liveState = decoded
+        onLiveStateChanged?(decoded)
+    }
+
+    func toggleInfiniteHealth() {
+        evaluateJavaScript("void window.mutinyHost?.toggleInfiniteHealth()", completionHandler: nil)
+    }
+
+    func toggleInfiniteAmmo() {
+        evaluateJavaScript("void window.mutinyHost?.toggleInfiniteAmmo()", completionHandler: nil)
+    }
+
+    func toggleGodCombo() {
+        evaluateJavaScript("void window.mutinyHost?.toggleGodMode()", completionHandler: nil)
+    }
+
+    func toggleAllLevelsUnlocked() {
+        evaluateJavaScript("void window.mutinyHost?.toggleAllLevelsUnlocked()", completionHandler: nil)
+    }
+
+    func setMuted(_ muted: Bool) {
+        evaluateJavaScript("void window.mutinyHost?.setMuted(\(muted))", completionHandler: nil)
+    }
+
+    func jumpTo(_ target: String) {
+        let escaped = target.replacingOccurrences(of: "'", with: "")
+        evaluateJavaScript("void window.mutinyHost?.jumpTo('\(escaped)')", completionHandler: nil)
+    }
+
+    func replayCurrentStageZeroReload() {
+        if liveState.frame == 120 && (1...33).contains(liveState.level) {
+            jumpTo(String(liveState.level))
+        } else {
+            jumpTo("map1p")
+        }
+    }
+
+    func restartFullSession() {
+        evaluateJavaScript("void window.mutinyHost?.restart()", completionHandler: nil)
     }
 
     override func viewWillMove(toWindow newWindow: NSWindow?) {
@@ -71,7 +159,10 @@ final class OriginalGameView: WKWebView, WKNavigationDelegate, WKUIDelegate {
         lastControllerMask = 0
         diagnosticTimer?.invalidate()
         diagnosticTimer = nil
-        if newWindow == nil { audioBridge?.stop() }
+        if newWindow == nil {
+            configuration.userContentController.removeScriptMessageHandler(forName: Self.stateMessageName)
+            audioBridge?.stop()
+        }
         super.viewWillMove(toWindow: newWindow)
     }
 
@@ -126,16 +217,12 @@ final class OriginalGameView: WKWebView, WKNavigationDelegate, WKUIDelegate {
         })();
         """
 
-    func setNativeInputSuppressed(_ suppressed: Bool) {
-        inputSuppressed = suppressed
-        windowFocusChanged()
-    }
-
     @objc private func windowFocusChanged(_ notification: Notification? = nil) {
         controllerTimer?.invalidate()
         controllerTimer = nil
         lastControllerMask = 0
-        let focused = window?.isKeyWindow == true && !inputSuppressed
+        let focused = window?.isKeyWindow == true
+        // Never suspends Ruffle — only releases held keys when unfocused!
         evaluateJavaScript("void window.mutinyInput?.setFocus(\(focused))", completionHandler: nil)
         guard focused else { return }
         window?.makeFirstResponder(self)
@@ -146,7 +233,6 @@ final class OriginalGameView: WKWebView, WKNavigationDelegate, WKUIDelegate {
     }
 
     @objc private func sampleController(_ timer: Timer) {
-        guard window?.isKeyWindow == true else { return }
         var mask: UInt16 = 0
         for controller in GCController.controllers() {
             guard let pad = controller.extendedGamepad else { continue }
@@ -158,11 +244,7 @@ final class OriginalGameView: WKWebView, WKNavigationDelegate, WKUIDelegate {
                 pad.dpad.left.isPressed || lx < -0.4 || rx < -0.4,
                 pad.dpad.right.isPressed || lx > 0.4 || rx > 0.4,
                 pad.dpad.up.isPressed || ly > 0.4 || ry > 0.4,
-                pad.dpad.down.isPressed || ly < -0.4 || ry < -0.4,
-                pad.buttonA.isPressed,
-                pad.buttonX.isPressed,
-                pad.buttonB.isPressed,
-                pad.buttonMenu.isPressed
+                pad.dpad.down.isPressed || ly < -0.4 || ry < -0.4
             ]
             for (index, pressed) in buttons.enumerated() where pressed { mask |= UInt16(1) << index }
         }

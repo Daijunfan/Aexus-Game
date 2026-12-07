@@ -16,6 +16,7 @@ let package = Package(
             dependencies: [],
             linkerSettings: [
                 .linkedFramework("AppKit"),
+                .linkedFramework("SwiftUI"),
                 .linkedFramework("AVFoundation"),
                 .linkedFramework("WebKit"),
                 .linkedFramework("GameController")
