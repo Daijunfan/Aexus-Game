@@ -1,0 +1,22 @@
+# Build artifacts & caches
+.build/
+build/
+build_base/
+build-arm64/
+dist/
+*.o
+*.d
+*.a
+*.dmo
+
+# Temporary collaboration & audit workspace
+Discussion/
+
+# macOS & editor noise
+.DS_Store
+*.swp
+*~
+__pycache__/
+*.pyc
+.vscode/
+.idea/

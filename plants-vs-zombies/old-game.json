@@ -1,0 +1,95 @@
+{
+  "id": "plants-vs-zombies",
+  "title": "Plants vs. Zombies",
+  "subtitle": "2009 PopCap Classic · Game of the Year Edition",
+  "tagline": "100% authentic PopCap GOTY engine on native Apple Silicon with Reanim skeletal animation, Laura Shigihara's dynamic MO3 soundtrack, and all Adventure, Mini-Games, Puzzle, Survival Endless, and Zen Garden modes.",
+  "releaseYear": 2009,
+  "version": "1.0.0",
+  "developer": "Old Games Studio",
+  "category": "arcadeAction",
+  "playersBadge": "1 Player",
+  "frameRateBadge": "100 Hz Logic · 60/120 Hz",
+  "engineBadge": "C++20 · SDL3 · OpenGL ES 2.0 · libopenmpt",
+  "controllerSupport": false,
+  "accentHex": "#5CC93B",
+  "secondaryAccentHex": "#FFD23F",
+  "appBundleName": "Plants vs. Zombies.app",
+  "bundleIdentifier": "com.oldgames.plants-vs-zombies",
+  "cliExecutableName": "plants-vs-zombies",
+  "packageScript": "scripts/package_app.sh",
+  "coverImage": "assets/cover.png",
+  "heroImage": "assets/hero.png",
+  "screenshots": [
+    "assets/shot1.png",
+    "assets/shot2.png",
+    "assets/shot3.png",
+    "assets/shot4.png"
+  ],
+  "controls": [
+    {
+      "action": "Plant Seed / Collect Sun & Coins",
+      "keyboard": "Left Click",
+      "controller": "Mouse / Trackpad"
+    },
+    {
+      "action": "Cancel Held Seed or Shovel",
+      "keyboard": "Right Click / Esc",
+      "controller": "Secondary Click"
+    },
+    {
+      "action": "Pause / Resume Game",
+      "keyboard": "Space",
+      "controller": "—"
+    },
+    {
+      "action": "Open Options Menu",
+      "keyboard": "Esc",
+      "controller": "—"
+    },
+    {
+      "action": "Skip Intro / Advance Crazy Dave Dialog",
+      "keyboard": "Enter / Space",
+      "controller": "—"
+    },
+    {
+      "action": "Floating Cheat & Stage Picker Panel",
+      "keyboard": "⌘⌥T (作弊器 Menu)",
+      "controller": "Non-Activating NSPanel"
+    },
+    {
+      "action": "Infinite Coins ($999,990) / 999 Diamonds",
+      "keyboard": "⌘⌥C / ⌘⌥D",
+      "controller": "Native macOS Menu & Panel"
+    },
+    {
+      "action": "Infinite Garden Supplies & Awake Stinky",
+      "keyboard": "⌘⌥G",
+      "controller": "Native macOS Menu & Panel"
+    },
+    {
+      "action": "Infinite Sun (9990) / No Cooldown",
+      "keyboard": "⌘⌥S / ⌘⌥N",
+      "controller": "Native macOS Menu & Panel"
+    },
+    {
+      "action": "Auto-Collect / Plant God / 1-Hit Kill / Purple Direct",
+      "keyboard": "⌘⌥E / ⌘⌥I / ⌘⌥K / ⌘⌥P",
+      "controller": "Native macOS Menu & Panel"
+    },
+    {
+      "action": "Live Game Speed (1x / 2x / 3x)",
+      "keyboard": "⌘⌥1 / ⌘⌥2 / ⌘⌥3",
+      "controller": "Native macOS Menu & Panel"
+    },
+    {
+      "action": "Direct Jump to 5-10 Zomboss / Any Stage",
+      "keyboard": "⌘⌥B (任意选关 Menu)",
+      "controller": "All 111 Stages"
+    },
+    {
+      "action": "Restore Classic Balance",
+      "keyboard": "⌘⌥R",
+      "controller": "Native macOS Menu & Panel"
+    }
+  ]
+}
