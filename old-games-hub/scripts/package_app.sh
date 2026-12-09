@@ -74,9 +74,9 @@ cat > "$STAGE_APP/Contents/Info.plist" << 'PLIST'
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>2.1.0</string>
+    <string>0</string>
     <key>CFBundleVersion</key>
-    <string>2026.12.07</string>
+    <string>0</string>
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.games</string>
     <key>LSMinimumSystemVersion</key>
@@ -88,6 +88,15 @@ cat > "$STAGE_APP/Contents/Info.plist" << 'PLIST'
 </dict>
 </plist>
 PLIST
+
+# Use the release CLI as the single source of version and build metadata.
+version_json="$("$REL_CLI_BIN" version --json)"
+for pair in "CFBundleShortVersionString version" "CFBundleVersion build"; do
+    plist_key="${pair%% *}"
+    json_key="${pair##* }"
+    value="$(print -r -- "$version_json" | plutil -extract "$json_key" raw -o - -)"
+    plutil -replace "$plist_key" -string "$value" "$STAGE_APP/Contents/Info.plist"
+done
 
 echo -n "APPL????" > "$STAGE_APP/Contents/PkgInfo"
 
@@ -102,21 +111,49 @@ codesign --force --sign - "$STAGE_CLI"
 codesign --verify --strict "$STAGE_CLI"
 
 echo "[5/6] Politely quitting old OldGamesApp and installing unique latest bundle..."
-if pgrep -x OldGamesApp >/dev/null; then
-    /usr/bin/swift -e 'import AppKit
-    for app in NSRunningApplication.runningApplications(withBundleIdentifier:"com.oldgames.hub") { _ = app.terminate() }'
-    for attempt in {1..50}; do pgrep -x OldGamesApp >/dev/null || break; sleep 0.1; done
-    if pgrep -x OldGamesApp >/dev/null; then
-        pkill -TERM -x OldGamesApp || true
-        sleep 0.3
-    fi
-fi
+# Stage and verify both products before disturbing the running copy.
+[[ ! -d "$CLI_DEST" ]]
+/usr/bin/swift - "$DEST_APP" <<'SWIFT'
+import AppKit
+let url = URL(fileURLWithPath: CommandLine.arguments[1]).standardizedFileURL
+let old = NSRunningApplication.runningApplications(withBundleIdentifier: "com.oldgames.hub")
+    .filter { $0.bundleURL?.standardizedFileURL == url }
+for app in old { _ = app.terminate() }
+let deadline = Date().addingTimeInterval(10)
+while old.contains(where: { !$0.isTerminated }), Date() < deadline {
+    RunLoop.current.run(until: Date().addingTimeInterval(0.1))
+}
+if old.contains(where: { !$0.isTerminated }) {
+    FileHandle.standardError.write(Data("Old Games is still running. Installation deferred.\n".utf8))
+    exit(1)
+}
+SWIFT
 
-rm -rf "$DEST_APP" "$CLI_DEST"
+old_app="$DIST_DIR/previous.app"
+old_cli="$DIST_DIR/previous-cli"
+new_app=0
+new_cli=0
+rollback() {
+    local result=$?
+    if (( result != 0 )); then
+        (( new_cli == 0 )) || rm -f "$CLI_DEST"
+        (( new_app == 0 )) || rm -rf "$DEST_APP"
+        [[ ! -e "$old_app" ]] || mv "$old_app" "$DEST_APP"
+        [[ ! -e "$old_cli" ]] || mv "$old_cli" "$CLI_DEST"
+    fi
+    return $result
+}
+trap rollback EXIT
+[[ ! -e "$DEST_APP" ]] || mv "$DEST_APP" "$old_app"
+[[ ! -e "$CLI_DEST" && ! -L "$CLI_DEST" ]] || mv "$CLI_DEST" "$old_cli"
 mv "$STAGE_APP" "$DEST_APP"
+new_app=1
 mv "$STAGE_CLI" "$CLI_DEST"
+new_cli=1
 
 echo "[6/6] Running silent headless verification..."
+codesign --verify --deep --strict "$DEST_APP"
+codesign --verify --strict "$CLI_DEST"
 ls -la "$DEST_APP/Contents/MacOS/OldGamesApp"
 ls -la "$DEST_APP/Contents/Resources/AppIcon.icns"
 ls -la "$CLI_DEST"
@@ -136,4 +173,5 @@ assert required <= set(ids), f"Missing required curated games: {required - set(i
 print(f"Verified clean boutique catalog: {len(ids)} standalone games, 0 legacy cartridges")
 '
 
+trap - EXIT
 rm -rf "$DIST_DIR"

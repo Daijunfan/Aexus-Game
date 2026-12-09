@@ -276,6 +276,8 @@ private enum OldGamesCLIRunner {
             return handleList(args)
         case "inspect", "info", "show":
             return handleInspect(args)
+        case "verify":
+            return handleScan(args, verify: true)
         case "scan":
             return handleScan(args)
         case "build":
@@ -307,10 +309,10 @@ private enum OldGamesCLIRunner {
     private static func openDatabase(customPath: String? = nil) -> HubDatabase? {
         let opened: HubDatabase?
         if let customPath, !customPath.isEmpty {
-            opened = try? HubDatabase(databasePath: expandPath(customPath))
+            opened = try? HubDatabase(databasePath: customPath == ":memory:" ? customPath : expandPath(customPath))
         } else if let envPath = ProcessInfo.processInfo.environment["OLD_GAMES_DB_PATH"],
                   !envPath.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            opened = try? HubDatabase(databasePath: expandPath(envPath))
+            opened = try? HubDatabase(databasePath: envPath == ":memory:" ? envPath : expandPath(envPath))
         } else if let db = try? HubDatabase() {
             opened = db
         } else {
@@ -499,7 +501,7 @@ private enum OldGamesCLIRunner {
 
     // MARK: - 3. scan
 
-    private static func handleScan(_ args: CLIArguments) -> Int32 {
+    private static func handleScan(_ args: CLIArguments, verify: Bool = false) -> Int32 {
         let customRoot = args.string("path") ?? args.positionals.first
         let db = openDatabase(customPath: args.string("db"))
         let scanner = makeScanner(rootOverride: customRoot)
@@ -517,6 +519,7 @@ private enum OldGamesCLIRunner {
                 print("  [\(mark)] \(pad(report.gameID, 24)) tier=\(pad(report.tier, 23)) state=\(pad(stateLabel, 14)) issues=\(report.issues.count)")
             }
         }
+        if verify && (result.games.isEmpty || result.validationReports.contains { !$0.isValidGameDirectory }) { return 1 }
         return 0
     }
 
@@ -678,8 +681,8 @@ private enum OldGamesCLIRunner {
         } else if args.hasFlag("off") {
             updatedPref = db.setFavorite(false, for: resolvedID)
         } else {
-            let newState = db.toggleFavorite(for: resolvedID)
-            updatedPref = db.setFavorite(newState, for: resolvedID)
+            _ = db.toggleFavorite(for: resolvedID)
+            updatedPref = db.preference(for: resolvedID)
         }
 
         if args.hasFlag("json") {
@@ -1030,7 +1033,8 @@ private enum OldGamesCLIRunner {
         var dbPath = HubDatabase.defaultDatabasePath()
         let activeDB: HubDatabase?
         do {
-            let db = try HubDatabase()
+            let requestedPath = args.string("db") ?? ProcessInfo.processInfo.environment["OLD_GAMES_DB_PATH"]
+            let db = try requestedPath.map { try HubDatabase(databasePath: $0 == ":memory:" ? $0 : expandPath($0)) } ?? HubDatabase()
             db.purgeLegacyCartridgeArtifacts()
             dbPath = db.databasePath
             let prev = db.setting(forKey: "doctor_last_check")
@@ -1192,6 +1196,9 @@ private enum OldGamesCLIRunner {
                       [--series <name>] [--game <id>] [--query <text>] [--theme <light|dark|both>]
                       --out <file-or-dir> [--scale 2] [--json]
               Render silent offscreen @2x Retina Light/Dark window snapshots.
+
+          verify [--path <directory>] [--json]
+              Validate discovered game directories. Returns failure for empty or invalid catalogs.
 
           doctor [--json]
               Run end-to-end health diagnostics across storage, discovery, disk space, and art pipelines.

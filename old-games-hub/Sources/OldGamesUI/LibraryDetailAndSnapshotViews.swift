@@ -45,28 +45,45 @@ public struct ArcadeGameCardView: View {
 
     public var body: some View {
         let current = liveGame
-        VStack(alignment: .leading, spacing: 0) {
-            cardArtworkHeader(for: current)
-            cardMetadataBody(for: current)
+        GameCardButtons(store: store, game: current) {
+            VStack(alignment: .leading, spacing: 0) {
+                cardArtworkHeader(for: current)
+                cardMetadataBody(for: current)
+            }
+            .background(ArcadeTheme.elevatedCardBackground.allowsHitTesting(false))
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .strokeBorder(borderColor, lineWidth: isControllerFocused ? 2.5 : (isHovered ? 1.5 : 1.0))
+            )
+            .shadow(
+                color: Color.black.opacity(isHovered || isControllerFocused ? 0.20 : 0.08),
+                radius: isHovered || isControllerFocused ? 16 : 8,
+                x: 0,
+                y: isHovered || isControllerFocused ? 8 : 4
+            )
+            .scaleEffect(isHovered || isControllerFocused ? 1.015 : 1.0)
+            .animation(.spring(response: 0.26, dampingFraction: 0.80), value: isHovered)
+            .animation(.spring(response: 0.24, dampingFraction: 0.82), value: isControllerFocused)
+            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        } actionLabel: {
+            primaryActionLabel(for: current, compact: true)
         }
-        .background(ArcadeTheme.elevatedCardBackground)
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(borderColor, lineWidth: isControllerFocused ? 2.5 : (isHovered ? 1.5 : 1.0))
-        )
-        .shadow(
-            color: Color.black.opacity(isHovered || isControllerFocused ? 0.20 : 0.08),
-            radius: isHovered || isControllerFocused ? 16 : 8,
-            x: 0,
-            y: isHovered || isControllerFocused ? 8 : 4
-        )
-        .scaleEffect(isHovered || isControllerFocused ? 1.015 : 1.0)
-        .animation(.spring(response: 0.26, dampingFraction: 0.80), value: isHovered)
-        .animation(.spring(response: 0.24, dampingFraction: 0.82), value: isControllerFocused)
-        .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .onTapGesture {
-            store.openGameDetail(current.id)
+        .overlay(alignment: .topTrailing) {
+            Button {
+                store.toggleFavorite(for: current.id)
+            } label: {
+                Image(systemName: current.isFavorite ? "heart.fill" : "heart")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(current.isFavorite ? Color(red: 1.0, green: 0.23, blue: 0.37) : Color.white.opacity(0.92))
+                    .frame(width: 30, height: 30)
+                    .background(Color.black.opacity(0.46), in: Circle())
+                    .overlay(Circle().strokeBorder(Color.white.opacity(0.18), lineWidth: 0.8))
+            }
+            .buttonStyle(HubButtonStyle(id: "card.favorite.\(current.id)"))
+            .accessibilityIdentifier("card.favorite.\(current.id)")
+            .accessibilityLabel(current.isFavorite ? "移出收藏" : "加入收藏")
+            .padding(12)
         }
         .onHover { hovering in
             isHovered = hovering
@@ -181,20 +198,7 @@ public struct ArcadeGameCardView: View {
                 }
                 .padding(12)
             }
-            .overlay(alignment: .topTrailing) {
-                Button {
-                    store.toggleFavorite(for: current.id)
-                } label: {
-                    Image(systemName: current.isFavorite ? "heart.fill" : "heart")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(current.isFavorite ? Color(red: 1.0, green: 0.23, blue: 0.37) : Color.white.opacity(0.92))
-                        .frame(width: 30, height: 30)
-                        .background(Color.black.opacity(0.46), in: Circle())
-                        .overlay(Circle().strokeBorder(Color.white.opacity(0.18), lineWidth: 0.8))
-                }
-                .buttonStyle(.plain)
-                .padding(12)
-            }
+            .allowsHitTesting(false)
             .overlay(alignment: .bottomLeading) {
                 HStack(alignment: .center, spacing: 10) {
                     Image(nsImage: iconImage)
@@ -242,6 +246,7 @@ public struct ArcadeGameCardView: View {
                     Spacer(minLength: 0)
                 }
                 .padding(12)
+                .allowsHitTesting(false)
             }
             .clipped()
     }
@@ -268,7 +273,7 @@ public struct ArcadeGameCardView: View {
 
                 Text(current.subtitle)
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(colorScheme == .dark ? accentColor : ArcadeTheme.secondaryText)
+                    .foregroundStyle(ArcadeTheme.secondaryText)
                     .lineLimit(1)
 
                 Text(current.tagline)
@@ -324,7 +329,9 @@ public struct ArcadeGameCardView: View {
 
                 Spacer(minLength: 6)
 
-                primaryActionButton(for: current, compact: true)
+                primaryActionLabel(for: current, compact: true)
+                    .hidden()
+                    .anchorPreference(key: CardActionAnchor.self, value: .bounds) { $0 }
             }
         }
         .padding(14)
@@ -409,31 +416,25 @@ public struct ArcadeGameCardView: View {
     }
 
     @ViewBuilder
-    private func primaryActionButton(for current: DiscoveredGame, compact: Bool) -> some View {
-        Button {
-            store.performPrimaryAction(for: current, launchAfterBuild: true)
-        } label: {
-            HStack(spacing: 5) {
-                if current.installState.isBuilding {
-                    ProgressView()
-                        .controlSize(.mini)
-                        .tint(.white)
-                } else {
-                    Image(systemName: current.installState.isInstalled ? "play.fill" : "hammer.fill")
-                        .font(.system(size: compact ? 10.5 : 12.5, weight: .bold))
-                }
-                Text(isRunningNow ? "ACTIVE" : current.installState.primaryActionTitle)
-                    .font(.system(size: compact ? 11.5 : 13.5, weight: .heavy, design: .rounded))
-                    .tracking(0.3)
+    private func primaryActionLabel(for current: DiscoveredGame, compact: Bool) -> some View {
+        HStack(spacing: 5) {
+            if current.installState.isBuilding {
+                ProgressView()
+                    .controlSize(.mini)
+                    .tint(.white)
+            } else {
+                Image(systemName: current.installState.isInstalled ? "play.fill" : "hammer.fill")
+                    .font(.system(size: compact ? 10.5 : 12.5, weight: .bold))
             }
-            .foregroundStyle(.white)
-            .padding(.horizontal, compact ? 13 : 20)
-            .padding(.vertical, compact ? 6.5 : 10)
-            .background(actionButtonBackground(for: current), in: Capsule())
-            .shadow(color: Color.black.opacity(0.16), radius: 4, x: 0, y: 2)
+            Text(isRunningNow ? "ACTIVE" : current.installState.primaryActionTitle)
+                .font(.system(size: compact ? 11.5 : 13.5, weight: .heavy, design: .rounded))
+                .tracking(0.3)
         }
-        .buttonStyle(.plain)
-        .disabled(current.installState.isBuilding)
+        .foregroundStyle(.white)
+        .padding(.horizontal, compact ? 13 : 20)
+        .padding(.vertical, compact ? 6.5 : 10)
+        .background(actionButtonBackground(for: current), in: Capsule())
+        .shadow(color: Color.black.opacity(0.16), radius: 4, x: 0, y: 2)
     }
 
     private func actionButtonBackground(for current: DiscoveredGame) -> LinearGradient {
@@ -503,7 +504,7 @@ public struct ArcadeLibraryGridView: View {
     public var body: some View {
         let items = store.filteredGames
 
-        libraryStageContainer {
+        HubPageScroll(bookmark: store.bookmark) {
             VStack(alignment: .leading, spacing: 22) {
                 headerSection(itemCount: items.count)
 
@@ -528,22 +529,6 @@ public struct ArcadeLibraryGridView: View {
             .padding(.bottom, 38)
         }
         .background(ArcadeTheme.canvasBackground)
-    }
-
-    @ViewBuilder
-    private func libraryStageContainer<Content: View>(@ViewBuilder content: @escaping () -> Content) -> some View {
-        if NSApplication.shared.activationPolicy() == .prohibited {
-            GeometryReader { space in
-                content()
-                    .frame(width: space.size.width, alignment: .topLeading)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .clipped()
-        } else {
-            ScrollView(.vertical, showsIndicators: true) {
-                content()
-            }
-        }
     }
 
     private var seriesGroupedContent: some View {
@@ -598,6 +583,7 @@ public struct ArcadeLibraryGridView: View {
 
     @ViewBuilder
     private func eagerTwoColumnCardGrid(items: [DiscoveredGame]) -> some View {
+        let focusedID = store.controllerFocusedGameID
         let rowCount = (items.count + 1) / 2
         VStack(alignment: .leading, spacing: 20) {
             ForEach(0..<rowCount, id: \.self) { rowIdx in
@@ -607,7 +593,7 @@ public struct ArcadeLibraryGridView: View {
                     ArcadeGameCardView(
                         store: store,
                         game: items[leftIdx],
-                        isControllerFocused: store.isControllerConnected && store.controllerFocusedIndex == leftIdx
+                        isControllerFocused: focusedID == items[leftIdx].id
                     )
                     .frame(maxWidth: .infinity, alignment: .top)
 
@@ -615,7 +601,7 @@ public struct ArcadeLibraryGridView: View {
                         ArcadeGameCardView(
                             store: store,
                             game: items[rightIdx],
-                            isControllerFocused: store.isControllerConnected && store.controllerFocusedIndex == rightIdx
+                            isControllerFocused: focusedID == items[rightIdx].id
                         )
                         .frame(maxWidth: .infinity, alignment: .top)
                     } else {
@@ -665,7 +651,7 @@ public struct ArcadeLibraryGridView: View {
                 )
 
                 Button {
-                    store.refreshLibrary(forceDiskRecalculate: true, announceToast: true)
+                    store.requestRefresh(forceDiskRecalculate: true, announceToast: true)
                 } label: {
                     HStack(spacing: 5) {
                         Image(systemName: "arrow.clockwise")
@@ -679,7 +665,8 @@ public struct ArcadeLibraryGridView: View {
                     .background(ArcadeTheme.elevatedCardBackground, in: Capsule())
                     .overlay(Capsule().strokeBorder(ArcadeTheme.cardBorder, lineWidth: 1))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(HubButtonStyle(id: "library.refresh"))
+                .accessibilityIdentifier("library.refresh")
                 .help("干净刷新 /Users/djf/develop/CS/Aexus-Game 与磁盘体积统计")
             }
         }
@@ -707,12 +694,12 @@ public struct ArcadeLibraryGridView: View {
                     Text(catFilter.displayTitle)
                         .font(.system(size: 11.5, weight: .semibold))
                     Button {
-                        store.selectedCategoryFilter = nil
+                        store.filter(category: nil)
                     } label: {
                         Image(systemName: "xmark.circle.fill")
                             .font(.system(size: 11.5))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(HubButtonStyle())
                 }
                 .foregroundStyle(.white)
                 .padding(.horizontal, 10)
@@ -728,12 +715,12 @@ public struct ArcadeLibraryGridView: View {
                         .font(.system(size: 11.5, weight: .semibold))
                         .lineLimit(1)
                     Button {
-                        store.searchQuery = ""
+                        store.editSearch("")
                     } label: {
                         Image(systemName: "xmark.circle.fill")
                             .font(.system(size: 11.5))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(HubButtonStyle())
                 }
                 .foregroundStyle(.white)
                 .padding(.horizontal, 10)
@@ -753,14 +740,7 @@ public struct ArcadeLibraryGridView: View {
         }()
         let isSelected = (effectiveSelected == series)
         Button {
-            if let series {
-                store.selectedSeriesFilter = series
-            } else {
-                store.selectedSeriesFilter = nil
-                if case .series = store.selectedSidebar {
-                    store.selectedSidebar = .arcadeLibrary
-                }
-            }
+            store.filter(series: series)
         } label: {
             HStack(spacing: 5) {
                 Image(systemName: symbol)
@@ -780,32 +760,23 @@ public struct ArcadeLibraryGridView: View {
                     .strokeBorder(isSelected ? Color.clear : ArcadeTheme.cardBorder, lineWidth: 0.9)
             )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(HubButtonStyle(id: "filter.\(series?.rawValue ?? "all")"))
+        .accessibilityIdentifier("filter.\(series?.rawValue ?? "all")")
     }
 
     @ViewBuilder
     private var filterAndSortStrip: some View {
         HStack(spacing: 10) {
-            if NSApplication.shared.activationPolicy() == .prohibited {
-                ViewThatFits(in: .horizontal) {
-                    seriesFilterPillsRow(compactLabels: false)
-                    seriesFilterPillsRow(compactLabels: true)
-                }
-            } else {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    seriesFilterPillsRow(compactLabels: false)
-                }
+            ScrollView(.horizontal, showsIndicators: false) {
+                seriesFilterPillsRow(compactLabels: false)
             }
 
             Spacer(minLength: 8)
 
             // Grouping Mode Toggle (Series Grouped vs Flat Grid)
-            if store.selectedSeriesFilter == nil,
-               case .series = store.selectedSidebar {
-                EmptyView()
-            } else if store.selectedSeriesFilter == nil, store.sortOrder == .featured {
+            if store.selectedSeriesFilter == nil, store.sortOrder == .featured, store.searchQuery.isEmpty {
                 Button {
-                    store.groupingMode = (store.groupingMode == .bySeries) ? .flatGrid : .bySeries
+                    store.setGroupingMode(store.groupingMode == .bySeries ? .flatGrid : .bySeries)
                 } label: {
                     HStack(spacing: 5) {
                         Image(systemName: store.groupingMode == .bySeries ? "rectangle.grid.1x2.fill" : "square.grid.2x2.fill")
@@ -819,11 +790,12 @@ public struct ArcadeLibraryGridView: View {
                     .background(ArcadeTheme.elevatedCardBackground, in: Capsule())
                     .overlay(Capsule().strokeBorder(ArcadeTheme.cardBorder, lineWidth: 1))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(HubButtonStyle(id: "library.grouping"))
+                .accessibilityIdentifier("library.grouping")
             }
 
             Menu {
-                Picker("排序方式", selection: Bindable(store).sortOrder) {
+                Picker("排序方式", selection: Binding(get: { store.sortOrder }, set: { store.setSortOrder($0) })) {
                     ForEach(LibrarySortOrder.allCases, id: \.self) { order in
                         Text(order.rawValue).tag(order)
                     }
@@ -897,7 +869,7 @@ public struct ArcadeLibraryGridView: View {
                         in: Capsule()
                     )
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(HubButtonStyle())
             }
         }
         .padding(16)
@@ -934,9 +906,10 @@ public struct ArcadeLibraryGridView: View {
             HStack(spacing: 10) {
                 if !store.searchQuery.isEmpty || store.selectedCategoryFilter != nil || store.selectedSeriesFilter != nil {
                     Button {
-                        store.searchQuery = ""
-                        store.selectedCategoryFilter = nil
-                        store.selectedSeriesFilter = nil
+                        if !store.searchQuery.isEmpty { store.editSearch("") }
+                        else if case .series = store.selectedSidebar { store.navigate(to: .arcadeLibrary) }
+                        else if case .category = store.selectedSidebar { store.navigate(to: .arcadeLibrary) }
+                        else { store.navigate(to: store.selectedSidebar) }
                     } label: {
                         Text("清除筛选条件")
                             .font(.system(size: 12.5, weight: .bold, design: .rounded))
@@ -945,14 +918,12 @@ public struct ArcadeLibraryGridView: View {
                             .padding(.vertical, 8)
                             .background(ArcadeTheme.accentBlue, in: Capsule())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(HubButtonStyle())
                 }
 
                 if store.selectedSidebar != .arcadeLibrary {
                     Button {
-                        store.selectedSeriesFilter = nil
-                        store.selectedCategoryFilter = nil
-                        store.selectedSidebar = .arcadeLibrary
+                        store.navigate(to: .arcadeLibrary)
                     } label: {
                         Text("浏览全部精品")
                             .font(.system(size: 12.5, weight: .semibold, design: .rounded))
@@ -962,7 +933,7 @@ public struct ArcadeLibraryGridView: View {
                             .background(ArcadeTheme.secondaryGroupBackground, in: Capsule())
                             .overlay(Capsule().strokeBorder(ArcadeTheme.cardBorder, lineWidth: 1))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(HubButtonStyle())
                 }
             }
             .padding(.top, 4)
@@ -1064,32 +1035,37 @@ public struct GameDetailPageView: View {
         let current = liveGame
         let buildLog = store.buildLogsByGameID[current.id] ?? ""
 
-        detailStageContainer {
-            VStack(alignment: .leading, spacing: 20) {
-                topNavigationBar(for: current)
+        VStack(spacing: 0) {
+            topNavigationBar(for: current)
+                .padding(.horizontal, 28)
+                .padding(.vertical, 12)
+                .background(ArcadeTheme.canvasBackground)
+            Divider()
+            HubPageScroll(bookmark: store.bookmark) {
+                VStack(alignment: .leading, spacing: 20) {
+                    heroSpotlightBanner(for: current)
 
-                heroSpotlightBanner(for: current)
+                    if current.installState.isBuilding || !buildLog.isEmpty || isBuildFailed(current.installState) {
+                        liveBuildConsoleSection(for: current, logText: buildLog)
+                    }
 
-                if current.installState.isBuilding || !buildLog.isEmpty || isBuildFailed(current.installState) {
-                    liveBuildConsoleSection(for: current, logText: buildLog)
+                    specStripSection(for: current)
+
+                    if let ext = current.externalStats {
+                        externalAchievementsSection(for: current, stats: ext)
+                    }
+
+                    visualShowcaseSection(for: current)
+
+                    editorialAndArchitectureSection(for: current)
+
+                    controlsAndCLISection(for: current)
                 }
-
-                specStripSection(for: current)
-
-                if let ext = current.externalStats {
-                    externalAchievementsSection(for: current, stats: ext)
-                }
-
-                visualShowcaseSection(for: current)
-
-                editorialAndArchitectureSection(for: current)
-
-                controlsAndCLISection(for: current)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 28)
+                .padding(.top, 16)
+                .padding(.bottom, 42)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 28)
-            .padding(.top, 22)
-            .padding(.bottom, 42)
         }
         .background(ArcadeTheme.canvasBackground)
         .sheet(isPresented: Binding(
@@ -1098,22 +1074,6 @@ public struct GameDetailPageView: View {
         )) {
             if let idx = expandedShowcaseIndex {
                 showcaseLightboxSheet(for: current, plateIndex: idx)
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func detailStageContainer<Content: View>(@ViewBuilder content: @escaping () -> Content) -> some View {
-        if NSApplication.shared.activationPolicy() == .prohibited {
-            GeometryReader { space in
-                content()
-                    .frame(width: space.size.width, alignment: .topLeading)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .clipped()
-        } else {
-            ScrollView(.vertical, showsIndicators: true) {
-                content()
             }
         }
     }
@@ -1143,7 +1103,8 @@ public struct GameDetailPageView: View {
                 .background(ArcadeTheme.elevatedCardBackground, in: Capsule())
                 .overlay(Capsule().strokeBorder(ArcadeTheme.cardBorder, lineWidth: 1))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(HubButtonStyle(id: "detail.back"))
+            .accessibilityIdentifier("detail.back")
 
             HStack(spacing: 6) {
                 Button {
@@ -1152,8 +1113,11 @@ public struct GameDetailPageView: View {
                     Text(current.primarySeries.displayTitle)
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(ArcadeTheme.accentBlue)
+                        .padding(.horizontal, 4)
+                        .frame(minHeight: 30)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(HubButtonStyle(id: "detail.series"))
+                .accessibilityIdentifier("detail.series")
 
                 Image(systemName: "chevron.right")
                     .font(.system(size: 9, weight: .bold))
@@ -1169,7 +1133,7 @@ public struct GameDetailPageView: View {
 
             HStack(spacing: 8) {
                 Button {
-                    store.refreshLibrary(forceDiskRecalculate: true, announceToast: true)
+                    store.requestRefresh(forceDiskRecalculate: true, announceToast: true)
                 } label: {
                     HStack(spacing: 5) {
                         Image(systemName: "arrow.clockwise")
@@ -1183,7 +1147,8 @@ public struct GameDetailPageView: View {
                     .background(ArcadeTheme.elevatedCardBackground, in: Capsule())
                     .overlay(Capsule().strokeBorder(ArcadeTheme.cardBorder, lineWidth: 1))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(HubButtonStyle(id: "detail.refresh"))
+                .accessibilityIdentifier("detail.refresh")
 
                 Button {
                     store.toggleFavorite(for: current.id)
@@ -1201,7 +1166,8 @@ public struct GameDetailPageView: View {
                     .background(ArcadeTheme.elevatedCardBackground, in: Capsule())
                     .overlay(Capsule().strokeBorder(ArcadeTheme.cardBorder, lineWidth: 1))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(HubButtonStyle(id: "detail.favorite"))
+                .accessibilityIdentifier("detail.favorite")
 
                 Button {
                     store.revealInFinder(current.installedAppPath ?? current.sourceDirectoryPath)
@@ -1218,7 +1184,8 @@ public struct GameDetailPageView: View {
                     .background(ArcadeTheme.elevatedCardBackground, in: Capsule())
                     .overlay(Capsule().strokeBorder(ArcadeTheme.cardBorder, lineWidth: 1))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(HubButtonStyle(id: "detail.finder"))
+                .accessibilityIdentifier("detail.finder")
             }
         }
     }
@@ -1328,7 +1295,7 @@ public struct GameDetailPageView: View {
                     )
                     .shadow(color: Color.black.opacity(0.32), radius: 8, x: 0, y: 4)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(HubButtonStyle())
                 .disabled(current.installState.isBuilding)
 
                 if current.installState.isInstalled, current.packageScriptPath != nil {
@@ -1347,7 +1314,7 @@ public struct GameDetailPageView: View {
                         .background(Color.white.opacity(0.16), in: Capsule())
                         .overlay(Capsule().strokeBorder(Color.white.opacity(0.24), lineWidth: 1))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(HubButtonStyle())
                     .disabled(current.installState.isBuilding)
                 }
 
@@ -1444,7 +1411,8 @@ public struct GameDetailPageView: View {
                         .font(.system(size: 11.5, weight: .semibold))
                         .foregroundStyle(ArcadeTheme.accentBlue)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(HubButtonStyle(id: "detail.logs"))
+                .accessibilityIdentifier("detail.logs")
             }
 
             if case .building(_, let progress) = current.installState {
@@ -1454,20 +1422,12 @@ public struct GameDetailPageView: View {
 
             if isBuildConsoleExpanded && !logText.isEmpty {
                 Group {
-                    if NSApplication.shared.activationPolicy() == .prohibited {
+                    ScrollView(.vertical, showsIndicators: true) {
                         Text(logText)
                             .font(.system(size: 11, weight: .regular, design: .monospaced))
                             .foregroundStyle(Color(red: 0.86, green: 0.90, blue: 0.96))
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(12)
-                    } else {
-                        ScrollView(.vertical, showsIndicators: true) {
-                            Text(logText)
-                                .font(.system(size: 11, weight: .regular, design: .monospaced))
-                                .foregroundStyle(Color(red: 0.86, green: 0.90, blue: 0.96))
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(12)
-                        }
                     }
                 }
                 .frame(maxHeight: 170)
@@ -1542,11 +1502,13 @@ public struct GameDetailPageView: View {
             Text(headline)
                 .font(.system(size: 14.5, weight: .bold, design: .rounded))
                 .foregroundStyle(ArcadeTheme.primaryText)
-                .lineLimit(1)
+                .fixedSize(horizontal: false, vertical: true)
+                .multilineTextAlignment(.center)
             Text(subline)
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(ArcadeTheme.secondaryText)
-                .lineLimit(1)
+                .fixedSize(horizontal: false, vertical: true)
+                .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 6)
@@ -1662,7 +1624,8 @@ public struct GameDetailPageView: View {
                         }
                         .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(HubButtonStyle(id: "detail.plate.\(index)"))
+                    .accessibilityIdentifier("detail.plate.\(index)")
                 }
             }
         }
@@ -1859,6 +1822,7 @@ public struct GameDetailPageView: View {
                 Button("关闭") {
                     expandedShowcaseIndex = nil
                 }
+                .keyboardShortcut(.cancelAction)
             }
             if !plates.isEmpty {
                 Image(nsImage: plates[safeIndex].image)
@@ -1884,6 +1848,7 @@ public struct GameDetailPageView: View {
         }
         let plate1 = EditorialArtworkRenderer.cachedArtwork(for: current, style: .showcaseScene1)
         let plate2 = EditorialArtworkRenderer.cachedArtwork(for: current, style: .showcaseScene2)
+        if loadedCustom.count == 1 { return loadedCustom + [(plate2, "精选插画")] }
         return [
             (plate1, "\(current.title) — 经典关卡实景"),
             (plate2, "\(current.title) — 核心玩法与 Boss 战")
@@ -1911,7 +1876,7 @@ public enum OffscreenSnapshotError: Error, LocalizedError, Sendable {
 public enum OffscreenSnapshotRenderer {
     /// Renders silent offscreen 2x Retina PNGs (logical 1440x920 -> 2880x1840 px at scale=2)
     /// inside a real offscreen window/hosting hierarchy with explicit .aqua or .darkAqua appearance
-    /// and traffic-light titlebar inset simulation, NEVER popping up any foreground window or stealing focus.
+    /// and captures the native frame, including the inactive traffic lights.
     public static func renderSnapshot(
         scene: HubSnapshotScene,
         store: HubStoreViewModel,
@@ -1920,29 +1885,19 @@ public enum OffscreenSnapshotRenderer {
         logicalSize: CGSize = CGSize(width: 1440, height: 920),
         scale: CGFloat = 2.0
     ) throws {
+        try store.withSnapshotState {
+            try draw(scene: scene, store: store, isDark: isDark, outputURL: outputURL, logicalSize: logicalSize, scale: scale)
+        }
+    }
+
+    private static func draw(scene: HubSnapshotScene, store: HubStoreViewModel, isDark: Bool,
+                             outputURL: URL, logicalSize: CGSize, scale: CGFloat) throws {
         let app = NSApplication.shared
         if app.activationPolicy() != .regular {
             app.setActivationPolicy(.prohibited)
         }
 
-        let savedSidebar = store.selectedSidebar
-        let savedGameID = store.selectedGameID
-        let savedSearch = store.searchQuery
-        let savedSeries = store.selectedSeriesFilter
-        let savedCategory = store.selectedCategoryFilter
-        let savedGrouping = store.groupingMode
-        let savedTheme = store.themeMode
-        defer {
-            store.selectedSidebar = savedSidebar
-            store.selectedGameID = savedGameID
-            store.searchQuery = savedSearch
-            store.selectedSeriesFilter = savedSeries
-            store.selectedCategoryFilter = savedCategory
-            store.groupingMode = savedGrouping
-            store.setTheme(savedTheme)
-        }
-
-        store.setTheme(isDark ? .dark : .light)
+        store.themeMode = isDark ? .dark : .light
         applySnapshotScene(scene, to: store)
 
         let clampedLogical = CGSize(
@@ -1964,85 +1919,20 @@ public enum OffscreenSnapshotRenderer {
             }
         }
 
-        let rootView = OldGamesRootView(store: store)
-            .frame(
-                minWidth: clampedLogical.width,
-                idealWidth: clampedLogical.width,
-                maxWidth: clampedLogical.width,
-                minHeight: clampedLogical.height,
-                idealHeight: clampedLogical.height,
-                maxHeight: clampedLogical.height
-            )
-            .environment(\.colorScheme, isDark ? .dark : .light)
-            .preferredColorScheme(isDark ? .dark : .light)
-
-        let hostingView = NSHostingView(rootView: rootView)
-        hostingView.sizingOptions = []
-        hostingView.frame = NSRect(origin: .zero, size: clampedLogical)
-        hostingView.autoresizingMask = [.width, .height]
-        hostingView.appearance = targetAppearance
-
-        let offscreenWindow = NSWindow(
-            contentRect: NSRect(x: -18000, y: -18000, width: clampedLogical.width, height: clampedLogical.height),
-            styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
-            backing: .buffered,
-            defer: false
-        )
-        offscreenWindow.isReleasedWhenClosed = false
-        offscreenWindow.titlebarAppearsTransparent = true
-        offscreenWindow.titleVisibility = .hidden
-        offscreenWindow.animationBehavior = .none
-        offscreenWindow.appearance = targetAppearance
-        offscreenWindow.backgroundColor = isDark
-            ? NSColor(srgbRed: 0.07, green: 0.08, blue: 0.11, alpha: 1.0)
-            : NSColor(srgbRed: 0.96, green: 0.965, blue: 0.98, alpha: 1.0)
-        offscreenWindow.contentView = hostingView
-        offscreenWindow.setContentSize(clampedLogical)
-        defer {
-            offscreenWindow.contentView = nil
-            offscreenWindow.close()
+        let rect = NSRect(origin: NSPoint(x: -18000, y: -18000), size: clampedLogical)
+        let window = HubWindow(store: store, rect: rect, offscreen: true)
+        window.animationBehavior = .none
+        window.appearance = targetAppearance
+        window.setFrame(rect, display: false)
+        defer { window.close() }
+        guard let frameView = window.contentView?.superview else {
+            throw OffscreenSnapshotError.bitmapAllocationFailed(width: pixelWidth, height: pixelHeight)
         }
-
-        func settleLayoutPasses() {
-            let runPass = {
-                for _ in 0..<8 {
-                    hostingView.needsLayout = true
-                    hostingView.layoutSubtreeIfNeeded()
-                    CATransaction.flush()
-                    _ = RunLoop.current.run(mode: .default, before: Date(timeIntervalSinceNow: 0.015))
-                }
-            }
-            if let targetAppearance {
-                targetAppearance.performAsCurrentDrawingAppearance(runPass)
-            } else {
-                runPass()
-            }
-        }
-
-        settleLayoutPasses()
-
-        for _ in 0..<3 {
-            let dw = clampedLogical.width - hostingView.bounds.width
-            let dh = clampedLogical.height - hostingView.bounds.height
-            if abs(dw) < 0.01 && abs(dh) < 0.01 {
-                break
-            }
-            var adjustedFrame = offscreenWindow.frame
-            adjustedFrame.size.width += dw
-            adjustedFrame.size.height += dh
-            offscreenWindow.setFrame(adjustedFrame, display: false)
-            hostingView.frame = NSRect(origin: .zero, size: clampedLogical)
-            settleLayoutPasses()
-        }
-
-        if let targetAppearance {
-            targetAppearance.performAsCurrentDrawingAppearance {
-                hostingView.displayIfNeeded()
-                CATransaction.flush()
-            }
-        } else {
-            hostingView.displayIfNeeded()
+        for _ in 0..<8 {
+            frameView.layoutSubtreeIfNeeded()
+            frameView.displayIfNeeded()
             CATransaction.flush()
+            _ = RunLoop.current.run(mode: .default, before: Date(timeIntervalSinceNow: 0.01))
         }
 
         guard let bitmapRep = NSBitmapImageRep(
@@ -2061,39 +1951,11 @@ public enum OffscreenSnapshotRenderer {
         }
         bitmapRep.size = clampedLogical
 
-        if let nsCtx = NSGraphicsContext(bitmapImageRep: bitmapRep) {
-            NSGraphicsContext.saveGraphicsState()
-            NSGraphicsContext.current = nsCtx
-            let cg = nsCtx.cgContext
-            cg.saveGState()
-            normalizeContextToBottomUpLogicalSpace(cg, logicalSize: clampedLogical, scale: clampedScale)
-            cg.setFillColor(
-                isDark
-                    ? CGColor(srgbRed: 0.075, green: 0.082, blue: 0.110, alpha: 1.0)
-                    : CGColor(srgbRed: 0.957, green: 0.961, blue: 0.976, alpha: 1.0)
-            )
-            cg.fill(CGRect(origin: .zero, size: clampedLogical))
-            cg.restoreGState()
-            NSGraphicsContext.restoreGraphicsState()
-        }
-
+        let capture = { frameView.cacheDisplay(in: frameView.bounds, to: bitmapRep) }
         if let targetAppearance {
-            targetAppearance.performAsCurrentDrawingAppearance {
-                hostingView.cacheDisplay(in: hostingView.bounds, to: bitmapRep)
-            }
+            targetAppearance.performAsCurrentDrawingAppearance(capture)
         } else {
-            hostingView.cacheDisplay(in: hostingView.bounds, to: bitmapRep)
-        }
-
-        if let nsCtx = NSGraphicsContext(bitmapImageRep: bitmapRep) {
-            NSGraphicsContext.saveGraphicsState()
-            NSGraphicsContext.current = nsCtx
-            let cg = nsCtx.cgContext
-            cg.saveGState()
-            normalizeContextToBottomUpLogicalSpace(cg, logicalSize: clampedLogical, scale: clampedScale)
-            drawTrafficLightChromeOverlay(in: cg, logicalSize: clampedLogical, isDark: isDark)
-            cg.restoreGState()
-            NSGraphicsContext.restoreGraphicsState()
+            capture()
         }
 
         let parentDir = outputURL.deletingLastPathComponent()
@@ -2106,34 +1968,18 @@ public enum OffscreenSnapshotRenderer {
     }
 
     private static func applySnapshotScene(_ scene: HubSnapshotScene, to store: HubStoreViewModel) {
-        store.selectedSeriesFilter = nil
-        store.selectedCategoryFilter = nil
         switch scene {
         case .discover:
-            store.closeGameDetail()
-            store.searchQuery = ""
-            store.selectedSidebar = .discover
-
+            store.navigate(to: .discover)
         case .library:
-            store.closeGameDetail()
-            store.searchQuery = ""
+            store.navigate(to: .arcadeLibrary)
             store.groupingMode = .bySeries
-            store.selectedSidebar = .arcadeLibrary
-
-        case .series(let s):
-            store.closeGameDetail()
-            store.searchQuery = ""
-            store.selectedSeriesFilter = s
-            store.selectedSidebar = .series(s)
-
+        case .series(let series):
+            store.navigate(to: .series(series))
         case .category(let genre):
-            store.closeGameDetail()
-            store.searchQuery = ""
-            store.selectedSidebar = .category(genre)
-            store.selectedCategoryFilter = genre
-
+            store.navigate(to: .category(genre))
         case .detail(let requestedID):
-            store.searchQuery = ""
+            store.navigate(to: .arcadeLibrary)
             let trimmed = requestedID.trimmingCharacters(in: .whitespacesAndNewlines)
             if let exact = store.games.first(where: { $0.id.caseInsensitiveCompare(trimmed) == .orderedSame }) {
                 store.openGameDetail(exact.id)
@@ -2146,82 +1992,14 @@ public enum OffscreenSnapshotRenderer {
             }
 
         case .search(let query):
-            store.closeGameDetail()
-            store.selectedSidebar = .arcadeLibrary
-            store.searchQuery = query
-
+            store.navigate(to: .arcadeLibrary)
+            store.editSearch(query)
         case .favorites:
-            store.closeGameDetail()
-            store.searchQuery = ""
-            store.selectedSidebar = .favorites
-
+            store.navigate(to: .favorites)
         case .readyToBuild:
-            store.closeGameDetail()
-            store.searchQuery = ""
-            store.selectedSidebar = .readyToBuild
-
+            store.navigate(to: .readyToBuild)
         case .storage:
-            store.closeGameDetail()
-            store.searchQuery = ""
-            store.selectedSidebar = .storageAndSettings
+            store.navigate(to: .storageAndSettings)
         }
-    }
-
-    private static func normalizeContextToBottomUpLogicalSpace(
-        _ cg: CGContext,
-        logicalSize: CGSize,
-        scale: CGFloat
-    ) {
-        let currentScaleX = abs(cg.ctm.a)
-        let currentScaleY = abs(cg.ctm.d)
-        if currentScaleX > 0.001, abs(currentScaleX - scale) > 0.05 {
-            let factorX = scale / currentScaleX
-            let factorY = currentScaleY > 0.001 ? (scale / currentScaleY) : factorX
-            cg.scaleBy(x: factorX, y: factorY)
-        }
-        if cg.ctm.d < 0 {
-            cg.translateBy(x: 0, y: logicalSize.height)
-            cg.scaleBy(x: 1.0, y: -1.0)
-        }
-    }
-
-    private static func drawTrafficLightChromeOverlay(in ctx: CGContext, logicalSize: CGSize, isDark: Bool) {
-        ctx.saveGState()
-        let centerY = logicalSize.height - 20.0
-        let radius: CGFloat = 6.0
-        let specs: [(x: CGFloat, fill: CGColor, stroke: CGColor)] = [
-            (
-                20.0,
-                CGColor(srgbRed: 1.00, green: 0.373, blue: 0.341, alpha: 1.0),
-                CGColor(srgbRed: 0.88, green: 0.24, blue: 0.21, alpha: 0.9)
-            ),
-            (
-                40.0,
-                CGColor(srgbRed: 0.996, green: 0.737, blue: 0.180, alpha: 1.0),
-                CGColor(srgbRed: 0.85, green: 0.60, blue: 0.10, alpha: 0.9)
-            ),
-            (
-                60.0,
-                CGColor(srgbRed: 0.157, green: 0.784, blue: 0.251, alpha: 1.0),
-                CGColor(srgbRed: 0.10, green: 0.62, blue: 0.18, alpha: 0.9)
-            )
-        ]
-
-        for dot in specs {
-            let rect = CGRect(x: dot.x - radius, y: centerY - radius, width: radius * 2.0, height: radius * 2.0)
-            ctx.setFillColor(dot.fill)
-            ctx.fillEllipse(in: rect)
-            ctx.setStrokeColor(dot.stroke)
-            ctx.setLineWidth(0.6)
-            ctx.strokeEllipse(in: rect.insetBy(dx: 0.3, dy: 0.3))
-        }
-
-        let frameBorderColor = isDark
-            ? CGColor(srgbRed: 1.0, green: 1.0, blue: 1.0, alpha: 0.12)
-            : CGColor(srgbRed: 0.0, green: 0.0, blue: 0.0, alpha: 0.10)
-        ctx.setStrokeColor(frameBorderColor)
-        ctx.setLineWidth(1.0)
-        ctx.stroke(CGRect(origin: .zero, size: logicalSize).insetBy(dx: 0.5, dy: 0.5))
-        ctx.restoreGState()
     }
 }

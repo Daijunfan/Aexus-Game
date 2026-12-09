@@ -93,6 +93,7 @@ let package = Package(
         .testTarget(
             name: "OldGamesTests",
             dependencies: [
+                "OldGamesApp",
                 "OldGamesCore",
                 "OldGamesStorage",
                 "OldGamesDiscovery",

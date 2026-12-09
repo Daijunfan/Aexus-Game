@@ -34,20 +34,12 @@ private struct AppSelfTestSummary: Codable, Sendable {
     let issues: [String]
 }
 
-// MARK: - Native Hub Main Window
-
-@MainActor
-private final class HubMainWindow: NSWindow {
-    override var canBecomeKey: Bool { true }
-    override var canBecomeMain: Bool { true }
-}
-
 // MARK: - Desktop Application Delegate
 
 @MainActor
-private final class HubApplicationDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuItemValidation {
+final class HubApplicationDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuItemValidation {
     let store: HubStoreViewModel
-    private var mainWindow: HubMainWindow?
+    private var mainWindow: HubWindow?
 
     private weak var discoverMenuItem: NSMenuItem?
     private weak var libraryMenuItem: NSMenuItem?
@@ -60,14 +52,19 @@ private final class HubApplicationDelegate: NSObject, NSApplicationDelegate, NSW
     private weak var themeLightMenuItem: NSMenuItem?
     private weak var themeDarkMenuItem: NSMenuItem?
 
-    override init() {
+    override convenience init() {
         let resolvedDB = Self.makeResilientDatabase()
         let scanner = GameLibraryScanner()
-        self.store = HubStoreViewModel(
+        self.init(store: HubStoreViewModel(
             database: resolvedDB,
             scanner: scanner,
             enableLiveWatchers: true
-        )
+        ))
+    }
+
+    init(store: HubStoreViewModel, window: HubWindow? = nil) {
+        self.store = store
+        self.mainWindow = window
         super.init()
     }
 
@@ -88,13 +85,25 @@ private final class HubApplicationDelegate: NSObject, NSApplicationDelegate, NSW
             NSApplication.shared.applicationIconImage = MasterAppIconRenderer.renderIconNSImage(size: 512)
         }
 
-        applyAppAppearance(for: store.themeMode)
         buildMainMenu()
         createAndShowMainWindow()
         syncMenuState()
     }
 
     func validateMenuItem(_ item: NSMenuItem) -> Bool {
+        syncMenuState()
+        if item.action == #selector(closeWindowAction(_:)) {
+            return NSApp.keyWindow != nil || mainWindow?.isVisible == true
+        }
+        if mainWindow?.attachedSheet != nil { return false }
+        if item.action == #selector(goBackAction(_:)) { return store.canGoBack }
+        if item.action == #selector(goForwardAction(_:)) { return store.canGoForward }
+        if item.action == #selector(rebuildSelectedAction(_:)) {
+            return activeTargetGame.map { $0.packageScriptPath != nil && !$0.installState.isBuilding } == true
+        }
+        if item.action == #selector(openHighlightedGameDetailAction(_:)) ||
+            item.action == #selector(toggleFavoriteSelectedAction(_:)) ||
+            item.action == #selector(playOrBuildSelectedAction(_:)) { return activeTargetGame != nil }
         if item.action == #selector(closeDetailAction(_:)) {
             return store.selectedGameID != nil
         }
@@ -108,6 +117,7 @@ private final class HubApplicationDelegate: NSObject, NSApplicationDelegate, NSW
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         if !flag {
             if let window = mainWindow {
+                if window.isMiniaturized { window.deminiaturize(nil) }
                 window.makeKeyAndOrderFront(nil)
             } else {
                 createAndShowMainWindow()
@@ -120,38 +130,11 @@ private final class HubApplicationDelegate: NSObject, NSApplicationDelegate, NSW
 
     private func createAndShowMainWindow() {
         let initialRect = NSRect(x: 0, y: 0, width: 1380, height: 880)
-        let styleMask: NSWindow.StyleMask = [
-            .titled,
-            .closable,
-            .miniaturizable,
-            .resizable,
-            .fullSizeContentView
-        ]
-
-        let window = HubMainWindow(
-            contentRect: initialRect,
-            styleMask: styleMask,
-            backing: .buffered,
-            defer: false
-        )
-        window.title = "Old Games"
-        window.titleVisibility = .hidden
-        window.titlebarAppearsTransparent = true
-        window.isReleasedWhenClosed = false
-        window.isMovableByWindowBackground = false
-        window.minSize = NSSize(width: 1040, height: 680)
+        let window = HubWindow(store: store, rect: initialRect)
         window.contentMinSize = NSSize(width: 1040, height: 680)
         window.collectionBehavior = [.fullScreenPrimary, .managed]
         window.delegate = self
 
-        let hostingView = NSHostingView(rootView: OldGamesRootView(store: store))
-        hostingView.sizingOptions = []
-        hostingView.frame = initialRect
-        hostingView.autoresizingMask = [.width, .height]
-        window.contentView = hostingView
-        window.setContentSize(initialRect.size)
-
-        applyWindowAppearance(window, for: store.themeMode)
         window.center()
         window.makeKeyAndOrderFront(nil)
         NSApplication.shared.activate()
@@ -160,33 +143,6 @@ private final class HubApplicationDelegate: NSObject, NSApplicationDelegate, NSW
     }
 
     // MARK: - Appearance Sync
-
-    private func applyAppAppearance(for mode: HubThemeMode) {
-        let targetAppearance: NSAppearance?
-        switch mode {
-        case .system:
-            targetAppearance = nil
-        case .light:
-            targetAppearance = NSAppearance(named: .aqua)
-        case .dark:
-            targetAppearance = NSAppearance(named: .darkAqua)
-        }
-        NSApplication.shared.appearance = targetAppearance
-        if let window = mainWindow {
-            window.appearance = targetAppearance
-        }
-    }
-
-    private func applyWindowAppearance(_ window: NSWindow, for mode: HubThemeMode) {
-        switch mode {
-        case .system:
-            window.appearance = nil
-        case .light:
-            window.appearance = NSAppearance(named: .aqua)
-        case .dark:
-            window.appearance = NSAppearance(named: .darkAqua)
-        }
-    }
 
     private func syncMenuState() {
         let activeDest = store.selectedSidebar
@@ -204,7 +160,7 @@ private final class HubApplicationDelegate: NSObject, NSApplicationDelegate, NSW
 
     // MARK: - Menu Construction
 
-    private func buildMainMenu() {
+    func buildMainMenu() {
         let mainMenu = NSMenu(title: "MainMenu")
 
         // 1. Old Games Menu
@@ -312,9 +268,10 @@ private final class HubApplicationDelegate: NSObject, NSApplicationDelegate, NSW
 
         let closeWindowItem = NSMenuItem(
             title: "Close Window",
-            action: #selector(NSWindow.performClose(_:)),
+            action: #selector(closeWindowAction(_:)),
             keyEquivalent: "w"
         )
+        closeWindowItem.target = self
         fileMenu.addItem(closeWindowItem)
 
         fileMenuItem.submenu = fileMenu
@@ -380,21 +337,21 @@ private final class HubApplicationDelegate: NSObject, NSApplicationDelegate, NSW
         backDetailItem.target = self
         viewMenu.addItem(backDetailItem)
 
-        let prevHeroItem = NSMenuItem(
-            title: "Previous Featured Spotlight",
-            action: #selector(previousHeroAction(_:)),
+        let backItem = NSMenuItem(
+            title: "Back",
+            action: #selector(goBackAction(_:)),
             keyEquivalent: "["
         )
-        prevHeroItem.target = self
-        viewMenu.addItem(prevHeroItem)
+        backItem.target = self
+        viewMenu.addItem(backItem)
 
-        let nextHeroItem = NSMenuItem(
-            title: "Next Featured Spotlight",
-            action: #selector(nextHeroAction(_:)),
+        let forwardItem = NSMenuItem(
+            title: "Forward",
+            action: #selector(goForwardAction(_:)),
             keyEquivalent: "]"
         )
-        nextHeroItem.target = self
-        viewMenu.addItem(nextHeroItem)
+        forwardItem.target = self
+        viewMenu.addItem(forwardItem)
 
         viewMenu.addItem(.separator())
 
@@ -531,11 +488,12 @@ private final class HubApplicationDelegate: NSObject, NSApplicationDelegate, NSW
         if let selected = store.selectedGame {
             return selected
         }
+        if store.selectedSidebar == .storageAndSettings { return nil }
         let candidates = store.filteredGames
         if store.controllerFocusedIndex >= 0, store.controllerFocusedIndex < candidates.count {
             return candidates[store.controllerFocusedIndex]
         }
-        return store.currentHeroGame ?? store.games.first
+        return store.selectedSidebar == .discover && store.searchQuery.isEmpty ? store.currentHeroGame : nil
     }
 
     @objc private func showAboutPanelAction(_ sender: Any?) {
@@ -557,38 +515,8 @@ private final class HubApplicationDelegate: NSObject, NSApplicationDelegate, NSW
     }
 
     @objc private func focusSearchAction(_ sender: Any?) {
-        if let window = mainWindow {
-            if !window.isVisible {
-                window.makeKeyAndOrderFront(nil)
-            }
-            if let rootView = window.contentView,
-               let textField = Self.findEditableSearchTextField(in: rootView) {
-                window.makeFirstResponder(textField)
-                return
-            }
-        }
-        store.closeGameDetail()
-        store.selectedSidebar = .arcadeLibrary
-        syncMenuState()
-        if let rootView = mainWindow?.contentView,
-           let textField = Self.findEditableSearchTextField(in: rootView) {
-            mainWindow?.makeFirstResponder(textField)
-        }
-    }
-
-    private static func findEditableSearchTextField(in view: NSView) -> NSTextField? {
-        if let searchField = view as? NSSearchField, searchField.isEditable, !searchField.isHidden {
-            return searchField
-        }
-        if let textField = view as? NSTextField, textField.isEditable, !textField.isHidden {
-            return textField
-        }
-        for subview in view.subviews {
-            if let found = findEditableSearchTextField(in: subview) {
-                return found
-            }
-        }
-        return nil
+        if mainWindow?.isVisible != true { showMainWindowAction(sender) }
+        store.searchFocusRequest += 1
     }
 
     @objc private func openHighlightedGameDetailAction(_ sender: Any?) {
@@ -605,38 +533,32 @@ private final class HubApplicationDelegate: NSObject, NSApplicationDelegate, NSW
     }
 
     @objc private func selectDiscoverAction(_ sender: Any?) {
-        store.closeGameDetail()
-        store.selectedSidebar = .discover
-        syncMenuState()
+        selectPage(.discover)
     }
 
     @objc private func selectAllGamesAction(_ sender: Any?) {
-        store.closeGameDetail()
-        store.selectedSidebar = .arcadeLibrary
-        syncMenuState()
+        selectPage(.arcadeLibrary)
     }
 
     @objc private func selectInstalledAction(_ sender: Any?) {
-        store.closeGameDetail()
-        store.selectedSidebar = .installed
-        syncMenuState()
+        selectPage(.installed)
     }
 
     @objc private func selectBuildQueueAction(_ sender: Any?) {
-        store.closeGameDetail()
-        store.selectedSidebar = .readyToBuild
-        syncMenuState()
+        selectPage(.readyToBuild)
     }
 
     @objc private func selectFavoritesAction(_ sender: Any?) {
-        store.closeGameDetail()
-        store.selectedSidebar = .favorites
-        syncMenuState()
+        selectPage(.favorites)
     }
 
     @objc private func selectStorageAction(_ sender: Any?) {
-        store.closeGameDetail()
-        store.selectedSidebar = .storageAndSettings
+        selectPage(.storageAndSettings)
+    }
+
+    private func selectPage(_ destination: SidebarDestination) {
+        if mainWindow?.isVisible != true { showMainWindowAction(nil) }
+        store.navigate(to: destination)
         syncMenuState()
     }
 
@@ -646,34 +568,31 @@ private final class HubApplicationDelegate: NSObject, NSApplicationDelegate, NSW
         }
     }
 
-    @objc private func previousHeroAction(_ sender: Any?) {
-        store.cycleHero(delta: -1)
+    @objc private func goBackAction(_ sender: Any?) {
+        store.goBack()
     }
 
-    @objc private func nextHeroAction(_ sender: Any?) {
-        store.cycleHero(delta: 1)
+    @objc private func goForwardAction(_ sender: Any?) {
+        store.goForward()
     }
 
     @objc private func selectSystemThemeAction(_ sender: Any?) {
         store.setTheme(.system)
-        applyAppAppearance(for: .system)
         syncMenuState()
     }
 
     @objc private func selectLightThemeAction(_ sender: Any?) {
         store.setTheme(.light)
-        applyAppAppearance(for: .light)
         syncMenuState()
     }
 
     @objc private func selectDarkThemeAction(_ sender: Any?) {
         store.setTheme(.dark)
-        applyAppAppearance(for: .dark)
         syncMenuState()
     }
 
     @objc private func refreshLibraryAction(_ sender: Any?) {
-        store.refreshLibrary(forceDiskRecalculate: true, announceToast: true)
+        store.requestRefresh(forceDiskRecalculate: true, announceToast: true)
     }
 
     @objc private func playOrBuildSelectedAction(_ sender: Any?) {
@@ -691,10 +610,16 @@ private final class HubApplicationDelegate: NSObject, NSApplicationDelegate, NSW
         store.triggerRebuild(for: game)
     }
 
+    @objc private func closeWindowAction(_ sender: Any?) {
+        if let sheet = mainWindow?.attachedSheet { sheet.cancelOperation(sender) }
+        else { (NSApp.keyWindow ?? mainWindow)?.performClose(sender) }
+    }
+
     @objc private func showMainWindowAction(_ sender: Any?) {
         if let window = mainWindow {
+            if window.isMiniaturized { window.deminiaturize(nil) }
             window.makeKeyAndOrderFront(nil)
-            NSApplication.shared.activate()
+            if NSApp.activationPolicy() == .regular { NSApplication.shared.activate() }
         } else {
             createAndShowMainWindow()
         }

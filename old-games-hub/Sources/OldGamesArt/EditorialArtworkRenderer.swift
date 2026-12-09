@@ -42,6 +42,12 @@ public enum EditorialArtworkRenderer {
             let cache = NSCache<NSString,CGImage>(); cache.totalCostLimit = 64 * 1024 * 1024; return cache
         }()
 
+        func clear() {
+            lock.lock()
+            defer { lock.unlock() }
+            storage.removeAllObjects()
+        }
+
         func image(forKey key: String) -> CGImage? {
             lock.lock()
             defer { lock.unlock() }
@@ -57,6 +63,8 @@ public enum EditorialArtworkRenderer {
 
     private static let cacheBox = ArtworkCacheBox()
 
+    public static func clearCache() { cacheBox.clear() }
+
     private enum GameVisualIdentity {
         case superMario
         case fireboyWatergirl
@@ -66,10 +74,6 @@ public enum EditorialArtworkRenderer {
     // MARK: - Public Contract APIs
 
     public static func renderArtworkCGImage(for game: DiscoveredGame, style: EditorialArtworkStyle) -> CGImage {
-        if let customOverride = loadCustomOverrideCGImage(for: game, style: style) {
-            return customOverride
-        }
-
         let dims = style.pixelDimensions
         let width = max(16, dims.width)
         let height = max(16, dims.height)
@@ -92,6 +96,20 @@ public enum EditorialArtworkRenderer {
         ctx.interpolationQuality = .high
 
         let canvas = CGRect(x: 0, y: 0, width: CGFloat(width), height: CGFloat(height))
+        if let image = loadCustomOverrideCGImage(for: game, style: style) {
+            let sx = canvas.width / CGFloat(image.width)
+            let sy = canvas.height / CGFloat(image.height)
+            let fit = style == .fallbackIcon || style == .showcaseScene1 || style == .showcaseScene2 || image.height > image.width
+            let factor = fit ? min(sx, sy) : max(sx, sy)
+            let size = CGSize(width: CGFloat(image.width) * factor, height: CGFloat(image.height) * factor)
+            if style != .fallbackIcon {
+                ctx.setFillColor(CGColor(gray: 0.065, alpha: 1))
+                ctx.fill(canvas)
+            }
+            ctx.draw(image, in: CGRect(x: canvas.midX - size.width / 2, y: canvas.midY - size.height / 2,
+                                       width: size.width, height: size.height))
+            return ctx.makeImage() ?? image
+        }
         let identity = detectIdentity(for: game)
 
         switch style {

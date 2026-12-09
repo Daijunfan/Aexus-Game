@@ -135,9 +135,20 @@ public final class HubDatabase: @unchecked Sendable {
     public func toggleFavorite(for gameID: String) -> Bool {
         lock.lock()
         defer { lock.unlock() }
-        let current = preferenceUnlocked(for: gameID).isFavorite
-        let updated = setFavoriteUnlocked(!current, for: gameID)
-        return updated.isFavorite
+        let id = gameID.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let db, !id.isEmpty else { return false }
+        let sql = """
+        INSERT INTO game_preferences (game_id, is_favorite, updated_at) VALUES (?1, 1, ?2)
+        ON CONFLICT(game_id) DO UPDATE SET is_favorite = 1 - is_favorite, updated_at = excluded.updated_at
+        RETURNING is_favorite;
+        """
+        var stmt: OpaquePointer?
+        guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else { return preferenceUnlocked(for: id).isFavorite }
+        defer { sqlite3_finalize(stmt) }
+        bindText(stmt, index: 1, value: id)
+        sqlite3_bind_double(stmt, 2, Date().timeIntervalSince1970)
+        guard sqlite3_step(stmt) == SQLITE_ROW else { return preferenceUnlocked(for: id).isFavorite }
+        return sqlite3_column_int(stmt, 0) != 0
     }
 
     @discardableResult

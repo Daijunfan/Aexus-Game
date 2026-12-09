@@ -28,7 +28,12 @@ struct OldGamesHubTests {
         #expect(ids.contains("super-mario"))
         #expect(ids.contains("fireboy-watergirl"))
         #expect(!ids.contains("old-games-hub"))
-        #expect(!ids.contains("double-edged"))
+        // An independently packaged game can appear as soon as its manifest is added.
+        if let game = result.games.first(where: { $0.id == "double-edged" }) {
+            let report = GameDirectoryInspector.validateDirectory(at: URL(fileURLWithPath: game.sourceDirectoryPath))
+            #expect(report.isValidGameDirectory)
+            #expect(game.packageScriptPath != nil || game.installState.isInstalled)
+        }
         #expect(!ids.contains(where: { $0.hasPrefix("pack") }))
 
         if let mario = result.games.first(where: { $0.id == "super-mario" }) {

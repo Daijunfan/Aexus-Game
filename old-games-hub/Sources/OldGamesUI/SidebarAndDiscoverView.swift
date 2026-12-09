@@ -20,17 +20,11 @@ public struct OldGamesRootView: View {
         self.store = store
     }
 
+    @Environment(\.colorScheme) private var inheritedScheme
+
     public var body: some View {
-        Group {
-            switch store.themeMode {
-            case .system:
-                coreLayout
-            case .light:
-                coreLayout.environment(\.colorScheme, .light)
-            case .dark:
-                coreLayout.environment(\.colorScheme, .dark)
-            }
-        }
+        coreLayout.environment(\.colorScheme, store.themeMode == .system
+            ? inheritedScheme : (store.themeMode == .dark ? .dark : .light))
     }
 
     private var coreLayout: some View {
@@ -52,7 +46,6 @@ public struct OldGamesRootView: View {
                 .frame(minWidth: 640, maxWidth: .infinity, minHeight: 480, maxHeight: .infinity)
             }
             .frame(minWidth: 901, maxWidth: .infinity, minHeight: 480, maxHeight: .infinity)
-            .ignoresSafeArea(.container, edges: .top)
 
             if let toast = store.activeToastMessage,
                !toast.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -135,12 +128,13 @@ public struct HubSidebarView: View {
     public var store: HubStoreViewModel
     @Environment(\.colorScheme) private var colorScheme
 
+    @FocusState private var searchFocused: Bool
+
     public init(store: HubStoreViewModel) {
         self.store = store
     }
 
     public var body: some View {
-        @Bindable var bindableStore = store
 
         ZStack {
             ArcadeTheme.secondaryGroupBackground
@@ -150,29 +144,18 @@ public struct HubSidebarView: View {
                 .opacity(0.92)
 
             VStack(alignment: .leading, spacing: 0) {
-                // Dedicated 48pt clearance for macOS window traffic lights
-                Color.clear
-                    .frame(height: 48)
+                Color.clear.frame(height: 12)
 
                 sidebarBrandHeader
                     .padding(.horizontal, 16)
                     .padding(.bottom, 10)
 
-                sidebarSearchBar(query: $bindableStore.searchQuery)
+                sidebarSearchBar(query: Binding(get: { store.searchQuery }, set: { store.editSearch($0) }))
                     .padding(.horizontal, 14)
                     .padding(.bottom, 12)
 
-                if NSApplication.shared.activationPolicy() == .prohibited {
-                    GeometryReader { space in
-                        sidebarNavigationSections
-                            .frame(width: space.size.width, alignment: .topLeading)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .clipped()
-                } else {
-                    ScrollView(.vertical, showsIndicators: false) {
-                        sidebarNavigationSections
-                    }
+                ScrollView(.vertical, showsIndicators: false) {
+                    sidebarNavigationSections
                 }
 
                 Spacer(minLength: 0)
@@ -186,16 +169,11 @@ public struct HubSidebarView: View {
                     .padding(.vertical, 10)
             }
         }
-        .onChange(of: store.searchQuery) { _, newValue in
-            if !newValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-               store.selectedGameID != nil {
-                store.closeGameDetail()
-            }
-        }
+        .onChange(of: store.searchFocusRequest) { searchFocused = true }
     }
 
     private var sidebarBrandHeader: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 6) {
             Image(nsImage: HubBrandAssets.appIcon64)
                 .resizable()
                 .interpolation(.high)
@@ -214,13 +192,31 @@ public struct HubSidebarView: View {
                     .foregroundStyle(ArcadeTheme.secondaryText)
                     .lineLimit(1)
             }
+            .fixedSize(horizontal: true, vertical: false)
 
-            Spacer(minLength: 4)
+            Spacer(minLength: 2)
+            HStack(spacing: 1) {
+                Button { store.goBack() } label: {
+                    Image(systemName: "chevron.left").frame(width: 23, height: 26)
+                }
+                .buttonStyle(HubButtonStyle(id: "history.back"))
+                .disabled(!store.canGoBack)
+                .help("后退（⌘[）")
+                Button { store.goForward() } label: {
+                    Image(systemName: "chevron.right").frame(width: 23, height: 26)
+                }
+                .buttonStyle(HubButtonStyle(id: "history.forward"))
+                .disabled(!store.canGoForward)
+                .help("前进（⌘]）")
+            }
+            .font(.system(size: 12, weight: .semibold))
+            .foregroundStyle(ArcadeTheme.secondaryText)
 
             Button {
-                store.refreshLibrary(forceDiskRecalculate: true, announceToast: true)
+                store.requestRefresh(forceDiskRecalculate: true, announceToast: true)
             } label: {
                 Image(systemName: "arrow.clockwise")
+                    .symbolEffect(.pulse, isActive: store.isRefreshing)
                     .font(.system(size: 11.5, weight: .semibold))
                     .foregroundStyle(ArcadeTheme.secondaryText)
                     .frame(width: 26, height: 26)
@@ -233,7 +229,8 @@ public struct HubSidebarView: View {
                             .strokeBorder(ArcadeTheme.cardBorder, lineWidth: 0.75)
                     )
             }
-            .buttonStyle(.plain)
+            .buttonStyle(HubButtonStyle(id: "sidebar.refresh"))
+            .accessibilityIdentifier("sidebar.refresh")
             .help("刷新游戏目录与磁盘体积统计 (⌘R)")
         }
     }
@@ -246,6 +243,9 @@ public struct HubSidebarView: View {
 
             TextField("搜索游戏、系列、双人…", text: query)
                 .textFieldStyle(.plain)
+                .focused($searchFocused)
+                .accessibilityIdentifier("sidebar.search")
+                .background(CursorArea(id: "sidebar.search", enabled: false))
                 .font(.system(size: 12.5, weight: .medium))
                 .foregroundStyle(ArcadeTheme.primaryText)
 
@@ -255,9 +255,11 @@ public struct HubSidebarView: View {
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                         .font(.system(size: 12))
+                        .frame(width: 24, height: 24)
                         .foregroundStyle(ArcadeTheme.tertiaryText)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(HubButtonStyle(id: "sidebar.clear"))
+                .accessibilityIdentifier("sidebar.clear")
                 .help("清除搜索")
             } else {
                 Text("⌘F")
@@ -326,7 +328,7 @@ public struct HubSidebarView: View {
                 action: { selectDestination(.installed) }
             )
 
-            if store.readyToBuildCount > 0 || store.selectedSidebar == .readyToBuild {
+            Group {
                 SidebarNavRow(
                     destination: .readyToBuild,
                     iconTint: Color(red: 0.98, green: 0.60, blue: 0.08),
@@ -429,7 +431,8 @@ public struct HubSidebarView: View {
                                 .strokeBorder(active ? ArcadeTheme.cardBorder : Color.clear, lineWidth: 0.75)
                         )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(HubButtonStyle(id: "theme.\(mode.rawValue)"))
+                    .accessibilityIdentifier("theme.\(mode.rawValue)")
                 }
             }
             .padding(3)
@@ -493,7 +496,7 @@ public struct HubSidebarView: View {
                         .strokeBorder(ArcadeTheme.cardBorder, lineWidth: 0.75)
                 )
             }
-            .buttonStyle(.plain)
+            .buttonStyle(HubButtonStyle())
             .help("查看单款 App 体积与全局磁盘空间管理")
         }
     }
@@ -505,22 +508,7 @@ public struct HubSidebarView: View {
     }
 
     private func selectDestination(_ destination: SidebarDestination) {
-        store.closeGameDetail()
-        if !store.searchQuery.isEmpty {
-            store.searchQuery = ""
-        }
-        switch destination {
-        case .series(let s):
-            store.selectedCategoryFilter = nil
-            store.selectedSeriesFilter = s
-        case .category(let cat):
-            store.selectedSeriesFilter = nil
-            store.selectedCategoryFilter = cat
-        default:
-            store.selectedSeriesFilter = nil
-            store.selectedCategoryFilter = nil
-        }
-        store.selectedSidebar = destination
+        store.navigate(to: destination)
     }
 
     private func categoryTint(for category: GameCategory) -> Color {
@@ -625,7 +613,8 @@ private struct SidebarNavRow: View {
                     )
             )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(HubButtonStyle(id: "sidebar.\(destination.title)"))
+        .accessibilityIdentifier("sidebar.\(destination.title)")
         .onHover { hovering in
             isHovered = hovering
         }
@@ -653,7 +642,7 @@ public struct DiscoverHomeView: View {
     }
 
     public var body: some View {
-        discoverVerticalStage {
+        HubPageScroll(bookmark: store.bookmark) {
             VStack(alignment: .leading, spacing: 26) {
                 discoverMastheadBar
 
@@ -682,24 +671,6 @@ public struct DiscoverHomeView: View {
             .padding(.bottom, 36)
         }
         .background(ArcadeTheme.canvasBackground)
-    }
-
-    @ViewBuilder
-    private func discoverVerticalStage<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-        if NSApplication.shared.activationPolicy() == .prohibited {
-            Color.clear
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .overlay(alignment: .topLeading) {
-                    content()
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .clipped()
-        } else {
-            ScrollView(.vertical, showsIndicators: true) {
-                content()
-            }
-        }
     }
 
     private var resolvedFeaturedGames: [DiscoveredGame] {
@@ -750,8 +721,7 @@ public struct DiscoverHomeView: View {
                 }
 
                 Button {
-                    store.closeGameDetail()
-                    store.selectedSidebar = .storageAndSettings
+                    store.navigate(to: .storageAndSettings)
                 } label: {
                     mastheadMetricPill(
                         icon: "internaldrive.fill",
@@ -759,7 +729,8 @@ public struct DiscoverHomeView: View {
                         label: "可用空间 \(store.diskOverview.formattedAvailableSpace)"
                     )
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(HubButtonStyle(id: "discover.storage"))
+                .accessibilityIdentifier("discover.storage")
                 .help("查看应用体积明细与磁盘剩余空间")
             }
         }
@@ -852,7 +823,7 @@ public struct DiscoverHomeView: View {
                                 .strokeBorder(ArcadeTheme.cardBorder, lineWidth: 0.9)
                         )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(HubButtonStyle())
                 }
             }
         }
@@ -877,8 +848,7 @@ public struct DiscoverHomeView: View {
                 Spacer(minLength: 12)
 
                 Button {
-                    store.closeGameDetail()
-                    store.selectedSidebar = .arcadeLibrary
+                    store.navigate(to: .arcadeLibrary)
                 } label: {
                     HStack(spacing: 4) {
                         Text("查看全部 (\(store.games.count))")
@@ -888,7 +858,7 @@ public struct DiscoverHomeView: View {
                     }
                     .foregroundStyle(ArcadeTheme.accentBlue)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(HubButtonStyle())
             }
 
             let installedFirst = store.games.filter { $0.installState.isInstalled } + store.games.filter { !$0.installState.isInstalled }
@@ -900,7 +870,7 @@ public struct DiscoverHomeView: View {
                         EditorialStoryCard(
                             store: store,
                             game: firstPair.element,
-                            isControllerFocused: store.isControllerConnected && store.controllerFocusedIndex == firstPair.offset
+                            isControllerFocused: store.controllerFocusedGameID == firstPair.element.id
                         )
                         .frame(maxWidth: .infinity)
 
@@ -909,7 +879,7 @@ public struct DiscoverHomeView: View {
                             EditorialStoryCard(
                                 store: store,
                                 game: secondPair.element,
-                                isControllerFocused: store.isControllerConnected && store.controllerFocusedIndex == secondPair.offset
+                                isControllerFocused: store.controllerFocusedGameID == secondPair.element.id
                             )
                             .frame(maxWidth: .infinity)
                         } else {
@@ -965,7 +935,7 @@ public struct DiscoverHomeView: View {
                             }
                             .foregroundStyle(ArcadeTheme.accentBlue)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(HubButtonStyle())
                     }
 
                     VStack(spacing: 8) {
@@ -1031,10 +1001,10 @@ public struct DiscoverHomeView: View {
                             .fill(ArcadeTheme.accentBlue.opacity(colorScheme == .dark ? 0.16 : 0.10))
                     )
             }
-            .buttonStyle(.plain)
+            .buttonStyle(HubButtonStyle())
 
             Button {
-                store.refreshLibrary(forceDiskRecalculate: true, announceToast: true)
+                store.requestRefresh(forceDiskRecalculate: true, announceToast: true)
             } label: {
                 Label("刷新目录", systemImage: "arrow.clockwise")
                     .font(.system(size: 12, weight: .semibold))
@@ -1050,7 +1020,7 @@ public struct DiscoverHomeView: View {
                             .strokeBorder(ArcadeTheme.cardBorder, lineWidth: 0.85)
                     )
             }
-            .buttonStyle(.plain)
+            .buttonStyle(HubButtonStyle())
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
@@ -1105,17 +1075,6 @@ public struct DiscoverHomeView: View {
                         label: "系统磁盘剩余可用",
                         detail: "总容量 \(store.diskOverview.formattedTotalVolumeSpace)"
                     )
-                }
-            } else if NSApplication.shared.activationPolicy() == .prohibited {
-                HStack(spacing: 12) {
-                    ForEach(store.recentSessions.prefix(4)) { session in
-                        RecentSessionStripCard(
-                            store: store,
-                            session: session,
-                            matchedGame: store.games.first { $0.id == session.gameID }
-                        )
-                    }
-                    Spacer(minLength: 0)
                 }
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -1199,7 +1158,7 @@ public struct DiscoverHomeView: View {
                 .frame(maxWidth: 460)
 
             Button {
-                store.refreshLibrary(forceDiskRecalculate: true, announceToast: true)
+                store.requestRefresh(forceDiskRecalculate: true, announceToast: true)
             } label: {
                 Text("重新扫描目录")
                     .font(.system(size: 13, weight: .semibold))
@@ -1208,7 +1167,7 @@ public struct DiscoverHomeView: View {
                     .padding(.vertical, 8)
                     .background(Capsule().fill(ArcadeTheme.accentBlue))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(HubButtonStyle())
         }
         .frame(maxWidth: .infinity)
         .frame(height: 240)
@@ -1245,7 +1204,7 @@ public struct StorageAndSettingsView: View {
     }
 
     public var body: some View {
-        stageWrapper {
+        HubPageScroll(bookmark: store.bookmark) {
             VStack(alignment: .leading, spacing: 22) {
                 headerBar
                 diskSummaryCardsRow
@@ -1258,24 +1217,6 @@ public struct StorageAndSettingsView: View {
             .padding(.bottom, 38)
         }
         .background(ArcadeTheme.canvasBackground)
-    }
-
-    @ViewBuilder
-    private func stageWrapper<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-        if NSApplication.shared.activationPolicy() == .prohibited {
-            Color.clear
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .overlay(alignment: .topLeading) {
-                    content()
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .clipped()
-        } else {
-            ScrollView(.vertical, showsIndicators: true) {
-                content()
-            }
-        }
     }
 
     private var headerBar: some View {
@@ -1314,15 +1255,17 @@ public struct StorageAndSettingsView: View {
                         .background(ArcadeTheme.elevatedCardBackground, in: Capsule())
                         .overlay(Capsule().strokeBorder(ArcadeTheme.cardBorder, lineWidth: 1))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(HubButtonStyle(id: "storage.finder"))
+                .accessibilityIdentifier("storage.finder")
 
                 Button {
-                    store.refreshLibrary(forceDiskRecalculate: true, announceToast: true)
+                    EditorialArtworkRenderer.clearCache()
+                    store.requestRefresh(forceDiskRecalculate: true, announceToast: true)
                 } label: {
                     HStack(spacing: 6) {
                         Image(systemName: "arrow.clockwise")
                             .font(.system(size: 12, weight: .bold))
-                        Text("干净刷新目录与体积")
+                        Text(store.isRefreshing ? "正在重算…" : "清除缓存并刷新")
                             .font(.system(size: 12.5, weight: .bold, design: .rounded))
                     }
                     .foregroundStyle(.white)
@@ -1330,7 +1273,9 @@ public struct StorageAndSettingsView: View {
                     .padding(.vertical, 8)
                     .background(ArcadeTheme.accentBlue, in: Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(HubButtonStyle(id: "storage.refresh"))
+                .accessibilityIdentifier("storage.refresh")
+                .help("清除内存中的封面与体积缓存，重新读取游戏目录")
             }
         }
     }
@@ -1408,7 +1353,7 @@ public struct StorageAndSettingsView: View {
                     .font(.system(size: 28, weight: .heavy, design: .rounded))
                     .foregroundStyle(ArcadeTheme.primaryText)
 
-                Text("轻量原生 Swift 6 容器 · FSEvents 热监听已开启")
+                Text("轻量原生 Swift 6 容器")
                     .font(.system(size: 11.5, weight: .medium))
                     .foregroundStyle(ArcadeTheme.secondaryText)
                     .lineLimit(2)
@@ -1449,7 +1394,7 @@ public struct StorageAndSettingsView: View {
                             .padding(.vertical, 6)
                             .background(selected ? ArcadeTheme.accentBlue : ArcadeTheme.secondaryGroupBackground, in: Capsule())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(HubButtonStyle())
                 }
             }
         }
@@ -1540,7 +1485,7 @@ public struct StorageAndSettingsView: View {
                                     .frame(width: 28, height: 28)
                                     .background(ArcadeTheme.secondaryGroupBackground, in: Circle())
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(HubButtonStyle())
                             .help("在 Finder 中定位 \(game.appBundleName)")
                         }
 
@@ -1554,7 +1499,7 @@ public struct StorageAndSettingsView: View {
                                 .padding(.vertical, 5.5)
                                 .background(ArcadeTheme.secondaryGroupBackground, in: Capsule())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(HubButtonStyle())
                     }
                     .padding(.horizontal, 14)
                     .padding(.vertical, 10)
@@ -1652,7 +1597,7 @@ private struct HeroSpotlightStageCard: View {
                     .background(Capsule().fill(Color.white))
                     .shadow(color: Color.black.opacity(0.32), radius: 8, x: 0, y: 4)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(HubButtonStyle())
                 .disabled(heroGame.installState.isBuilding)
 
                 Button {
@@ -1670,7 +1615,7 @@ private struct HeroSpotlightStageCard: View {
                     .background(Capsule().fill(Color.white.opacity(0.16)))
                     .overlay(Capsule().strokeBorder(Color.white.opacity(0.26), lineWidth: 0.9))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(HubButtonStyle())
 
                 Button {
                     store.toggleFavorite(for: heroGame.id)
@@ -1686,7 +1631,7 @@ private struct HeroSpotlightStageCard: View {
                         .background(Circle().fill(Color.white.opacity(0.14)))
                         .overlay(Circle().strokeBorder(Color.white.opacity(0.24), lineWidth: 0.85))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(HubButtonStyle())
 
                 Spacer(minLength: 12)
 
@@ -1837,7 +1782,7 @@ private struct HeroSpotlightStageCard: View {
                     .frame(width: 28, height: 28)
                     .background(Circle().fill(Color.black.opacity(0.45)))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(HubButtonStyle())
 
             ForEach(Array(featuredGames.enumerated()).filter { abs($0.offset - store.featuredHeroIndex) <= 1 }, id: \.element.id) { idx, candidate in
                 let isCurrent = candidate.id == heroGame.id
@@ -1868,7 +1813,7 @@ private struct HeroSpotlightStageCard: View {
                         )
                     )
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(HubButtonStyle())
             }
 
             Button {
@@ -1882,7 +1827,7 @@ private struct HeroSpotlightStageCard: View {
                     .frame(width: 28, height: 28)
                     .background(Circle().fill(Color.black.opacity(0.45)))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(HubButtonStyle())
         }
         .padding(4)
         .background(Capsule().fill(Color.black.opacity(0.36)))
@@ -1913,170 +1858,171 @@ private struct EditorialStoryCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        GameCardButtons(store: store, game: game) {
             VStack(alignment: .leading, spacing: 0) {
-                HStack {
-                    Text(game.primarySeries.displayTitle)
-                        .font(.system(size: 10, weight: .bold, design: .rounded))
-                        .foregroundStyle(Color.white)
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack {
+                        Text(game.primarySeries.displayTitle)
+                            .font(.system(size: 10, weight: .bold, design: .rounded))
+                            .foregroundStyle(Color.white)
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 4)
+                            .background(Capsule().fill(Color.black.opacity(0.64)))
+                            .overlay(Capsule().strokeBorder(Color.white.opacity(0.18), lineWidth: 0.7))
+
+                        Spacer(minLength: 8)
+
+                        HStack(spacing: 5) {
+                            Circle()
+                                .fill(
+                                    game.installState.isInstalled
+                                        ? Color(red: 0.20, green: 0.88, blue: 0.42)
+                                        : Color(red: 1.0, green: 0.66, blue: 0.14)
+                                )
+                                .frame(width: 6, height: 6)
+
+                            Text(game.installState.isInstalled ? game.formattedAppSize : game.installState.badgeText)
+                                .font(.system(size: 9.5, weight: .bold, design: .monospaced))
+                                .foregroundStyle(Color.white)
+                        }
                         .padding(.horizontal, 9)
                         .padding(.vertical, 4)
                         .background(Capsule().fill(Color.black.opacity(0.64)))
                         .overlay(Capsule().strokeBorder(Color.white.opacity(0.18), lineWidth: 0.7))
-
-                    Spacer(minLength: 8)
-
-                    HStack(spacing: 5) {
-                        Circle()
-                            .fill(
-                                game.installState.isInstalled
-                                    ? Color(red: 0.20, green: 0.88, blue: 0.42)
-                                    : Color(red: 1.0, green: 0.66, blue: 0.14)
-                            )
-                            .frame(width: 6, height: 6)
-
-                        Text(game.installState.isInstalled ? game.formattedAppSize : game.installState.badgeText)
-                            .font(.system(size: 9.5, weight: .bold, design: .monospaced))
-                            .foregroundStyle(Color.white)
                     }
-                    .padding(.horizontal, 9)
-                    .padding(.vertical, 4)
-                    .background(Capsule().fill(Color.black.opacity(0.64)))
-                    .overlay(Capsule().strokeBorder(Color.white.opacity(0.18), lineWidth: 0.7))
+                    .padding(14)
+
+                    Spacer(minLength: 0)
                 }
-                .padding(14)
+                .frame(maxWidth: .infinity)
+                .frame(height: 184)
+                .background {
+                    ZStack {
+                        Image(nsImage: EditorialArtworkRenderer.cachedArtwork(for: game, style: .cardCover))
+                            .resizable()
+                            .interpolation(.high)
+                            .scaledToFill()
 
-                Spacer(minLength: 0)
-            }
-            .frame(maxWidth: .infinity)
-            .frame(height: 184)
-            .background {
-                ZStack {
-                    Image(nsImage: EditorialArtworkRenderer.cachedArtwork(for: game, style: .cardCover))
-                        .resizable()
-                        .interpolation(.high)
-                        .scaledToFill()
-
-                    LinearGradient(
-                        stops: [
-                            .init(color: Color.black.opacity(0.32), location: 0.0),
-                            .init(color: Color.clear, location: 0.36),
-                            .init(color: Color.black.opacity(0.45), location: 1.0)
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
+                        LinearGradient(
+                            stops: [
+                                .init(color: Color.black.opacity(0.32), location: 0.0),
+                                .init(color: Color.clear, location: 0.36),
+                                .init(color: Color.black.opacity(0.45), location: 1.0)
+                            ],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    }
+                    .clipped()
                 }
                 .clipped()
-            }
-            .clipped()
+                .allowsHitTesting(false)
 
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 12) {
-                    Image(nsImage: EditorialArtworkRenderer.resolveGameIcon(for: game, size: 128))
-                        .resizable()
-                        .interpolation(.high)
-                        .frame(width: 46, height: 46)
-                        .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 11, style: .continuous)
-                                .strokeBorder(ArcadeTheme.cardBorder, lineWidth: 0.85)
-                        )
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(spacing: 12) {
+                        Image(nsImage: EditorialArtworkRenderer.resolveGameIcon(for: game, size: 128))
+                            .resizable()
+                            .interpolation(.high)
+                            .frame(width: 46, height: 46)
+                            .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 11, style: .continuous)
+                                    .strokeBorder(ArcadeTheme.cardBorder, lineWidth: 0.85)
+                            )
 
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(game.title)
-                            .font(.system(size: 17, weight: .bold, design: .rounded))
-                            .foregroundStyle(ArcadeTheme.primaryText)
-                            .lineLimit(1)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(game.title)
+                                .font(.system(size: 17, weight: .bold, design: .rounded))
+                                .foregroundStyle(ArcadeTheme.primaryText)
+                                .lineLimit(1)
 
-                        Text("\(String(game.releaseYear)) · \(game.engineBadge)")
-                            .font(.system(size: 11.5, weight: .medium))
-                            .foregroundStyle(ArcadeTheme.secondaryText)
-                            .lineLimit(1)
+                            Text("\(String(game.releaseYear)) · \(game.engineBadge)")
+                                .font(.system(size: 11.5, weight: .medium))
+                                .foregroundStyle(ArcadeTheme.secondaryText)
+                                .lineLimit(1)
+                        }
+
+                        Spacer(minLength: 6)
+
+                        primaryLabel.hidden()
+                            .anchorPreference(key: CardActionAnchor.self, value: .bounds) { $0 }
                     }
 
-                    Spacer(minLength: 6)
+                    Text(game.tagline.isEmpty ? game.editorialSummary : game.tagline)
+                        .font(.system(size: 12.5, weight: .regular))
+                        .foregroundStyle(ArcadeTheme.secondaryText)
+                        .lineSpacing(2)
+                        .lineLimit(2)
+                        .frame(minHeight: 34, alignment: .topLeading)
 
-                    Button {
-                        store.performPrimaryAction(for: game, launchAfterBuild: true)
-                    } label: {
-                        HStack(spacing: 5) {
-                            if game.installState.isBuilding {
-                                ProgressView()
-                                    .controlSize(.mini)
-                                    .tint(.white)
-                            } else {
-                                Image(systemName: game.installState.isInstalled ? "play.fill" : "hammer.fill")
-                                    .font(.system(size: 10.5, weight: .bold))
+                    if case .building(let step, let progress) = game.installState {
+                        VStack(alignment: .leading, spacing: 4) {
+                            ProgressView(value: max(0.05, min(1.0, progress)))
+                                .tint(accentColor)
+                            Text(step)
+                                .font(.system(size: 10.5, weight: .medium, design: .monospaced))
+                                .foregroundStyle(ArcadeTheme.secondaryText)
+                                .lineLimit(1)
+                        }
+                    } else {
+                        HStack(spacing: 6) {
+                            storySpecChip(icon: "gauge.with.needle", text: game.frameRateBadge)
+                            storySpecChip(icon: "person.2.fill", text: game.playersBadge)
+                            if game.controllerSupport {
+                                storySpecChip(icon: "gamecontroller.fill", text: "Gamepad")
                             }
-                            Text(game.installState.isInstalled ? "PLAY" : (game.installState.isBuilding ? "BUILDING" : "BUILD"))
-                                .font(.system(size: 11.5, weight: .heavy, design: .rounded))
-                                .tracking(0.4)
+                            Spacer(minLength: 0)
                         }
-                        .foregroundStyle(Color.white)
-                        .padding(.horizontal, 14)
-                        .frame(height: 30)
-                        .background(Capsule().fill(game.installState.isInstalled ? ArcadeTheme.accentBlue : accentColor))
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(game.installState.isBuilding)
-                }
-
-                Text(game.tagline.isEmpty ? game.editorialSummary : game.tagline)
-                    .font(.system(size: 12.5, weight: .regular))
-                    .foregroundStyle(ArcadeTheme.secondaryText)
-                    .lineSpacing(2)
-                    .lineLimit(2)
-                    .frame(minHeight: 34, alignment: .topLeading)
-
-                if case .building(let step, let progress) = game.installState {
-                    VStack(alignment: .leading, spacing: 4) {
-                        ProgressView(value: max(0.05, min(1.0, progress)))
-                            .tint(accentColor)
-                        Text(step)
-                            .font(.system(size: 10.5, weight: .medium, design: .monospaced))
-                            .foregroundStyle(ArcadeTheme.secondaryText)
-                            .lineLimit(1)
-                    }
-                } else {
-                    HStack(spacing: 6) {
-                        storySpecChip(icon: "gauge.with.needle", text: game.frameRateBadge)
-                        storySpecChip(icon: "person.2.fill", text: game.playersBadge)
-                        if game.controllerSupport {
-                            storySpecChip(icon: "gamecontroller.fill", text: "Gamepad")
-                        }
-                        Spacer(minLength: 0)
                     }
                 }
+                .padding(16)
+                .background(ArcadeTheme.elevatedCardBackground.allowsHitTesting(false))
             }
-            .padding(16)
-            .background(ArcadeTheme.elevatedCardBackground)
-        }
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(
-                    isControllerFocused
-                        ? ArcadeTheme.accentBlue
-                        : (isHovered ? accentColor.opacity(0.45) : ArcadeTheme.cardBorder),
-                    lineWidth: isControllerFocused ? 2.2 : 1.0
-                )
-        )
-        .shadow(
-            color: Color.black.opacity(colorScheme == .dark ? (isHovered ? 0.34 : 0.22) : (isHovered ? 0.12 : 0.06)),
-            radius: isHovered ? 14 : 8,
-            x: 0,
-            y: isHovered ? 7 : 4
-        )
-        .scaleEffect(isHovered ? 1.008 : 1.0)
-        .animation(.spring(response: 0.26, dampingFraction: 0.82), value: isHovered)
-        .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .onTapGesture {
-            store.openGameDetail(game.id)
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .strokeBorder(
+                        isControllerFocused
+                            ? ArcadeTheme.accentBlue
+                            : (isHovered ? accentColor.opacity(0.45) : ArcadeTheme.cardBorder),
+                        lineWidth: isControllerFocused ? 2.2 : 1.0
+                    )
+            )
+            .shadow(
+                color: Color.black.opacity(colorScheme == .dark ? (isHovered ? 0.34 : 0.22) : (isHovered ? 0.12 : 0.06)),
+                radius: isHovered ? 14 : 8,
+                x: 0,
+                y: isHovered ? 7 : 4
+            )
+            .scaleEffect(isHovered ? 1.008 : 1.0)
+            .animation(.spring(response: 0.26, dampingFraction: 0.82), value: isHovered)
+            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        } actionLabel: {
+            primaryLabel
         }
         .onHover { hovering in
             isHovered = hovering
         }
+    }
+
+    private var primaryLabel: some View {
+        HStack(spacing: 5) {
+            if game.installState.isBuilding {
+                ProgressView()
+                    .controlSize(.mini)
+                    .tint(.white)
+            } else {
+                Image(systemName: game.installState.isInstalled ? "play.fill" : "hammer.fill")
+                    .font(.system(size: 10.5, weight: .bold))
+            }
+            Text(game.installState.isInstalled ? "PLAY" : (game.installState.isBuilding ? "BUILDING" : "BUILD"))
+                .font(.system(size: 11.5, weight: .heavy, design: .rounded))
+                .tracking(0.4)
+        }
+        .foregroundStyle(Color.white)
+        .padding(.horizontal, 14)
+        .frame(height: 30)
+        .background(Capsule().fill(game.installState.isInstalled ? ArcadeTheme.accentBlue : accentColor))
     }
 
     private func storySpecChip(icon: String, text: String) -> some View {
@@ -2166,7 +2112,7 @@ private struct PlugAndPlayGameRow: View {
                     .background(Capsule().fill(ArcadeTheme.secondaryGroupBackground))
                     .overlay(Capsule().strokeBorder(ArcadeTheme.cardBorder, lineWidth: 0.8))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(HubButtonStyle())
 
             Button {
                 store.performPrimaryAction(for: game, launchAfterBuild: true)
@@ -2185,7 +2131,7 @@ private struct PlugAndPlayGameRow: View {
                             )
                     )
             }
-            .buttonStyle(.plain)
+            .buttonStyle(HubButtonStyle())
             .disabled(game.installState.isBuilding)
         }
         .padding(.horizontal, 14)
@@ -2281,7 +2227,7 @@ private struct RecentSessionStripCard: View {
                     .strokeBorder(ArcadeTheme.cardBorder, lineWidth: 0.85)
             )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(HubButtonStyle())
     }
 
     private func formatDuration(_ seconds: Int) -> String {
@@ -2318,7 +2264,7 @@ private struct HubFloatingToastBanner: View {
                     .foregroundStyle(ArcadeTheme.tertiaryText)
                     .frame(width: 20, height: 20)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(HubButtonStyle())
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)

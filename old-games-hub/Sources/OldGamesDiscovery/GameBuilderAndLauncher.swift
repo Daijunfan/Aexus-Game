@@ -1,3 +1,4 @@
+import Observation
 import Foundation
 import AppKit
 import OldGamesCore
@@ -582,9 +583,10 @@ private final class LockedBuildStreamState: @unchecked Sendable {
 // MARK: - Game Launch & Live Playtime Coordinator
 
 @MainActor
+@Observable
 public final class GameLaunchCoordinator {
     public private(set) var runningGameIDs: Set<String> = []
-    public var onSessionEnded: ((String) -> Void)?
+    @ObservationIgnored public var onSessionEnded: ((String) -> Void)?
 
     private struct ActiveTrackedSession {
         let gameID: String
@@ -595,7 +597,9 @@ public final class GameLaunchCoordinator {
         let watchdogTask: Task<Void, Never>
     }
 
-    private var activeSessionsByGameID: [String: ActiveTrackedSession] = [:]
+    @ObservationIgnored private var activeSessionsByGameID: [String: ActiveTrackedSession] = [:]
+
+    @ObservationIgnored private var pendingLaunches: [String: Task<Bool, Error>] = [:]
 
     public init() {}
 
@@ -622,10 +626,18 @@ public final class GameLaunchCoordinator {
             return result.exitCode == 0
         }
 
+        if let pending = pendingLaunches[game.id] { return try await pending.value }
+        let task = Task { try await launchTracked(game: game, database: database, appBundleURL: appBundleURL) }
+        pendingLaunches[game.id] = task
+        defer { pendingLaunches[game.id] = nil }
+        return try await task.value
+    }
+
+    private func launchTracked(game: DiscoveredGame, database: HubDatabase?, appBundleURL: URL) async throws -> Bool {
         // If we are already tracking a live session for this game and its process is still alive, just bring it forward
         if let existing = activeSessionsByGameID[game.id] {
             if let runningApp = NSRunningApplication(processIdentifier: existing.pid), !runningApp.isTerminated {
-                _ = try? await Self.openAppReturningPID(at: appBundleURL)
+                _ = try await Self.openAppReturningPID(at: appBundleURL)
                 return true
             } else {
                 finalizeSession(forGameID: game.id)

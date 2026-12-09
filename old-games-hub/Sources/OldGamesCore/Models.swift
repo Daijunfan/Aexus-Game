@@ -7,8 +7,8 @@ public enum HubConstants {
     public static let applicationsPath = "/Applications"
     public static let appBundleName = "Old Games.app"
     public static let bundleIdentifier = "com.oldgames.hub"
-    public static let appVersion = "2.1.0"
-    public static let buildNumber = "2026.12.06"
+    public static let appVersion = "2.2.0"
+    public static let buildNumber = "20261209"
 }
 
 // MARK: - Curated Franchise & Theme Series

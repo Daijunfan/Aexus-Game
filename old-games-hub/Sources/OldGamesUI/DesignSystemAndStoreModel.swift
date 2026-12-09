@@ -264,6 +264,157 @@ public final class HubStoreViewModel {
     }
     public var groupingMode: LibraryGroupingMode = .bySeries
     public var sortOrder: LibrarySortOrder = .featured
+    private struct Location {
+        var sidebar: SidebarDestination
+        var game: String?
+        var query: String
+        var series: GameSeries?
+        var category: GameCategory?
+        var grouping: LibraryGroupingMode
+        var sort: LibrarySortOrder
+        var focus: Int
+        var bookmark: PageBookmark
+    }
+
+    private struct Entry {
+        var location: Location
+        var searchOrigin: Location?
+    }
+
+    private var past: [Entry] = []
+    private var future: [Entry] = []
+    private var searchOrigin: Location?
+    var bookmark = PageBookmark()
+    public var canGoBack: Bool { !past.isEmpty }
+    public var canGoForward: Bool { !future.isEmpty }
+    public var searchFocusRequest = 0
+
+    private var location: Location {
+        Location(sidebar: selectedSidebar, game: selectedGameID, query: searchQuery,
+                 series: selectedSeriesFilter, category: selectedCategoryFilter,
+                 grouping: groupingMode, sort: sortOrder, focus: controllerFocusedIndex, bookmark: bookmark)
+    }
+    private var entry: Entry { Entry(location: location, searchOrigin: searchOrigin) }
+
+    private func restore(_ item: Location) {
+        selectedSidebar = .discover
+        selectedCategoryFilter = item.category
+        selectedSeriesFilter = item.series
+        selectedSidebar = item.sidebar
+        selectedGameID = item.game.flatMap { id in games.contains { $0.id == id } ? id : nil }
+        searchQuery = item.query
+        groupingMode = item.grouping
+        sortOrder = item.sort
+        controllerFocusedIndex = item.focus
+        bookmark = item.bookmark
+    }
+
+    private func remember() {
+        past.append(entry)
+        future.removeAll()
+        bookmark = PageBookmark()
+        controllerFocusedIndex = 0
+    }
+
+    public func goBack() {
+        guard let previous = past.popLast() else { return }
+        future.append(entry)
+        searchOrigin = previous.searchOrigin
+        restore(previous.location)
+    }
+
+    public func goForward() {
+        guard let next = future.popLast() else { return }
+        past.append(entry)
+        searchOrigin = next.searchOrigin
+        restore(next.location)
+    }
+
+    public func navigate(to destination: SidebarDestination) {
+        var series: GameSeries?
+        var category: GameCategory?
+        if case .series(let value) = destination { series = value }
+        if case .category(let value) = destination { category = value }
+        guard selectedSidebar != destination || selectedGameID != nil || !searchQuery.isEmpty
+                || selectedSeriesFilter != series || selectedCategoryFilter != category else { return }
+        remember()
+        searchOrigin = nil
+        selectedGameID = nil
+        selectedSidebar = .discover
+        selectedSeriesFilter = series
+        selectedCategoryFilter = category
+        selectedSidebar = destination
+        searchQuery = ""
+    }
+
+    public func editSearch(_ value: String) {
+        guard value != searchQuery else { return }
+        let blank = value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        if blank, let origin = searchOrigin {
+            remember()
+            searchOrigin = nil
+            restore(origin)
+        } else if !blank && (searchOrigin == nil || selectedGameID != nil) {
+            let origin = searchOrigin ?? location
+            remember()
+            searchOrigin = origin
+            selectedGameID = nil
+            selectedSidebar = .arcadeLibrary
+            selectedSeriesFilter = nil
+            selectedCategoryFilter = nil
+            searchQuery = value
+        } else {
+            future.removeAll()
+            searchQuery = blank ? "" : value
+        }
+    }
+
+    func filter(series: GameSeries?) {
+        guard selectedSeriesFilter != series else { return }
+        remember()
+        selectedSeriesFilter = series
+    }
+
+    func filter(category: GameCategory?) {
+        guard selectedCategoryFilter != category else { return }
+        remember()
+        selectedCategoryFilter = category
+    }
+
+    func setGroupingMode(_ mode: LibraryGroupingMode) {
+        guard mode != groupingMode else { return }
+        remember()
+        groupingMode = mode
+    }
+
+    func setSortOrder(_ order: LibrarySortOrder) {
+        guard order != sortOrder else { return }
+        remember()
+        sortOrder = order
+    }
+
+    var controllerFocusedGameID: String? {
+        guard isControllerConnected else { return nil }
+        let items = filteredGames
+        return items.indices.contains(controllerFocusedIndex) ? items[controllerFocusedIndex].id : nil
+    }
+
+    func withSnapshotState(_ render: () throws -> Void) rethrows {
+        let saved = entry
+        let savedPast = past
+        let savedFuture = future
+        let theme = themeMode
+        defer {
+            restore(saved.location)
+            searchOrigin = saved.searchOrigin
+            past = savedPast
+            future = savedFuture
+            themeMode = theme
+        }
+        bookmark = PageBookmark()
+        try render()
+    }
+
     public var themeMode: HubThemeMode = .system
     public var featuredHeroIndex: Int = 0
     public var recentSessions: [PlaySessionRecord] = []
@@ -544,16 +695,54 @@ public final class HubStoreViewModel {
 
     // MARK: - Actions
 
+    private var refreshTask: Task<Void, Never>?
+    private var refreshPending = false
+    private var recalculatePending = false
+    private var announcePending = false
+    public private(set) var isRefreshing = false
+
+    public func requestRefresh(forceDiskRecalculate: Bool = false, announceToast: Bool = false) {
+        refreshPending = true
+        recalculatePending = recalculatePending || forceDiskRecalculate
+        announcePending = announcePending || announceToast
+        guard refreshTask == nil else { return }
+        isRefreshing = true
+        refreshTask = Task {
+            while refreshPending {
+                refreshPending = false
+                let recalculate = recalculatePending
+                recalculatePending = false
+                let (scan, overview) = await Task.detached(priority: .utility) { [scanner, database] in
+                    if recalculate { DiskSpaceInspector.invalidateCache() }
+                    let scan = scanner.scan(database: database)
+                    return (scan, DiskSpaceInspector.measureDiskOverview(for: scan.games))
+                }.value
+                if scan.scannedAt >= lastScannedAt {
+                    applyScan(scan, overview: overview, announceToast: announcePending && !refreshPending)
+                }
+                if !refreshPending { announcePending = false }
+            }
+            isRefreshing = false
+            refreshTask = nil
+        }
+    }
+
     public func refreshLibrary(forceDiskRecalculate: Bool = false, announceToast: Bool = false) {
         if forceDiskRecalculate {
             DiskSpaceInspector.invalidateCache()
         }
 
         let scanResult = scanner.scan(database: database)
+        applyScan(scanResult, overview: DiskSpaceInspector.measureDiskOverview(for: scanResult.games), announceToast: announceToast)
+    }
+
+    private func applyScan(_ scanResult: GameScanResult, overview: HubDiskOverview, announceToast: Bool) {
+        let preferences = database.allPreferences()
         var mergedGames = scanResult.games
 
         for idx in mergedGames.indices {
             let gid = mergedGames[idx].id
+            mergedGames[idx].isFavorite = preferences[gid]?.isFavorite ?? false
             if let liveBuilding = inFlightBuildStates[gid] {
                 mergedGames[idx].installState = liveBuilding
             } else if mergedGames[idx].installState.isInstalled {
@@ -570,8 +759,8 @@ public final class HubStoreViewModel {
         }
 
         let validIDs = Set(mergedGames.map(\.id))
-        games = mergedGames
-        diskOverview = DiskSpaceInspector.measureDiskOverview(for: mergedGames)
+        if games != mergedGames { games = mergedGames }
+        diskOverview = overview
         recentSessions = database.recentSessions(limit: 20).filter { validIDs.contains($0.gameID) }
         lastScannedAt = scanResult.scannedAt
 
@@ -602,7 +791,8 @@ public final class HubStoreViewModel {
     }
 
     public func openGameDetail(_ gameID: String) {
-        guard games.contains(where: { $0.id == gameID }) else { return }
+        guard selectedGameID != gameID, games.contains(where: { $0.id == gameID }) else { return }
+        remember()
         selectedGameID = gameID
         if let idx = filteredGames.firstIndex(where: { $0.id == gameID }) {
             controllerFocusedIndex = idx
@@ -610,16 +800,16 @@ public final class HubStoreViewModel {
     }
 
     public func closeGameDetail() {
-        selectedGameID = nil
+        guard selectedGameID != nil else { return }
+        if past.last?.location.game == nil, canGoBack {
+            goBack()
+        } else {
+            remember()
+            selectedGameID = nil
+        }
     }
 
-    public func navigateToSeries(_ series: GameSeries) {
-        closeGameDetail()
-        searchQuery = ""
-        selectedCategoryFilter = nil
-        selectedSeriesFilter = series
-        selectedSidebar = .series(series)
-    }
+    public func navigateToSeries(_ series: GameSeries) { navigate(to: .series(series)) }
 
     public func toggleFavorite(for gameID: String) {
         let updatedFavorite = database.toggleFavorite(for: gameID)
@@ -638,6 +828,10 @@ public final class HubStoreViewModel {
         case .installed:
             launchInstalledGame(resolved)
         case .sourceOnly, .buildFailed:
+            guard resolved.packageScriptPath != nil else {
+                showToast("未找到打包脚本，可在详情页定位源码目录")
+                return
+            }
             runBuildPipeline(for: resolved, launchAfterBuild: launchAfterBuild)
         }
     }
@@ -660,6 +854,7 @@ public final class HubStoreViewModel {
             NSWorkspace.shared.activateFileViewerSelecting([targetURL])
         } else {
             let parentURL = targetURL.deletingLastPathComponent()
+            showToast("路径已移动或不存在：\(targetURL.lastPathComponent)")
             if fm.fileExists(atPath: parentURL.path) {
                 NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: parentURL.path)
             }
@@ -721,7 +916,7 @@ public final class HubStoreViewModel {
                 database: self.database
             ) { [weak self] update in
                 Task { @MainActor [weak self] in
-                    guard let self else { return }
+                    guard let self, self.inFlightBuildStates[update.gameID] != nil else { return }
                     let clampedProgress = min(0.99, max(0.02, update.progress))
                     let liveState = GameInstallState.building(
                         stepDescription: update.stepDescription,
@@ -801,11 +996,11 @@ public final class HubStoreViewModel {
 
         let watcher = FSEventsDirectoryWatcher(paths: watchedPaths, debounceInterval: 0.35) { [weak self] in
             Task { @MainActor [weak self] in
-                self?.refreshLibrary(forceDiskRecalculate: true)
+                self?.requestRefresh(forceDiskRecalculate: true)
             }
         }
         watcher.start()
-        isWatcherActive = true
+        isWatcherActive = watcher.isRunning
 
         let connectToken = NotificationCenter.default.addObserver(
             forName: .GCControllerDidConnect,
@@ -978,14 +1173,7 @@ public final class HubStoreViewModel {
     }
 
     private func handleGamepadBack() {
-        if selectedGameID != nil {
-            closeGameDetail()
-        } else if !searchQuery.isEmpty {
-            searchQuery = ""
-        } else if selectedSeriesFilter != nil || selectedCategoryFilter != nil {
-            selectedSeriesFilter = nil
-            selectedCategoryFilter = nil
-        }
+        goBack()
     }
 
     private func handleGamepadToggleFavorite() {
